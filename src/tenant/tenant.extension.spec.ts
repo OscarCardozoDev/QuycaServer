@@ -10,9 +10,9 @@ import {
 describe('SCOPED_MODELS', () => {
   // `Styles` salió el 2026-08-24: perdió `institutionId` y pasó a ser catálogo
   // de plataforma por categoría, como GroupCategory.
-  it('incluye los 9 modelos scoped', () => {
+  it('incluye los 11 modelos scoped', () => {
     expect([...SCOPED_MODELS].sort()).toEqual([
-      'Attendance', 'Chapters', 'Classes', 'ContentRequest', 'Events',
+      'Attendance', 'Book', 'BookReview', 'Chapters', 'Classes', 'ContentRequest', 'Events',
       'Groups', 'Lessons', 'Products', 'Schedule',
     ]);
   });
@@ -57,6 +57,23 @@ describe('resolveTenantAction', () => {
     const store = { institutionId: null, bypass: false };
     tenantStorage.run(store, () => {
       expect(() => resolveTenantAction('Groups')).toThrow(ForbiddenException);
+    });
+  });
+
+  it('filtra BookReview cuando hay tenant resuelto', () => {
+    const store = { institutionId: 'inst-b', bypass: false };
+    tenantStorage.run(store, () => {
+      expect(resolveTenantAction('BookReview')).toEqual({
+        skip: false,
+        institutionId: 'inst-b',
+      });
+    });
+  });
+
+  it('falla cerrado en BookReview sin institutionId', () => {
+    const store = { institutionId: null, bypass: false };
+    tenantStorage.run(store, () => {
+      expect(() => resolveTenantAction('BookReview')).toThrow(ForbiddenException);
     });
   });
 });

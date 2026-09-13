@@ -47,6 +47,12 @@ export class SqlInjectionGuard implements CanActivate {
     // Prisma parametriza toda consulta y este campo va a una columna Text
     // que nunca se concatena a SQL.
     'contentmd',
+    // Contenido libre de una reseña de libro (array de bloques: SUMMARY, QUOTES,
+    // REVIEW, etc.). Un bloque puede incluir prosa que cite SQL o código en ejemplos.
+    // No debilita nada real — Prisma parametriza toda consulta y este campo va a
+    // una columna Json que nunca se concatena a SQL. Su forma y su tamaño los valida
+    // su propio DTO.
+    'blocks',
   ]);
 
   // Detecta si un string parece ser base64 (data URL o base64 puro)

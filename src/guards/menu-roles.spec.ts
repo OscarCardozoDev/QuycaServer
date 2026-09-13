@@ -3,6 +3,8 @@ import { CONTEXT_ROLE_KEY } from 'src/decorators/context-role.decorator';
 import { ProductController } from 'src/modules/products/Product.controller';
 import { ClassesController } from 'src/modules/classes/Classes.controller';
 import { EventController } from 'src/modules/events/Event.controller';
+import { BookController } from 'src/modules/book-reviews/Book.controller';
+import { BookReviewController } from 'src/modules/book-reviews/BookReview.controller';
 
 /**
  * El contrato de roles que el sidebar da por cierto.
@@ -36,6 +38,34 @@ describe('contrato de roles del menú', () => {
       expect(roles.sort()).toEqual(['coordinator', 'institutional', 'rector'].sort());
       expect(roles).not.toContain('student');
       expect(roles).not.toContain('self-taught');
+    });
+  });
+
+  describe('biblioteca: es de quien aprende, y es privada', () => {
+    // El sidebar usa `LEARNER` (`['STUDENT', 'SELF-TAUGHT']`) en la entrada
+    // `biblioteca` de `QuycaClient/src/lib/menu.ts`. Esto es el otro extremo
+    // del contrato: si alguien afloja o aprieta el guard, el menú queda
+    // ofreciendo una pantalla que devuelve 403 --o peor, escondiendo una que
+    // sí funciona, que es el bug de 2026-08-11.
+    //
+    // Acá el decorador va en la CLASE y no por método, porque los ocho
+    // endpoints del módulo tienen el mismo gate. `ContextRoleGuard` lo
+    // resuelve con `getAllAndOverride([getHandler(), getClass()])`, así que
+    // protege igual; por eso este test lee la clase y no el prototipo.
+    const LEARNER = ['self-taught', 'student'];
+
+    it.each([
+      ['reseñas', BookReviewController],
+      ['libros', BookController],
+    ])('%s: lo ve quien aprende, nadie más', (_name, controller) => {
+      expect(rolesOf(controller).sort()).toEqual(LEARNER);
+    });
+
+    it('la biblioteca NO la administra la institución', () => {
+      const roles = rolesOf(BookReviewController);
+      expect(roles).not.toContain('rector');
+      expect(roles).not.toContain('coordinator');
+      expect(roles).not.toContain('institutional');
     });
   });
 

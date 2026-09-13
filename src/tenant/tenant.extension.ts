@@ -22,6 +22,9 @@ export const SCOPED_MODELS = new Set<string>([
   'ContentRequest',
   'Lessons',
   'Chapters',
+  'Book',
+  'BookReview', // Privado de su autor, pero `institutionId` es la primera barrera; el
+                // filtro por `authorId` se escribe en el servicio, fuera de la extensión.
 ]);
 
 type TenantAction =

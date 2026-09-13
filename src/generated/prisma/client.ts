@@ -211,3 +211,18 @@ export type ChapterPhoto = Prisma.ChapterPhotoModel
  * que una tabla puente.
  */
 export type LessonProgress = Prisma.LessonProgressModel
+/**
+ * Model Book
+ * Un libro registrado dentro de una institución. Se crea al vuelo cuando un
+ * estudiante escribe un título que todavía no existe.
+ * 
+ * Es scoped y no catálogo de plataforma a propósito: un catálogo global
+ * tendría que ser curado por super_admin, y nadie va a curar los libros que
+ * lee un colegio.
+ */
+export type Book = Prisma.BookModel
+/**
+ * Model BookReview
+ * 
+ */
+export type BookReview = Prisma.BookReviewModel

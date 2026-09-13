@@ -41,3 +41,76 @@ describe('SqlInjectionGuard — el Markdown de un capítulo no es una inyección
     expect(() => guard.canActivate(contextWithBody(body))).toThrow(ForbiddenException);
   });
 });
+
+describe('SqlInjectionGuard — el contenido de una reseña de libro', () => {
+  const guard = new SqlInjectionGuard();
+
+  it('deja pasar prosa literaria con comillas, apóstrofos y rayas de diálogo', () => {
+    const body = {
+      rating: 4,
+      blocks: [
+        {
+          id: 'b1',
+          type: 'SUMMARY',
+          title: 'Resumen',
+          text: "Muchos años después, frente al pelotón de fusilamiento, el coronel Aureliano Buendía había de recordar aquella tarde remota en que su padre lo llevó a conocer el hielo. \"Es como el tiempo\" —dijo el viejo mago— \"pero más frío\". La aldea donde transcurría la acción estaba encantada de fantasmas.",
+        },
+      ],
+    };
+
+    expect(guard.canActivate(contextWithBody(body))).toBe(true);
+  });
+
+  it('deja pasar una cita dentro de items', () => {
+    const body = {
+      rating: 5,
+      blocks: [
+        {
+          id: 'b3',
+          type: 'QUOTES',
+          title: 'Frases favoritas',
+          items: [
+            {
+              text: 'Nadie sale vivo de Macondo —decía el viejo al anochecer—, porque es un pueblo de los que "caminan hacia la muerte".',
+              page: 47,
+              note: 'La metáfora del pueblo como destino',
+            },
+            {
+              text: 'Era como si el mundo estuviera hecho de espejo(s), todo reflejaba todo.',
+              page: 89,
+              note: '',
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(guard.canActivate(contextWithBody(body))).toBe(true);
+  });
+
+  it('deja pasar una reseña de un libro técnico que cita SQL', () => {
+    const body = {
+      rating: 3,
+      blocks: [
+        {
+          id: 'b5',
+          type: 'REVIEW',
+          title: 'Análisis técnico',
+          text: 'Este libro de bases de datos explica cómo escribir consultas eficientes. Por ejemplo, un SELECT * FROM usuarios puede optimizarse creando índices apropiados. El autor muestra casos reales donde los desarrolladores cometían errores.',
+        },
+      ],
+    };
+
+    expect(guard.canActivate(contextWithBody(body))).toBe(true);
+  });
+
+  it('sigue rechazando una inyección en el title aunque blocks esté presente', () => {
+    const body = {
+      rating: 1,
+      title: "x'; DROP TABLE BookReviews; --",
+      blocks: [{ id: 'b1', type: 'SUMMARY', title: 'OK', text: 'contenido seguro' }],
+    };
+
+    expect(() => guard.canActivate(contextWithBody(body))).toThrow(ForbiddenException);
+  });
+});

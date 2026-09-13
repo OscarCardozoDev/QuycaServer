@@ -335,3 +335,42 @@ describe('parsePublicUrl — el inverso de buildPublicUrl', () => {
     });
   });
 });
+
+describe('photoManagement — carpeta books para portadas de libros', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('books está en MEDIA_FOLDERS', () => {
+    expect(MEDIA_FOLDERS).toContain('books');
+  });
+
+  it('guarda portadas de libros bajo public/images/books', async () => {
+    const res = await photoManagement.save({
+      fileBuffer: buffer,
+      fileName: 'portada.jpeg',
+      folderPath: 'books',
+    });
+
+    expect(fs.mkdir).toHaveBeenCalledWith(
+      path.join(PUBLIC, 'images', 'books'),
+      { recursive: true },
+    );
+    expect(fs.writeFile).toHaveBeenCalledWith(
+      path.join(PUBLIC, 'images', 'books', 'portada.jpeg'),
+      buffer,
+    );
+    expect(res.url).toBe('/images/books/portada.jpeg');
+  });
+
+  it('rechaza intentos de escape fuera de public/images', async () => {
+    await expect(
+      photoManagement.save({
+        fileBuffer: buffer,
+        fileName: 'x.js',
+        folderPath: '../../../../app/dist',
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(fs.writeFile).not.toHaveBeenCalled();
+    expect(fs.mkdir).not.toHaveBeenCalled();
+  });
+});

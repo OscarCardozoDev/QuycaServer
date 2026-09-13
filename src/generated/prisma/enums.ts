@@ -109,3 +109,11 @@ export const LessonGlobalStatus = {
 } as const
 
 export type LessonGlobalStatus = (typeof LessonGlobalStatus)[keyof typeof LessonGlobalStatus]
+
+
+export const ReviewStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED'
+} as const
+
+export type ReviewStatus = (typeof ReviewStatus)[keyof typeof ReviewStatus]

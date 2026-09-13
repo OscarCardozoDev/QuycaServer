@@ -129,6 +129,7 @@ model Users {
   institutionInvitations InstitutionInvitation[]
   lessonsAuthored Lessons[]        @relation("LessonAuthor")
   lessonProgress  LessonProgress[]
+  bookReviews    BookReview[]     @relation("ReviewAuthor")
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -327,6 +328,7 @@ model Photos {
   groupCovers Groups[] @relation("GroupCover")
   lessonCovers  Lessons[]      @relation("LessonCover")
   chapterPhotos ChapterPhoto[]
+  bookCovers    Book[]         @relation("BookCover")
 
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
@@ -581,6 +583,8 @@ model Institution {
   attendances       Attendance[]
   lessons           Lessons[]
   chapters          Chapters[]
+  books             Book[]
+  bookReviews       BookReview[]
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -834,4 +838,118 @@ model LessonProgress {
 
   @@unique([userId, chapterId])
   @@index([userId, lessonId])
+}
+
+//////////////////////////////////////////////////////
+// BOOK REVIEWS
+//////////////////////////////////////////////////////
+
+/// Un libro registrado dentro de una institución. Se crea al vuelo cuando un
+/// estudiante escribe un título que todavía no existe.
+///
+/// Es scoped y no catálogo de plataforma a propósito: un catálogo global
+/// tendría que ser curado por super_admin, y nadie va a curar los libros que
+/// lee un colegio.
+model Book {
+  uid    String @id @default(uuid()) @db.Uuid
+  title  String @db.VarChar(200)
+  author String @db.VarChar(150)
+
+  /// Describen al LIBRO, no a quien lo leyó: puestas en la reseña se
+  /// repetirían idénticas en las veinte fichas del mismo libro.
+  genre       String? @db.VarChar(80)
+  publishedAt Int?
+  pages       Int?
+
+  /// `title` + `author` normalizados (minúsculas, sin tildes, sin puntuación).
+  /// Es la clave de deduplicación: sin esto "Cien Años de Soledad" y
+  /// "cien anos de soledad" son dos libros distintos, y la biblioteca
+  /// compartida de la fase 2 mostraría la misma obra dos veces.
+  slug String @db.VarChar(360)
+
+  /// La portada. Va en el libro y no en la reseña: es la misma imagen para
+  /// todos los que lo leyeron. La sube quien lo registra primero.
+  coverPhotoId String? @db.Uuid
+  coverPhoto   Photos? @relation("BookCover", fields: [coverPhotoId], references: [uid])
+
+  institutionId String      @db.Uuid
+  institution   Institution @relation(fields: [institutionId], references: [uid])
+
+  reviews  BookReview[]
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([institutionId, slug])
+  @@index([institutionId])
+}
+
+/// Estado del documento PARA SU AUTOR.
+/// DRAFT = lo está escribiendo; PUBLISHED = lo dio por terminado.
+///
+/// La moderación de la biblioteca compartida (fase 2) NO va acá: va en un
+/// `libraryStatus` nullable aparte, como `Lessons.globalStatus`. Publicar y
+/// ser aprobado son dos preguntas independientes, y en un solo enum aprobar
+/// pisaría el estado del autor.
+enum ReviewStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model BookReview {
+  uid String @id @default(uuid()) @db.Uuid
+
+  bookId String @db.Uuid
+  book   Book   @relation(fields: [bookId], references: [uid])
+
+  /// El dueño. En la fase 1 es TAMBIÉN el filtro de lectura, y ese filtro lo
+  /// escribe el servicio: la extensión de tenant inyecta `institutionId`,
+  /// nunca `authorId`.
+  ///
+  /// Relación directa y no una tabla puente como `UserProduct`: una obra
+  /// puede tener varios autores, una reseña tiene uno solo. La tabla puente
+  /// existiría para expresar una cardinalidad que este dominio no tiene.
+  authorId String @db.Uuid
+  author   Users  @relation("ReviewAuthor", fields: [authorId], references: [uid])
+
+  status ReviewStatus @default(DRAFT)
+
+  // ── La ficha ─────────────────────────────────────────────────────────────
+  // Columnas de verdad y no bloques: están siempre, y son lo que el listado
+  // muestra y ordena. Un puntaje adentro de un `Json` no se puede ordenar.
+
+  /// 1..5, las estrellas. Nullable: se puede resumir un libro sin calificarlo.
+  rating Int? @db.SmallInt
+
+  /// Cuándo lo empezó y lo terminó de leer. Son de quien leyó, no del libro.
+  startedAt  DateTime? @db.Date
+  finishedAt DateTime? @db.Date
+
+  // ── El cuerpo ────────────────────────────────────────────────────────────
+
+  /// La lista ordenada de bloques (SUMMARY, REVIEW, QUOTES, NOTES, CHAPTERS).
+  /// El orden es el del arreglo — no hay columna `sequence` y por lo tanto no
+  /// hay que sostener su contigüidad desde el servicio, que es lo que
+  /// `Chapters` sí necesita (ver el comentario de su `sequence`).
+  ///
+  /// Postgres NO valida nada de esto: la forma, el techo de tamaño y la lista
+  /// blanca de tipos viven enteros en el DTO.
+  blocks Json @default("[]")
+
+  institutionId String      @db.Uuid
+  institution   Institution @relation(fields: [institutionId], references: [uid])
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// El índice del listado "mis reseñas", la única consulta de la fase 1.
+  @@index([institutionId, authorId, isActive])
+  @@index([bookId])
+
+  /// Una reseña por libro y por persona. Dos reseñas del mismo libro escritas
+  /// por el mismo estudiante son un error de la UI, no un caso de uso.
+  @@unique([authorId, bookId])
 }
