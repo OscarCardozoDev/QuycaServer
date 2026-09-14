@@ -7,7 +7,7 @@ import { EventController } from 'src/modules/events/Event.controller';
 /**
  * El contrato de roles que el sidebar da por cierto.
  *
- * `UstaGallery/src/lib/menu.ts` decide qué entrada ve cada rol a partir de esta
+ * `QuycaClient/src/lib/menu.ts` decide qué entrada ve cada rol a partir de esta
  * lista. Si alguien afloja o aprieta un @RequireContextRole sin pasar por la
  * matriz, el menú queda ofreciendo pantallas que devuelven 403 --que es
  * exactamente el bug que la matriz vino a cerrar.

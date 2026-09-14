@@ -49,8 +49,8 @@ export class LoginDto {
 }
 
 export class RegisterDto {
-  // Sin restriccion de dominio: Quyca es multi-institucion. Limitar el alta a
-  // @usantoto.edu.co dejaba fuera a toda institucion que no sea la USTA y a
+  // Sin restriccion de dominio: Quyca es multi-institucion. Atar el alta al
+  // dominio de correo de una institucion dejaba fuera al resto de tenants y a
   // los artistas independientes, que son la mitad del modelo de registro.
   @ApiProperty({ example: 'artista@gmail.com' })
   @IsEmail()

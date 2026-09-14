@@ -78,7 +78,7 @@ describe('InstitutionService — invitaciones', () => {
       targetRole: 'institutional',
       expiresAt: new Date(Date.now() + DAY_IN_MS),
       createdAt: new Date(),
-      institution: { uid: 'inst-1', name: 'Universidad Santo Tomás', slug: 'usta' },
+      institution: { uid: 'inst-1', name: 'Institución Demo', slug: 'demo' },
     };
 
     it('devuelve las invitaciones con los datos para pintar la tarjeta', async () => {
@@ -89,7 +89,7 @@ describe('InstitutionService — invitaciones', () => {
 
       expect(result).toEqual([invitacion]);
       expect(result[0].institution).toEqual({
-        uid: 'inst-1', name: 'Universidad Santo Tomás', slug: 'usta',
+        uid: 'inst-1', name: 'Institución Demo', slug: 'demo',
       });
       expect(result[0].token).toBe('tok-abc');
       expect(result[0].targetRole).toBe('institutional');
