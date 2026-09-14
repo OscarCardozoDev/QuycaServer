@@ -1,4 +1,9 @@
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import type { Prisma } from 'src/generated/prisma/client';
 
@@ -102,6 +107,49 @@ export class BookService {
     });
   }
 
+  /**
+   * Corregir el título o el autor de un libro. Solo docentes e institución.
+   *
+   * Va en un método —y en una ruta— aparte de `updateOne` a propósito. El
+   * título y el autor son la IDENTIDAD de un libro que comparten todos los
+   * que lo reseñaron, mientras que género, año y páginas son datos que
+   * cualquier estudiante puede completar. Separarlos deja la autorización en
+   * el decorador de la ruta, que es donde vive en este repo, en vez de en un
+   * `if` de rol adentro del servicio.
+   *
+   * Cambiar título o autor **recalcula el `slug`**, que es la clave de
+   * deduplicación. Si el slug nuevo ya es de otro libro de la institución, la
+   * corrección estaba convirtiendo este libro en un duplicado de aquél: se
+   * responde 409 en vez de dejar que Postgres tire un P2002 crudo. Fusionar
+   * los dos libros (y mover sus reseñas) es otra operación, no ésta.
+   */
+  async updateIdentity(
+    uid: string,
+    data: { title?: string; author?: string },
+  ) {
+    const book = await this.prisma.book.findFirst({ where: { uid } });
+    if (!book) throw new NotFoundException('El libro no existe');
+
+    const title = data.title?.trim() || book.title;
+    const author = data.author?.trim() || book.author;
+    const slug = bookSlug(title, author);
+
+    try {
+      return await this.prisma.book.update({
+        where: { uid },
+        data: { title, author, slug },
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException(
+          `Ya existe otro libro registrado como "${title}" de ${author}. ` +
+            'Corregí el título o el autor para que no coincidan, o usá el libro que ya está.',
+        );
+      }
+      throw error;
+    }
+  }
+
   /** Completar género/año/páginas de un libro ya registrado. */
   updateOne(
     uid: string,
@@ -116,4 +164,19 @@ export class BookService {
     // `institutionId` activo, así que un uid de otra institución no matchea.
     return this.prisma.book.update({ where: { uid }, data });
   }
+}
+
+/**
+ * `true` si el error es una violación de índice único (P2002).
+ *
+ * Se mira el `code` y no `instanceof PrismaClientKnownRequestError`: el
+ * cliente generado vive en `src/generated/prisma`, y un `instanceof` contra
+ * una clase de ahí falla si el error viaja desde otra instancia del módulo.
+ */
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { code?: unknown }).code === 'P2002'
+  );
 }

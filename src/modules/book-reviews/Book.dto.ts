@@ -99,3 +99,24 @@ export class UpdateBookDto {
   @IsUUID()
   coverPhotoId?: string;
 }
+
+/**
+ * Corregir la identidad de un libro: solo docentes e institución.
+ *
+ * Aparte de `UpdateBookDto` porque es otra ruta con otro gate de roles. El
+ * título y el autor los comparten todos los que reseñaron ese libro; género,
+ * año y páginas los completa cualquier estudiante.
+ */
+export class UpdateBookIdentityDto {
+  @ApiPropertyOptional({ example: 'Cien años de soledad' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  title?: string;
+
+  @ApiPropertyOptional({ example: 'Gabriel García Márquez' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  author?: string;
+}

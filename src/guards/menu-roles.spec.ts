@@ -61,6 +61,35 @@ describe('contrato de roles del menú', () => {
       expect(rolesOf(controller).sort()).toEqual(LEARNER);
     });
 
+    it('corregir el titulo o el autor de un libro NO lo hace el alumno', () => {
+      // `PATCH /books/:uid/identity` es la excepcion del modulo: lleva su
+      // propio @RequireContextRole de METODO, que pisa al de la clase. El
+      // titulo y el autor los comparten todos los que reseñaron ese libro.
+      const roles = rolesOf(BookController.prototype.updateIdentity);
+
+      expect(roles.sort()).toEqual(
+        ['coordinator', 'independent', 'institutional', 'rector'].sort(),
+      );
+      expect(roles).not.toContain('student');
+      expect(roles).not.toContain('self-taught');
+    });
+
+    it('buscar libros lo hacen los seis roles', () => {
+      // El alumno la usa como autocompletado; el docente y la institucion,
+      // para encontrar el libro que van a corregir. Sin esta ampliacion la
+      // pantalla de correccion recibe 403 en su propia busqueda.
+      expect(rolesOf(BookController.prototype.search).sort()).toEqual(
+        ['coordinator', 'independent', 'institutional', 'rector', 'self-taught', 'student'].sort(),
+      );
+    });
+
+    it('completar genero o paginas SI lo hace el alumno', () => {
+      // El otro lado del par: sin decorador de metodo, `updateOne` hereda el
+      // de la clase. Si alguien se lo pone, este test lo caza.
+      expect(rolesOf(BookController.prototype.updateOne)).toEqual([]);
+      expect(rolesOf(BookController).sort()).toEqual(LEARNER);
+    });
+
     it('la biblioteca NO la administra la institución', () => {
       const roles = rolesOf(BookReviewController);
       expect(roles).not.toContain('rector');
