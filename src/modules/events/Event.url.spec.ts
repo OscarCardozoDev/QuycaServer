@@ -35,7 +35,7 @@ const VALIDAS = [
   'https://www.youtube.com/watch?v=xxxx',
   'https://maps.google.com/?q=Tunja+Boyaca',
   'https://zoom.us/j/123456789?pwd=abc',
-  'http://aula.usantoto.edu.co/sala-3',
+  'http://aula.ejemplo.edu.co/sala-3',
 ];
 
 const eventoBase = {

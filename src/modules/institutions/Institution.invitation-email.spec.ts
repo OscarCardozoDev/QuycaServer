@@ -32,7 +32,7 @@ describe('InstitutionService — correo de invitación', () => {
         create: jest.fn().mockResolvedValue({ uid: 'inv-1', token: 'tok-abc' }),
       },
       institution: {
-        findUnique: jest.fn().mockResolvedValue({ name: 'Universidad Santo Tomás' }),
+        findUnique: jest.fn().mockResolvedValue({ name: 'Institución Demo' }),
       },
       roles: {
         findUnique: jest.fn().mockResolvedValue({ name: 'Docente institucional' }),
@@ -91,8 +91,8 @@ describe('InstitutionService — correo de invitación', () => {
     await invitar();
 
     const { subject, text } = send.mock.calls[0][0];
-    expect(subject).toContain('Universidad Santo Tomás');
-    expect(text).toContain('Universidad Santo Tomás');
+    expect(subject).toContain('Institución Demo');
+    expect(text).toContain('Institución Demo');
     expect(text).toContain('Docente institucional');
     expect(text).toContain(`${INVITATION_EXPIRY_DAYS} días`);
 

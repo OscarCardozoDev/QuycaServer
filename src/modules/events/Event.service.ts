@@ -329,7 +329,7 @@ export class EventService {
   // `invitations` fue removido del `include` (antes exponía el estado de
   // EventInvitation — status pendiente/aceptada/rechazada por grupo — que
   // es coordinación interna, no contenido de galería). Se verificó contra
-  // el frontend (UstaGallery) que ningún consumidor de esta respuesta lee
+  // el frontend (QuycaClient) que ningún consumidor de esta respuesta lee
   // `.invitations`; el único uso de "invitations" en el frontend son clases
   // CSS en Invitations.tsx, que llama a un endpoint distinto. El resto del
   // payload (`groups`, `products`, `photos`, `createdBy`) sí se consume
