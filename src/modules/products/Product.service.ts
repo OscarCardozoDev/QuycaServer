@@ -13,6 +13,7 @@ import {
   UpdateStatusUseCase,
   ProductStatus,
 } from './Product.interface';
+import { MediaKind, ReleaseType } from 'src/generated/prisma/client';
 import { GetProductsDto } from './Product.dto';
 import { PhotosService } from 'src/modules/photos/Photos.service';
 import {
@@ -107,6 +108,85 @@ export class ProductService {
       throw new NotFoundException('Group not found');
     }
     return group.categoryId;
+  }
+
+  /* =========================
+   * CAPACIDADES POR CATEGORÍA — EMBUDO ÚNICO (guarda G2)
+   *
+   * Antes de esta fase "esto es música" era el slug de la categoría
+   * comparado a mano, esparcido por el módulo. `GroupCategory.mediaKinds` es
+   * el dato desde la Fase 1 (seed en env/seed.static.ts);
+   * `assertCategoryAccepts` y `assertReleaseType` son el ÚNICO lugar de
+   * `src/modules/products/` que lo lee — nadie más vuelve a comparar un slug
+   * de categoría. Un spec estructural
+   * (`test/Product.category-access.spec.ts`) lee estos archivos de disco y
+   * falla si el slug de música vuelve a RAMIFICAR código (`===`, `case`,
+   * `.includes` como condición) — no si aparece como dato, que es el uso
+   * legítimo que sigue habiendo en el DTO y en el filtro de `getGalleryHome`.
+   * ========================= */
+  private static readonly MEDIA_KIND_LABEL: Record<MediaKind, string> = {
+    IMAGE: 'imágenes',
+    AUDIO: 'audio',
+    VIDEO: 'video',
+    TEXT: 'texto',
+  };
+
+  private async getCategoryMedia(
+    categoryId: string,
+  ): Promise<{ name: string; mediaKinds: MediaKind[] }> {
+    const category = await this.prisma.groupCategory.findUnique({
+      where: { uid: categoryId },
+      select: { name: true, mediaKinds: true },
+    });
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+    return category;
+  }
+
+  /**
+   * Único método que decide si una categoría acepta un tipo de medio. Todo
+   * endpoint que suba audio, video o imagen (Fases 5 y 6) llama esto antes de
+   * escribir el archivo en disco.
+   */
+  async assertCategoryAccepts(
+    categoryId: string,
+    kind: MediaKind,
+  ): Promise<void> {
+    const category = await this.getCategoryMedia(categoryId);
+    if (!category.mediaKinds.includes(kind)) {
+      throw new BadRequestException(
+        `Un producto de ${category.name} no acepta ${ProductService.MEDIA_KIND_LABEL[kind]}`,
+      );
+    }
+  }
+
+  /**
+   * `releaseType` (SINGLE/EP/ALBUM) solo tiene sentido donde el lanzamiento
+   * puede tener pistas de audio.
+   *
+   * Guardado explícito: NUNCA se deriva de `tracks.length === 1` — un EP de
+   * cuatro pistas y un álbum de cuatro pistas son indistinguibles por
+   * conteo. El dato tiene que venir puesto por quien crea/envía el
+   * lanzamiento, no inferido de cuántas pistas tiene.
+   */
+  async assertReleaseType(
+    categoryId: string,
+    releaseType: ReleaseType | null | undefined,
+  ): Promise<void> {
+    const category = await this.getCategoryMedia(categoryId);
+    const acceptsAudio = category.mediaKinds.includes(MediaKind.AUDIO);
+
+    if (acceptsAudio && !releaseType) {
+      throw new BadRequestException(
+        `Un producto de ${category.name} necesita releaseType (SINGLE, EP o ALBUM)`,
+      );
+    }
+    if (!acceptsAudio && releaseType) {
+      throw new BadRequestException(
+        `Un producto de ${category.name} no acepta releaseType`,
+      );
+    }
   }
 
   /* =========================
