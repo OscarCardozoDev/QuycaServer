@@ -53,6 +53,20 @@ export class SqlInjectionGuard implements CanActivate {
     // una columna Json que nunca se concatena a SQL. Su forma y su tamaño los valida
     // su propio DTO.
     'blocks',
+    // Ficha técnica de un producto (Fase 4 — productos-por-categoria): technique,
+    // support, format, premiereVenue son texto libre de hasta 200 caracteres para
+    // prosa descriptiva, no una palabra suelta. Un inciso con `--` ("... técnica del
+    // empastado --") dispara /--\s*$/m, el mismo patrón que ya obligó a excluir
+    // `contentmd` y `blocks`. La justificación acá es MÁS fuerte que la de esos dos:
+    // Prisma parametriza toda consulta y la columna es Json, nunca se concatena a
+    // SQL — y además `metadata` YA tiene whitelist de claves y techos de tamaño en
+    // `Product.metadata.validator.ts`, a diferencia de `contentmd`, que es texto
+    // libre sin forma. No se pierde nada real excluyéndolo del guard.
+    // Nota aparte: el patrón hex (`0x1A73E8`) también bloquearía algo como
+    // "Arte digital (0x1A73E8)". No es el caso que dispara esta exclusión — los
+    // colores reales se escriben `#RRGGBB`, que pasa limpio — pero queda cubierto
+    // igual y mejor que quede dicho a que aparezca de sorpresa.
+    'metadata',
   ]);
 
   // Detecta si un string parece ser base64 (data URL o base64 puro)

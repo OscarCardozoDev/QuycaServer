@@ -27,6 +27,7 @@ import {
 } from 'src/utils/audioDecoder';
 import { v4 as uuidv4 } from 'uuid';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
+import { validateMetadataAgainstSchema } from './Product.metadata.validator';
 
 @Injectable()
 export class ProductService {
@@ -133,10 +134,14 @@ export class ProductService {
 
   private async getCategoryMedia(
     categoryId: string,
-  ): Promise<{ name: string; mediaKinds: MediaKind[] }> {
+  ): Promise<{
+    name: string;
+    mediaKinds: MediaKind[];
+    metadataSchema: string | null;
+  }> {
     const category = await this.prisma.groupCategory.findUnique({
       where: { uid: categoryId },
-      select: { name: true, mediaKinds: true },
+      select: { name: true, mediaKinds: true, metadataSchema: true },
     });
     if (!category) {
       throw new NotFoundException('Category not found');
@@ -187,6 +192,20 @@ export class ProductService {
         `Un producto de ${category.name} no acepta releaseType`,
       );
     }
+  }
+
+  /**
+   * Fase 4, tarea 4.2 — guarda G8. Resuelve `GroupCategory.metadataSchema` de
+   * la misma forma que `assertCategoryAccepts` resuelve `mediaKinds`, y le
+   * pasa el esquema ya resuelto a la whitelist pura de
+   * `Product.metadata.validator.ts`. El esquema NUNCA lo manda el cliente.
+   */
+  async assertMetadataValid(
+    categoryId: string,
+    metadata: unknown,
+  ): Promise<void> {
+    const category = await this.getCategoryMedia(categoryId);
+    validateMetadataAgainstSchema(category.metadataSchema, metadata);
   }
 
   /* =========================
