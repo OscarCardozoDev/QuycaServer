@@ -14,12 +14,12 @@ import {
   UpdateEventStatusUseCase,
   UpdateEventProductsUseCase,
   AddEventPhotoUseCase,
-  RespondInvitationUseCase,
-  GetEventsOptions,
+  RespondEventInvitationUseCase,
   EventStatus,
   EventPhotoType,
   InvitationStatus,
 } from './Event.interface';
+import { GetEventsDto } from './Event.dto';
 
 /* =========================
  * TIPOS AUXILIARES
@@ -167,7 +167,7 @@ export class EventService {
    * READ
    * ========================= */
 
-  async getAll(options: GetEventsOptions = {}) {
+  async getAll(options: GetEventsDto = {}) {
     const { page = 1, limit = 10, status, eventType } = options;
 
     const events = await this.prisma.events.findMany({
@@ -203,7 +203,7 @@ export class EventService {
   }
 
   // Público: alimenta la galería sin sesión, ver Event.controller.ts.
-  async getUpcoming(options: GetEventsOptions = {}) {
+  async getUpcoming(options: GetEventsDto = {}) {
     const { page = 1, limit = 10, eventType } = options;
 
     return runWithoutTenant(() =>
@@ -244,7 +244,7 @@ export class EventService {
   }
 
   // Público: alimenta la galería sin sesión, ver Event.controller.ts.
-  async getPast(options: GetEventsOptions = {}) {
+  async getPast(options: GetEventsDto = {}) {
     const { page = 1, limit = 10, eventType } = options;
 
     return runWithoutTenant(() =>
@@ -287,7 +287,7 @@ export class EventService {
    * de los próximos eventos APPROVED.
    * Público: alimenta la galería sin sesión, ver Event.controller.ts.
    */
-  async getHome(options: GetEventsOptions = {}) {
+  async getHome(options: GetEventsDto = {}) {
     const { page = 1, limit = 6 } = options;
 
     return runWithoutTenant(() =>
@@ -394,7 +394,7 @@ export class EventService {
   // intercepta la operación de nivel superior (`events.findMany`). Para este
   // endpoint eso es exactamente lo buscado: un visitante sin sesión debe poder
   // ver los eventos de cualquier grupo de cualquier institución.
-  async getByGroup(groupId: string, options: GetEventsOptions = {}) {
+  async getByGroup(groupId: string, options: GetEventsDto = {}) {
     const { page = 1, limit = 10 } = options;
 
     return runWithoutTenant(() =>
@@ -487,7 +487,7 @@ export class EventService {
   }
 
   /** La lectura de `getByGroup` para el dashboard, sin el bypass de tenant. */
-  async getByGroupPrivate(groupId: string, options: GetEventsOptions = {}) {
+  async getByGroupPrivate(groupId: string, options: GetEventsDto = {}) {
     const { page = 1, limit = 10 } = options;
 
     return this.prisma.events.findMany({
@@ -858,7 +858,7 @@ export class EventService {
     });
   }
 
-  async respondInvitation(data: RespondInvitationUseCase) {
+  async respondInvitation(data: RespondEventInvitationUseCase) {
     const invitation = await this.prisma.eventInvitation.findUnique({
       where: { uid: data.invitationId },
     });

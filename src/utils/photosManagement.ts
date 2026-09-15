@@ -50,6 +50,7 @@ export const MEDIA_FOLDERS = [
   'products',
   'events',
   'lessons',
+  'books', // portadas de libros, módulo de reseñas
 ] as const;
 
 export interface SavePhotoParams {

@@ -8,11 +8,8 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { photoManagement, parsePublicUrl } from 'src/utils/photosManagement';
 import { v4 as uuidv4 } from 'uuid';
 
-import {
-  CreatePhotoUseCase,
-  UpdatePhotoUseCase,
-  PhotoResponse,
-} from './Photos.interface';
+import { PhotoResponse } from './Photos.interface';
+import { CreatePhotoDto, UpdatePhotoDto } from './Photos.dto';
 
 @Injectable()
 export class PhotosService {
@@ -47,7 +44,7 @@ export class PhotosService {
   // CREATE
   // ───────────────────────────────────────────────────────────────
 
-  async createPhotoUseCase(params: CreatePhotoUseCase): Promise<PhotoResponse> {
+  async createPhotoUseCase(params: CreatePhotoDto): Promise<PhotoResponse> {
     const { base64, name, folder } = params;
     let fileResult: { url: string };
     const { buffer, extension } = this.base64ToBuffer(base64);
@@ -110,7 +107,7 @@ export class PhotosService {
 
   async updatePhotoUseCase(
     photoId: string,
-    params: UpdatePhotoUseCase,
+    params: UpdatePhotoDto,
   ): Promise<PhotoResponse> {
     const photo = await this.prisma.photos.findUnique({
       where: { uid: photoId },

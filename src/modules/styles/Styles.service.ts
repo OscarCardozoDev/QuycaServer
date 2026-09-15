@@ -1,11 +1,7 @@
 import { Injectable, Inject, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import {
-  Style,
-  StyleUidResult,
-  CreateStyleUseCase,
-  UpdateStyleUseCase,
-} from './Styles.interface';
+import { Style, StyleUidResult, STYLE_SELECT } from './Styles.interface';
+import { CreateStyleDto, UpdateStyleDto } from './Styles.dto';
 
 /**
  * Catálogo de estilos de la plataforma.
@@ -23,16 +19,6 @@ import {
  * tenían que colapsarlas por nombre. Ver
  * obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
  */
-
-const STYLE_SELECT = {
-  uid: true,
-  name: true,
-  description: true,
-  categoryId: true,
-  isActive: true,
-  createdAt: true,
-  updatedAt: true,
-} as const;
 
 @Injectable()
 export class StylesService {
@@ -75,7 +61,7 @@ export class StylesService {
     return style;
   }
 
-  async create(style: CreateStyleUseCase): Promise<StyleUidResult> {
+  async create(style: CreateStyleDto): Promise<StyleUidResult> {
     const created = await this.prismaService.styles.create({
       data: {
         name: style.name,
@@ -90,7 +76,7 @@ export class StylesService {
 
   async update(
     uid: string,
-    style: UpdateStyleUseCase,
+    style: UpdateStyleDto,
   ): Promise<StyleUidResult> {
     const data = Object.fromEntries(
       Object.entries(style).filter(([, v]) => v !== undefined),

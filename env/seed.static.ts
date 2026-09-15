@@ -138,6 +138,15 @@ async function main() {
     { name: 'Danzas', slug: 'danzas', iconSlug: 'dance' },
     { name: 'Música', slug: 'musica', iconSlug: 'music-note' },
     { name: 'Canto', slug: 'canto', iconSlug: 'microphone' },
+    // Agregadas el 2026-09-13. Aditivas: ninguna de las cinco de arriba se
+    // renombró ni se fusionó, así que los grupos, lecciones, estilos y
+    // solicitudes que ya cuelgan de ellas quedan intactos.
+    //
+    // `literatura` no es decorativa: es el slug que el sidebar compara para
+    // mostrar la Biblioteca de reseñas (`MENU.biblioteca.categorySlug` en
+    // QuycaClient/src/lib/menu.ts). Cambiarlo acá apaga esa entrada.
+    { name: 'Literatura', slug: 'literatura', iconSlug: 'book-open' },
+    { name: 'Cine', slug: 'cine', iconSlug: 'film' },
   ];
 
   for (const cat of categories) {

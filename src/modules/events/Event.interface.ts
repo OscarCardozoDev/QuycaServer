@@ -2,44 +2,8 @@
  * ENUMS
  * ========================= */
 
-export enum EventStatus {
-  PENDING = 'PENDING',
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-  CANCELLED = 'CANCELLED',
-  COMPLETED = 'COMPLETED',
-}
-
-export enum EventType {
-  EXHIBITION = 'EXHIBITION',
-  WORKSHOP = 'WORKSHOP',
-  PERFORMANCE = 'PERFORMANCE',
-  CONFERENCE = 'CONFERENCE',
-  OTHER = 'OTHER',
-}
-
-export enum EventPhotoType {
-  HERO = 'HERO',
-  PROMO = 'PROMO',
-  MEMORY = 'MEMORY',
-}
-
-export enum InvitationStatus {
-  PENDING = 'PENDING',
-  ACCEPTED = 'ACCEPTED',
-  REJECTED = 'REJECTED',
-}
-
-/* =========================
- * PARAMS / OPTIONS
- * ========================= */
-
-export interface GetEventsOptions {
-  page?: number;
-  limit?: number;
-  status?: EventStatus;
-  eventType?: EventType;
-}
+import { EventStatus, EventType, EventPhotoType, InvitationStatus } from 'src/generated/prisma/client';
+export { EventStatus, EventType, EventPhotoType, InvitationStatus };
 
 /* =========================
  * CASOS DE USO
@@ -106,9 +70,9 @@ export interface AddEventPhotoUseCase {
   }[];
 }
 
-export interface RespondInvitationUseCase {
+export interface RespondEventInvitationUseCase {
   invitationId: string;
-  status: InvitationStatus.ACCEPTED | InvitationStatus.REJECTED;
+  status: Exclude<InvitationStatus, 'PENDING'>;
 }
 
 /* =========================

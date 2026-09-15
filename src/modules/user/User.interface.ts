@@ -1,20 +1,74 @@
-// server/src/modules/user/User.interface.ts
+import type { Prisma } from 'src/generated/prisma/client';
 
-export interface User {
-  uid: string;
-  name: string;
-  lastName: string;
-  username: string;
-  description?: string | null;
-  gender: string;
-  telNumber: string;
-  isActive: boolean;
-  userTypeId: string;
-  photoId?: string | null;
-  roleId?: string | null;
-  roleData?: unknown;
-}
+/**
+ * Las columnas y relaciones que trae toda lectura de un usuario.
+ *
+ * El `as const` es lo que permite derivar el tipo del `select` en vez de
+ * escribirlo a mano: sacar un campo de acá rompe el build donde se usaba.
+ */
+export const USER_SELECT = {
+  uid: true,
+  name: true,
+  lastName: true,
+  username: true,
+  description: true,
+  gender: true,
+  telNumber: true,
+  isActive: true,
+  userTypeId: true,
+  photoId: true,
+  roleId: true,
+  roleData: true,
+  userType: { select: { uid: true, name: true } },
+  photo: { select: { uid: true, url: true } },
+  role: { select: { uid: true, name: true, slug: true } },
+  groups: { select: { group: { select: { uid: true, name: true } } } },
+} as const;
 
+/**
+ * Un usuario con sus relaciones básicas. Lo que devuelve `getUser`.
+ *
+ * Reemplaza a la vieja interfaz `UserWithRelations`, que tenía **todas** las
+ * relaciones `?` y `| null` — no porque los datos lo fueran, sino porque un
+ * mismo nombre servía a varios `select` distintos. El tipo no garantizaba nada
+ * y obligaba a chequear en runtime lo que la query ya aseguraba.
+ */
+export type UserRow = Prisma.UsersGetPayload<{ select: typeof USER_SELECT }>;
+
+/**
+ * El mismo usuario más su membresía **en una institución concreta**.
+ *
+ * Es lo único que distingue a un profesor invitado de un artista autodidacta:
+ * el rol no vive en `Users` (una persona puede ser profesor en una institución
+ * y estudiante en otra), vive en `UserInstitution.contextRole`.
+ */
+export const USER_WITH_MEMBERSHIP_SELECT = {
+  ...USER_SELECT,
+  userInstitutions: { select: { contextRole: true, joinedAt: true } },
+} as const;
+
+export type UserWithMembership = Prisma.UsersGetPayload<{
+  select: typeof USER_WITH_MEMBERSHIP_SELECT;
+}>;
+
+/**
+ * Lo que devuelven las escrituras.
+ *
+ * `photo` es opcional a propósito y no se deriva: hay tres caminos que
+ * devuelven solo `{ uid }` y uno que además devuelve la foto recién creada.
+ * Forzar `photo` a obligatorio rompía esos tres — el compilador lo marcó.
+ */
+export type UserUidResult = Prisma.UsersGetPayload<{ select: { uid: true } }> & {
+  photo?: { uid: string } | null;
+};
+
+/**
+ * Perfil público del autor — `GET /user/author/:uid`.
+ *
+ * NO se deriva de un `select`: `getInfoAuthor` **aplana** el puente
+ * `UsersGroups`, así que la forma que sale del service no es la que devuelve la
+ * query. Solo lo público de un grupo cerrado — nunca la lista de estudiantes.
+ */
 export interface AuthorInfo {
   uid: string;
   name: string;
@@ -23,9 +77,6 @@ export interface AuthorInfo {
   description?: string | null;
   photoId?: string | null;
   photo?: { uid: string; url?: string } | null;
-  // Grupos del autor, aplanados desde el puente UsersGroups. Solo lo público
-  // de un grupo cerrado — nunca la lista de estudiantes. Ver
-  // UserService.getInfoAuthor.
   groups: {
     uid: string;
     name: string;
@@ -36,17 +87,13 @@ export interface AuthorInfo {
   }[];
 }
 
-export interface UserWithRelations extends User {
-  userType?: { uid: string; name?: string } | null;
-  photo?: { uid: string; url?: string } | null;
-  role?: { uid: string; name?: string; slug?: string } | null;
-  groups?: { group: { uid: string; name?: string } }[] | null;
-  // Solo lo devuelve getActiveUsers, acotado a la institución consultada: es
-  // el rol del usuario EN esa institución, y es lo único que distingue a un
-  // profesor invitado de un artista autodidacta.
-  userInstitutions?: { contextRole: string; joinedAt: Date }[] | null;
-}
-
+/**
+ * Alta del perfil de un estudiante.
+ *
+ * Se queda escrita a mano: `uid` lo pone el guard (es el de `Credentials`, no
+ * lo manda el cliente) y `photo` es un archivo en base64 que no es columna de
+ * ninguna tabla — entra al pipeline de `photosManagement`.
+ */
 export interface CreateStudentUseCase {
   uid: string;
   user: {
@@ -59,9 +106,4 @@ export interface CreateStudentUseCase {
     roleData: unknown;
   };
   photo?: { base64: string; name: string; folder: string };
-}
-
-export interface UserUidResult {
-  uid: string;
-  photo?: { uid: string };
 }

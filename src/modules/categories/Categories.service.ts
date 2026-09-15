@@ -7,10 +7,10 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
-  CreateCategoryUseCase,
   CreateContentRequestUseCase,
   ReviewContentRequestUseCase,
 } from './Categories.interface';
+import { CreateCategoryDto } from './Categories.dto';
 
 @Injectable()
 export class CategoriesService {
@@ -25,7 +25,7 @@ export class CategoriesService {
     });
   }
 
-  async createCategory(data: CreateCategoryUseCase) {
+  async createCategory(data: CreateCategoryDto) {
     const existing = await this.prismaService.groupCategory.findUnique({
       where: { slug: data.slug },
     });

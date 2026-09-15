@@ -282,5 +282,5 @@ export class RespondInvitationDto {
     example: InvitationStatus.ACCEPTED,
   })
   @IsEnum(InvitationStatus)
-  status: InvitationStatus.ACCEPTED | InvitationStatus.REJECTED;
+  status: Exclude<InvitationStatus, 'PENDING'>;
 }

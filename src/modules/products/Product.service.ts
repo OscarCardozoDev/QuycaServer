@@ -9,11 +9,11 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { Decimal } from '@prisma/client/runtime/client';
 import {
   CreateProductUseCase,
-  GetProductsOptions,
   UpdateProductUseCase,
   UpdateStatusUseCase,
   ProductStatus,
 } from './Product.interface';
+import { GetProductsDto } from './Product.dto';
 import { PhotosService } from 'src/modules/photos/Photos.service';
 import {
   photoManagement,
@@ -262,7 +262,7 @@ export class ProductService {
    * ========================= */
 
   // Público: alimenta la galería sin sesión, ver Product.controller.ts.
-  async getAll(options: GetProductsOptions = {}) {
+  async getAll(options: GetProductsDto = {}) {
     const { page = 1, limit = 10, styleId } = options;
 
     // Mismas dos reglas que la galería: solo obras aprobadas y activas (sin
@@ -316,7 +316,7 @@ export class ProductService {
   }
 
   // Público: alimenta la galería sin sesión, ver Product.controller.ts.
-  async getGalleryHome(options: GetProductsOptions = {}) {
+  async getGalleryHome(options: GetProductsDto = {}) {
     const { page = 1, limit = 10, styleId, categorySlug } = options;
 
     // El filtro por estilo solo existe si el usuario eligió uno. Escrito como
@@ -436,7 +436,7 @@ export class ProductService {
    */
   async getAllByGroupPrivate(
     groupId: string,
-    options: GetProductsOptions = {},
+    options: GetProductsDto = {},
   ) {
     const { page = 1, limit = 10 } = options;
 
@@ -472,7 +472,7 @@ export class ProductService {
   // Product.controller.ts. La galería pública SOLO muestra obras APPROVED +
   // isActive de grupos activos — sin este where se publicaban PENDING/
   // REJECTED con el feedback del docente adentro (bug de privacidad).
-  async getAllByAuthor(authorId: string, options: GetProductsOptions = {}) {
+  async getAllByAuthor(authorId: string, options: GetProductsDto = {}) {
     const { page = 1, limit = 10 } = options;
 
     return runWithoutTenant(() =>
@@ -532,7 +532,7 @@ export class ProductService {
    * obsidian/Modulos/Products.md § "Dos rutas por groupId, no una", mismo
    * patrón aplicado acá.
    */
-  async getMine(userId: string, options: GetProductsOptions = {}) {
+  async getMine(userId: string, options: GetProductsDto = {}) {
     const { page = 1, limit = 10, groupId } = options;
 
     return this.prisma.products.findMany({

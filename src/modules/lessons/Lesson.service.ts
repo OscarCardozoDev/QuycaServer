@@ -2,12 +2,11 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { PrismaService } from 'src/prisma/prisma.service';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
 import {
-  MANAGE_ROLES,
-  AUTHOR_EDITABLE_STATUSES,
   type CreateLessonUseCase,
   type UpdateLessonUseCase,
   type ReviewLessonUseCase,
 } from './Lesson.interface';
+import { MANAGE_ROLES, AUTHOR_EDITABLE_STATUSES } from './Lesson.constants';
 
 /** Lo que toda lectura de lección trae consigo. */
 const LESSON_INCLUDE = {

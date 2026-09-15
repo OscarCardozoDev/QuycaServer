@@ -81,7 +81,9 @@ export const ModelName = {
   Lessons: 'Lessons',
   Chapters: 'Chapters',
   ChapterPhoto: 'ChapterPhoto',
-  LessonProgress: 'LessonProgress'
+  LessonProgress: 'LessonProgress',
+  Book: 'Book',
+  BookReview: 'BookReview'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -542,6 +544,42 @@ export const LessonProgressScalarFieldEnum = {
 } as const
 
 export type LessonProgressScalarFieldEnum = (typeof LessonProgressScalarFieldEnum)[keyof typeof LessonProgressScalarFieldEnum]
+
+
+export const BookScalarFieldEnum = {
+  uid: 'uid',
+  title: 'title',
+  author: 'author',
+  genre: 'genre',
+  publishedAt: 'publishedAt',
+  pages: 'pages',
+  slug: 'slug',
+  coverPhotoId: 'coverPhotoId',
+  institutionId: 'institutionId',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BookScalarFieldEnum = (typeof BookScalarFieldEnum)[keyof typeof BookScalarFieldEnum]
+
+
+export const BookReviewScalarFieldEnum = {
+  uid: 'uid',
+  bookId: 'bookId',
+  authorId: 'authorId',
+  status: 'status',
+  rating: 'rating',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  blocks: 'blocks',
+  institutionId: 'institutionId',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BookReviewScalarFieldEnum = (typeof BookReviewScalarFieldEnum)[keyof typeof BookReviewScalarFieldEnum]
 
 
 export const SortOrder = {

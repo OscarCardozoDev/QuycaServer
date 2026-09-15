@@ -1,9 +1,3 @@
-export interface CreateCategoryUseCase {
-  name: string;
-  slug: string;
-  iconSlug: string;
-}
-
 export interface CreateContentRequestUseCase {
   institutionId: string;
   type: 'CATEGORY' | 'STYLE';
