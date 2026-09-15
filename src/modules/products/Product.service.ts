@@ -21,10 +21,7 @@ import {
   parsePublicUrl,
   AUDIO_ROOT,
 } from 'src/utils/photosManagement';
-import {
-  decodeAudioBase64,
-  buildAudioFileName,
-} from 'src/utils/audioDecoder';
+import { decodeAudioBase64, buildAudioFileName } from 'src/utils/audioDecoder';
 import { v4 as uuidv4 } from 'uuid';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
 import { validateMetadataAgainstSchema } from './Product.metadata.validator';
@@ -43,7 +40,10 @@ export class ProductService {
    * styleId que llegue del cliente podría pertenecer a otra institución;
    * se valida explícitamente antes de escribir la relación.
    * ========================= */
-  private async assertActiveMembers(userIds: string[], institutionId: string) {
+  // Público: TrackService lo reusa para `setAuthors` (Fase 5, tarea 5.3) — el
+  // mismo criterio que createProductUseCase aplica para los autores de una
+  // pista.
+  async assertActiveMembers(userIds: string[], institutionId: string) {
     const unique = [...new Set(userIds)];
     if (!unique.length) return;
 
@@ -99,8 +99,13 @@ export class ProductService {
    * institutionId) point at another tenant's group. `groups.findUnique`
    * is itself scoped, so a foreign id simply comes back null.
    * ========================= */
-  /** Devuelve la categoría del grupo, que es contra la que se validan los estilos. */
-  private async assertGroupInTenant(groupId: string): Promise<string> {
+  /**
+   * Devuelve la categoría del grupo, que es contra la que se validan los
+   * estilos. Público: TrackService lo reusa en `createTrack` (Fase 5, tarea
+   * 5.1) para resolver la categoría del producto antes de llamar
+   * `assertCategoryAccepts`.
+   */
+  async assertGroupInTenant(groupId: string): Promise<string> {
     const group = await this.prisma.groups.findUnique({
       where: { uid: groupId },
       select: { uid: true, categoryId: true },
@@ -132,9 +137,32 @@ export class ProductService {
     TEXT: 'texto',
   };
 
-  private async getCategoryMedia(
-    categoryId: string,
-  ): Promise<{
+  /**
+   * Fase 5, tarea 5.5 — las pistas de un lanzamiento, ordenadas por
+   * `trackNo`, con sus autores. Un solo objeto reusado en todos los `select`/
+   * `include` de lectura de `Products`: `getAll`, `getGalleryHome`, `getById`,
+   * `getAllByGroupPrivate`, `getAllByAuthor` y `getMine`.
+   */
+  private static readonly TRACK_INCLUDE = {
+    where: { isActive: true },
+    orderBy: { trackNo: 'asc' as const },
+    select: {
+      uid: true,
+      title: true,
+      trackNo: true,
+      audioUrl: true,
+      durationSec: true,
+      lyrics: true,
+      authors: {
+        select: {
+          isAuthor: true,
+          user: { select: { uid: true, name: true, lastName: true } },
+        },
+      },
+    },
+  };
+
+  private async getCategoryMedia(categoryId: string): Promise<{
     name: string;
     mediaKinds: MediaKind[];
     metadataSchema: string | null;
@@ -409,6 +437,7 @@ export class ProductService {
               },
             },
           },
+          tracks: ProductService.TRACK_INCLUDE,
         },
       }),
     );
@@ -475,6 +504,7 @@ export class ProductService {
           styles: {
             select: { style: { select: { uid: true, name: true } } },
           },
+          tracks: ProductService.TRACK_INCLUDE,
         },
       }),
     );
@@ -509,6 +539,14 @@ export class ProductService {
               styleId: true,
             },
           },
+          // NO `tracks` acá: esta ruta (`GET /products/get/:uid`) es pública,
+          // sin `@UseGuards`, `runWithoutTenant()` y sin filtro de `status`
+          // en el `where`. Agregar `audioUrl`/`lyrics` la convertía en el
+          // mismo agujero que ya tapó
+          // obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md,
+          // ahora con audio. Se resuelve en la Tarea 6.3 del plan, separando
+          // una lectura pública (solo APPROVED) de una privada con sesión y
+          // chequeo de autoría — no acá, en silencio.
         },
       }),
     );
@@ -533,10 +571,7 @@ export class ProductService {
    * devuelve vacío. La pública existe para la galería, que no tiene tenant
    * resuelto — ver el spec 2026-08-12-pantalla-del-grupo-design § 5.
    */
-  async getAllByGroupPrivate(
-    groupId: string,
-    options: GetProductsDto = {},
-  ) {
+  async getAllByGroupPrivate(groupId: string, options: GetProductsDto = {}) {
     const { page = 1, limit = 10 } = options;
 
     return this.prisma.products.findMany({
@@ -563,6 +598,7 @@ export class ProductService {
             userId: true,
           },
         },
+        tracks: ProductService.TRACK_INCLUDE,
       },
     });
   }
@@ -616,6 +652,7 @@ export class ProductService {
           group: {
             select: { uid: true, name: true },
           },
+          tracks: ProductService.TRACK_INCLUDE,
         },
       }),
     );
@@ -669,6 +706,7 @@ export class ProductService {
             styleId: true,
           },
         },
+        tracks: ProductService.TRACK_INCLUDE,
       },
     });
   }

@@ -1,0 +1,43 @@
+/**
+ * Contexto que agregan los guards, no el DTO — regla dura del proyecto: un
+ * campo que provee un guard nunca va en un DTO (`userId`, `institutionId`).
+ * `Track.create()` no necesita `institutionId` explícito: la extensión de
+ * tenant lo inyecta en la escritura real (mismo criterio que Chapters.create,
+ * `Chapter.service.ts:44`). Sí lo necesita `setAuthors`, porque
+ * `assertActiveMembers` consulta `UserInstitution` directamente — bootstrap,
+ * fuera del alcance de la extensión.
+ */
+
+export interface CreateTrackUseCase {
+  productId: string;
+  /** Quién sube: la obra tiene que ser suya. Criterio de `updateProductUseCase`. */
+  userId: string;
+  title: string;
+  durationSec?: number;
+  lyrics?: string;
+  /** `undefined` si `fileFilter` descartó el MIME — se rechaza explícito, no TypeError. */
+  audio: Express.Multer.File | undefined;
+}
+
+export interface UpdateTrackUseCase {
+  trackId: string;
+  userId: string;
+  title?: string;
+  durationSec?: number;
+  lyrics?: string;
+  /** Si no viene, el audio ya guardado se conserva. */
+  audio?: Express.Multer.File;
+}
+
+export interface SetTrackAuthorsUseCase {
+  trackId: string;
+  userId: string;
+  institutionId: string;
+  authors: { userId: string; isAuthor: boolean }[];
+}
+
+export interface ReorderTracksUseCase {
+  productId: string;
+  userId: string;
+  uids: string[];
+}
