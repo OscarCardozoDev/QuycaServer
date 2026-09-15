@@ -12,13 +12,13 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   CreateGroupUseCase,
   UpdateGroupUseCase,
-  GetGroupsOptions,
   AddStudentToGroupUseCase,
   UpdateStudentsByGroupUseCase,
   DeleteStudentByGroupUseCase,
   AddStudentToGroupsUseCase,
   ChangeProfesorUseCase,
 } from './Group.interface';
+import { GetGroupsDto } from './Group.dto';
 
 /**
  * Slug de la institución donde viven los artistas independientes.
@@ -185,7 +185,7 @@ export class GroupService {
   /* =========================
    * GET ALL
    * ========================= */
-  async getAll(options: GetGroupsOptions = {}) {
+  async getAll(options: GetGroupsDto = {}) {
     const { page = 1, limit = 10 } = options;
 
     return this.prisma.groups.findMany({
@@ -704,7 +704,7 @@ export class GroupService {
     groupId: string,
     uid: string,
     contextRole: string,
-    options: GetGroupsOptions = {},
+    options: GetGroupsDto = {},
   ) {
     const { page = 1, limit = 10 } = options;
 

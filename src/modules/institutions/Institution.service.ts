@@ -8,8 +8,9 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { hashText } from 'src/utils/crypto.util';
 import { randomBytes } from 'crypto';
 import {
-  CreateInstitutionUseCase, CreateInvitationUseCase, RespondInvitationUseCase,
+  CreateInvitationUseCase, RespondInvitationUseCase,
 } from './Institution.interface';
+import { CreateInstitutionDto } from './Institution.dto';
 import { toPlanFeatures } from './plan-features';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
 
@@ -31,7 +32,7 @@ export class InstitutionService {
     private readonly configService: ConfigService,
   ) {}
 
-  async createInstitution(data: CreateInstitutionUseCase): Promise<{ uid: string }> {
+  async createInstitution(data: CreateInstitutionDto): Promise<{ uid: string }> {
     // El plan ya no viene del caller: la institución nace en el gratuito y el
     // rector elige después, una vez verificado el correo. Ver el spec de
     // onboarding multi-institución.

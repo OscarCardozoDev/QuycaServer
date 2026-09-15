@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import type { GetOrCreateBookUseCase } from './BookReview.interface';
 import type { Prisma } from 'src/generated/prisma/client';
 
 const SLUG_MAX_LENGTH = 360; // espeja Book.slug @db.VarChar(360)
@@ -29,15 +30,6 @@ export function bookSlug(title: string, author: string): string {
   return slug.slice(0, SLUG_MAX_LENGTH);
 }
 
-export type GetOrCreateBookInput = {
-  title: string;
-  author: string;
-  genre?: string;
-  publishedAt?: number;
-  pages?: number;
-  institutionId: string;
-};
-
 @Injectable()
 export class BookService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -61,7 +53,7 @@ export class BookService {
    * `institutionId_slug`, no un filtro manual — sin él Prisma no puede armar
    * la clave única.
    */
-  async getOrCreate(input: GetOrCreateBookInput) {
+  async getOrCreate(input: GetOrCreateBookUseCase) {
     const slug = bookSlug(input.title, input.author);
 
     const book = await this.prisma.book.upsert({

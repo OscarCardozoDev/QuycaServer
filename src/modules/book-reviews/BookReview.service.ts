@@ -1,25 +1,11 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import type { Prisma, $Enums } from 'src/generated/prisma/client';
-import type { ReviewBlock } from './BookReview.interface';
-
-export type CreateBookReviewInput = {
-  bookId: string;
-  authorId: string;
-  institutionId: string;
-  rating?: number;
-  startedAt?: Date;
-  finishedAt?: Date;
-  blocks?: ReviewBlock[];
-};
-
-export type UpdateBookReviewInput = {
-  status?: $Enums.ReviewStatus;
-  rating?: number;
-  startedAt?: Date;
-  finishedAt?: Date;
-  blocks?: ReviewBlock[];
-};
+import type {
+  ReviewBlock,
+  CreateBookReviewUseCase,
+  UpdateBookReviewUseCase,
+} from './BookReview.interface';
 
 /** Lo que toda lectura de reseña trae consigo: la ficha del libro que la grilla
  *  y el lector necesitan para pintarse sin una petición por tarjeta.
@@ -90,7 +76,7 @@ export class BookReviewService {
    * scoped, así que este `findFirst` ya sale filtrado por la extensión — un
    * libro de otra institución vuelve `null`.
    */
-  async create(input: CreateBookReviewInput) {
+  async create(input: CreateBookReviewUseCase) {
     const book = await this.prisma.book.findFirst({ where: { uid: input.bookId } });
     if (!book) throw new BadRequestException('El libro no existe en esta institución');
 
@@ -113,7 +99,7 @@ export class BookReviewService {
    * la reseña es de otro autor, `updateMany` simplemente no toca ninguna
    * fila — no hace falta haberla leído antes para saber que no es tuya.
    */
-  async update(uid: string, userId: string, data: UpdateBookReviewInput) {
+  async update(uid: string, userId: string, data: UpdateBookReviewUseCase) {
     const result = await this.prisma.bookReview.updateMany({
       where: { uid, authorId: userId },
       data: {

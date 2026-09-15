@@ -5,12 +5,13 @@ import {
   IsInt,
   Min,
   Max,
-  IsIn,
+  IsEnum,
   Validate,
   IsDateString,
 } from 'class-validator';
 import { ReviewBlocksConstraint } from 'src/modules/book-reviews/BookReview.validator';
 import type { ReviewBlock } from 'src/modules/book-reviews/BookReview.interface';
+import { ReviewStatus } from 'src/generated/prisma/client';
 
 const RATING_MIN = 1;
 const RATING_MAX = 5;
@@ -22,10 +23,10 @@ export class ReviewParamsDto {
 }
 
 export class ListReviewsDto {
-  @ApiPropertyOptional({ example: 'DRAFT', enum: ['DRAFT', 'PUBLISHED'] })
+  @ApiPropertyOptional({ example: 'DRAFT', enum: ReviewStatus })
   @IsOptional()
-  @IsIn(['DRAFT', 'PUBLISHED'])
-  status?: 'DRAFT' | 'PUBLISHED';
+  @IsEnum(ReviewStatus)
+  status?: ReviewStatus;
 }
 
 export class CreateBookReviewDto {
@@ -74,10 +75,10 @@ export class UpdateBookReviewDto {
   @IsDateString()
   finishedAt?: string;
 
-  @ApiPropertyOptional({ example: 'DRAFT', enum: ['DRAFT', 'PUBLISHED'] })
+  @ApiPropertyOptional({ example: 'DRAFT', enum: ReviewStatus })
   @IsOptional()
-  @IsIn(['DRAFT', 'PUBLISHED'])
-  status?: 'DRAFT' | 'PUBLISHED';
+  @IsEnum(ReviewStatus)
+  status?: ReviewStatus;
 
   @ApiPropertyOptional({ description: 'Las secciones del cuerpo de la reseña.' })
   @IsOptional()

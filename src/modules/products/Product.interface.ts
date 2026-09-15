@@ -1,36 +1,6 @@
-import { Transform } from 'class-transformer';
-import { IsOptional } from 'class-validator';
+import { ProductStatus } from 'src/generated/prisma/client';
 
-/* =========================
- * PARAMS / OPTIONS
- * ========================= */
-
-export enum ProductStatus {
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-  PENDING = 'PENDING',
-}
-
-export class GetProductsOptions {
-  @IsOptional()
-  @Transform(({ value }) => Number(value))
-  page?: number = 1;
-
-  @IsOptional()
-  @Transform(({ value }) => Number(value))
-  limit?: number = 10;
-
-  @IsOptional()
-  styleId?: string;
-
-  /** Slug de GroupCategory: `artes`, `teatro`, `danzas`, `musica`, `canto`. */
-  @IsOptional()
-  categorySlug?: string;
-
-  /** Grupo activo. Sólo lo usa `getMine`. */
-  @IsOptional()
-  groupId?: string;
-}
+export { ProductStatus };
 
 /* =========================
  * CASOS DE USO

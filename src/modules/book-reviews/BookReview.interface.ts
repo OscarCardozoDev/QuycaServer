@@ -1,3 +1,5 @@
+import type { $Enums } from 'src/generated/prisma/client';
+
 /** Los bloques de texto. `title` es editable por el estudiante: eso es lo que
  *  deja agregar una sección "Personajes" sin un tipo nuevo ni una migración. */
 export type TextBlock = {
@@ -44,3 +46,39 @@ export const BLOCK_LIMITS = {
    */
   totalChars: 200_000,
 } as const;
+
+/* =========================
+ * CASOS DE USO
+ *
+ * Vivían dentro de los services con el sufijo `*Input`. Los tres ganan su
+ * existencia (contexto de guards y conversión `string` -> `Date`), pero el
+ * lugar y el nombre ahora son los mismos que en el resto del backend.
+ * Ver obsidian/Decisiones/Tipos-DTO-Interface-y-Prisma.md
+ * ========================= */
+
+export type CreateBookReviewUseCase = {
+  bookId: string;
+  authorId: string;
+  institutionId: string;
+  rating?: number;
+  startedAt?: Date;
+  finishedAt?: Date;
+  blocks?: ReviewBlock[];
+};
+
+export type UpdateBookReviewUseCase = {
+  status?: $Enums.ReviewStatus;
+  rating?: number;
+  startedAt?: Date;
+  finishedAt?: Date;
+  blocks?: ReviewBlock[];
+};
+
+export type GetOrCreateBookUseCase = {
+  title: string;
+  author: string;
+  genre?: string;
+  publishedAt?: number;
+  pages?: number;
+  institutionId: string;
+};

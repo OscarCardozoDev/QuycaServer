@@ -1,14 +1,4 @@
 /* =========================
- * PARAMS / OPTIONS
- * ========================= */
-
-export interface GetGroupsOptions {
-  page?: number;
-  limit?: number;
-  institutionId?: string;
-}
-
-/* =========================
  * CASOS DE USO
  * ========================= */
 

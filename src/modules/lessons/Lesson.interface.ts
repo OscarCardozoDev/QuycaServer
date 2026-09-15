@@ -1,8 +1,3 @@
-export const MANAGE_ROLES = ['rector', 'coordinator'];
-
-/** Estados en los que el autor todavía puede editar su propia lección. */
-export const AUTHOR_EDITABLE_STATUSES = ['DRAFT', 'REJECTED'];
-
 export interface CreateLessonUseCase {
   title: string;
   summary?: string;

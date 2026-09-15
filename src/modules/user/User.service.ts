@@ -17,30 +17,14 @@ import {
 } from 'src/utils/role-data.validator';
 import {
   CreateStudentUseCase,
-  UserWithRelations,
+  UserRow,
+  UserWithMembership,
   UserUidResult,
   AuthorInfo,
+  USER_SELECT,
+  USER_WITH_MEMBERSHIP_SELECT,
 } from './User.interface';
 import { UpdateUserDto } from './User.dto';
-
-const USER_SELECT = {
-  uid: true,
-  name: true,
-  lastName: true,
-  username: true,
-  description: true,
-  gender: true,
-  telNumber: true,
-  isActive: true,
-  userTypeId: true,
-  photoId: true,
-  roleId: true,
-  roleData: true,
-  userType: { select: { uid: true, name: true } },
-  photo: { select: { uid: true, url: true } },
-  role: { select: { uid: true, name: true, slug: true } },
-  groups: { select: { group: { select: { uid: true, name: true } } } },
-} as const;
 
 @Injectable()
 export class UserService {
@@ -67,14 +51,14 @@ export class UserService {
    * `UserInstitution` no pasa por la extensión de Prisma (es un modelo de
    * bootstrap), así que acá el filtro es explícito y obligatorio.
    */
-  async getActiveUsers(institutionId: string): Promise<UserWithRelations[]> {
+  async getActiveUsers(institutionId: string): Promise<UserWithMembership[]> {
     return this.prismaService.users.findMany({
       where: {
         isActive: true,
         userInstitutions: { some: { institutionId, isActive: true } },
       },
       select: {
-        ...USER_SELECT,
+        ...USER_WITH_MEMBERSHIP_SELECT,
         userInstitutions: {
           where: { institutionId, isActive: true },
           select: { contextRole: true, joinedAt: true },
@@ -83,7 +67,7 @@ export class UserService {
     });
   }
 
-  async getUser(uid: string): Promise<UserWithRelations> {
+  async getUser(uid: string): Promise<UserRow> {
     const user = await this.prismaService.users.findUnique({
       where: { uid },
       select: USER_SELECT,
