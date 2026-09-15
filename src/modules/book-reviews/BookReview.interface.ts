@@ -80,5 +80,7 @@ export type GetOrCreateBookUseCase = {
   genre?: string;
   publishedAt?: number;
   pages?: number;
+  /** Uid de una foto ya subida por `POST /photos/create` con `folder: 'books'`. */
+  coverPhotoId?: string;
   institutionId: string;
 };

@@ -73,6 +73,7 @@ export class BookController {
       genre: body.genre,
       publishedAt: body.publishedAt,
       pages: body.pages,
+      coverPhotoId: body.coverPhotoId,
       institutionId: institution.uid,
     });
   }

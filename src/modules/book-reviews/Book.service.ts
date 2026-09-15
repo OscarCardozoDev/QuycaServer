@@ -67,6 +67,7 @@ export class BookService {
         genre: input.genre,
         publishedAt: input.publishedAt,
         pages: input.pages,
+        coverPhotoId: input.coverPhotoId,
       } as Prisma.BookUncheckedCreateInput,
       update: {},
     });
@@ -78,6 +79,12 @@ export class BookService {
     }
     if (book.pages === null && input.pages !== undefined) {
       fill.pages = input.pages;
+    }
+    // La portada solo se completa si el libro no tenia ninguna: dos estudiantes
+    // registrando el mismo libro es el caso normal, y el segundo no pisa la
+    // portada que puso el primero.
+    if (book.coverPhotoId === null && input.coverPhotoId) {
+      fill.coverPhoto = { connect: { uid: input.coverPhotoId } };
     }
 
     if (Object.keys(fill).length === 0) return book;
