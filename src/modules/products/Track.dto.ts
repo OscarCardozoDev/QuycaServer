@@ -1,9 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsString,
   IsOptional,
   IsArray,
+  IsEnum,
   IsNumber,
   Min,
   Max,
@@ -11,6 +12,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { MAX_CONTENIDO_MD } from 'src/common/validation';
+import { ReleaseType } from 'src/generated/prisma/client';
 import { ProductAuthorDto } from './Product.dto';
 
 /**
@@ -88,4 +90,27 @@ export class UpdateTrackAuthorsDto {
   @ValidateNested({ each: true })
   @Type(() => ProductAuthorDto)
   authors: ProductAuthorDto[];
+}
+
+/**
+ * Fase 6, tarea 6.2 — `GET /tracks/public`. Sin campos que agregue un guard
+ * (es público, sin sesión): el service recibe este DTO tal cual, mismo
+ * criterio que `GetProductsDto` en `getAll`/`getGalleryHome`.
+ */
+export class GetPublicTracksDto {
+  @ApiPropertyOptional({ example: 1, default: 1 })
+  @IsOptional()
+  @Transform(({ value }) => Number(value))
+  page?: number = 1;
+
+  @ApiPropertyOptional({ example: 10, default: 10 })
+  @IsOptional()
+  @Transform(({ value }) => Number(value))
+  limit?: number = 10;
+
+  /** Solo lanzamientos tipo ALBUM, para "ver el álbum" en vez de canciones sueltas. */
+  @ApiPropertyOptional({ enum: ReleaseType, example: ReleaseType.ALBUM })
+  @IsOptional()
+  @IsEnum(ReleaseType)
+  releaseType?: ReleaseType;
 }

@@ -11,6 +11,7 @@ import {
   CreateProductUseCase,
   UpdateProductUseCase,
   UpdateStatusUseCase,
+  SetVideoUseCase,
   ProductStatus,
 } from './Product.interface';
 import { MediaKind, ReleaseType } from 'src/generated/prisma/client';
@@ -20,11 +21,20 @@ import {
   photoManagement,
   parsePublicUrl,
   AUDIO_ROOT,
+  VIDEO_ROOT,
 } from 'src/utils/photosManagement';
+import { verifyUploadedFile } from 'src/utils/mediaUpload';
 import { decodeAudioBase64, buildAudioFileName } from 'src/utils/audioDecoder';
 import { v4 as uuidv4 } from 'uuid';
+import { promises as fs } from 'fs';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
 import { validateMetadataAgainstSchema } from './Product.metadata.validator';
+
+/** Best-effort: un archivo que ya no está no es un error al limpiar. Mismo
+ *  helper que ya usa `Track.service.ts`. */
+async function safeUnlink(filePath: string): Promise<void> {
+  await fs.unlink(filePath).catch(() => {});
+}
 
 @Injectable()
 export class ProductService {
@@ -510,46 +520,109 @@ export class ProductService {
     );
   }
 
-  // Público: alimenta la galería sin sesión, ver Product.controller.ts.
-  async getById(uid: string) {
-    const product = await runWithoutTenant(() =>
-      this.prisma.products.findUnique({
-        where: { uid },
-        include: {
-          authors: {
-            select: {
-              isAuthor: true,
-              userId: true,
-            },
+  /**
+   * Fase 6, tarea 6.3 — `GET /products/get/:uid` era público, SIN
+   * `@UseGuards` y con `where: { uid }` a secas: con solo el uid devolvía la
+   * fila entera —precio, `status` y el `feedback` del docente— de una obra
+   * en cualquier estado. Se parte en dos, mismo precedente que `getGroup` →
+   * `GET /products/group/:uid` el 2026-08-24
+   * (obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md):
+   *
+   * - `getByIdPublic`: `APPROVED` + `isActive` en el `where`, `select`
+   *   explícito que NUNCA lista `feedback` ni `status` — a propósito no es
+   *   `include`, que habría devuelto la fila completa igual que antes.
+   * - `getByIdPrivate`: autoría en el `where` (404, no 403), cualquier
+   *   estado, con `feedback` — para que el dueño pueda corregir lo
+   *   rechazado. Ver `ShowImage.tsx` (pública) vs `UpdatePicture.tsx`
+   *   (privada) en el plan.
+   */
+  private static readonly PRODUCT_PUBLIC_SELECT = {
+    uid: true,
+    name: true,
+    description: true,
+    price: true,
+    madeAt: true,
+    videoUrl: true,
+    metadata: true,
+    releaseType: true,
+    authors: {
+      select: {
+        isAuthor: true,
+        userId: true,
+      },
+    },
+    photos: {
+      select: {
+        photo: {
+          select: {
+            uid: true,
+            name: true,
+            url: true,
           },
-          photos: {
-            select: {
-              photo: {
-                select: {
-                  uid: true,
-                  name: true,
-                  url: true,
-                },
-              },
-              isMain: true,
-            },
-          },
-          styles: {
-            select: {
-              styleId: true,
-            },
-          },
-          // NO `tracks` acá: esta ruta (`GET /products/get/:uid`) es pública,
-          // sin `@UseGuards`, `runWithoutTenant()` y sin filtro de `status`
-          // en el `where`. Agregar `audioUrl`/`lyrics` la convertía en el
-          // mismo agujero que ya tapó
-          // obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md,
-          // ahora con audio. Se resuelve en la Tarea 6.3 del plan, separando
-          // una lectura pública (solo APPROVED) de una privada con sesión y
-          // chequeo de autoría — no acá, en silencio.
         },
+        isMain: true,
+      },
+    },
+    styles: {
+      select: {
+        styleId: true,
+      },
+    },
+    tracks: ProductService.TRACK_INCLUDE,
+  } as const;
+
+  // Público: alimenta la ficha de detalle sin sesión, ver Product.controller.ts.
+  async getByIdPublic(uid: string) {
+    const product = await runWithoutTenant(() =>
+      this.prisma.products.findFirst({
+        where: { uid, status: 'APPROVED', isActive: true },
+        select: ProductService.PRODUCT_PUBLIC_SELECT,
       }),
     );
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    return product;
+  }
+
+  /**
+   * Privada — `GET /products/mine/:uid`. Cualquier estado, con `feedback` y
+   * `status`: es lo que necesita el dueño para corregir una obra rechazada.
+   * Autoría en el `where`, no en un `if` posterior: 404, no 403 — mismo
+   * criterio que `updateProductUseCase`.
+   */
+  async getByIdPrivate(uid: string, userId: string) {
+    const product = await this.prisma.products.findFirst({
+      where: { uid, authors: { some: { userId } } },
+      include: {
+        authors: {
+          select: {
+            isAuthor: true,
+            userId: true,
+          },
+        },
+        photos: {
+          select: {
+            photo: {
+              select: {
+                uid: true,
+                name: true,
+                url: true,
+              },
+            },
+            isMain: true,
+          },
+        },
+        styles: {
+          select: {
+            styleId: true,
+          },
+        },
+        tracks: ProductService.TRACK_INCLUDE,
+      },
+    });
 
     if (!product) {
       throw new NotFoundException('Product not found');
@@ -947,8 +1020,107 @@ export class ProductService {
   }
 
   /* =========================
+   * VIDEO — PUT/DELETE /products/:uid/video (Fase 6, tarea 6.1)
+   *
+   * Una sola columna, dos caminos: el prefijo de `videoUrl` distingue link
+   * externo (`https://…`) de archivo propio (`/video/…`, VIDEO_ROOT). El
+   * DELETE solo borra del disco lo que es nuestro — un link externo no es un
+   * archivo que este servidor posea.
+   * ========================= */
+
+  /** `true` si la URL es un archivo propio, servido desde VIDEO_ROOT. */
+  private isOwnVideoFile(url: string): boolean {
+    return url.startsWith(`${VIDEO_ROOT.urlPrefix}/`);
+  }
+
+  /** Borra el video viejo del disco, solo si era propio. Best-effort: un
+   *  archivo que ya no está no es un error. */
+  private async removeOwnVideoIfLocal(url: string | null): Promise<void> {
+    if (!url || !this.isOwnVideoFile(url)) return;
+    try {
+      const { folderPath, fileName } = parsePublicUrl(url, VIDEO_ROOT);
+      await photoManagement.remove(fileName, folderPath, VIDEO_ROOT);
+    } catch {
+      // Archivo ya no existe, no es crítico.
+    }
+  }
+
+  async setVideo(data: SetVideoUseCase) {
+    const { productId, userId, videoUrl, video } = data;
+
+    // G3 — `fileFilter` descarta un MIME no permitido con `cb(null, false)`,
+    // que NO es un error: el handler recibe `video === undefined`. Cubre a
+    // la vez "MIME no permitido" y "no mandaron ni link ni archivo" — 400
+    // explícito, nunca un TypeError al leer `video.path`.
+    if (!video && !videoUrl) {
+      throw new BadRequestException(
+        'Mandá un link de video válido o un archivo en un formato permitido',
+      );
+    }
+
+    // Magic bytes DESPUÉS de escribir — se auto-limpia y lanza si no matchea.
+    if (video) {
+      await verifyUploadedFile(video.path, 'video');
+    }
+
+    // El resto del trabajo puede fallar por autoría, categoría o la propia
+    // base — si eso pasa con el archivo YA validado y escrito, queda
+    // huérfano en disco para siempre si no se limpia acá.
+    try {
+      const product = await this.prisma.products.findFirst({
+        where: { uid: productId, authors: { some: { userId } } },
+        select: { uid: true, groupId: true, videoUrl: true },
+      });
+      if (!product) throw new NotFoundException('Product not found');
+
+      const categoryId = await this.assertGroupInTenant(product.groupId);
+      await this.assertCategoryAccepts(categoryId, MediaKind.VIDEO);
+
+      // El archivo tiene prioridad si llegaran los dos: no hay ambigüedad
+      // real de negocio, y así el servicio nunca queda con un link a medio
+      // validar mientras el archivo ya está escrito.
+      const newVideoUrl = video
+        ? `${VIDEO_ROOT.urlPrefix}/products/${video.filename}`
+        : (videoUrl as string);
+
+      await this.prisma.products.update({
+        where: { uid: productId },
+        data: { videoUrl: newVideoUrl, status: 'PENDING', feedback: null },
+      });
+
+      await this.removeOwnVideoIfLocal(product.videoUrl);
+
+      return { videoUrl: newVideoUrl };
+    } catch (err) {
+      if (video) await safeUnlink(video.path);
+      throw err;
+    }
+  }
+
+  async deleteVideo(productId: string, userId: string) {
+    const product = await this.prisma.products.findFirst({
+      where: { uid: productId, authors: { some: { userId } } },
+      select: { uid: true, videoUrl: true },
+    });
+    if (!product) throw new NotFoundException('Product not found');
+
+    if (!product.videoUrl) {
+      return { success: true };
+    }
+
+    await this.prisma.products.update({
+      where: { uid: productId },
+      data: { videoUrl: null, status: 'PENDING', feedback: null },
+    });
+
+    await this.removeOwnVideoIfLocal(product.videoUrl);
+
+    return { success: true };
+  }
+
+  /* =========================
    * DELETE
-   * ========================= 
+   * =========================
   async deleteProduct(productId: string) {
     return this.prisma.products.delete({
       where: { uid: productId },

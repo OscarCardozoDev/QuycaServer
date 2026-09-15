@@ -4,14 +4,18 @@ import {
   Post,
   Put,
   Patch,
+  Delete,
   Body,
   Param,
   Query,
   UseGuards,
+  UseInterceptors,
+  UploadedFile,
   NotFoundException,
   ParseUUIDPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiTags, ApiOperation, ApiConsumes } from '@nestjs/swagger';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
@@ -19,6 +23,12 @@ import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import { CurrentUser } from 'src/decorators/currentUser';
 import type { ActiveInstitution } from 'src/interface/jwtPayload';
+import {
+  buildUploadOptions,
+  VIDEO_MIME_EXTENSIONS,
+  VIDEO_MAX_BYTES,
+} from 'src/utils/mediaUpload';
+import { VIDEO_ROOT } from 'src/utils/photosManagement';
 import { ProductService } from './Product.service';
 import {
   CreateProductDto,
@@ -27,7 +37,24 @@ import {
   UpdateProductDto,
   GetProductsDto,
   ProductParamsDto,
+  SetVideoDto,
 } from './Product.dto';
+
+// Mismos cuatro roles que `POST /products/create` y `PUT /products/update/:uid`:
+// los que producen obra.
+const PRODUCT_AUTHOR_ROLES = [
+  'student',
+  'institutional',
+  'self-taught',
+  'independent',
+] as const;
+
+const VIDEO_UPLOAD_OPTIONS = buildUploadOptions({
+  root: VIDEO_ROOT,
+  folderPath: 'products',
+  mimeExtensions: VIDEO_MIME_EXTENSIONS,
+  maxBytes: VIDEO_MAX_BYTES,
+});
 
 @ApiTags('products')
 @Controller('products')
@@ -115,6 +142,20 @@ export class ProductController {
     return this.productsService.getMine(uid, query);
   }
 
+  // Fase 6, tarea 6.3 — la mitad privada de la partición de `get/:uid`.
+  // Cualquier estado, con `feedback`: es como se corrige una obra rechazada
+  // tras el veredicto del docente (`UpdatePicture.tsx`). Autoría en el
+  // `where` del service, no acá: 404 y no 403.
+  @Get('mine/:uid')
+  @UseGuards(AuthGuard, TenantGuard)
+  @ApiOperation({ summary: 'Mi obra por ID, en cualquier estado' })
+  async getMineById(
+    @Param() params: ProductParamsDto,
+    @CurrentUser('uid') userId: string,
+  ) {
+    return this.productsService.getByIdPrivate(params.uid, userId);
+  }
+
   @Get('getAuthor/:uid')
   @ApiOperation({ summary: 'Obtener obras por autor' })
   async getAllByAuthor(
@@ -124,10 +165,13 @@ export class ProductController {
     return this.productsService.getAllByAuthor(authorId, query);
   }
 
+  // Fase 6, tarea 6.3 — antes era `{ uid }` a secas, sin `@UseGuards` y con
+  // `include` (fila completa: `feedback`, `status` incluidos). Ver
+  // `Product.service.ts#getByIdPublic`.
   @Get('get/:uid')
-  @ApiOperation({ summary: 'Obtener obra por ID' })
+  @ApiOperation({ summary: 'Obtener obra APPROVED por ID (pública)' })
   async getById(@Param() params: ProductParamsDto) {
-    const product = await this.productsService.getById(params.uid);
+    const product = await this.productsService.getByIdPublic(params.uid);
     if (!product) throw new NotFoundException('Product not found');
     return product;
   }
@@ -194,5 +238,45 @@ export class ProductController {
       images: body.images,
       audio: body.audio,
     });
+  }
+
+  // ─── VIDEO ────────────────────────────────────────────────────────────────
+  // Fase 6, tarea 6.1 — guarda G11. Una sola ruta para los dos caminos: link
+  // externo (JSON, `body.videoUrl`) o archivo propio (multipart, `video`).
+  // `FileInterceptor` no toca una request que no sea multipart —
+  // `multer.single()` deja pasar el body ya parseado por `bodyParser.json`
+  // sin intervenir— así que los dos casos conviven en el mismo handler.
+
+  @Put(':uid/video')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequireContextRole(...PRODUCT_AUTHOR_ROLES)
+  @UseInterceptors(FileInterceptor('video', VIDEO_UPLOAD_OPTIONS))
+  @ApiConsumes('multipart/form-data', 'application/json')
+  @ApiOperation({
+    summary: 'Fijar el video de la obra: link externo o archivo propio',
+  })
+  async setVideo(
+    @Param() params: ProductParamsDto,
+    @Body() body: SetVideoDto,
+    @UploadedFile() video: Express.Multer.File | undefined,
+    @CurrentUser('uid') userId: string,
+  ) {
+    return this.productsService.setVideo({
+      productId: params.uid,
+      userId,
+      videoUrl: body.videoUrl,
+      video,
+    });
+  }
+
+  @Delete(':uid/video')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequireContextRole(...PRODUCT_AUTHOR_ROLES)
+  @ApiOperation({ summary: 'Borrar el video de la obra' })
+  async deleteVideo(
+    @Param() params: ProductParamsDto,
+    @CurrentUser('uid') userId: string,
+  ) {
+    return this.productsService.deleteVideo(params.uid, userId);
   }
 }

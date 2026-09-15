@@ -66,3 +66,19 @@ export interface UpdateStatusUseCase {
   status: ProductStatus;
   feedback?: string;
 }
+
+/**
+ * Fase 6, tarea 6.1 — `PUT /products/:uid/video`. `userId` lo agrega el
+ * guard (la obra tiene que ser suya, criterio de `updateProductUseCase`).
+ * `videoUrl` y `video` son mutuamente exclusivos: el servicio exige que
+ * venga uno de los dos y prioriza el archivo si llegaran ambos.
+ */
+export interface SetVideoUseCase {
+  productId: string;
+  userId: string;
+  /** Link externo, ya validado por `SetVideoDto` (@IsUrl + lista blanca de hosts). */
+  videoUrl?: string;
+  /** Archivo propio. `undefined` si `fileFilter` descartó el MIME — se
+   *  rechaza explícito (G3), nunca un TypeError. */
+  video?: Express.Multer.File;
+}

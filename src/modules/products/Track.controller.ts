@@ -1,11 +1,13 @@
 import {
   Controller,
+  Get,
   Post,
   Patch,
   Delete,
   Put,
   Body,
   Param,
+  Query,
   UseGuards,
   UseInterceptors,
   UploadedFile,
@@ -28,6 +30,7 @@ import {
   UpdateTrackDto,
   ReorderTracksDto,
   UpdateTrackAuthorsDto,
+  GetPublicTracksDto,
 } from './Track.dto';
 
 // Mismos cuatro roles que `POST /products/create` y `PUT /products/update/:uid`:
@@ -56,6 +59,18 @@ const TRACK_UPLOAD_OPTIONS = buildUploadOptions({
 @Controller()
 export class TrackController {
   constructor(private readonly trackService: TrackService) {}
+
+  // Fase 6, tarea 6.2 — guarda G9. Pública, sin sesión: `TrackService` la
+  // envuelve en `runWithoutTenant()` y filtra `product.status === 'APPROVED'`
+  // en el `where`. Declarada antes de `tracks/:uid/authors` y compañía por
+  // prolijidad; no hay riesgo de colisión: `Track` no tiene un GET por `:uid`.
+  @Get('tracks/public')
+  @ApiOperation({
+    summary: 'Biblioteca musical pública: pistas de lanzamientos aprobados',
+  })
+  async getPublicTracks(@Query() query: GetPublicTracksDto) {
+    return this.trackService.getPublicTracks(query);
+  }
 
   @Post('products/:uid/tracks')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)

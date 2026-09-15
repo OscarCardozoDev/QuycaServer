@@ -4,14 +4,18 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  IsUrl,
   IsNumber,
   IsBoolean,
   IsArray,
   IsEnum,
   IsIn,
   MaxLength,
+  Validate,
   ValidateIf,
   ValidateNested,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
 } from 'class-validator';
 import { ProductStatus } from './Product.interface';
 import { MEDIA_FOLDERS } from 'src/utils/photosManagement';
@@ -67,6 +71,57 @@ export class ProductAudioDto {
   @IsString()
   @MaxLength(100)
   name?: string;
+}
+
+/**
+ * Fase 6, tarea 6.1 — guarda G11. Lista blanca de hosts para el link
+ * externo de video: `@IsUrl` por sí solo acepta cualquier `https://` válido,
+ * y sin la lista un `javascript:` pasa disfrazado de "otro protocolo" o un
+ * host cualquiera queda embebido en el iframe del frontend. Ver
+ * obsidian/Decisiones/Validacion-de-Entradas.md.
+ */
+const ALLOWED_VIDEO_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'youtu.be',
+  'vimeo.com',
+  'www.vimeo.com',
+]);
+
+@ValidatorConstraint({ name: 'isAllowedVideoHost', async: false })
+class IsAllowedVideoHostConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown): boolean {
+    if (typeof value !== 'string') return false;
+    try {
+      const url = new URL(value);
+      return (
+        url.protocol === 'https:' &&
+        ALLOWED_VIDEO_HOSTS.has(url.hostname.toLowerCase())
+      );
+    } catch {
+      return false;
+    }
+  }
+  defaultMessage(): string {
+    return 'videoUrl debe ser un link https de YouTube o Vimeo';
+  }
+}
+
+/**
+ * `PUT /products/:uid/video` — el link externo. El archivo propio no lleva
+ * DTO: llega por `FileInterceptor('video', ...)`, mismo criterio que
+ * `CreateTrackDto`/`audio`. `videoUrl` es opcional porque el mismo endpoint
+ * también acepta el archivo; el servicio exige que venga uno de los dos.
+ */
+export class SetVideoDto {
+  @ApiPropertyOptional({
+    example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+  })
+  @IsOptional()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @Validate(IsAllowedVideoHostConstraint)
+  @MaxLength(500)
+  videoUrl?: string;
 }
 
 export class ProductParamsDto {

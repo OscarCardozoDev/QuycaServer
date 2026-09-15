@@ -13,7 +13,9 @@ import {
   photoManagement,
   parsePublicUrl,
 } from 'src/utils/photosManagement';
+import { runWithoutTenant } from 'src/tenant/tenant-context';
 import { ProductService } from './Product.service';
+import { GetPublicTracksDto } from './Track.dto';
 import {
   CreateTrackUseCase,
   UpdateTrackUseCase,
@@ -49,6 +51,66 @@ export class TrackService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     private readonly productService: ProductService,
   ) {}
+
+  /* =========================
+   * READ — GET /tracks/public — guarda G9
+   *
+   * Pública, sin sesión, y `Track` está en SCOPED_MODELS (G1): sin
+   * `runWithoutTenant()` esto es un 403 cerrado para cualquier visitante
+   * anónimo. Lista canciones, no álbumes (decisión 8 del plan): cada fila es
+   * una pista con el contexto de su lanzamiento — portada, releaseType,
+   * nombre del producto, autores de LA PISTA (no los del producto).
+   *
+   * El filtro `product: { status: 'APPROVED', isActive: true }` va en el
+   * `where`, nunca aplicado después en memoria: sin esto es
+   * obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
+   * otra vez, ahora publicando audio y letra de obra sin aprobar.
+   * ========================= */
+  async getPublicTracks(options: GetPublicTracksDto = {}) {
+    const { page = 1, limit = 10, releaseType } = options;
+
+    return runWithoutTenant(() =>
+      this.prisma.track.findMany({
+        where: {
+          isActive: true,
+          product: {
+            status: 'APPROVED',
+            isActive: true,
+            ...(releaseType ? { releaseType } : {}),
+          },
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          uid: true,
+          title: true,
+          trackNo: true,
+          audioUrl: true,
+          durationSec: true,
+          authors: {
+            select: {
+              isAuthor: true,
+              user: { select: { uid: true, name: true, lastName: true } },
+            },
+          },
+          product: {
+            select: {
+              uid: true,
+              name: true,
+              releaseType: true,
+              photos: {
+                where: { isMain: true },
+                select: {
+                  photo: { select: { uid: true, name: true, url: true } },
+                },
+              },
+            },
+          },
+        },
+      }),
+    );
+  }
 
   /* =========================
    * CREATE — POST /products/:uid/tracks
