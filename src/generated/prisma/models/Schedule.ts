@@ -505,14 +505,6 @@ export type ScheduleUncheckedUpdateManyWithoutGroupNestedInput = {
   deleteMany?: Prisma.ScheduleScalarWhereInput | Prisma.ScheduleScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type ScheduleCreateNestedOneWithoutClassesInput = {
   create?: Prisma.XOR<Prisma.ScheduleCreateWithoutClassesInput, Prisma.ScheduleUncheckedCreateWithoutClassesInput>
   connectOrCreate?: Prisma.ScheduleCreateOrConnectWithoutClassesInput

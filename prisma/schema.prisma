@@ -67,6 +67,19 @@ enum RequestStatus {
   REJECTED
 }
 
+enum MediaKind {
+  IMAGE
+  AUDIO
+  VIDEO
+  TEXT
+}
+
+enum ReleaseType {
+  SINGLE
+  EP
+  ALBUM
+}
+
 //////////////////////////////////////////////////////
 // USER TYPES
 //////////////////////////////////////////////////////
@@ -130,6 +143,7 @@ model Users {
   lessonsAuthored Lessons[]        @relation("LessonAuthor")
   lessonProgress  LessonProgress[]
   bookReviews    BookReview[]     @relation("ReviewAuthor")
+  trackAuthors   TrackAuthor[]
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -244,7 +258,13 @@ model Products {
   // (`/audio/<carpeta>/<uuid>.mp3`), no el archivo. MVP = una cancion por obra;
   // los albumes con varias pistas estan en obsidian/Tareas/Musica-Lo-que-falta.
   audioUrl     String?       @db.VarChar(500)
-  
+
+  /// Link externo (`https://…`) o archivo propio (`/video/…`). El prefijo dice cuál.
+  videoUrl     String?       @db.VarChar(500)
+  metadata     Json?
+  /// null en toda categoría que no acepte AUDIO.
+  releaseType  ReleaseType?
+
   groupId      String        @db.Uuid
   group        Groups        @relation(fields: [groupId], references: [uid])
 
@@ -255,12 +275,65 @@ model Products {
   photos       ProductPhoto[]
   events       EventProduct[]
   authors      UserProduct[]
+  tracks       Track[]
 
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
   @@index([institutionId])
   @@index([institutionId, status])
+}
+
+//////////////////////////////////////////////////////
+// TRACKS
+//////////////////////////////////////////////////////
+
+model Track {
+  uid         String   @id @default(uuid()) @db.Uuid
+  title       String   @db.VarChar(100)
+
+  /// Orden dentro del lanzamiento, 1..N contiguo. SIN @@unique, por la misma
+  /// razón que Chapters.sequence: reordenar reescribe todas las filas en una
+  /// transacción y Postgres valida UNIQUE fila por fila.
+  trackNo     Int
+
+  /// NOT NULL: una pista sin audio no es una pista. El invariante de "audio
+  /// obligatorio" vive acá, no en un `if` del servicio.
+  audioUrl    String   @db.VarChar(500)
+
+  durationSec Int?
+  lyrics      String?  @db.Text
+
+  productId   String   @db.Uuid
+  product     Products @relation(fields: [productId], references: [uid])
+
+  /// Desnormalizado, como Chapters: sin esta columna el filtro pediría un join
+  /// y quedaría fuera del alcance de la extensión de tenant.
+  institutionId String      @db.Uuid
+  institution   Institution @relation(fields: [institutionId], references: [uid])
+
+  authors     TrackAuthor[]
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([institutionId])
+  @@index([productId, trackNo])
+}
+
+/// Tabla puente, SIN `institutionId`, igual que `UserProduct`. Se llega
+/// siempre por el `Track` padre, que sí es scoped.
+model TrackAuthor {
+  uid      String  @id @default(uuid()) @db.Uuid
+  trackId  String  @db.Uuid
+  userId   String  @db.Uuid
+  /// Principal vs colaborador, mismo criterio que UserProduct.isAuthor.
+  isAuthor Boolean @default(true)
+
+  track    Track   @relation(fields: [trackId], references: [uid])
+  user     Users   @relation(fields: [userId], references: [uid])
+
+  @@unique([trackId, userId])
 }
 
 //////////////////////////////////////////////////////
@@ -585,6 +658,7 @@ model Institution {
   chapters          Chapters[]
   books             Book[]
   bookReviews       BookReview[]
+  tracks            Track[]
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -616,6 +690,13 @@ model GroupCategory {
   slug      String   @db.VarChar(30) @unique
   iconSlug  String   @db.VarChar(50)
   isActive  Boolean  @default(true)
+
+  /// Qué medios acepta un producto de esta categoría. Dato, no `if`: agregar
+  /// "Fotografía" o "Escultura" mañana es una fila en la seed.
+  mediaKinds     MediaKind[] @default([IMAGE])
+
+  /// Qué esquema valida su `metadata`: visual | sonoro | escenico | audiovisual.
+  metadataSchema String?     @db.VarChar(30)
 
   groups    Groups[]
   styles    Styles[]

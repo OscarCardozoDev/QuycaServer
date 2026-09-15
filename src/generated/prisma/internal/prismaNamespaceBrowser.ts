@@ -59,6 +59,8 @@ export const ModelName = {
   Groups: 'Groups',
   UsersGroups: 'UsersGroups',
   Products: 'Products',
+  Track: 'Track',
+  TrackAuthor: 'TrackAuthor',
   Styles: 'Styles',
   ProductStyle: 'ProductStyle',
   Photos: 'Photos',
@@ -208,6 +210,9 @@ export const ProductsScalarFieldEnum = {
   isSold: 'isSold',
   madeAt: 'madeAt',
   audioUrl: 'audioUrl',
+  videoUrl: 'videoUrl',
+  metadata: 'metadata',
+  releaseType: 'releaseType',
   groupId: 'groupId',
   institutionId: 'institutionId',
   createdAt: 'createdAt',
@@ -215,6 +220,33 @@ export const ProductsScalarFieldEnum = {
 } as const
 
 export type ProductsScalarFieldEnum = (typeof ProductsScalarFieldEnum)[keyof typeof ProductsScalarFieldEnum]
+
+
+export const TrackScalarFieldEnum = {
+  uid: 'uid',
+  title: 'title',
+  trackNo: 'trackNo',
+  audioUrl: 'audioUrl',
+  durationSec: 'durationSec',
+  lyrics: 'lyrics',
+  productId: 'productId',
+  institutionId: 'institutionId',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TrackScalarFieldEnum = (typeof TrackScalarFieldEnum)[keyof typeof TrackScalarFieldEnum]
+
+
+export const TrackAuthorScalarFieldEnum = {
+  uid: 'uid',
+  trackId: 'trackId',
+  userId: 'userId',
+  isAuthor: 'isAuthor'
+} as const
+
+export type TrackAuthorScalarFieldEnum = (typeof TrackAuthorScalarFieldEnum)[keyof typeof TrackAuthorScalarFieldEnum]
 
 
 export const StylesScalarFieldEnum = {
@@ -440,6 +472,8 @@ export const GroupCategoryScalarFieldEnum = {
   slug: 'slug',
   iconSlug: 'iconSlug',
   isActive: 'isActive',
+  mediaKinds: 'mediaKinds',
+  metadataSchema: 'metadataSchema',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

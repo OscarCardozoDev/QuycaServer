@@ -499,14 +499,6 @@ export type SubscriptionPlanScalarRelationFilter = {
   isNot?: Prisma.SubscriptionPlanWhereInput
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type SubscriptionPlanCreateNestedOneWithoutInstitutionsInput = {
   create?: Prisma.XOR<Prisma.SubscriptionPlanCreateWithoutInstitutionsInput, Prisma.SubscriptionPlanUncheckedCreateWithoutInstitutionsInput>
   connectOrCreate?: Prisma.SubscriptionPlanCreateOrConnectWithoutInstitutionsInput

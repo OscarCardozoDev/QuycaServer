@@ -45,6 +45,8 @@ export type ProductsMinAggregateOutputType = {
   isSold: boolean | null
   madeAt: Date | null
   audioUrl: string | null
+  videoUrl: string | null
+  releaseType: $Enums.ReleaseType | null
   groupId: string | null
   institutionId: string | null
   createdAt: Date | null
@@ -62,6 +64,8 @@ export type ProductsMaxAggregateOutputType = {
   isSold: boolean | null
   madeAt: Date | null
   audioUrl: string | null
+  videoUrl: string | null
+  releaseType: $Enums.ReleaseType | null
   groupId: string | null
   institutionId: string | null
   createdAt: Date | null
@@ -79,6 +83,9 @@ export type ProductsCountAggregateOutputType = {
   isSold: number
   madeAt: number
   audioUrl: number
+  videoUrl: number
+  metadata: number
+  releaseType: number
   groupId: number
   institutionId: number
   createdAt: number
@@ -106,6 +113,8 @@ export type ProductsMinAggregateInputType = {
   isSold?: true
   madeAt?: true
   audioUrl?: true
+  videoUrl?: true
+  releaseType?: true
   groupId?: true
   institutionId?: true
   createdAt?: true
@@ -123,6 +132,8 @@ export type ProductsMaxAggregateInputType = {
   isSold?: true
   madeAt?: true
   audioUrl?: true
+  videoUrl?: true
+  releaseType?: true
   groupId?: true
   institutionId?: true
   createdAt?: true
@@ -140,6 +151,9 @@ export type ProductsCountAggregateInputType = {
   isSold?: true
   madeAt?: true
   audioUrl?: true
+  videoUrl?: true
+  metadata?: true
+  releaseType?: true
   groupId?: true
   institutionId?: true
   createdAt?: true
@@ -244,6 +258,9 @@ export type ProductsGroupByOutputType = {
   isSold: boolean
   madeAt: Date
   audioUrl: string | null
+  videoUrl: string | null
+  metadata: runtime.JsonValue | null
+  releaseType: $Enums.ReleaseType | null
   groupId: string
   institutionId: string
   createdAt: Date
@@ -284,6 +301,9 @@ export type ProductsWhereInput = {
   isSold?: Prisma.BoolFilter<"Products"> | boolean
   madeAt?: Prisma.DateTimeFilter<"Products"> | Date | string
   audioUrl?: Prisma.StringNullableFilter<"Products"> | string | null
+  videoUrl?: Prisma.StringNullableFilter<"Products"> | string | null
+  metadata?: Prisma.JsonNullableFilter<"Products">
+  releaseType?: Prisma.EnumReleaseTypeNullableFilter<"Products"> | $Enums.ReleaseType | null
   groupId?: Prisma.UuidFilter<"Products"> | string
   institutionId?: Prisma.UuidFilter<"Products"> | string
   createdAt?: Prisma.DateTimeFilter<"Products"> | Date | string
@@ -294,6 +314,7 @@ export type ProductsWhereInput = {
   photos?: Prisma.ProductPhotoListRelationFilter
   events?: Prisma.EventProductListRelationFilter
   authors?: Prisma.UserProductListRelationFilter
+  tracks?: Prisma.TrackListRelationFilter
 }
 
 export type ProductsOrderByWithRelationInput = {
@@ -307,6 +328,9 @@ export type ProductsOrderByWithRelationInput = {
   isSold?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  releaseType?: Prisma.SortOrderInput | Prisma.SortOrder
   groupId?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -317,6 +341,7 @@ export type ProductsOrderByWithRelationInput = {
   photos?: Prisma.ProductPhotoOrderByRelationAggregateInput
   events?: Prisma.EventProductOrderByRelationAggregateInput
   authors?: Prisma.UserProductOrderByRelationAggregateInput
+  tracks?: Prisma.TrackOrderByRelationAggregateInput
 }
 
 export type ProductsWhereUniqueInput = Prisma.AtLeast<{
@@ -333,6 +358,9 @@ export type ProductsWhereUniqueInput = Prisma.AtLeast<{
   isSold?: Prisma.BoolFilter<"Products"> | boolean
   madeAt?: Prisma.DateTimeFilter<"Products"> | Date | string
   audioUrl?: Prisma.StringNullableFilter<"Products"> | string | null
+  videoUrl?: Prisma.StringNullableFilter<"Products"> | string | null
+  metadata?: Prisma.JsonNullableFilter<"Products">
+  releaseType?: Prisma.EnumReleaseTypeNullableFilter<"Products"> | $Enums.ReleaseType | null
   groupId?: Prisma.UuidFilter<"Products"> | string
   institutionId?: Prisma.UuidFilter<"Products"> | string
   createdAt?: Prisma.DateTimeFilter<"Products"> | Date | string
@@ -343,6 +371,7 @@ export type ProductsWhereUniqueInput = Prisma.AtLeast<{
   photos?: Prisma.ProductPhotoListRelationFilter
   events?: Prisma.EventProductListRelationFilter
   authors?: Prisma.UserProductListRelationFilter
+  tracks?: Prisma.TrackListRelationFilter
 }, "uid">
 
 export type ProductsOrderByWithAggregationInput = {
@@ -356,6 +385,9 @@ export type ProductsOrderByWithAggregationInput = {
   isSold?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadata?: Prisma.SortOrderInput | Prisma.SortOrder
+  releaseType?: Prisma.SortOrderInput | Prisma.SortOrder
   groupId?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -381,6 +413,9 @@ export type ProductsScalarWhereWithAggregatesInput = {
   isSold?: Prisma.BoolWithAggregatesFilter<"Products"> | boolean
   madeAt?: Prisma.DateTimeWithAggregatesFilter<"Products"> | Date | string
   audioUrl?: Prisma.StringNullableWithAggregatesFilter<"Products"> | string | null
+  videoUrl?: Prisma.StringNullableWithAggregatesFilter<"Products"> | string | null
+  metadata?: Prisma.JsonNullableWithAggregatesFilter<"Products">
+  releaseType?: Prisma.EnumReleaseTypeNullableWithAggregatesFilter<"Products"> | $Enums.ReleaseType | null
   groupId?: Prisma.UuidWithAggregatesFilter<"Products"> | string
   institutionId?: Prisma.UuidWithAggregatesFilter<"Products"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Products"> | Date | string
@@ -398,6 +433,9 @@ export type ProductsCreateInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutProductsInput
@@ -406,6 +444,7 @@ export type ProductsCreateInput = {
   photos?: Prisma.ProductPhotoCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutProductInput
 }
 
 export type ProductsUncheckedCreateInput = {
@@ -419,6 +458,9 @@ export type ProductsUncheckedCreateInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   groupId: string
   institutionId: string
   createdAt?: Date | string
@@ -427,6 +469,7 @@ export type ProductsUncheckedCreateInput = {
   photos?: Prisma.ProductPhotoUncheckedCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductUncheckedCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductUncheckedCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductsUpdateInput = {
@@ -440,6 +483,9 @@ export type ProductsUpdateInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutProductsNestedInput
@@ -448,6 +494,7 @@ export type ProductsUpdateInput = {
   photos?: Prisma.ProductPhotoUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsUncheckedUpdateInput = {
@@ -461,6 +508,9 @@ export type ProductsUncheckedUpdateInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -469,6 +519,7 @@ export type ProductsUncheckedUpdateInput = {
   photos?: Prisma.ProductPhotoUncheckedUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUncheckedUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUncheckedUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsCreateManyInput = {
@@ -482,6 +533,9 @@ export type ProductsCreateManyInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   groupId: string
   institutionId: string
   createdAt?: Date | string
@@ -499,6 +553,9 @@ export type ProductsUpdateManyMutationInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -514,6 +571,9 @@ export type ProductsUncheckedUpdateManyInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -541,6 +601,9 @@ export type ProductsCountOrderByAggregateInput = {
   isSold?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
+  videoUrl?: Prisma.SortOrder
+  metadata?: Prisma.SortOrder
+  releaseType?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -562,6 +625,8 @@ export type ProductsMaxOrderByAggregateInput = {
   isSold?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
+  videoUrl?: Prisma.SortOrder
+  releaseType?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -579,6 +644,8 @@ export type ProductsMinOrderByAggregateInput = {
   isSold?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
+  videoUrl?: Prisma.SortOrder
+  releaseType?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -646,6 +713,24 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
+export type NullableEnumReleaseTypeFieldUpdateOperationsInput = {
+  set?: $Enums.ReleaseType | null
+}
+
+export type ProductsCreateNestedOneWithoutTracksInput = {
+  create?: Prisma.XOR<Prisma.ProductsCreateWithoutTracksInput, Prisma.ProductsUncheckedCreateWithoutTracksInput>
+  connectOrCreate?: Prisma.ProductsCreateOrConnectWithoutTracksInput
+  connect?: Prisma.ProductsWhereUniqueInput
+}
+
+export type ProductsUpdateOneRequiredWithoutTracksNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductsCreateWithoutTracksInput, Prisma.ProductsUncheckedCreateWithoutTracksInput>
+  connectOrCreate?: Prisma.ProductsCreateOrConnectWithoutTracksInput
+  upsert?: Prisma.ProductsUpsertWithoutTracksInput
+  connect?: Prisma.ProductsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductsUpdateToOneWithWhereWithoutTracksInput, Prisma.ProductsUpdateWithoutTracksInput>, Prisma.ProductsUncheckedUpdateWithoutTracksInput>
 }
 
 export type ProductsCreateNestedOneWithoutStylesInput = {
@@ -757,6 +842,9 @@ export type ProductsCreateWithoutGroupInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institution: Prisma.InstitutionCreateNestedOneWithoutProductsInput
@@ -764,6 +852,7 @@ export type ProductsCreateWithoutGroupInput = {
   photos?: Prisma.ProductPhotoCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutProductInput
 }
 
 export type ProductsUncheckedCreateWithoutGroupInput = {
@@ -777,6 +866,9 @@ export type ProductsUncheckedCreateWithoutGroupInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   institutionId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -784,6 +876,7 @@ export type ProductsUncheckedCreateWithoutGroupInput = {
   photos?: Prisma.ProductPhotoUncheckedCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductUncheckedCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductUncheckedCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductsCreateOrConnectWithoutGroupInput = {
@@ -826,10 +919,125 @@ export type ProductsScalarWhereInput = {
   isSold?: Prisma.BoolFilter<"Products"> | boolean
   madeAt?: Prisma.DateTimeFilter<"Products"> | Date | string
   audioUrl?: Prisma.StringNullableFilter<"Products"> | string | null
+  videoUrl?: Prisma.StringNullableFilter<"Products"> | string | null
+  metadata?: Prisma.JsonNullableFilter<"Products">
+  releaseType?: Prisma.EnumReleaseTypeNullableFilter<"Products"> | $Enums.ReleaseType | null
   groupId?: Prisma.UuidFilter<"Products"> | string
   institutionId?: Prisma.UuidFilter<"Products"> | string
   createdAt?: Prisma.DateTimeFilter<"Products"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Products"> | Date | string
+}
+
+export type ProductsCreateWithoutTracksInput = {
+  uid?: string
+  name: string
+  description: string
+  status?: $Enums.ProductStatus
+  feedback?: string | null
+  isActive?: boolean
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isSold?: boolean
+  madeAt: Date | string
+  audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  group: Prisma.GroupsCreateNestedOneWithoutProductsInput
+  institution: Prisma.InstitutionCreateNestedOneWithoutProductsInput
+  styles?: Prisma.ProductStyleCreateNestedManyWithoutProductInput
+  photos?: Prisma.ProductPhotoCreateNestedManyWithoutProductInput
+  events?: Prisma.EventProductCreateNestedManyWithoutProductInput
+  authors?: Prisma.UserProductCreateNestedManyWithoutProductInput
+}
+
+export type ProductsUncheckedCreateWithoutTracksInput = {
+  uid?: string
+  name: string
+  description: string
+  status?: $Enums.ProductStatus
+  feedback?: string | null
+  isActive?: boolean
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isSold?: boolean
+  madeAt: Date | string
+  audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
+  groupId: string
+  institutionId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  styles?: Prisma.ProductStyleUncheckedCreateNestedManyWithoutProductInput
+  photos?: Prisma.ProductPhotoUncheckedCreateNestedManyWithoutProductInput
+  events?: Prisma.EventProductUncheckedCreateNestedManyWithoutProductInput
+  authors?: Prisma.UserProductUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductsCreateOrConnectWithoutTracksInput = {
+  where: Prisma.ProductsWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductsCreateWithoutTracksInput, Prisma.ProductsUncheckedCreateWithoutTracksInput>
+}
+
+export type ProductsUpsertWithoutTracksInput = {
+  update: Prisma.XOR<Prisma.ProductsUpdateWithoutTracksInput, Prisma.ProductsUncheckedUpdateWithoutTracksInput>
+  create: Prisma.XOR<Prisma.ProductsCreateWithoutTracksInput, Prisma.ProductsUncheckedCreateWithoutTracksInput>
+  where?: Prisma.ProductsWhereInput
+}
+
+export type ProductsUpdateToOneWithWhereWithoutTracksInput = {
+  where?: Prisma.ProductsWhereInput
+  data: Prisma.XOR<Prisma.ProductsUpdateWithoutTracksInput, Prisma.ProductsUncheckedUpdateWithoutTracksInput>
+}
+
+export type ProductsUpdateWithoutTracksInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  group?: Prisma.GroupsUpdateOneRequiredWithoutProductsNestedInput
+  institution?: Prisma.InstitutionUpdateOneRequiredWithoutProductsNestedInput
+  styles?: Prisma.ProductStyleUpdateManyWithoutProductNestedInput
+  photos?: Prisma.ProductPhotoUpdateManyWithoutProductNestedInput
+  events?: Prisma.EventProductUpdateManyWithoutProductNestedInput
+  authors?: Prisma.UserProductUpdateManyWithoutProductNestedInput
+}
+
+export type ProductsUncheckedUpdateWithoutTracksInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
+  groupId?: Prisma.StringFieldUpdateOperationsInput | string
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  styles?: Prisma.ProductStyleUncheckedUpdateManyWithoutProductNestedInput
+  photos?: Prisma.ProductPhotoUncheckedUpdateManyWithoutProductNestedInput
+  events?: Prisma.EventProductUncheckedUpdateManyWithoutProductNestedInput
+  authors?: Prisma.UserProductUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsCreateWithoutStylesInput = {
@@ -843,6 +1051,9 @@ export type ProductsCreateWithoutStylesInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutProductsInput
@@ -850,6 +1061,7 @@ export type ProductsCreateWithoutStylesInput = {
   photos?: Prisma.ProductPhotoCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutProductInput
 }
 
 export type ProductsUncheckedCreateWithoutStylesInput = {
@@ -863,6 +1075,9 @@ export type ProductsUncheckedCreateWithoutStylesInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   groupId: string
   institutionId: string
   createdAt?: Date | string
@@ -870,6 +1085,7 @@ export type ProductsUncheckedCreateWithoutStylesInput = {
   photos?: Prisma.ProductPhotoUncheckedCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductUncheckedCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductUncheckedCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductsCreateOrConnectWithoutStylesInput = {
@@ -899,6 +1115,9 @@ export type ProductsUpdateWithoutStylesInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutProductsNestedInput
@@ -906,6 +1125,7 @@ export type ProductsUpdateWithoutStylesInput = {
   photos?: Prisma.ProductPhotoUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsUncheckedUpdateWithoutStylesInput = {
@@ -919,6 +1139,9 @@ export type ProductsUncheckedUpdateWithoutStylesInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -926,6 +1149,7 @@ export type ProductsUncheckedUpdateWithoutStylesInput = {
   photos?: Prisma.ProductPhotoUncheckedUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUncheckedUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUncheckedUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsCreateWithoutPhotosInput = {
@@ -939,6 +1163,9 @@ export type ProductsCreateWithoutPhotosInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutProductsInput
@@ -946,6 +1173,7 @@ export type ProductsCreateWithoutPhotosInput = {
   styles?: Prisma.ProductStyleCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutProductInput
 }
 
 export type ProductsUncheckedCreateWithoutPhotosInput = {
@@ -959,6 +1187,9 @@ export type ProductsUncheckedCreateWithoutPhotosInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   groupId: string
   institutionId: string
   createdAt?: Date | string
@@ -966,6 +1197,7 @@ export type ProductsUncheckedCreateWithoutPhotosInput = {
   styles?: Prisma.ProductStyleUncheckedCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductUncheckedCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductUncheckedCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductsCreateOrConnectWithoutPhotosInput = {
@@ -995,6 +1227,9 @@ export type ProductsUpdateWithoutPhotosInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutProductsNestedInput
@@ -1002,6 +1237,7 @@ export type ProductsUpdateWithoutPhotosInput = {
   styles?: Prisma.ProductStyleUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsUncheckedUpdateWithoutPhotosInput = {
@@ -1015,6 +1251,9 @@ export type ProductsUncheckedUpdateWithoutPhotosInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1022,6 +1261,7 @@ export type ProductsUncheckedUpdateWithoutPhotosInput = {
   styles?: Prisma.ProductStyleUncheckedUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUncheckedUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUncheckedUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsCreateWithoutEventsInput = {
@@ -1035,6 +1275,9 @@ export type ProductsCreateWithoutEventsInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutProductsInput
@@ -1042,6 +1285,7 @@ export type ProductsCreateWithoutEventsInput = {
   styles?: Prisma.ProductStyleCreateNestedManyWithoutProductInput
   photos?: Prisma.ProductPhotoCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutProductInput
 }
 
 export type ProductsUncheckedCreateWithoutEventsInput = {
@@ -1055,6 +1299,9 @@ export type ProductsUncheckedCreateWithoutEventsInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   groupId: string
   institutionId: string
   createdAt?: Date | string
@@ -1062,6 +1309,7 @@ export type ProductsUncheckedCreateWithoutEventsInput = {
   styles?: Prisma.ProductStyleUncheckedCreateNestedManyWithoutProductInput
   photos?: Prisma.ProductPhotoUncheckedCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductUncheckedCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductsCreateOrConnectWithoutEventsInput = {
@@ -1091,6 +1339,9 @@ export type ProductsUpdateWithoutEventsInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutProductsNestedInput
@@ -1098,6 +1349,7 @@ export type ProductsUpdateWithoutEventsInput = {
   styles?: Prisma.ProductStyleUpdateManyWithoutProductNestedInput
   photos?: Prisma.ProductPhotoUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsUncheckedUpdateWithoutEventsInput = {
@@ -1111,6 +1363,9 @@ export type ProductsUncheckedUpdateWithoutEventsInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1118,6 +1373,7 @@ export type ProductsUncheckedUpdateWithoutEventsInput = {
   styles?: Prisma.ProductStyleUncheckedUpdateManyWithoutProductNestedInput
   photos?: Prisma.ProductPhotoUncheckedUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUncheckedUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsCreateWithoutAuthorsInput = {
@@ -1131,6 +1387,9 @@ export type ProductsCreateWithoutAuthorsInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutProductsInput
@@ -1138,6 +1397,7 @@ export type ProductsCreateWithoutAuthorsInput = {
   styles?: Prisma.ProductStyleCreateNestedManyWithoutProductInput
   photos?: Prisma.ProductPhotoCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutProductInput
 }
 
 export type ProductsUncheckedCreateWithoutAuthorsInput = {
@@ -1151,6 +1411,9 @@ export type ProductsUncheckedCreateWithoutAuthorsInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   groupId: string
   institutionId: string
   createdAt?: Date | string
@@ -1158,6 +1421,7 @@ export type ProductsUncheckedCreateWithoutAuthorsInput = {
   styles?: Prisma.ProductStyleUncheckedCreateNestedManyWithoutProductInput
   photos?: Prisma.ProductPhotoUncheckedCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductUncheckedCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductsCreateOrConnectWithoutAuthorsInput = {
@@ -1187,6 +1451,9 @@ export type ProductsUpdateWithoutAuthorsInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutProductsNestedInput
@@ -1194,6 +1461,7 @@ export type ProductsUpdateWithoutAuthorsInput = {
   styles?: Prisma.ProductStyleUpdateManyWithoutProductNestedInput
   photos?: Prisma.ProductPhotoUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsUncheckedUpdateWithoutAuthorsInput = {
@@ -1207,6 +1475,9 @@ export type ProductsUncheckedUpdateWithoutAuthorsInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1214,6 +1485,7 @@ export type ProductsUncheckedUpdateWithoutAuthorsInput = {
   styles?: Prisma.ProductStyleUncheckedUpdateManyWithoutProductNestedInput
   photos?: Prisma.ProductPhotoUncheckedUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUncheckedUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsCreateWithoutInstitutionInput = {
@@ -1227,6 +1499,9 @@ export type ProductsCreateWithoutInstitutionInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutProductsInput
@@ -1234,6 +1509,7 @@ export type ProductsCreateWithoutInstitutionInput = {
   photos?: Prisma.ProductPhotoCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutProductInput
 }
 
 export type ProductsUncheckedCreateWithoutInstitutionInput = {
@@ -1247,6 +1523,9 @@ export type ProductsUncheckedCreateWithoutInstitutionInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   groupId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1254,6 +1533,7 @@ export type ProductsUncheckedCreateWithoutInstitutionInput = {
   photos?: Prisma.ProductPhotoUncheckedCreateNestedManyWithoutProductInput
   events?: Prisma.EventProductUncheckedCreateNestedManyWithoutProductInput
   authors?: Prisma.UserProductUncheckedCreateNestedManyWithoutProductInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductsCreateOrConnectWithoutInstitutionInput = {
@@ -1293,6 +1573,9 @@ export type ProductsCreateManyGroupInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   institutionId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1309,6 +1592,9 @@ export type ProductsUpdateWithoutGroupInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institution?: Prisma.InstitutionUpdateOneRequiredWithoutProductsNestedInput
@@ -1316,6 +1602,7 @@ export type ProductsUpdateWithoutGroupInput = {
   photos?: Prisma.ProductPhotoUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsUncheckedUpdateWithoutGroupInput = {
@@ -1329,6 +1616,9 @@ export type ProductsUncheckedUpdateWithoutGroupInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1336,6 +1626,7 @@ export type ProductsUncheckedUpdateWithoutGroupInput = {
   photos?: Prisma.ProductPhotoUncheckedUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUncheckedUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUncheckedUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsUncheckedUpdateManyWithoutGroupInput = {
@@ -1349,6 +1640,9 @@ export type ProductsUncheckedUpdateManyWithoutGroupInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1365,6 +1659,9 @@ export type ProductsCreateManyInstitutionInput = {
   isSold?: boolean
   madeAt: Date | string
   audioUrl?: string | null
+  videoUrl?: string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: $Enums.ReleaseType | null
   groupId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1381,6 +1678,9 @@ export type ProductsUpdateWithoutInstitutionInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutProductsNestedInput
@@ -1388,6 +1688,7 @@ export type ProductsUpdateWithoutInstitutionInput = {
   photos?: Prisma.ProductPhotoUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsUncheckedUpdateWithoutInstitutionInput = {
@@ -1401,6 +1702,9 @@ export type ProductsUncheckedUpdateWithoutInstitutionInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1408,6 +1712,7 @@ export type ProductsUncheckedUpdateWithoutInstitutionInput = {
   photos?: Prisma.ProductPhotoUncheckedUpdateManyWithoutProductNestedInput
   events?: Prisma.EventProductUncheckedUpdateManyWithoutProductNestedInput
   authors?: Prisma.UserProductUncheckedUpdateManyWithoutProductNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductsUncheckedUpdateManyWithoutInstitutionInput = {
@@ -1421,6 +1726,9 @@ export type ProductsUncheckedUpdateManyWithoutInstitutionInput = {
   isSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  releaseType?: Prisma.NullableEnumReleaseTypeFieldUpdateOperationsInput | $Enums.ReleaseType | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1436,6 +1744,7 @@ export type ProductsCountOutputType = {
   photos: number
   events: number
   authors: number
+  tracks: number
 }
 
 export type ProductsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1443,6 +1752,7 @@ export type ProductsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   photos?: boolean | ProductsCountOutputTypeCountPhotosArgs
   events?: boolean | ProductsCountOutputTypeCountEventsArgs
   authors?: boolean | ProductsCountOutputTypeCountAuthorsArgs
+  tracks?: boolean | ProductsCountOutputTypeCountTracksArgs
 }
 
 /**
@@ -1483,6 +1793,13 @@ export type ProductsCountOutputTypeCountAuthorsArgs<ExtArgs extends runtime.Type
   where?: Prisma.UserProductWhereInput
 }
 
+/**
+ * ProductsCountOutputType without action
+ */
+export type ProductsCountOutputTypeCountTracksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TrackWhereInput
+}
+
 
 export type ProductsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   uid?: boolean
@@ -1495,6 +1812,9 @@ export type ProductsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   isSold?: boolean
   madeAt?: boolean
   audioUrl?: boolean
+  videoUrl?: boolean
+  metadata?: boolean
+  releaseType?: boolean
   groupId?: boolean
   institutionId?: boolean
   createdAt?: boolean
@@ -1505,6 +1825,7 @@ export type ProductsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   photos?: boolean | Prisma.Products$photosArgs<ExtArgs>
   events?: boolean | Prisma.Products$eventsArgs<ExtArgs>
   authors?: boolean | Prisma.Products$authorsArgs<ExtArgs>
+  tracks?: boolean | Prisma.Products$tracksArgs<ExtArgs>
   _count?: boolean | Prisma.ProductsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["products"]>
 
@@ -1519,6 +1840,9 @@ export type ProductsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   isSold?: boolean
   madeAt?: boolean
   audioUrl?: boolean
+  videoUrl?: boolean
+  metadata?: boolean
+  releaseType?: boolean
   groupId?: boolean
   institutionId?: boolean
   createdAt?: boolean
@@ -1538,6 +1862,9 @@ export type ProductsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   isSold?: boolean
   madeAt?: boolean
   audioUrl?: boolean
+  videoUrl?: boolean
+  metadata?: boolean
+  releaseType?: boolean
   groupId?: boolean
   institutionId?: boolean
   createdAt?: boolean
@@ -1557,13 +1884,16 @@ export type ProductsSelectScalar = {
   isSold?: boolean
   madeAt?: boolean
   audioUrl?: boolean
+  videoUrl?: boolean
+  metadata?: boolean
+  releaseType?: boolean
   groupId?: boolean
   institutionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProductsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "description" | "status" | "feedback" | "isActive" | "price" | "isSold" | "madeAt" | "audioUrl" | "groupId" | "institutionId" | "createdAt" | "updatedAt", ExtArgs["result"]["products"]>
+export type ProductsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "description" | "status" | "feedback" | "isActive" | "price" | "isSold" | "madeAt" | "audioUrl" | "videoUrl" | "metadata" | "releaseType" | "groupId" | "institutionId" | "createdAt" | "updatedAt", ExtArgs["result"]["products"]>
 export type ProductsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
@@ -1571,6 +1901,7 @@ export type ProductsInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   photos?: boolean | Prisma.Products$photosArgs<ExtArgs>
   events?: boolean | Prisma.Products$eventsArgs<ExtArgs>
   authors?: boolean | Prisma.Products$authorsArgs<ExtArgs>
+  tracks?: boolean | Prisma.Products$tracksArgs<ExtArgs>
   _count?: boolean | Prisma.ProductsCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1591,6 +1922,7 @@ export type $ProductsPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     photos: Prisma.$ProductPhotoPayload<ExtArgs>[]
     events: Prisma.$EventProductPayload<ExtArgs>[]
     authors: Prisma.$UserProductPayload<ExtArgs>[]
+    tracks: Prisma.$TrackPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     uid: string
@@ -1603,6 +1935,15 @@ export type $ProductsPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     isSold: boolean
     madeAt: Date
     audioUrl: string | null
+    /**
+     * Link externo (`https://…`) o archivo propio (`/video/…`). El prefijo dice cuál.
+     */
+    videoUrl: string | null
+    metadata: runtime.JsonValue | null
+    /**
+     * null en toda categoría que no acepte AUDIO.
+     */
+    releaseType: $Enums.ReleaseType | null
     groupId: string
     institutionId: string
     createdAt: Date
@@ -2007,6 +2348,7 @@ export interface Prisma__ProductsClient<T, Null = never, ExtArgs extends runtime
   photos<T extends Prisma.Products$photosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Products$photosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   events<T extends Prisma.Products$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Products$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   authors<T extends Prisma.Products$authorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Products$authorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tracks<T extends Prisma.Products$tracksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Products$tracksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2046,6 +2388,9 @@ export interface ProductsFieldRefs {
   readonly isSold: Prisma.FieldRef<"Products", 'Boolean'>
   readonly madeAt: Prisma.FieldRef<"Products", 'DateTime'>
   readonly audioUrl: Prisma.FieldRef<"Products", 'String'>
+  readonly videoUrl: Prisma.FieldRef<"Products", 'String'>
+  readonly metadata: Prisma.FieldRef<"Products", 'Json'>
+  readonly releaseType: Prisma.FieldRef<"Products", 'ReleaseType'>
   readonly groupId: Prisma.FieldRef<"Products", 'String'>
   readonly institutionId: Prisma.FieldRef<"Products", 'String'>
   readonly createdAt: Prisma.FieldRef<"Products", 'DateTime'>
@@ -2539,6 +2884,30 @@ export type Products$authorsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.UserProductScalarFieldEnum | Prisma.UserProductScalarFieldEnum[]
+}
+
+/**
+ * Products.tracks
+ */
+export type Products$tracksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Track
+   */
+  select?: Prisma.TrackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Track
+   */
+  omit?: Prisma.TrackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrackInclude<ExtArgs> | null
+  where?: Prisma.TrackWhereInput
+  orderBy?: Prisma.TrackOrderByWithRelationInput | Prisma.TrackOrderByWithRelationInput[]
+  cursor?: Prisma.TrackWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TrackScalarFieldEnum | Prisma.TrackScalarFieldEnum[]
 }
 
 /**

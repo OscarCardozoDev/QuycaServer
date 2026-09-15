@@ -392,6 +392,8 @@ export const ModelName = {
   Groups: 'Groups',
   UsersGroups: 'UsersGroups',
   Products: 'Products',
+  Track: 'Track',
+  TrackAuthor: 'TrackAuthor',
   Styles: 'Styles',
   ProductStyle: 'ProductStyle',
   Photos: 'Photos',
@@ -432,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "userTypes" | "roles" | "users" | "credentials" | "verificationCodes" | "groups" | "usersGroups" | "products" | "styles" | "productStyle" | "photos" | "productPhoto" | "events" | "eventProduct" | "eventInvitation" | "eventPhoto" | "userProduct" | "groupEvent" | "schedule" | "classes" | "attendance" | "subscriptionPlan" | "institution" | "userInstitution" | "groupCategory" | "institutionInvitation" | "contentRequest" | "lessons" | "chapters" | "chapterPhoto" | "lessonProgress" | "book" | "bookReview"
+    modelProps: "userTypes" | "roles" | "users" | "credentials" | "verificationCodes" | "groups" | "usersGroups" | "products" | "track" | "trackAuthor" | "styles" | "productStyle" | "photos" | "productPhoto" | "events" | "eventProduct" | "eventInvitation" | "eventPhoto" | "userProduct" | "groupEvent" | "schedule" | "classes" | "attendance" | "subscriptionPlan" | "institution" | "userInstitution" | "groupCategory" | "institutionInvitation" | "contentRequest" | "lessons" | "chapters" | "chapterPhoto" | "lessonProgress" | "book" | "bookReview"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1025,6 +1027,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProductsCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProductsCountAggregateOutputType> | number
+        }
+      }
+    }
+    Track: {
+      payload: Prisma.$TrackPayload<ExtArgs>
+      fields: Prisma.TrackFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TrackFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TrackFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload>
+        }
+        findFirst: {
+          args: Prisma.TrackFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TrackFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload>
+        }
+        findMany: {
+          args: Prisma.TrackFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload>[]
+        }
+        create: {
+          args: Prisma.TrackCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload>
+        }
+        createMany: {
+          args: Prisma.TrackCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TrackCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload>[]
+        }
+        delete: {
+          args: Prisma.TrackDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload>
+        }
+        update: {
+          args: Prisma.TrackUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload>
+        }
+        deleteMany: {
+          args: Prisma.TrackDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TrackUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TrackUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload>[]
+        }
+        upsert: {
+          args: Prisma.TrackUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackPayload>
+        }
+        aggregate: {
+          args: Prisma.TrackAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTrack>
+        }
+        groupBy: {
+          args: Prisma.TrackGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrackGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TrackCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrackCountAggregateOutputType> | number
+        }
+      }
+    }
+    TrackAuthor: {
+      payload: Prisma.$TrackAuthorPayload<ExtArgs>
+      fields: Prisma.TrackAuthorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TrackAuthorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TrackAuthorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload>
+        }
+        findFirst: {
+          args: Prisma.TrackAuthorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TrackAuthorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload>
+        }
+        findMany: {
+          args: Prisma.TrackAuthorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload>[]
+        }
+        create: {
+          args: Prisma.TrackAuthorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload>
+        }
+        createMany: {
+          args: Prisma.TrackAuthorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TrackAuthorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload>[]
+        }
+        delete: {
+          args: Prisma.TrackAuthorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload>
+        }
+        update: {
+          args: Prisma.TrackAuthorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload>
+        }
+        deleteMany: {
+          args: Prisma.TrackAuthorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TrackAuthorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TrackAuthorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload>[]
+        }
+        upsert: {
+          args: Prisma.TrackAuthorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackAuthorPayload>
+        }
+        aggregate: {
+          args: Prisma.TrackAuthorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTrackAuthor>
+        }
+        groupBy: {
+          args: Prisma.TrackAuthorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrackAuthorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TrackAuthorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrackAuthorCountAggregateOutputType> | number
         }
       }
     }
@@ -3023,6 +3173,9 @@ export const ProductsScalarFieldEnum = {
   isSold: 'isSold',
   madeAt: 'madeAt',
   audioUrl: 'audioUrl',
+  videoUrl: 'videoUrl',
+  metadata: 'metadata',
+  releaseType: 'releaseType',
   groupId: 'groupId',
   institutionId: 'institutionId',
   createdAt: 'createdAt',
@@ -3030,6 +3183,33 @@ export const ProductsScalarFieldEnum = {
 } as const
 
 export type ProductsScalarFieldEnum = (typeof ProductsScalarFieldEnum)[keyof typeof ProductsScalarFieldEnum]
+
+
+export const TrackScalarFieldEnum = {
+  uid: 'uid',
+  title: 'title',
+  trackNo: 'trackNo',
+  audioUrl: 'audioUrl',
+  durationSec: 'durationSec',
+  lyrics: 'lyrics',
+  productId: 'productId',
+  institutionId: 'institutionId',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TrackScalarFieldEnum = (typeof TrackScalarFieldEnum)[keyof typeof TrackScalarFieldEnum]
+
+
+export const TrackAuthorScalarFieldEnum = {
+  uid: 'uid',
+  trackId: 'trackId',
+  userId: 'userId',
+  isAuthor: 'isAuthor'
+} as const
+
+export type TrackAuthorScalarFieldEnum = (typeof TrackAuthorScalarFieldEnum)[keyof typeof TrackAuthorScalarFieldEnum]
 
 
 export const StylesScalarFieldEnum = {
@@ -3255,6 +3435,8 @@ export const GroupCategoryScalarFieldEnum = {
   slug: 'slug',
   iconSlug: 'iconSlug',
   isActive: 'isActive',
+  mediaKinds: 'mediaKinds',
+  metadataSchema: 'metadataSchema',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3529,6 +3711,34 @@ export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
 
 
 /**
+ * Reference to a field of type 'ReleaseType'
+ */
+export type EnumReleaseTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReleaseType'>
+    
+
+
+/**
+ * Reference to a field of type 'ReleaseType[]'
+ */
+export type ListEnumReleaseTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReleaseType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'EventStatus'
  */
 export type EnumEventStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventStatus'>
@@ -3585,20 +3795,6 @@ export type ListEnumEventPhotoTypeFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
-    
-
-
-/**
  * Reference to a field of type 'InstitutionType'
  */
 export type EnumInstitutionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InstitutionType'>
@@ -3623,6 +3819,20 @@ export type EnumInstitutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'InstitutionStatus[]'
  */
 export type ListEnumInstitutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InstitutionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MediaKind[]'
+ */
+export type ListEnumMediaKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MediaKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MediaKind'
+ */
+export type EnumMediaKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MediaKind'>
     
 
 
@@ -3812,6 +4022,8 @@ export type GlobalOmitConfig = {
   groups?: Prisma.GroupsOmit
   usersGroups?: Prisma.UsersGroupsOmit
   products?: Prisma.ProductsOmit
+  track?: Prisma.TrackOmit
+  trackAuthor?: Prisma.TrackAuthorOmit
   styles?: Prisma.StylesOmit
   productStyle?: Prisma.ProductStyleOmit
   photos?: Prisma.PhotosOmit

@@ -92,6 +92,25 @@ export const RequestStatus = {
 export type RequestStatus = (typeof RequestStatus)[keyof typeof RequestStatus]
 
 
+export const MediaKind = {
+  IMAGE: 'IMAGE',
+  AUDIO: 'AUDIO',
+  VIDEO: 'VIDEO',
+  TEXT: 'TEXT'
+} as const
+
+export type MediaKind = (typeof MediaKind)[keyof typeof MediaKind]
+
+
+export const ReleaseType = {
+  SINGLE: 'SINGLE',
+  EP: 'EP',
+  ALBUM: 'ALBUM'
+} as const
+
+export type ReleaseType = (typeof ReleaseType)[keyof typeof ReleaseType]
+
+
 export const LessonStatus = {
   DRAFT: 'DRAFT',
   PENDING: 'PENDING',

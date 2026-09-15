@@ -30,6 +30,7 @@ export type GroupCategoryMinAggregateOutputType = {
   slug: string | null
   iconSlug: string | null
   isActive: boolean | null
+  metadataSchema: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +41,7 @@ export type GroupCategoryMaxAggregateOutputType = {
   slug: string | null
   iconSlug: string | null
   isActive: boolean | null
+  metadataSchema: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +52,8 @@ export type GroupCategoryCountAggregateOutputType = {
   slug: number
   iconSlug: number
   isActive: number
+  mediaKinds: number
+  metadataSchema: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -62,6 +66,7 @@ export type GroupCategoryMinAggregateInputType = {
   slug?: true
   iconSlug?: true
   isActive?: true
+  metadataSchema?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -72,6 +77,7 @@ export type GroupCategoryMaxAggregateInputType = {
   slug?: true
   iconSlug?: true
   isActive?: true
+  metadataSchema?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +88,8 @@ export type GroupCategoryCountAggregateInputType = {
   slug?: true
   iconSlug?: true
   isActive?: true
+  mediaKinds?: true
+  metadataSchema?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -165,6 +173,8 @@ export type GroupCategoryGroupByOutputType = {
   slug: string
   iconSlug: string
   isActive: boolean
+  mediaKinds: $Enums.MediaKind[]
+  metadataSchema: string | null
   createdAt: Date
   updatedAt: Date
   _count: GroupCategoryCountAggregateOutputType | null
@@ -196,6 +206,8 @@ export type GroupCategoryWhereInput = {
   slug?: Prisma.StringFilter<"GroupCategory"> | string
   iconSlug?: Prisma.StringFilter<"GroupCategory"> | string
   isActive?: Prisma.BoolFilter<"GroupCategory"> | boolean
+  mediaKinds?: Prisma.EnumMediaKindNullableListFilter<"GroupCategory">
+  metadataSchema?: Prisma.StringNullableFilter<"GroupCategory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"GroupCategory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GroupCategory"> | Date | string
   groups?: Prisma.GroupsListRelationFilter
@@ -210,6 +222,8 @@ export type GroupCategoryOrderByWithRelationInput = {
   slug?: Prisma.SortOrder
   iconSlug?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  mediaKinds?: Prisma.SortOrder
+  metadataSchema?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   groups?: Prisma.GroupsOrderByRelationAggregateInput
@@ -227,6 +241,8 @@ export type GroupCategoryWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.GroupCategoryWhereInput | Prisma.GroupCategoryWhereInput[]
   iconSlug?: Prisma.StringFilter<"GroupCategory"> | string
   isActive?: Prisma.BoolFilter<"GroupCategory"> | boolean
+  mediaKinds?: Prisma.EnumMediaKindNullableListFilter<"GroupCategory">
+  metadataSchema?: Prisma.StringNullableFilter<"GroupCategory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"GroupCategory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GroupCategory"> | Date | string
   groups?: Prisma.GroupsListRelationFilter
@@ -241,6 +257,8 @@ export type GroupCategoryOrderByWithAggregationInput = {
   slug?: Prisma.SortOrder
   iconSlug?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  mediaKinds?: Prisma.SortOrder
+  metadataSchema?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.GroupCategoryCountOrderByAggregateInput
@@ -257,6 +275,8 @@ export type GroupCategoryScalarWhereWithAggregatesInput = {
   slug?: Prisma.StringWithAggregatesFilter<"GroupCategory"> | string
   iconSlug?: Prisma.StringWithAggregatesFilter<"GroupCategory"> | string
   isActive?: Prisma.BoolWithAggregatesFilter<"GroupCategory"> | boolean
+  mediaKinds?: Prisma.EnumMediaKindNullableListFilter<"GroupCategory">
+  metadataSchema?: Prisma.StringNullableWithAggregatesFilter<"GroupCategory"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GroupCategory"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"GroupCategory"> | Date | string
 }
@@ -267,6 +287,8 @@ export type GroupCategoryCreateInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   groups?: Prisma.GroupsCreateNestedManyWithoutGroupCategoryInput
@@ -281,6 +303,8 @@ export type GroupCategoryUncheckedCreateInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   groups?: Prisma.GroupsUncheckedCreateNestedManyWithoutGroupCategoryInput
@@ -295,6 +319,8 @@ export type GroupCategoryUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   groups?: Prisma.GroupsUpdateManyWithoutGroupCategoryNestedInput
@@ -309,6 +335,8 @@ export type GroupCategoryUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   groups?: Prisma.GroupsUncheckedUpdateManyWithoutGroupCategoryNestedInput
@@ -323,6 +351,8 @@ export type GroupCategoryCreateManyInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -333,6 +363,8 @@ export type GroupCategoryUpdateManyMutationInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -343,6 +375,8 @@ export type GroupCategoryUncheckedUpdateManyInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -352,12 +386,22 @@ export type GroupCategoryScalarRelationFilter = {
   isNot?: Prisma.GroupCategoryWhereInput
 }
 
+export type EnumMediaKindNullableListFilter<$PrismaModel = never> = {
+  equals?: $Enums.MediaKind[] | Prisma.ListEnumMediaKindFieldRefInput<$PrismaModel> | null
+  has?: $Enums.MediaKind | Prisma.EnumMediaKindFieldRefInput<$PrismaModel> | null
+  hasEvery?: $Enums.MediaKind[] | Prisma.ListEnumMediaKindFieldRefInput<$PrismaModel>
+  hasSome?: $Enums.MediaKind[] | Prisma.ListEnumMediaKindFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type GroupCategoryCountOrderByAggregateInput = {
   uid?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   iconSlug?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  mediaKinds?: Prisma.SortOrder
+  metadataSchema?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -368,6 +412,7 @@ export type GroupCategoryMaxOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   iconSlug?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  metadataSchema?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -378,6 +423,7 @@ export type GroupCategoryMinOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   iconSlug?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  metadataSchema?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -413,6 +459,15 @@ export type GroupCategoryUpdateOneRequiredWithoutStylesNestedInput = {
   upsert?: Prisma.GroupCategoryUpsertWithoutStylesInput
   connect?: Prisma.GroupCategoryWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.GroupCategoryUpdateToOneWithWhereWithoutStylesInput, Prisma.GroupCategoryUpdateWithoutStylesInput>, Prisma.GroupCategoryUncheckedUpdateWithoutStylesInput>
+}
+
+export type GroupCategoryCreatemediaKindsInput = {
+  set: $Enums.MediaKind[]
+}
+
+export type GroupCategoryUpdatemediaKindsInput = {
+  set?: $Enums.MediaKind[]
+  push?: $Enums.MediaKind | $Enums.MediaKind[]
 }
 
 export type GroupCategoryCreateNestedOneWithoutRequestsInput = {
@@ -451,6 +506,8 @@ export type GroupCategoryCreateWithoutGroupsInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   styles?: Prisma.StylesCreateNestedManyWithoutGroupCategoryInput
@@ -464,6 +521,8 @@ export type GroupCategoryUncheckedCreateWithoutGroupsInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   styles?: Prisma.StylesUncheckedCreateNestedManyWithoutGroupCategoryInput
@@ -493,6 +552,8 @@ export type GroupCategoryUpdateWithoutGroupsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   styles?: Prisma.StylesUpdateManyWithoutGroupCategoryNestedInput
@@ -506,6 +567,8 @@ export type GroupCategoryUncheckedUpdateWithoutGroupsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   styles?: Prisma.StylesUncheckedUpdateManyWithoutGroupCategoryNestedInput
@@ -519,6 +582,8 @@ export type GroupCategoryCreateWithoutStylesInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   groups?: Prisma.GroupsCreateNestedManyWithoutGroupCategoryInput
@@ -532,6 +597,8 @@ export type GroupCategoryUncheckedCreateWithoutStylesInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   groups?: Prisma.GroupsUncheckedCreateNestedManyWithoutGroupCategoryInput
@@ -561,6 +628,8 @@ export type GroupCategoryUpdateWithoutStylesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   groups?: Prisma.GroupsUpdateManyWithoutGroupCategoryNestedInput
@@ -574,6 +643,8 @@ export type GroupCategoryUncheckedUpdateWithoutStylesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   groups?: Prisma.GroupsUncheckedUpdateManyWithoutGroupCategoryNestedInput
@@ -587,6 +658,8 @@ export type GroupCategoryCreateWithoutRequestsInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   groups?: Prisma.GroupsCreateNestedManyWithoutGroupCategoryInput
@@ -600,6 +673,8 @@ export type GroupCategoryUncheckedCreateWithoutRequestsInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   groups?: Prisma.GroupsUncheckedCreateNestedManyWithoutGroupCategoryInput
@@ -629,6 +704,8 @@ export type GroupCategoryUpdateWithoutRequestsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   groups?: Prisma.GroupsUpdateManyWithoutGroupCategoryNestedInput
@@ -642,6 +719,8 @@ export type GroupCategoryUncheckedUpdateWithoutRequestsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   groups?: Prisma.GroupsUncheckedUpdateManyWithoutGroupCategoryNestedInput
@@ -655,6 +734,8 @@ export type GroupCategoryCreateWithoutLessonsInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   groups?: Prisma.GroupsCreateNestedManyWithoutGroupCategoryInput
@@ -668,6 +749,8 @@ export type GroupCategoryUncheckedCreateWithoutLessonsInput = {
   slug: string
   iconSlug: string
   isActive?: boolean
+  mediaKinds?: Prisma.GroupCategoryCreatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   groups?: Prisma.GroupsUncheckedCreateNestedManyWithoutGroupCategoryInput
@@ -697,6 +780,8 @@ export type GroupCategoryUpdateWithoutLessonsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   groups?: Prisma.GroupsUpdateManyWithoutGroupCategoryNestedInput
@@ -710,6 +795,8 @@ export type GroupCategoryUncheckedUpdateWithoutLessonsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   iconSlug?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mediaKinds?: Prisma.GroupCategoryUpdatemediaKindsInput | $Enums.MediaKind[]
+  metadataSchema?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   groups?: Prisma.GroupsUncheckedUpdateManyWithoutGroupCategoryNestedInput
@@ -781,6 +868,8 @@ export type GroupCategorySelect<ExtArgs extends runtime.Types.Extensions.Interna
   slug?: boolean
   iconSlug?: boolean
   isActive?: boolean
+  mediaKinds?: boolean
+  metadataSchema?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   groups?: boolean | Prisma.GroupCategory$groupsArgs<ExtArgs>
@@ -796,6 +885,8 @@ export type GroupCategorySelectCreateManyAndReturn<ExtArgs extends runtime.Types
   slug?: boolean
   iconSlug?: boolean
   isActive?: boolean
+  mediaKinds?: boolean
+  metadataSchema?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["groupCategory"]>
@@ -806,6 +897,8 @@ export type GroupCategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   slug?: boolean
   iconSlug?: boolean
   isActive?: boolean
+  mediaKinds?: boolean
+  metadataSchema?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["groupCategory"]>
@@ -816,11 +909,13 @@ export type GroupCategorySelectScalar = {
   slug?: boolean
   iconSlug?: boolean
   isActive?: boolean
+  mediaKinds?: boolean
+  metadataSchema?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GroupCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "slug" | "iconSlug" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["groupCategory"]>
+export type GroupCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "slug" | "iconSlug" | "isActive" | "mediaKinds" | "metadataSchema" | "createdAt" | "updatedAt", ExtArgs["result"]["groupCategory"]>
 export type GroupCategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   groups?: boolean | Prisma.GroupCategory$groupsArgs<ExtArgs>
   styles?: boolean | Prisma.GroupCategory$stylesArgs<ExtArgs>
@@ -845,6 +940,15 @@ export type $GroupCategoryPayload<ExtArgs extends runtime.Types.Extensions.Inter
     slug: string
     iconSlug: string
     isActive: boolean
+    /**
+     * Qué medios acepta un producto de esta categoría. Dato, no `if`: agregar
+     * "Fotografía" o "Escultura" mañana es una fila en la seed.
+     */
+    mediaKinds: $Enums.MediaKind[]
+    /**
+     * Qué esquema valida su `metadata`: visual | sonoro | escenico | audiovisual.
+     */
+    metadataSchema: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["groupCategory"]>
@@ -1279,6 +1383,8 @@ export interface GroupCategoryFieldRefs {
   readonly slug: Prisma.FieldRef<"GroupCategory", 'String'>
   readonly iconSlug: Prisma.FieldRef<"GroupCategory", 'String'>
   readonly isActive: Prisma.FieldRef<"GroupCategory", 'Boolean'>
+  readonly mediaKinds: Prisma.FieldRef<"GroupCategory", 'MediaKind[]'>
+  readonly metadataSchema: Prisma.FieldRef<"GroupCategory", 'String'>
   readonly createdAt: Prisma.FieldRef<"GroupCategory", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"GroupCategory", 'DateTime'>
 }

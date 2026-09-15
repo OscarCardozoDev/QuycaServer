@@ -271,6 +271,7 @@ export type UsersWhereInput = {
   lessonsAuthored?: Prisma.LessonsListRelationFilter
   lessonProgress?: Prisma.LessonProgressListRelationFilter
   bookReviews?: Prisma.BookReviewListRelationFilter
+  trackAuthors?: Prisma.TrackAuthorListRelationFilter
 }
 
 export type UsersOrderByWithRelationInput = {
@@ -302,6 +303,7 @@ export type UsersOrderByWithRelationInput = {
   lessonsAuthored?: Prisma.LessonsOrderByRelationAggregateInput
   lessonProgress?: Prisma.LessonProgressOrderByRelationAggregateInput
   bookReviews?: Prisma.BookReviewOrderByRelationAggregateInput
+  trackAuthors?: Prisma.TrackAuthorOrderByRelationAggregateInput
 }
 
 export type UsersWhereUniqueInput = Prisma.AtLeast<{
@@ -336,6 +338,7 @@ export type UsersWhereUniqueInput = Prisma.AtLeast<{
   lessonsAuthored?: Prisma.LessonsListRelationFilter
   lessonProgress?: Prisma.LessonProgressListRelationFilter
   bookReviews?: Prisma.BookReviewListRelationFilter
+  trackAuthors?: Prisma.TrackAuthorListRelationFilter
 }, "uid" | "uid" | "username" | "photoId">
 
 export type UsersOrderByWithAggregationInput = {
@@ -406,6 +409,7 @@ export type UsersCreateInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateInput = {
@@ -434,6 +438,7 @@ export type UsersUncheckedCreateInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersUpdateInput = {
@@ -462,6 +467,7 @@ export type UsersUpdateInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateInput = {
@@ -490,6 +496,7 @@ export type UsersUncheckedUpdateInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateManyInput = {
@@ -741,6 +748,20 @@ export type UsersUpdateOneRequiredWithoutGroupsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutGroupsInput, Prisma.UsersUpdateWithoutGroupsInput>, Prisma.UsersUncheckedUpdateWithoutGroupsInput>
 }
 
+export type UsersCreateNestedOneWithoutTrackAuthorsInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutTrackAuthorsInput, Prisma.UsersUncheckedCreateWithoutTrackAuthorsInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutTrackAuthorsInput
+  connect?: Prisma.UsersWhereUniqueInput
+}
+
+export type UsersUpdateOneRequiredWithoutTrackAuthorsNestedInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutTrackAuthorsInput, Prisma.UsersUncheckedCreateWithoutTrackAuthorsInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutTrackAuthorsInput
+  upsert?: Prisma.UsersUpsertWithoutTrackAuthorsInput
+  connect?: Prisma.UsersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutTrackAuthorsInput, Prisma.UsersUpdateWithoutTrackAuthorsInput>, Prisma.UsersUncheckedUpdateWithoutTrackAuthorsInput>
+}
+
 export type UsersCreateNestedOneWithoutPhotoInput = {
   create?: Prisma.XOR<Prisma.UsersCreateWithoutPhotoInput, Prisma.UsersUncheckedCreateWithoutPhotoInput>
   connectOrCreate?: Prisma.UsersCreateOrConnectWithoutPhotoInput
@@ -912,6 +933,7 @@ export type UsersCreateWithoutUserTypeInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutUserTypeInput = {
@@ -939,6 +961,7 @@ export type UsersUncheckedCreateWithoutUserTypeInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutUserTypeInput = {
@@ -1013,6 +1036,7 @@ export type UsersCreateWithoutRoleInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutRoleInput = {
@@ -1040,6 +1064,7 @@ export type UsersUncheckedCreateWithoutRoleInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutRoleInput = {
@@ -1093,6 +1118,7 @@ export type UsersCreateWithoutManagedGroupsInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutManagedGroupsInput = {
@@ -1120,6 +1146,7 @@ export type UsersUncheckedCreateWithoutManagedGroupsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutManagedGroupsInput = {
@@ -1163,6 +1190,7 @@ export type UsersUpdateWithoutManagedGroupsInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutManagedGroupsInput = {
@@ -1190,6 +1218,7 @@ export type UsersUncheckedUpdateWithoutManagedGroupsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutGroupsInput = {
@@ -1217,6 +1246,7 @@ export type UsersCreateWithoutGroupsInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutGroupsInput = {
@@ -1244,6 +1274,7 @@ export type UsersUncheckedCreateWithoutGroupsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutGroupsInput = {
@@ -1287,6 +1318,7 @@ export type UsersUpdateWithoutGroupsInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutGroupsInput = {
@@ -1305,6 +1337,135 @@ export type UsersUncheckedUpdateWithoutGroupsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  products?: Prisma.UserProductUncheckedUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUncheckedUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUncheckedUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UsersCreateWithoutTrackAuthorsInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender: string
+  telNumber: string
+  isActive?: boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  userType: Prisma.UserTypesCreateNestedOneWithoutUsersInput
+  photo?: Prisma.PhotosCreateNestedOneWithoutUserInput
+  role?: Prisma.RolesCreateNestedOneWithoutUsersInput
+  groups?: Prisma.UsersGroupsCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+}
+
+export type UsersUncheckedCreateWithoutTrackAuthorsInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender: string
+  telNumber: string
+  isActive?: boolean
+  userTypeId: string
+  photoId?: string | null
+  roleId?: string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductUncheckedCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsUncheckedCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsUncheckedCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+}
+
+export type UsersCreateOrConnectWithoutTrackAuthorsInput = {
+  where: Prisma.UsersWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsersCreateWithoutTrackAuthorsInput, Prisma.UsersUncheckedCreateWithoutTrackAuthorsInput>
+}
+
+export type UsersUpsertWithoutTrackAuthorsInput = {
+  update: Prisma.XOR<Prisma.UsersUpdateWithoutTrackAuthorsInput, Prisma.UsersUncheckedUpdateWithoutTrackAuthorsInput>
+  create: Prisma.XOR<Prisma.UsersCreateWithoutTrackAuthorsInput, Prisma.UsersUncheckedCreateWithoutTrackAuthorsInput>
+  where?: Prisma.UsersWhereInput
+}
+
+export type UsersUpdateToOneWithWhereWithoutTrackAuthorsInput = {
+  where?: Prisma.UsersWhereInput
+  data: Prisma.XOR<Prisma.UsersUpdateWithoutTrackAuthorsInput, Prisma.UsersUncheckedUpdateWithoutTrackAuthorsInput>
+}
+
+export type UsersUpdateWithoutTrackAuthorsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  userType?: Prisma.UserTypesUpdateOneRequiredWithoutUsersNestedInput
+  photo?: Prisma.PhotosUpdateOneWithoutUserNestedInput
+  role?: Prisma.RolesUpdateOneWithoutUsersNestedInput
+  groups?: Prisma.UsersGroupsUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+}
+
+export type UsersUncheckedUpdateWithoutTrackAuthorsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedUpdateManyWithoutUserNestedInput
   products?: Prisma.UserProductUncheckedUpdateManyWithoutUserNestedInput
   managedGroups?: Prisma.GroupsUncheckedUpdateManyWithoutProfesorNestedInput
   createdEvents?: Prisma.EventsUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1341,6 +1502,7 @@ export type UsersCreateWithoutPhotoInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutPhotoInput = {
@@ -1368,6 +1530,7 @@ export type UsersUncheckedCreateWithoutPhotoInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutPhotoInput = {
@@ -1411,6 +1574,7 @@ export type UsersUpdateWithoutPhotoInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutPhotoInput = {
@@ -1438,6 +1602,7 @@ export type UsersUncheckedUpdateWithoutPhotoInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutCreatedEventsInput = {
@@ -1465,6 +1630,7 @@ export type UsersCreateWithoutCreatedEventsInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutCreatedEventsInput = {
@@ -1492,6 +1658,7 @@ export type UsersUncheckedCreateWithoutCreatedEventsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutCreatedEventsInput = {
@@ -1535,6 +1702,7 @@ export type UsersUpdateWithoutCreatedEventsInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutCreatedEventsInput = {
@@ -1562,6 +1730,7 @@ export type UsersUncheckedUpdateWithoutCreatedEventsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutProductsInput = {
@@ -1589,6 +1758,7 @@ export type UsersCreateWithoutProductsInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutProductsInput = {
@@ -1616,6 +1786,7 @@ export type UsersUncheckedCreateWithoutProductsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutProductsInput = {
@@ -1659,6 +1830,7 @@ export type UsersUpdateWithoutProductsInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutProductsInput = {
@@ -1686,6 +1858,7 @@ export type UsersUncheckedUpdateWithoutProductsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutAttendanceInput = {
@@ -1713,6 +1886,7 @@ export type UsersCreateWithoutAttendanceInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutAttendanceInput = {
@@ -1740,6 +1914,7 @@ export type UsersUncheckedCreateWithoutAttendanceInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutAttendanceInput = {
@@ -1783,6 +1958,7 @@ export type UsersUpdateWithoutAttendanceInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutAttendanceInput = {
@@ -1810,6 +1986,7 @@ export type UsersUncheckedUpdateWithoutAttendanceInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutUserInstitutionsInput = {
@@ -1837,6 +2014,7 @@ export type UsersCreateWithoutUserInstitutionsInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutUserInstitutionsInput = {
@@ -1864,6 +2042,7 @@ export type UsersUncheckedCreateWithoutUserInstitutionsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutUserInstitutionsInput = {
@@ -1907,6 +2086,7 @@ export type UsersUpdateWithoutUserInstitutionsInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutUserInstitutionsInput = {
@@ -1934,6 +2114,7 @@ export type UsersUncheckedUpdateWithoutUserInstitutionsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutInstitutionInvitationsInput = {
@@ -1961,6 +2142,7 @@ export type UsersCreateWithoutInstitutionInvitationsInput = {
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutInstitutionInvitationsInput = {
@@ -1988,6 +2170,7 @@ export type UsersUncheckedCreateWithoutInstitutionInvitationsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutInstitutionInvitationsInput = {
@@ -2031,6 +2214,7 @@ export type UsersUpdateWithoutInstitutionInvitationsInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutInstitutionInvitationsInput = {
@@ -2058,6 +2242,7 @@ export type UsersUncheckedUpdateWithoutInstitutionInvitationsInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutLessonsAuthoredInput = {
@@ -2085,6 +2270,7 @@ export type UsersCreateWithoutLessonsAuthoredInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutLessonsAuthoredInput = {
@@ -2112,6 +2298,7 @@ export type UsersUncheckedCreateWithoutLessonsAuthoredInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutLessonsAuthoredInput = {
@@ -2155,6 +2342,7 @@ export type UsersUpdateWithoutLessonsAuthoredInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutLessonsAuthoredInput = {
@@ -2182,6 +2370,7 @@ export type UsersUncheckedUpdateWithoutLessonsAuthoredInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutLessonProgressInput = {
@@ -2209,6 +2398,7 @@ export type UsersCreateWithoutLessonProgressInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutLessonProgressInput = {
@@ -2236,6 +2426,7 @@ export type UsersUncheckedCreateWithoutLessonProgressInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutLessonProgressInput = {
@@ -2279,6 +2470,7 @@ export type UsersUpdateWithoutLessonProgressInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutLessonProgressInput = {
@@ -2306,6 +2498,7 @@ export type UsersUncheckedUpdateWithoutLessonProgressInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutBookReviewsInput = {
@@ -2333,6 +2526,7 @@ export type UsersCreateWithoutBookReviewsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutBookReviewsInput = {
@@ -2360,6 +2554,7 @@ export type UsersUncheckedCreateWithoutBookReviewsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutBookReviewsInput = {
@@ -2403,6 +2598,7 @@ export type UsersUpdateWithoutBookReviewsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutBookReviewsInput = {
@@ -2430,6 +2626,7 @@ export type UsersUncheckedUpdateWithoutBookReviewsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateManyUserTypeInput = {
@@ -2474,6 +2671,7 @@ export type UsersUpdateWithoutUserTypeInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutUserTypeInput = {
@@ -2501,6 +2699,7 @@ export type UsersUncheckedUpdateWithoutUserTypeInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateManyWithoutUserTypeInput = {
@@ -2562,6 +2761,7 @@ export type UsersUpdateWithoutRoleInput = {
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutRoleInput = {
@@ -2589,6 +2789,7 @@ export type UsersUncheckedUpdateWithoutRoleInput = {
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateManyWithoutRoleInput = {
@@ -2624,6 +2825,7 @@ export type UsersCountOutputType = {
   lessonsAuthored: number
   lessonProgress: number
   bookReviews: number
+  trackAuthors: number
 }
 
 export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2637,6 +2839,7 @@ export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   lessonsAuthored?: boolean | UsersCountOutputTypeCountLessonsAuthoredArgs
   lessonProgress?: boolean | UsersCountOutputTypeCountLessonProgressArgs
   bookReviews?: boolean | UsersCountOutputTypeCountBookReviewsArgs
+  trackAuthors?: boolean | UsersCountOutputTypeCountTrackAuthorsArgs
 }
 
 /**
@@ -2719,6 +2922,13 @@ export type UsersCountOutputTypeCountBookReviewsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.BookReviewWhereInput
 }
 
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountTrackAuthorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TrackAuthorWhereInput
+}
+
 
 export type UsersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   uid?: boolean
@@ -2749,6 +2959,7 @@ export type UsersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   lessonsAuthored?: boolean | Prisma.Users$lessonsAuthoredArgs<ExtArgs>
   lessonProgress?: boolean | Prisma.Users$lessonProgressArgs<ExtArgs>
   bookReviews?: boolean | Prisma.Users$bookReviewsArgs<ExtArgs>
+  trackAuthors?: boolean | Prisma.Users$trackAuthorsArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["users"]>
 
@@ -2827,6 +3038,7 @@ export type UsersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   lessonsAuthored?: boolean | Prisma.Users$lessonsAuthoredArgs<ExtArgs>
   lessonProgress?: boolean | Prisma.Users$lessonProgressArgs<ExtArgs>
   bookReviews?: boolean | Prisma.Users$bookReviewsArgs<ExtArgs>
+  trackAuthors?: boolean | Prisma.Users$trackAuthorsArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UsersIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2856,6 +3068,7 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     lessonsAuthored: Prisma.$LessonsPayload<ExtArgs>[]
     lessonProgress: Prisma.$LessonProgressPayload<ExtArgs>[]
     bookReviews: Prisma.$BookReviewPayload<ExtArgs>[]
+    trackAuthors: Prisma.$TrackAuthorPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     uid: string
@@ -3280,6 +3493,7 @@ export interface Prisma__UsersClient<T, Null = never, ExtArgs extends runtime.Ty
   lessonsAuthored<T extends Prisma.Users$lessonsAuthoredArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$lessonsAuthoredArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lessonProgress<T extends Prisma.Users$lessonProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$lessonProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookReviews<T extends Prisma.Users$bookReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$bookReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  trackAuthors<T extends Prisma.Users$trackAuthorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$trackAuthorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrackAuthorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3995,6 +4209,30 @@ export type Users$bookReviewsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.BookReviewScalarFieldEnum | Prisma.BookReviewScalarFieldEnum[]
+}
+
+/**
+ * Users.trackAuthors
+ */
+export type Users$trackAuthorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrackAuthor
+   */
+  select?: Prisma.TrackAuthorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrackAuthor
+   */
+  omit?: Prisma.TrackAuthorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrackAuthorInclude<ExtArgs> | null
+  where?: Prisma.TrackAuthorWhereInput
+  orderBy?: Prisma.TrackAuthorOrderByWithRelationInput | Prisma.TrackAuthorOrderByWithRelationInput[]
+  cursor?: Prisma.TrackAuthorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TrackAuthorScalarFieldEnum | Prisma.TrackAuthorScalarFieldEnum[]
 }
 
 /**

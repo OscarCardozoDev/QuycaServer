@@ -244,6 +244,7 @@ export type InstitutionWhereInput = {
   chapters?: Prisma.ChaptersListRelationFilter
   books?: Prisma.BookListRelationFilter
   bookReviews?: Prisma.BookReviewListRelationFilter
+  tracks?: Prisma.TrackListRelationFilter
 }
 
 export type InstitutionOrderByWithRelationInput = {
@@ -272,6 +273,7 @@ export type InstitutionOrderByWithRelationInput = {
   chapters?: Prisma.ChaptersOrderByRelationAggregateInput
   books?: Prisma.BookOrderByRelationAggregateInput
   bookReviews?: Prisma.BookReviewOrderByRelationAggregateInput
+  tracks?: Prisma.TrackOrderByRelationAggregateInput
 }
 
 export type InstitutionWhereUniqueInput = Prisma.AtLeast<{
@@ -303,6 +305,7 @@ export type InstitutionWhereUniqueInput = Prisma.AtLeast<{
   chapters?: Prisma.ChaptersListRelationFilter
   books?: Prisma.BookListRelationFilter
   bookReviews?: Prisma.BookReviewListRelationFilter
+  tracks?: Prisma.TrackListRelationFilter
 }, "uid" | "slug">
 
 export type InstitutionOrderByWithAggregationInput = {
@@ -364,6 +367,7 @@ export type InstitutionCreateInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateInput = {
@@ -391,6 +395,7 @@ export type InstitutionUncheckedCreateInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUpdateInput = {
@@ -418,6 +423,7 @@ export type InstitutionUpdateInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateInput = {
@@ -445,6 +451,7 @@ export type InstitutionUncheckedUpdateInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateManyInput = {
@@ -571,6 +578,20 @@ export type InstitutionUpdateOneRequiredWithoutProductsNestedInput = {
   upsert?: Prisma.InstitutionUpsertWithoutProductsInput
   connect?: Prisma.InstitutionWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.InstitutionUpdateToOneWithWhereWithoutProductsInput, Prisma.InstitutionUpdateWithoutProductsInput>, Prisma.InstitutionUncheckedUpdateWithoutProductsInput>
+}
+
+export type InstitutionCreateNestedOneWithoutTracksInput = {
+  create?: Prisma.XOR<Prisma.InstitutionCreateWithoutTracksInput, Prisma.InstitutionUncheckedCreateWithoutTracksInput>
+  connectOrCreate?: Prisma.InstitutionCreateOrConnectWithoutTracksInput
+  connect?: Prisma.InstitutionWhereUniqueInput
+}
+
+export type InstitutionUpdateOneRequiredWithoutTracksNestedInput = {
+  create?: Prisma.XOR<Prisma.InstitutionCreateWithoutTracksInput, Prisma.InstitutionUncheckedCreateWithoutTracksInput>
+  connectOrCreate?: Prisma.InstitutionCreateOrConnectWithoutTracksInput
+  upsert?: Prisma.InstitutionUpsertWithoutTracksInput
+  connect?: Prisma.InstitutionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InstitutionUpdateToOneWithWhereWithoutTracksInput, Prisma.InstitutionUpdateWithoutTracksInput>, Prisma.InstitutionUncheckedUpdateWithoutTracksInput>
 }
 
 export type InstitutionCreateNestedOneWithoutEventsInput = {
@@ -801,6 +822,7 @@ export type InstitutionCreateWithoutGroupsInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutGroupsInput = {
@@ -827,6 +849,7 @@ export type InstitutionUncheckedCreateWithoutGroupsInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutGroupsInput = {
@@ -869,6 +892,7 @@ export type InstitutionUpdateWithoutGroupsInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutGroupsInput = {
@@ -895,6 +919,7 @@ export type InstitutionUncheckedUpdateWithoutGroupsInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutProductsInput = {
@@ -921,6 +946,7 @@ export type InstitutionCreateWithoutProductsInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutProductsInput = {
@@ -947,6 +973,7 @@ export type InstitutionUncheckedCreateWithoutProductsInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutProductsInput = {
@@ -989,6 +1016,7 @@ export type InstitutionUpdateWithoutProductsInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutProductsInput = {
@@ -1008,6 +1036,131 @@ export type InstitutionUncheckedUpdateWithoutProductsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutInstitutionNestedInput
+  lessons?: Prisma.LessonsUncheckedUpdateManyWithoutInstitutionNestedInput
+  chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
+  books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
+  bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
+}
+
+export type InstitutionCreateWithoutTracksInput = {
+  uid?: string
+  name: string
+  slug: string
+  type?: $Enums.InstitutionType
+  status?: $Enums.InstitutionStatus
+  trialEndsAt?: Date | string | null
+  subscriptionEndsAt?: Date | string | null
+  planChosenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subscriptionPlan: Prisma.SubscriptionPlanCreateNestedOneWithoutInstitutionsInput
+  userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutInstitutionInput
+  groups?: Prisma.GroupsCreateNestedManyWithoutInstitutionInput
+  invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
+  contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
+  events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
+  classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutInstitutionInput
+  lessons?: Prisma.LessonsCreateNestedManyWithoutInstitutionInput
+  chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
+  books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
+  bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+}
+
+export type InstitutionUncheckedCreateWithoutTracksInput = {
+  uid?: string
+  name: string
+  slug: string
+  type?: $Enums.InstitutionType
+  status?: $Enums.InstitutionStatus
+  subscriptionPlanId: string
+  trialEndsAt?: Date | string | null
+  subscriptionEndsAt?: Date | string | null
+  planChosenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutInstitutionInput
+  groups?: Prisma.GroupsUncheckedCreateNestedManyWithoutInstitutionInput
+  invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
+  contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
+  events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
+  classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutInstitutionInput
+  lessons?: Prisma.LessonsUncheckedCreateNestedManyWithoutInstitutionInput
+  chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
+  books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
+  bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+}
+
+export type InstitutionCreateOrConnectWithoutTracksInput = {
+  where: Prisma.InstitutionWhereUniqueInput
+  create: Prisma.XOR<Prisma.InstitutionCreateWithoutTracksInput, Prisma.InstitutionUncheckedCreateWithoutTracksInput>
+}
+
+export type InstitutionUpsertWithoutTracksInput = {
+  update: Prisma.XOR<Prisma.InstitutionUpdateWithoutTracksInput, Prisma.InstitutionUncheckedUpdateWithoutTracksInput>
+  create: Prisma.XOR<Prisma.InstitutionCreateWithoutTracksInput, Prisma.InstitutionUncheckedCreateWithoutTracksInput>
+  where?: Prisma.InstitutionWhereInput
+}
+
+export type InstitutionUpdateToOneWithWhereWithoutTracksInput = {
+  where?: Prisma.InstitutionWhereInput
+  data: Prisma.XOR<Prisma.InstitutionUpdateWithoutTracksInput, Prisma.InstitutionUncheckedUpdateWithoutTracksInput>
+}
+
+export type InstitutionUpdateWithoutTracksInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
+  status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subscriptionPlan?: Prisma.SubscriptionPlanUpdateOneRequiredWithoutInstitutionsNestedInput
+  userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutInstitutionNestedInput
+  groups?: Prisma.GroupsUpdateManyWithoutInstitutionNestedInput
+  invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
+  contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
+  events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
+  classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutInstitutionNestedInput
+  lessons?: Prisma.LessonsUpdateManyWithoutInstitutionNestedInput
+  chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
+  books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
+  bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+}
+
+export type InstitutionUncheckedUpdateWithoutTracksInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
+  status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutInstitutionNestedInput
+  groups?: Prisma.GroupsUncheckedUpdateManyWithoutInstitutionNestedInput
+  invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
+  contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
+  events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -1041,6 +1194,7 @@ export type InstitutionCreateWithoutEventsInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutEventsInput = {
@@ -1067,6 +1221,7 @@ export type InstitutionUncheckedCreateWithoutEventsInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutEventsInput = {
@@ -1109,6 +1264,7 @@ export type InstitutionUpdateWithoutEventsInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutEventsInput = {
@@ -1135,6 +1291,7 @@ export type InstitutionUncheckedUpdateWithoutEventsInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutSchedulesInput = {
@@ -1161,6 +1318,7 @@ export type InstitutionCreateWithoutSchedulesInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutSchedulesInput = {
@@ -1187,6 +1345,7 @@ export type InstitutionUncheckedCreateWithoutSchedulesInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutSchedulesInput = {
@@ -1229,6 +1388,7 @@ export type InstitutionUpdateWithoutSchedulesInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutSchedulesInput = {
@@ -1255,6 +1415,7 @@ export type InstitutionUncheckedUpdateWithoutSchedulesInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutClassesInput = {
@@ -1281,6 +1442,7 @@ export type InstitutionCreateWithoutClassesInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutClassesInput = {
@@ -1307,6 +1469,7 @@ export type InstitutionUncheckedCreateWithoutClassesInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutClassesInput = {
@@ -1349,6 +1512,7 @@ export type InstitutionUpdateWithoutClassesInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutClassesInput = {
@@ -1375,6 +1539,7 @@ export type InstitutionUncheckedUpdateWithoutClassesInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutAttendancesInput = {
@@ -1401,6 +1566,7 @@ export type InstitutionCreateWithoutAttendancesInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutAttendancesInput = {
@@ -1427,6 +1593,7 @@ export type InstitutionUncheckedCreateWithoutAttendancesInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutAttendancesInput = {
@@ -1469,6 +1636,7 @@ export type InstitutionUpdateWithoutAttendancesInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutAttendancesInput = {
@@ -1495,6 +1663,7 @@ export type InstitutionUncheckedUpdateWithoutAttendancesInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutSubscriptionPlanInput = {
@@ -1521,6 +1690,7 @@ export type InstitutionCreateWithoutSubscriptionPlanInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutSubscriptionPlanInput = {
@@ -1547,6 +1717,7 @@ export type InstitutionUncheckedCreateWithoutSubscriptionPlanInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutSubscriptionPlanInput = {
@@ -1616,6 +1787,7 @@ export type InstitutionCreateWithoutUserInstitutionsInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutUserInstitutionsInput = {
@@ -1642,6 +1814,7 @@ export type InstitutionUncheckedCreateWithoutUserInstitutionsInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutUserInstitutionsInput = {
@@ -1684,6 +1857,7 @@ export type InstitutionUpdateWithoutUserInstitutionsInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutUserInstitutionsInput = {
@@ -1710,6 +1884,7 @@ export type InstitutionUncheckedUpdateWithoutUserInstitutionsInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutInvitationsInput = {
@@ -1736,6 +1911,7 @@ export type InstitutionCreateWithoutInvitationsInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutInvitationsInput = {
@@ -1762,6 +1938,7 @@ export type InstitutionUncheckedCreateWithoutInvitationsInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutInvitationsInput = {
@@ -1804,6 +1981,7 @@ export type InstitutionUpdateWithoutInvitationsInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutInvitationsInput = {
@@ -1830,6 +2008,7 @@ export type InstitutionUncheckedUpdateWithoutInvitationsInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutContentRequestsInput = {
@@ -1856,6 +2035,7 @@ export type InstitutionCreateWithoutContentRequestsInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutContentRequestsInput = {
@@ -1882,6 +2062,7 @@ export type InstitutionUncheckedCreateWithoutContentRequestsInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutContentRequestsInput = {
@@ -1924,6 +2105,7 @@ export type InstitutionUpdateWithoutContentRequestsInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutContentRequestsInput = {
@@ -1950,6 +2132,7 @@ export type InstitutionUncheckedUpdateWithoutContentRequestsInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutLessonsInput = {
@@ -1976,6 +2159,7 @@ export type InstitutionCreateWithoutLessonsInput = {
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutLessonsInput = {
@@ -2002,6 +2186,7 @@ export type InstitutionUncheckedCreateWithoutLessonsInput = {
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutLessonsInput = {
@@ -2044,6 +2229,7 @@ export type InstitutionUpdateWithoutLessonsInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutLessonsInput = {
@@ -2070,6 +2256,7 @@ export type InstitutionUncheckedUpdateWithoutLessonsInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutChaptersInput = {
@@ -2096,6 +2283,7 @@ export type InstitutionCreateWithoutChaptersInput = {
   lessons?: Prisma.LessonsCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutChaptersInput = {
@@ -2122,6 +2310,7 @@ export type InstitutionUncheckedCreateWithoutChaptersInput = {
   lessons?: Prisma.LessonsUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutChaptersInput = {
@@ -2164,6 +2353,7 @@ export type InstitutionUpdateWithoutChaptersInput = {
   lessons?: Prisma.LessonsUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutChaptersInput = {
@@ -2190,6 +2380,7 @@ export type InstitutionUncheckedUpdateWithoutChaptersInput = {
   lessons?: Prisma.LessonsUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutBooksInput = {
@@ -2216,6 +2407,7 @@ export type InstitutionCreateWithoutBooksInput = {
   lessons?: Prisma.LessonsCreateNestedManyWithoutInstitutionInput
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutBooksInput = {
@@ -2242,6 +2434,7 @@ export type InstitutionUncheckedCreateWithoutBooksInput = {
   lessons?: Prisma.LessonsUncheckedCreateNestedManyWithoutInstitutionInput
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutBooksInput = {
@@ -2284,6 +2477,7 @@ export type InstitutionUpdateWithoutBooksInput = {
   lessons?: Prisma.LessonsUpdateManyWithoutInstitutionNestedInput
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutBooksInput = {
@@ -2310,6 +2504,7 @@ export type InstitutionUncheckedUpdateWithoutBooksInput = {
   lessons?: Prisma.LessonsUncheckedUpdateManyWithoutInstitutionNestedInput
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutBookReviewsInput = {
@@ -2336,6 +2531,7 @@ export type InstitutionCreateWithoutBookReviewsInput = {
   lessons?: Prisma.LessonsCreateNestedManyWithoutInstitutionInput
   chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutBookReviewsInput = {
@@ -2362,6 +2558,7 @@ export type InstitutionUncheckedCreateWithoutBookReviewsInput = {
   lessons?: Prisma.LessonsUncheckedCreateNestedManyWithoutInstitutionInput
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
   books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutBookReviewsInput = {
@@ -2404,6 +2601,7 @@ export type InstitutionUpdateWithoutBookReviewsInput = {
   lessons?: Prisma.LessonsUpdateManyWithoutInstitutionNestedInput
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutBookReviewsInput = {
@@ -2430,6 +2628,7 @@ export type InstitutionUncheckedUpdateWithoutBookReviewsInput = {
   lessons?: Prisma.LessonsUncheckedUpdateManyWithoutInstitutionNestedInput
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateManySubscriptionPlanInput = {
@@ -2469,6 +2668,7 @@ export type InstitutionUpdateWithoutSubscriptionPlanInput = {
   chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutSubscriptionPlanInput = {
@@ -2495,6 +2695,7 @@ export type InstitutionUncheckedUpdateWithoutSubscriptionPlanInput = {
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
   books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateManyWithoutSubscriptionPlanInput = {
@@ -2529,6 +2730,7 @@ export type InstitutionCountOutputType = {
   chapters: number
   books: number
   bookReviews: number
+  tracks: number
 }
 
 export type InstitutionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2545,6 +2747,7 @@ export type InstitutionCountOutputTypeSelect<ExtArgs extends runtime.Types.Exten
   chapters?: boolean | InstitutionCountOutputTypeCountChaptersArgs
   books?: boolean | InstitutionCountOutputTypeCountBooksArgs
   bookReviews?: boolean | InstitutionCountOutputTypeCountBookReviewsArgs
+  tracks?: boolean | InstitutionCountOutputTypeCountTracksArgs
 }
 
 /**
@@ -2648,6 +2851,13 @@ export type InstitutionCountOutputTypeCountBookReviewsArgs<ExtArgs extends runti
   where?: Prisma.BookReviewWhereInput
 }
 
+/**
+ * InstitutionCountOutputType without action
+ */
+export type InstitutionCountOutputTypeCountTracksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TrackWhereInput
+}
+
 
 export type InstitutionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   uid?: boolean
@@ -2675,6 +2885,7 @@ export type InstitutionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   chapters?: boolean | Prisma.Institution$chaptersArgs<ExtArgs>
   books?: boolean | Prisma.Institution$booksArgs<ExtArgs>
   bookReviews?: boolean | Prisma.Institution$bookReviewsArgs<ExtArgs>
+  tracks?: boolean | Prisma.Institution$tracksArgs<ExtArgs>
   _count?: boolean | Prisma.InstitutionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["institution"]>
 
@@ -2738,6 +2949,7 @@ export type InstitutionInclude<ExtArgs extends runtime.Types.Extensions.Internal
   chapters?: boolean | Prisma.Institution$chaptersArgs<ExtArgs>
   books?: boolean | Prisma.Institution$booksArgs<ExtArgs>
   bookReviews?: boolean | Prisma.Institution$bookReviewsArgs<ExtArgs>
+  tracks?: boolean | Prisma.Institution$tracksArgs<ExtArgs>
   _count?: boolean | Prisma.InstitutionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InstitutionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2764,6 +2976,7 @@ export type $InstitutionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     chapters: Prisma.$ChaptersPayload<ExtArgs>[]
     books: Prisma.$BookPayload<ExtArgs>[]
     bookReviews: Prisma.$BookReviewPayload<ExtArgs>[]
+    tracks: Prisma.$TrackPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     uid: string
@@ -3190,6 +3403,7 @@ export interface Prisma__InstitutionClient<T, Null = never, ExtArgs extends runt
   chapters<T extends Prisma.Institution$chaptersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$chaptersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChaptersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   books<T extends Prisma.Institution$booksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$booksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookReviews<T extends Prisma.Institution$bookReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$bookReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tracks<T extends Prisma.Institution$tracksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$tracksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3935,6 +4149,30 @@ export type Institution$bookReviewsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.BookReviewScalarFieldEnum | Prisma.BookReviewScalarFieldEnum[]
+}
+
+/**
+ * Institution.tracks
+ */
+export type Institution$tracksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Track
+   */
+  select?: Prisma.TrackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Track
+   */
+  omit?: Prisma.TrackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrackInclude<ExtArgs> | null
+  where?: Prisma.TrackWhereInput
+  orderBy?: Prisma.TrackOrderByWithRelationInput | Prisma.TrackOrderByWithRelationInput[]
+  cursor?: Prisma.TrackWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TrackScalarFieldEnum | Prisma.TrackScalarFieldEnum[]
 }
 
 /**

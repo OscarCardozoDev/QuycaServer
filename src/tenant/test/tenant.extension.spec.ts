@@ -10,11 +10,24 @@ import {
 describe('SCOPED_MODELS', () => {
   // `Styles` salió el 2026-08-24: perdió `institutionId` y pasó a ser catálogo
   // de plataforma por categoría, como GroupCategory.
-  it('incluye los 11 modelos scoped', () => {
+  it('incluye los 12 modelos scoped', () => {
     expect([...SCOPED_MODELS].sort()).toEqual([
       'Attendance', 'Book', 'BookReview', 'Chapters', 'Classes', 'ContentRequest', 'Events',
-      'Groups', 'Lessons', 'Products', 'Schedule',
+      'Groups', 'Lessons', 'Products', 'Schedule', 'Track',
     ]);
+  });
+
+  // Guarda G1 del plan 2026-09-14-productos-por-categoria: una pista se
+  // consulta por su propio uid (PATCH /tracks/:uid), no por el Products padre.
+  // Sin el alta, institutionId queda decorativo y es fuga cross-tenant.
+  it('incluye Track', () => {
+    expect(SCOPED_MODELS.has('Track')).toBe(true);
+  });
+
+  // TrackAuthor es tabla puente sin institutionId, como UserProduct: se llega
+  // siempre por el Track padre, nunca se filtra directo.
+  it('excluye TrackAuthor — es tabla puente', () => {
+    expect(SCOPED_MODELS.has('TrackAuthor')).toBe(false);
   });
 
   it('excluye los modelos de bootstrap', () => {

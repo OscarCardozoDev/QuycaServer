@@ -78,6 +78,17 @@ export type UsersGroups = Prisma.UsersGroupsModel
  */
 export type Products = Prisma.ProductsModel
 /**
+ * Model Track
+ * 
+ */
+export type Track = Prisma.TrackModel
+/**
+ * Model TrackAuthor
+ * Tabla puente, SIN `institutionId`, igual que `UserProduct`. Se llega
+ * siempre por el `Track` padre, que sí es scoped.
+ */
+export type TrackAuthor = Prisma.TrackAuthorModel
+/**
  * Model Styles
  * Catálogo de estilos de la plataforma, igual que `GroupCategory`: **no tiene
  * tenant**. No está en SCOPED_MODELS, no lleva `institutionId` y solo lo
