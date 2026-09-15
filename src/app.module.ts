@@ -45,6 +45,14 @@ import configurationApp from 'config/configuration-app';
       serveRoot: '/audio',
       serveStaticOptions: { index: false },
     }),
+    // Video de productos por categoria. Carpeta y prefijo tienen que coincidir
+    // con VIDEO_ROOT en src/utils/photosManagement.ts: esa URL se persiste en
+    // Products.videoUrl, cambiarla despues cuesta una migracion de datos.
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'public', 'video'),
+      serveRoot: '/video',
+      serveStaticOptions: { index: false },
+    }),
     // Default global flojo (1000/min) a propósito: no es la defensa real,
     // es solo una red contra el agotamiento de memoria. Un límite bajo (los
     // tutoriales ponen 100/min) revienta con el NAT del laboratorio — son

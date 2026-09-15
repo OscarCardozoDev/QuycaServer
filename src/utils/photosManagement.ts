@@ -37,6 +37,17 @@ export const IMAGES_ROOT: MediaRoot = { dir: 'images', urlPrefix: '/images' };
 export const AUDIO_ROOT: MediaRoot = { dir: 'audio', urlPrefix: '/audio' };
 
 /**
+ * Video — agregado para productos por categoría
+ * (`obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md`).
+ *
+ * Va en su propia carpeta y no en `public/images/video/`, por la misma razón
+ * que `AUDIO_ROOT`: la URL que sale de acá **se persiste** en `Products.videoUrl`,
+ * así que un prefijo equivocado se arregla después con una migración de datos y
+ * no con un renombre.
+ */
+export const VIDEO_ROOT: MediaRoot = { dir: 'video', urlPrefix: '/video' };
+
+/**
  * Las subcarpetas que el cliente puede elegir. Refuerzo de los DTOs — la barrera
  * real es `resolveFolder`, esto solo hace que el cliente no esté eligiendo un
  * directorio arbitrario en primer lugar.
@@ -97,7 +108,7 @@ export interface GetPhotoResult {
  * pelado dejaría pasar `/app/public/images-robado`, que empieza igual y es otro
  * directorio.
  */
-function resolveFolder(folderPath = '', root: MediaRoot = IMAGES_ROOT): string {
+export function resolveFolder(folderPath = '', root: MediaRoot = IMAGES_ROOT): string {
   const base = path.resolve(PUBLIC_ROOT, root.dir);
   const target = path.resolve(base, folderPath);
 

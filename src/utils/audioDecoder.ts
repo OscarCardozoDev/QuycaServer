@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
+import { looksLikeMedia, buildFileName } from './mediaSignature';
 
 /**
  * Decodificador de audio en base64 para la página de música.
@@ -36,33 +36,6 @@ export const AUDIO_MIME_EXTENSIONS: Record<string, string> = {
 export const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
 
 const DATA_URL = /^data:([a-z0-9.+/-]+);base64,(.+)$/i;
-
-/**
- * Firmas de los formatos aceptados. El MIME lo declara el cliente y se puede
- * mentir; los primeros bytes del archivo, no. Sin esto, un `data:audio/mpeg`
- * pegado a un payload de HTML pasa la validación entera.
- */
-function looksLikeAudio(buffer: Buffer): boolean {
-  if (buffer.length < 12) return false;
-
-  const ascii = (start: number, end: number) =>
-    buffer.subarray(start, end).toString('ascii');
-
-  // MP3: tag ID3, o un frame MPEG que arranca con 0xFF 0xEx/0xFx
-  if (ascii(0, 3) === 'ID3') return true;
-  if (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0) return true;
-
-  // WAV: "RIFF"…"WAVE"
-  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WAVE') return true;
-
-  // OGG
-  if (ascii(0, 4) === 'OggS') return true;
-
-  // MP4 / M4A: caja "ftyp" en el offset 4
-  if (ascii(4, 8) === 'ftyp') return true;
-
-  return false;
-}
 
 export interface DecodedAudio {
   buffer: Buffer;
@@ -109,7 +82,7 @@ export function decodeAudioBase64(base64: string): DecodedAudio {
     );
   }
 
-  if (!looksLikeAudio(buffer)) {
+  if (!looksLikeMedia(buffer, 'audio')) {
     throw new BadRequestException(
       'El contenido del archivo no corresponde a un audio válido',
     );
@@ -119,12 +92,8 @@ export function decodeAudioBase64(base64: string): DecodedAudio {
 }
 
 /**
- * Nombre con el que se guarda en disco.
- *
- * **El nombre del cliente se descarta por completo**, no se sanitiza: lo único
- * que aporta es legibilidad, y el archivo se referencia siempre por su URL. Sin
- * usarlo no hay recorrido de rutas (`../`) ni doble extensión que revisar.
+ * Nombre con el que se guarda en disco. Alias de `buildFileName`
+ * (`mediaSignature.ts`) generalizado a cualquier extensión — sigue exportado
+ * con este nombre porque `Product.service.ts` y sus specs ya lo importan así.
  */
-export function buildAudioFileName(extension: string): string {
-  return `${uuidv4()}.${extension}`;
-}
+export const buildAudioFileName = buildFileName;
