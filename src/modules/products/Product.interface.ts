@@ -14,6 +14,12 @@ export interface CreateProductUseCase {
     madeAt: Date;
     isSold?: boolean;
     groupId: string;
+    /**
+     * Ficha técnica. La forma la decide `GroupCategory.metadataSchema`, que
+     * resuelve el servidor: por eso viaja como objeto opaco hasta
+     * `assertMetadataValid` y no como un tipo cerrado acá.
+     */
+    metadata?: Record<string, unknown>;
   };
   authors: {
     userId: string;
@@ -50,6 +56,8 @@ export interface UpdateProductUseCase {
     price?: number;
     madeAt?: Date;
     isSold?: boolean;
+    /** Ficha técnica. Ver `CreateProductUseCase.product.metadata`. */
+    metadata?: Record<string, unknown>;
   };
   authors?: {
     userId: string;

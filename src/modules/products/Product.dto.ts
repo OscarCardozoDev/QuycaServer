@@ -10,6 +10,7 @@ import {
   IsArray,
   IsEnum,
   IsIn,
+  IsObject,
   MaxLength,
   Validate,
   ValidateIf,
@@ -192,6 +193,24 @@ export class CreateProductDto {
   @IsBoolean()
   isSold?: boolean;
 
+  /**
+   * Ficha técnica de la obra. Su forma la decide `GroupCategory.metadataSchema`
+   * (visual | sonoro | escenico | audiovisual), así que el DTO **no puede**
+   * enumerar sus campos: acá solo se exige que sea un objeto. Quien valida la
+   * forma, las claves permitidas y los techos es `assertMetadataValid`, con el
+   * esquema resuelto por el servidor desde la categoría del grupo — el cliente
+   * nunca manda el esquema (guarda G8), o elegiría el que valida lo que quiere
+   * escribir.
+   */
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    example: { technique: 'Acuarela', widthCm: 30, isSold: false },
+  })
+  @IsOptional()
+  @IsObject()
+  metadata?: Record<string, unknown>;
+
   @ApiProperty({ type: [ProductAuthorDto] })
   @IsArray()
   @ValidateNested({ each: true })
@@ -310,6 +329,18 @@ export class UpdateProductDto {
   @IsOptional()
   @IsBoolean()
   isSold?: boolean;
+
+  /** Ficha técnica. Ver el comentario en `CreateProductDto.metadata`: la valida
+   *  `assertMetadataValid` contra el esquema de la categoría **del producto**,
+   *  no contra uno que mande el cliente. */
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    example: { technique: 'Óleo', isSold: true },
+  })
+  @IsOptional()
+  @IsObject()
+  metadata?: Record<string, unknown>;
 
   @ApiPropertyOptional({ type: [String] })
   @IsOptional()

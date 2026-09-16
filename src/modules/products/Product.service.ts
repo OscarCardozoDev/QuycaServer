@@ -17,7 +17,7 @@ import {
   StorageQuotaContext,
   ProductStatus,
 } from './Product.interface';
-import { MediaKind, ReleaseType } from 'src/generated/prisma/client';
+import { MediaKind, Prisma, ReleaseType } from 'src/generated/prisma/client';
 import { GetProductsDto } from './Product.dto';
 import { PhotosService } from 'src/modules/photos/Photos.service';
 import {
@@ -38,6 +38,27 @@ import { validateMetadataAgainstSchema } from './Product.metadata.validator';
  *  helper que ya usa `Track.service.ts`. */
 async function safeUnlink(filePath: string): Promise<void> {
   await fs.unlink(filePath).catch(() => {});
+}
+
+/**
+ * `metadata` llega como objeto opaco (su forma la decide el `metadataSchema`
+ * de la categoría) y Prisma pide un `InputJsonValue` para una columna `Json`.
+ * `undefined` tiene que seguir siendo `undefined`: es lo que hace que un
+ * update sin ficha NO borre la que ya estaba.
+ */
+function toJsonInput(
+  metadata: Record<string, unknown> | undefined,
+): Prisma.InputJsonValue | undefined {
+  return metadata as Prisma.InputJsonValue | undefined;
+}
+
+/** `isSold` dentro de la ficha, cuando la ficha lo trae. `undefined` si no
+ *  viene, para que el valor de la columna no se pise con `false`. */
+function metadataIsSold(
+  metadata: Record<string, unknown> | undefined,
+): boolean | undefined {
+  const value = metadata?.isSold;
+  return typeof value === 'boolean' ? value : undefined;
 }
 
 @Injectable()
@@ -372,6 +393,14 @@ export class ProductService {
       await this.assertStylesMatchCategory(styles, categoryId);
     }
 
+    // Guarda G8 — la ficha técnica se valida contra el esquema de la categoría
+    // ANTES de escribir nada: una clave inventada o un texto de 5 MB no llegan
+    // a la columna `Json`, que Postgres no valida por su cuenta. Solo si viene:
+    // sin ficha no hay nada que validar y la consulta de la categoría sobra.
+    if (product.metadata !== undefined) {
+      await this.assertMetadataValid(categoryId, product.metadata);
+    }
+
     /**
      * FASE 1️⃣ — Crear imágenes (fuera de transacción)
      */
@@ -419,6 +448,13 @@ export class ProductService {
       ...product,
       price:
         product.price !== undefined ? new Decimal(product.price) : undefined,
+      metadata: toJsonInput(product.metadata),
+      // `isSold` vive hoy en dos lugares: la columna propia y la clave del
+      // mismo nombre dentro de `metadata`. Mientras la columna exista, MANDA
+      // el de `metadata` y la columna queda como espejo — así la pantalla
+      // nueva escribe un solo lugar y la vieja sigue leyendo el que conoce.
+      // La columna se borra en la última tarea del plan, junto con `audioUrl`.
+      isSold: metadataIsSold(product.metadata) ?? product.isSold,
       audioUrl,
       institutionId,
       // Fase 7, tarea 7.1 — nace en DRAFT, invisible en galería y cola del
@@ -1012,6 +1048,16 @@ export class ProductService {
       );
     }
 
+    // Guarda G8 — la ficha se valida contra el esquema de la categoría **del
+    // producto** (resuelta desde su propio `groupId`), nunca contra una que
+    // mande el cliente.
+    if (updateData.metadata !== undefined) {
+      await this.assertMetadataValid(
+        await this.assertGroupInTenant(product.groupId),
+        updateData.metadata,
+      );
+    }
+
     /**
      * FASE 1️⃣ — Guardar archivos nuevos en disco (fuera de transacción)
      * Si la transacción falla, se eliminan estos archivos.
@@ -1065,6 +1111,9 @@ export class ProductService {
         updateData.price !== undefined
           ? new Decimal(updateData.price)
           : undefined,
+      metadata: toJsonInput(updateData.metadata),
+      // Mismo espejo que en create: si la ficha trae `isSold`, gana ella.
+      isSold: metadataIsSold(updateData.metadata) ?? updateData.isSold,
       audioUrl,
     };
 
