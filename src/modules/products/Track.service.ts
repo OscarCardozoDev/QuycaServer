@@ -72,6 +72,9 @@ const PUBLIC_TRACK_SELECT = {
   // Tarea 0.4 — el modal de la página pública muestra el video arriba.
   videoUrl: true,
   durationSec: true,
+  // La pestaña Letra del modal. Es contenido público de una obra aprobada:
+  // viaja con la pista, igual que su audio.
+  lyrics: true,
   authors: {
     select: {
       isAuthor: true,
