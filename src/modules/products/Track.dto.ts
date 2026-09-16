@@ -106,6 +106,21 @@ export enum TrackSearchBy {
  * criterio que `GetProductsDto` en `getAll`/`getGalleryHome`.
  */
 export class GetPublicTracksDto {
+  /**
+   * Una pista puntual, por uid. Es lo que hace que `/music/:uid` sea un link
+   * compartible de verdad: sin esto, la ficha solo abre si la pista cayó en la
+   * página que la galería ya tenía cargada, y cualquier link a una canción más
+   * vieja abre en vacío.
+   *
+   * No es un endpoint nuevo: es el mismo `where`, con una condición más, así
+   * que el filtro de APPROVED sigue siendo el mismo y no hay una segunda
+   * puerta que mantener sincronizada.
+   */
+  @ApiPropertyOptional({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
+  @IsOptional()
+  @IsUUID()
+  uid?: string;
+
   @ApiPropertyOptional({ example: 1, default: 1 })
   @IsOptional()
   @Transform(({ value }) => Number(value))

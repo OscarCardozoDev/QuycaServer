@@ -278,4 +278,17 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
       expect(product.isActive).toBe(true);
     }
   });
+
+  // `/music/:uid` es un link compartible: sin el filtro por uid, la ficha solo
+  // abre si la pista cayo en la pagina que la galeria ya tenia cargada.
+  it('uid filtra una pista puntual, sin perder APPROVED/isActive', async () => {
+    prisma.track.findMany.mockResolvedValue([]);
+
+    await service.getPublicTracks({ uid: 'track-abc' });
+
+    const where = whereDe(prisma.track.findMany);
+    expect(where.uid).toBe('track-abc');
+    expect((where.product as Prisma.ProductsWhereInput).status).toBe('APPROVED');
+    expect((where.product as Prisma.ProductsWhereInput).isActive).toBe(true);
+  });
 });

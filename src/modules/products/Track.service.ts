@@ -150,6 +150,7 @@ export class TrackService {
       q,
       searchBy,
       authorId,
+      uid,
     } = options;
 
     // Sin `searchBy` explícito, `q` busca por canción — mismo default que el
@@ -200,6 +201,7 @@ export class TrackService {
       this.prisma.track.findMany({
         where: {
           isActive: true,
+          ...(uid ? { uid } : {}),
           product: productWhere,
           ...(andConditions.length ? { AND: andConditions } : {}),
         },
