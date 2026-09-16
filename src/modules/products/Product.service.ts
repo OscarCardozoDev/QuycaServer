@@ -393,6 +393,11 @@ export class ProductService {
       await this.assertStylesMatchCategory(styles, categoryId);
     }
 
+    // `releaseType` es obligatorio donde la categoría acepta AUDIO y prohibido
+    // donde no. Se valida siempre, incluso cuando no viene: que falte en un
+    // lanzamiento de música es justo el caso que hay que rechazar.
+    await this.assertReleaseType(categoryId, product.releaseType);
+
     // Guarda G8 — la ficha técnica se valida contra el esquema de la categoría
     // ANTES de escribir nada: una clave inventada o un texto de 5 MB no llegan
     // a la columna `Json`, que Postgres no valida por su cuenta. Solo si viene:
@@ -1045,6 +1050,15 @@ export class ProductService {
       await this.assertStylesMatchCategory(
         styles,
         await this.assertGroupInTenant(product.groupId),
+      );
+    }
+
+    // Mismo criterio que en create, pero solo si el cliente lo manda: no
+    // exigirlo en cada edición de una obra que ya lo tiene puesto.
+    if (updateData.releaseType !== undefined) {
+      await this.assertReleaseType(
+        await this.assertGroupInTenant(product.groupId),
+        updateData.releaseType,
       );
     }
 

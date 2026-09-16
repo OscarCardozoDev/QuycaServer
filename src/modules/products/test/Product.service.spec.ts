@@ -23,6 +23,15 @@ describe('ProductService — groupId tenant guard', () => {
   beforeEach(async () => {
     prisma = {
       groups: { findUnique: jest.fn() },
+      // `createProductUseCase` resuelve la categoría para validar
+      // `releaseType`: artes no acepta AUDIO, así que no exige lanzamiento.
+      groupCategory: {
+        findUnique: jest.fn().mockResolvedValue({
+          name: 'Artes Plásticas',
+          mediaKinds: ['IMAGE'],
+          metadataSchema: 'visual',
+        }),
+      },
       userInstitution: { findMany: jest.fn() },
       styles: { findMany: jest.fn() },
       products: { create: jest.fn() },

@@ -102,11 +102,14 @@ describe('ProductService — la ficha técnica se escribe y se valida', () => {
     expect(prisma.products.create).not.toHaveBeenCalled();
   });
 
-  it('sin ficha no consulta la categoría para validar: no hay nada que validar', async () => {
+  it('sin ficha crea igual: la ficha es opcional, no un requisito', async () => {
     await service.createProductUseCase(nuevaObra());
 
-    expect(prisma.groupCategory.findUnique).not.toHaveBeenCalled();
-    expect(prisma.products.create).toHaveBeenCalled();
+    expect(prisma.products.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ metadata: undefined }),
+      }),
+    );
   });
 
   it('update valida contra la categoría DEL PRODUCTO, no contra una que mande el cliente', async () => {
@@ -130,6 +133,53 @@ describe('ProductService — la ficha técnica se escribe y se valida', () => {
       expect.objectContaining({ where: { uid: 'group-del-producto' } }),
     );
     expect(prisma.products.update).not.toHaveBeenCalled();
+  });
+
+  // El mismo hueco que `metadata`, encontrado por la misma via: `submit` exigia
+  // `releaseType` para las categorias con AUDIO y NINGUN DTO lo aceptaba, asi
+  // que todo lanzamiento de musica quedaba trabado en DRAFT para siempre.
+  describe('releaseType', () => {
+    const sonoro = {
+      name: 'Música',
+      mediaKinds: ['AUDIO', 'IMAGE'],
+      metadataSchema: 'sonoro',
+    };
+
+    it('una categoría con AUDIO exige releaseType al crear', async () => {
+      prisma.groupCategory.findUnique.mockResolvedValue(sonoro);
+
+      await expect(
+        service.createProductUseCase(nuevaObra()),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(prisma.products.create).not.toHaveBeenCalled();
+    });
+
+    it('con releaseType, la categoría con AUDIO crea y lo guarda', async () => {
+      prisma.groupCategory.findUnique.mockResolvedValue(sonoro);
+
+      const obra = nuevaObra();
+      await service.createProductUseCase({
+        ...obra,
+        product: { ...obra.product, releaseType: 'ALBUM' as const },
+      });
+
+      expect(prisma.products.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ releaseType: 'ALBUM' }),
+        }),
+      );
+    });
+
+    it('una categoría sin AUDIO rechaza releaseType', async () => {
+      const obra = nuevaObra();
+      await expect(
+        service.createProductUseCase({
+          ...obra,
+          product: { ...obra.product, releaseType: 'EP' as const },
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
   });
 
   it('el isSold de la ficha manda sobre la columna espejo', async () => {

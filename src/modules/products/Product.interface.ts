@@ -1,4 +1,6 @@
-import { ProductStatus } from 'src/generated/prisma/client';
+import { ProductStatus, ReleaseType } from 'src/generated/prisma/client';
+
+export { ReleaseType };
 
 export { ProductStatus };
 
@@ -14,6 +16,8 @@ export interface CreateProductUseCase {
     madeAt: Date;
     isSold?: boolean;
     groupId: string;
+    /** SINGLE | EP | ALBUM. Lo valida `assertReleaseType` contra la categoría. */
+    releaseType?: ReleaseType;
     /**
      * Ficha técnica. La forma la decide `GroupCategory.metadataSchema`, que
      * resuelve el servidor: por eso viaja como objeto opaco hasta
@@ -56,6 +60,8 @@ export interface UpdateProductUseCase {
     price?: number;
     madeAt?: Date;
     isSold?: boolean;
+    /** SINGLE | EP | ALBUM. Ver `CreateProductUseCase.product.releaseType`. */
+    releaseType?: ReleaseType;
     /** Ficha técnica. Ver `CreateProductUseCase.product.metadata`. */
     metadata?: Record<string, unknown>;
   };

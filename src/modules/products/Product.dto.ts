@@ -19,6 +19,7 @@ import {
   ValidatorConstraintInterface,
 } from 'class-validator';
 import { ProductStatus } from './Product.interface';
+import { ReleaseType } from 'src/generated/prisma/client';
 import { MEDIA_FOLDERS } from 'src/utils/photosManagement';
 
 export class ProductAuthorDto {
@@ -194,6 +195,18 @@ export class CreateProductDto {
   isSold?: boolean;
 
   /**
+   * SINGLE | EP | ALBUM. Obligatorio donde la categoría acepta AUDIO, prohibido
+   * donde no — lo decide `assertReleaseType`, no el cliente.
+   *
+   * Guardado explícito y NUNCA derivado de `tracks.length`: un EP de cuatro
+   * pistas y un álbum de cuatro pistas son indistinguibles por conteo.
+   */
+  @ApiPropertyOptional({ enum: ReleaseType, example: ReleaseType.ALBUM })
+  @IsOptional()
+  @IsEnum(ReleaseType)
+  releaseType?: ReleaseType;
+
+  /**
    * Ficha técnica de la obra. Su forma la decide `GroupCategory.metadataSchema`
    * (visual | sonoro | escenico | audiovisual), así que el DTO **no puede**
    * enumerar sus campos: acá solo se exige que sea un objeto. Quien valida la
@@ -329,6 +342,12 @@ export class UpdateProductDto {
   @IsOptional()
   @IsBoolean()
   isSold?: boolean;
+
+  /** SINGLE | EP | ALBUM. Ver `CreateProductDto.releaseType`. */
+  @ApiPropertyOptional({ enum: ReleaseType, example: ReleaseType.EP })
+  @IsOptional()
+  @IsEnum(ReleaseType)
+  releaseType?: ReleaseType;
 
   /** Ficha técnica. Ver el comentario en `CreateProductDto.metadata`: la valida
    *  `assertMetadataValid` contra el esquema de la categoría **del producto**,
