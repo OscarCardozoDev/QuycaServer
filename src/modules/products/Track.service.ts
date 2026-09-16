@@ -7,34 +7,96 @@ import {
 import { promises as fs } from 'fs';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { MediaKind } from 'src/generated/prisma/client';
+import type { Prisma } from 'src/generated/prisma/client';
 import { verifyUploadedFile } from 'src/utils/mediaUpload';
 import {
   AUDIO_ROOT,
+  VIDEO_ROOT,
   photoManagement,
   parsePublicUrl,
   ownFileSizeBytes,
 } from 'src/utils/photosManagement';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
 import { ProductService } from './Product.service';
-import { GetPublicTracksDto } from './Track.dto';
+import { GetPublicTracksDto, TrackSearchBy } from './Track.dto';
 import {
   CreateTrackUseCase,
   UpdateTrackUseCase,
   SetTrackAuthorsUseCase,
   ReorderTracksUseCase,
+  SetTrackVideoUseCase,
 } from './Track.interface';
 
-/** Misma carpeta física que usaba `ProductService.saveAudio` (legacy, una pista). */
-const TRACK_AUDIO_FOLDER = 'products';
+/** Misma carpeta física que usaba `ProductService.saveAudio` (legacy, una pista):
+ *  compartida entre audio y video de pista, ya está de alta en MEDIA_FOLDERS. */
+const TRACK_MEDIA_FOLDER = 'products';
 
 function trackAudioUrl(fileName: string): string {
-  return `${AUDIO_ROOT.urlPrefix}/${TRACK_AUDIO_FOLDER}/${fileName}`;
+  return `${AUDIO_ROOT.urlPrefix}/${TRACK_MEDIA_FOLDER}/${fileName}`;
+}
+
+/* =========================
+ * VIDEO — PUT/DELETE /tracks/:uid/video (tarea 0.4)
+ *
+ * Mismo criterio que `ProductService` (Product.service.ts, guarda G11): el
+ * prefijo de `videoUrl` distingue link externo (`https://…`) de archivo
+ * propio (`/video/…`, VIDEO_ROOT). `ProductService.isOwnVideoFile` /
+ * `.removeOwnVideoIfLocal` son privados — no importables — así que se
+ * repiten acá con la misma lógica, no un segundo criterio.
+ * ========================= */
+
+function trackVideoUrl(fileName: string): string {
+  return `${VIDEO_ROOT.urlPrefix}/${TRACK_MEDIA_FOLDER}/${fileName}`;
+}
+
+/** `true` si la URL es un archivo propio, servido desde VIDEO_ROOT. */
+function isOwnVideoFile(url: string): boolean {
+  return url.startsWith(`${VIDEO_ROOT.urlPrefix}/`);
 }
 
 /** Best-effort: un archivo que ya no está no es un error al limpiar. */
 async function safeUnlink(filePath: string): Promise<void> {
   await fs.unlink(filePath).catch(() => {});
 }
+
+/**
+ * Fase 0, tarea 0.3 — el `select` fijo de `GET /tracks/public`. `institution`
+ * en `product` alimenta el panel de metadatos del diseño (el sello vive en
+ * `metadata`, eso no se toca acá).
+ */
+const PUBLIC_TRACK_SELECT = {
+  uid: true,
+  title: true,
+  trackNo: true,
+  audioUrl: true,
+  // Tarea 0.4 — el modal de la página pública muestra el video arriba.
+  videoUrl: true,
+  durationSec: true,
+  authors: {
+    select: {
+      isAuthor: true,
+      user: { select: { uid: true, name: true, lastName: true } },
+    },
+  },
+  product: {
+    select: {
+      uid: true,
+      name: true,
+      releaseType: true,
+      institution: { select: { uid: true, name: true, slug: true } },
+      photos: {
+        where: { isMain: true },
+        select: {
+          photo: { select: { uid: true, name: true, url: true } },
+        },
+      },
+    },
+  },
+} as const;
+
+type PublicTrack = Prisma.TrackGetPayload<{
+  select: typeof PUBLIC_TRACK_SELECT;
+}>;
 
 /**
  * Fase 5 — API de pistas (`obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md`).
@@ -67,48 +129,73 @@ export class TrackService {
    * obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
    * otra vez, ahora publicando audio y letra de obra sin aprobar.
    * ========================= */
-  async getPublicTracks(options: GetPublicTracksDto = {}) {
-    const { page = 1, limit = 10, releaseType } = options;
+  async getPublicTracks(
+    options: GetPublicTracksDto = {},
+  ): Promise<PublicTrack[]> {
+    const {
+      page = 1,
+      limit = 10,
+      releaseType,
+      q,
+      searchBy,
+      authorId,
+    } = options;
+
+    // Sin `searchBy` explícito, `q` busca por canción — mismo default que el
+    // diseño de la barra de búsqueda.
+    const effectiveSearchBy = q && !searchBy ? TrackSearchBy.CANCION : searchBy;
+
+    // `institucion` filtra sobre `product.institution.name`: es otra clave
+    // del MISMO objeto `product`, nunca reemplaza `status`/`isActive`.
+    const productWhere: Prisma.ProductsWhereInput = {
+      status: 'APPROVED',
+      isActive: true,
+      ...(releaseType ? { releaseType } : {}),
+      ...(q && effectiveSearchBy === TrackSearchBy.INSTITUCION
+        ? { institution: { name: { contains: q, mode: 'insensitive' } } }
+        : {}),
+    };
+
+    // `q` (cancion/artista) y `authorId` son condiciones independientes que
+    // pueden convivir: cada una entra como su propio elemento de `AND`, nunca
+    // pisando la clave `authors` de la otra.
+    const andConditions: Prisma.TrackWhereInput[] = [];
+
+    if (q && effectiveSearchBy === TrackSearchBy.CANCION) {
+      andConditions.push({ title: { contains: q, mode: 'insensitive' } });
+    }
+
+    if (q && effectiveSearchBy === TrackSearchBy.ARTISTA) {
+      andConditions.push({
+        authors: {
+          some: {
+            user: {
+              OR: [
+                { name: { contains: q, mode: 'insensitive' } },
+                { lastName: { contains: q, mode: 'insensitive' } },
+              ],
+            },
+          },
+        },
+      });
+    }
+
+    // Por UID, nunca por nombre: dos artistas homónimos no deben mezclar obra.
+    if (authorId) {
+      andConditions.push({ authors: { some: { userId: authorId } } });
+    }
 
     return runWithoutTenant(() =>
       this.prisma.track.findMany({
         where: {
           isActive: true,
-          product: {
-            status: 'APPROVED',
-            isActive: true,
-            ...(releaseType ? { releaseType } : {}),
-          },
+          product: productWhere,
+          ...(andConditions.length ? { AND: andConditions } : {}),
         },
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        select: {
-          uid: true,
-          title: true,
-          trackNo: true,
-          audioUrl: true,
-          durationSec: true,
-          authors: {
-            select: {
-              isAuthor: true,
-              user: { select: { uid: true, name: true, lastName: true } },
-            },
-          },
-          product: {
-            select: {
-              uid: true,
-              name: true,
-              releaseType: true,
-              photos: {
-                where: { isMain: true },
-                select: {
-                  photo: { select: { uid: true, name: true, url: true } },
-                },
-              },
-            },
-          },
-        },
+        select: PUBLIC_TRACK_SELECT,
       }),
     );
   }
@@ -451,6 +538,163 @@ export class TrackService {
         this.prisma.track.update({ where: { uid }, data: { trackNo: i + 1 } }),
       ),
     );
+
+    return { success: true };
+  }
+
+  /** Borra el video viejo del disco, solo si era propio, y descuenta sus
+   *  bytes de la cuota (Fase 8, tarea 8.1). Best-effort: un archivo que ya
+   *  no está no es un error, y tampoco hay bytes que descontar. Copia de
+   *  `ProductService.removeOwnVideoIfLocal` (privado ahí, no importable). */
+  private async removeOwnVideoIfLocal(
+    url: string | null,
+    institutionId: string,
+  ): Promise<void> {
+    if (!url || !isOwnVideoFile(url)) return;
+    try {
+      const { folderPath, fileName } = parsePublicUrl(url, VIDEO_ROOT);
+      const freedBytes = await ownFileSizeBytes(fileName, folderPath, VIDEO_ROOT);
+      await photoManagement.remove(fileName, folderPath, VIDEO_ROOT);
+      await this.productService.addStorageUsage(institutionId, -freedBytes);
+    } catch {
+      // Archivo ya no existe, no es crítico.
+    }
+  }
+
+  /* =========================
+   * VIDEO — PUT /tracks/:uid/video (tarea 0.4)
+   * ========================= */
+  async setVideo(data: SetTrackVideoUseCase) {
+    const { trackId, userId, videoUrl, video, storageQuota } = data;
+
+    // G3 — `fileFilter` descarta un MIME no permitido con `cb(null, false)`,
+    // que NO es un error: el handler recibe `video === undefined`. Cubre a
+    // la vez "MIME no permitido" y "no mandaron ni link ni archivo" — 400
+    // explícito, nunca un TypeError al leer `video.path`.
+    if (!video && !videoUrl) {
+      throw new BadRequestException(
+        'Mandá un link de video válido o un archivo en un formato permitido',
+      );
+    }
+
+    // Magic bytes DESPUÉS de escribir — se auto-limpia y lanza si no matchea.
+    if (video) {
+      await verifyUploadedFile(video.path, 'video');
+    }
+
+    // El resto del trabajo puede fallar por autoría, categoría o la propia
+    // base — si eso pasa con el archivo YA validado y escrito, queda
+    // huérfano en disco para siempre si no se limpia acá.
+    try {
+      const track = await this.prisma.track.findFirst({
+        where: {
+          uid: trackId,
+          isActive: true,
+          product: { authors: { some: { userId } } },
+        },
+        select: {
+          uid: true,
+          videoUrl: true,
+          productId: true,
+          product: { select: { groupId: true, status: true } },
+        },
+      });
+      if (!track) throw new NotFoundException('Track not found');
+
+      const categoryId = await this.productService.assertGroupInTenant(
+        track.product.groupId,
+      );
+      await this.productService.assertCategoryAccepts(
+        categoryId,
+        MediaKind.VIDEO,
+      );
+
+      // Fase 8, tarea 8.1 — corta ANTES de escribir en la base si el
+      // archivo excede lo que le queda al plan. Un link externo no ocupa
+      // disco propio, así que no consume cuota.
+      if (video) {
+        this.productService.assertStorageQuota(storageQuota, video.size);
+      }
+
+      // El archivo tiene prioridad si llegaran los dos: no hay ambigüedad
+      // real de negocio, mismo criterio que `ProductService.setVideo`.
+      const newVideoUrl = video
+        ? trackVideoUrl(video.filename)
+        : (videoUrl as string);
+
+      await this.prisma.$transaction(async (tx) => {
+        await tx.track.update({
+          where: { uid: trackId },
+          data: { videoUrl: newVideoUrl },
+        });
+
+        await tx.products.update({
+          where: { uid: track.productId },
+          // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
+          data: {
+            status: this.productService.nextStatusAfterEdit(
+              track.product.status,
+            ),
+            feedback: null,
+          },
+        });
+      });
+
+      if (video) {
+        await this.productService.addStorageUsage(
+          storageQuota.institutionId,
+          BigInt(video.size),
+        );
+      }
+
+      await this.removeOwnVideoIfLocal(track.videoUrl, storageQuota.institutionId);
+
+      return { videoUrl: newVideoUrl };
+    } catch (err) {
+      if (video) await safeUnlink(video.path);
+      throw err;
+    }
+  }
+
+  /* =========================
+   * VIDEO — DELETE /tracks/:uid/video (tarea 0.4)
+   * ========================= */
+  async deleteVideo(trackId: string, userId: string, institutionId: string) {
+    const track = await this.prisma.track.findFirst({
+      where: {
+        uid: trackId,
+        isActive: true,
+        product: { authors: { some: { userId } } },
+      },
+      select: {
+        uid: true,
+        videoUrl: true,
+        productId: true,
+        product: { select: { status: true } },
+      },
+    });
+    if (!track) throw new NotFoundException('Track not found');
+
+    if (!track.videoUrl) {
+      return { success: true };
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.track.update({
+        where: { uid: trackId },
+        data: { videoUrl: null },
+      }),
+      this.prisma.products.update({
+        where: { uid: track.productId },
+        // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
+        data: {
+          status: this.productService.nextStatusAfterEdit(track.product.status),
+          feedback: null,
+        },
+      }),
+    ]);
+
+    await this.removeOwnVideoIfLocal(track.videoUrl, institutionId);
 
     return { success: true };
   }

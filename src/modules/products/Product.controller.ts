@@ -302,4 +302,24 @@ export class ProductController {
   ) {
     return this.productsService.deleteVideo(params.uid, userId, institution.uid);
   }
+
+  // ─── DELETE ───────────────────────────────────────────────────────────────
+  // Tarea 0.5 — solo borra un DRAFT propio. Una obra ya enviada a revisión
+  // no se borra por acá (400, ver Product.service.ts#deleteProduct).
+
+  @Delete(':uid')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequireContextRole(...PRODUCT_AUTHOR_ROLES)
+  @ApiOperation({ summary: 'Borrar un borrador (DRAFT) propio' })
+  async remove(
+    @Param() params: ProductParamsDto,
+    @CurrentUser('uid') userId: string,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.productsService.deleteProduct(
+      params.uid,
+      userId,
+      institution.uid,
+    );
+  }
 }

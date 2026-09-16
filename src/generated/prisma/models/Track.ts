@@ -41,6 +41,7 @@ export type TrackMinAggregateOutputType = {
   title: string | null
   trackNo: number | null
   audioUrl: string | null
+  videoUrl: string | null
   durationSec: number | null
   lyrics: string | null
   productId: string | null
@@ -55,6 +56,7 @@ export type TrackMaxAggregateOutputType = {
   title: string | null
   trackNo: number | null
   audioUrl: string | null
+  videoUrl: string | null
   durationSec: number | null
   lyrics: string | null
   productId: string | null
@@ -69,6 +71,7 @@ export type TrackCountAggregateOutputType = {
   title: number
   trackNo: number
   audioUrl: number
+  videoUrl: number
   durationSec: number
   lyrics: number
   productId: number
@@ -95,6 +98,7 @@ export type TrackMinAggregateInputType = {
   title?: true
   trackNo?: true
   audioUrl?: true
+  videoUrl?: true
   durationSec?: true
   lyrics?: true
   productId?: true
@@ -109,6 +113,7 @@ export type TrackMaxAggregateInputType = {
   title?: true
   trackNo?: true
   audioUrl?: true
+  videoUrl?: true
   durationSec?: true
   lyrics?: true
   productId?: true
@@ -123,6 +128,7 @@ export type TrackCountAggregateInputType = {
   title?: true
   trackNo?: true
   audioUrl?: true
+  videoUrl?: true
   durationSec?: true
   lyrics?: true
   productId?: true
@@ -224,6 +230,7 @@ export type TrackGroupByOutputType = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl: string | null
   durationSec: number | null
   lyrics: string | null
   productId: string
@@ -261,6 +268,7 @@ export type TrackWhereInput = {
   title?: Prisma.StringFilter<"Track"> | string
   trackNo?: Prisma.IntFilter<"Track"> | number
   audioUrl?: Prisma.StringFilter<"Track"> | string
+  videoUrl?: Prisma.StringNullableFilter<"Track"> | string | null
   durationSec?: Prisma.IntNullableFilter<"Track"> | number | null
   lyrics?: Prisma.StringNullableFilter<"Track"> | string | null
   productId?: Prisma.UuidFilter<"Track"> | string
@@ -278,6 +286,7 @@ export type TrackOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   trackNo?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
+  videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   durationSec?: Prisma.SortOrderInput | Prisma.SortOrder
   lyrics?: Prisma.SortOrderInput | Prisma.SortOrder
   productId?: Prisma.SortOrder
@@ -298,6 +307,7 @@ export type TrackWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Track"> | string
   trackNo?: Prisma.IntFilter<"Track"> | number
   audioUrl?: Prisma.StringFilter<"Track"> | string
+  videoUrl?: Prisma.StringNullableFilter<"Track"> | string | null
   durationSec?: Prisma.IntNullableFilter<"Track"> | number | null
   lyrics?: Prisma.StringNullableFilter<"Track"> | string | null
   productId?: Prisma.UuidFilter<"Track"> | string
@@ -315,6 +325,7 @@ export type TrackOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   trackNo?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
+  videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   durationSec?: Prisma.SortOrderInput | Prisma.SortOrder
   lyrics?: Prisma.SortOrderInput | Prisma.SortOrder
   productId?: Prisma.SortOrder
@@ -337,6 +348,7 @@ export type TrackScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Track"> | string
   trackNo?: Prisma.IntWithAggregatesFilter<"Track"> | number
   audioUrl?: Prisma.StringWithAggregatesFilter<"Track"> | string
+  videoUrl?: Prisma.StringNullableWithAggregatesFilter<"Track"> | string | null
   durationSec?: Prisma.IntNullableWithAggregatesFilter<"Track"> | number | null
   lyrics?: Prisma.StringNullableWithAggregatesFilter<"Track"> | string | null
   productId?: Prisma.UuidWithAggregatesFilter<"Track"> | string
@@ -351,6 +363,7 @@ export type TrackCreateInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   isActive?: boolean
@@ -366,6 +379,7 @@ export type TrackUncheckedCreateInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   productId: string
@@ -381,6 +395,7 @@ export type TrackUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -396,6 +411,7 @@ export type TrackUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -411,6 +427,7 @@ export type TrackCreateManyInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   productId: string
@@ -425,6 +442,7 @@ export type TrackUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -437,6 +455,7 @@ export type TrackUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -461,6 +480,7 @@ export type TrackCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   trackNo?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
+  videoUrl?: Prisma.SortOrder
   durationSec?: Prisma.SortOrder
   lyrics?: Prisma.SortOrder
   productId?: Prisma.SortOrder
@@ -480,6 +500,7 @@ export type TrackMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   trackNo?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
+  videoUrl?: Prisma.SortOrder
   durationSec?: Prisma.SortOrder
   lyrics?: Prisma.SortOrder
   productId?: Prisma.SortOrder
@@ -494,6 +515,7 @@ export type TrackMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   trackNo?: Prisma.SortOrder
   audioUrl?: Prisma.SortOrder
+  videoUrl?: Prisma.SortOrder
   durationSec?: Prisma.SortOrder
   lyrics?: Prisma.SortOrder
   productId?: Prisma.SortOrder
@@ -632,6 +654,7 @@ export type TrackCreateWithoutProductInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   isActive?: boolean
@@ -646,6 +669,7 @@ export type TrackUncheckedCreateWithoutProductInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   institutionId: string
@@ -689,6 +713,7 @@ export type TrackScalarWhereInput = {
   title?: Prisma.StringFilter<"Track"> | string
   trackNo?: Prisma.IntFilter<"Track"> | number
   audioUrl?: Prisma.StringFilter<"Track"> | string
+  videoUrl?: Prisma.StringNullableFilter<"Track"> | string | null
   durationSec?: Prisma.IntNullableFilter<"Track"> | number | null
   lyrics?: Prisma.StringNullableFilter<"Track"> | string | null
   productId?: Prisma.UuidFilter<"Track"> | string
@@ -703,6 +728,7 @@ export type TrackCreateWithoutAuthorsInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   isActive?: boolean
@@ -717,6 +743,7 @@ export type TrackUncheckedCreateWithoutAuthorsInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   productId: string
@@ -747,6 +774,7 @@ export type TrackUpdateWithoutAuthorsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -761,6 +789,7 @@ export type TrackUncheckedUpdateWithoutAuthorsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -775,6 +804,7 @@ export type TrackCreateWithoutInstitutionInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   isActive?: boolean
@@ -789,6 +819,7 @@ export type TrackUncheckedCreateWithoutInstitutionInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   productId: string
@@ -829,6 +860,7 @@ export type TrackCreateManyProductInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   institutionId: string
@@ -842,6 +874,7 @@ export type TrackUpdateWithoutProductInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -856,6 +889,7 @@ export type TrackUncheckedUpdateWithoutProductInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -870,6 +904,7 @@ export type TrackUncheckedUpdateManyWithoutProductInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -883,6 +918,7 @@ export type TrackCreateManyInstitutionInput = {
   title: string
   trackNo: number
   audioUrl: string
+  videoUrl?: string | null
   durationSec?: number | null
   lyrics?: string | null
   productId: string
@@ -896,6 +932,7 @@ export type TrackUpdateWithoutInstitutionInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -910,6 +947,7 @@ export type TrackUncheckedUpdateWithoutInstitutionInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -924,6 +962,7 @@ export type TrackUncheckedUpdateManyWithoutInstitutionInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   trackNo?: Prisma.IntFieldUpdateOperationsInput | number
   audioUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   durationSec?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   lyrics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -968,6 +1007,7 @@ export type TrackSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   title?: boolean
   trackNo?: boolean
   audioUrl?: boolean
+  videoUrl?: boolean
   durationSec?: boolean
   lyrics?: boolean
   productId?: boolean
@@ -986,6 +1026,7 @@ export type TrackSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   title?: boolean
   trackNo?: boolean
   audioUrl?: boolean
+  videoUrl?: boolean
   durationSec?: boolean
   lyrics?: boolean
   productId?: boolean
@@ -1002,6 +1043,7 @@ export type TrackSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   title?: boolean
   trackNo?: boolean
   audioUrl?: boolean
+  videoUrl?: boolean
   durationSec?: boolean
   lyrics?: boolean
   productId?: boolean
@@ -1018,6 +1060,7 @@ export type TrackSelectScalar = {
   title?: boolean
   trackNo?: boolean
   audioUrl?: boolean
+  videoUrl?: boolean
   durationSec?: boolean
   lyrics?: boolean
   productId?: boolean
@@ -1027,7 +1070,7 @@ export type TrackSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TrackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "title" | "trackNo" | "audioUrl" | "durationSec" | "lyrics" | "productId" | "institutionId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["track"]>
+export type TrackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "title" | "trackNo" | "audioUrl" | "videoUrl" | "durationSec" | "lyrics" | "productId" | "institutionId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["track"]>
 export type TrackInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.ProductsDefaultArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
@@ -1064,6 +1107,13 @@ export type $TrackPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
      * obligatorio" vive acá, no en un `if` del servicio.
      */
     audioUrl: string
+    /**
+     * Tarea 0.4 — el video baja del lanzamiento a la pista SIN sacarlo del
+     * producto: `Products.videoUrl` se queda como está, para las categorías
+     * sin pistas (artes, teatro, danzas, cine). Nullable: una pista sin video
+     * es normal, no un invariante roto como `audioUrl`.
+     */
+    videoUrl: string | null
     durationSec: number | null
     lyrics: string | null
     productId: string
@@ -1505,6 +1555,7 @@ export interface TrackFieldRefs {
   readonly title: Prisma.FieldRef<"Track", 'String'>
   readonly trackNo: Prisma.FieldRef<"Track", 'Int'>
   readonly audioUrl: Prisma.FieldRef<"Track", 'String'>
+  readonly videoUrl: Prisma.FieldRef<"Track", 'String'>
   readonly durationSec: Prisma.FieldRef<"Track", 'Int'>
   readonly lyrics: Prisma.FieldRef<"Track", 'String'>
   readonly productId: Prisma.FieldRef<"Track", 'String'>

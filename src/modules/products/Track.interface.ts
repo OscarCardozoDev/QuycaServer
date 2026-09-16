@@ -47,3 +47,18 @@ export interface ReorderTracksUseCase {
   userId: string;
   uids: string[];
 }
+
+/**
+ * Tarea 0.4 — hermano de `SetVideoUseCase` (Product.interface.ts), con
+ * `trackId` en vez de `productId`: el video baja a la pista.
+ */
+export interface SetTrackVideoUseCase {
+  trackId: string;
+  userId: string;
+  /** Link externo, ya validado por `SetVideoDto` (@IsUrl + lista blanca de hosts). */
+  videoUrl?: string;
+  /** Archivo propio. `undefined` si `fileFilter` descartó el MIME — se
+   *  rechaza explícito (G3), nunca un TypeError. */
+  video?: Express.Multer.File;
+  storageQuota: StorageQuotaContext;
+}

@@ -86,6 +86,18 @@ describe('ProductService — partición de GET /products/get/:uid', () => {
         NotFoundException,
       );
     });
+
+    // Tarea 0.1 — sin mediaKinds/metadataSchema de la categoría del grupo,
+    // la ficha de detalle no puede saber qué capacidades acepta la obra.
+    it('pide mediaKinds y metadataSchema de la categoría del grupo', async () => {
+      resolvedProduct = { uid: 'p-1' };
+      await service.getByIdPublic('p-1');
+
+      const { select } = prismaMock.products.findFirst.mock.calls[0][0];
+      expect(select.group.select.groupCategory.select).toEqual(
+        expect.objectContaining({ mediaKinds: true, metadataSchema: true }),
+      );
+    });
   });
 
   describe('getByIdPrivate', () => {
@@ -132,6 +144,19 @@ describe('ProductService — partición de GET /products/get/:uid', () => {
       const { include } = prismaMock.products.findFirst.mock.calls[0][0];
       expect(include).toBeDefined();
       expect(include).toHaveProperty('tracks');
+    });
+
+    // Tarea 0.1 — mismo motivo que getByIdPublic: `GET /products/mine/:uid`
+    // es lo que el dueño usa para corregir una obra rechazada, y necesita
+    // saber qué capacidades acepta su categoría.
+    it('pide mediaKinds y metadataSchema de la categoría del grupo', async () => {
+      resolvedProduct = { uid: 'p-1' };
+      await service.getByIdPrivate('p-1', 'autor-1');
+
+      const { include } = prismaMock.products.findFirst.mock.calls[0][0];
+      expect(include.group.select.groupCategory.select).toEqual(
+        expect.objectContaining({ mediaKinds: true, metadataSchema: true }),
+      );
     });
   });
 });

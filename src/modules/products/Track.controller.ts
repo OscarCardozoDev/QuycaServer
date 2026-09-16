@@ -21,8 +21,12 @@ import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import { CurrentUser } from 'src/decorators/currentUser';
 import type { ActiveInstitution } from 'src/interface/jwtPayload';
-import { buildUploadOptions } from 'src/utils/mediaUpload';
-import { AUDIO_ROOT } from 'src/utils/photosManagement';
+import {
+  buildUploadOptions,
+  VIDEO_MIME_EXTENSIONS,
+  VIDEO_MAX_BYTES,
+} from 'src/utils/mediaUpload';
+import { AUDIO_ROOT, VIDEO_ROOT } from 'src/utils/photosManagement';
 import { AUDIO_MIME_EXTENSIONS, MAX_AUDIO_BYTES } from 'src/utils/audioDecoder';
 import { TrackService } from './Track.service';
 import {
@@ -32,6 +36,10 @@ import {
   UpdateTrackAuthorsDto,
   GetPublicTracksDto,
 } from './Track.dto';
+// Tarea 0.4 — mismo DTO que `PUT /products/:uid/video`: el link externo no
+// cambia de forma porque el video baje a la pista. Solo el archivo propio
+// se declara distinto (multipart, `video`), igual que en Product.controller.ts.
+import { SetVideoDto } from './Product.dto';
 
 // Mismos cuatro roles que `POST /products/create` y `PUT /products/update/:uid`:
 // los que producen obra. Ver Product.controller.ts.
@@ -47,6 +55,16 @@ const TRACK_UPLOAD_OPTIONS = buildUploadOptions({
   folderPath: 'products',
   mimeExtensions: AUDIO_MIME_EXTENSIONS,
   maxBytes: MAX_AUDIO_BYTES,
+});
+
+// Tarea 0.4 — misma carpeta física ('products') que usa el video de
+// Product.controller.ts: ya está de alta en MEDIA_FOLDERS, no hay una nueva
+// que dar de alta.
+const TRACK_VIDEO_UPLOAD_OPTIONS = buildUploadOptions({
+  root: VIDEO_ROOT,
+  folderPath: 'products',
+  mimeExtensions: VIDEO_MIME_EXTENSIONS,
+  maxBytes: VIDEO_MAX_BYTES,
 });
 
 /**
@@ -180,5 +198,56 @@ export class TrackController {
     @CurrentUser('uid') userId: string,
   ) {
     return this.trackService.reorder({ productId, userId, uids: body.uids });
+  }
+
+  // ─── VIDEO ────────────────────────────────────────────────────────────────
+  // Tarea 0.4 — hermano exacto de `PUT/DELETE /products/:uid/video`
+  // (Product.controller.ts). El video baja a LA PISTA, no sale del producto:
+  // `artes`/`teatro`/`danzas`/`cine` siguen usando `Products.videoUrl`, sin
+  // tocar. Una sola ruta para los dos caminos: link externo (JSON,
+  // `body.videoUrl`) o archivo propio (multipart, `video`) — `FileInterceptor`
+  // no toca una request que no sea multipart, así que conviven en el mismo
+  // handler (ver el comentario de Product.controller.ts:257).
+
+  @Put('tracks/:uid/video')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequireContextRole(...TRACK_ROLES)
+  @UseInterceptors(FileInterceptor('video', TRACK_VIDEO_UPLOAD_OPTIONS))
+  @ApiConsumes('multipart/form-data', 'application/json')
+  @ApiOperation({
+    summary: 'Fijar el video de la pista: link externo o archivo propio',
+  })
+  async setVideo(
+    @Param('uid') trackId: string,
+    @Body() body: SetVideoDto,
+    @UploadedFile() video: Express.Multer.File | undefined,
+    @CurrentUser('uid') userId: string,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.trackService.setVideo({
+      trackId,
+      userId,
+      videoUrl: body.videoUrl,
+      video,
+      // Fase 8, tarea 8.1 — la cuota la arma el controller desde
+      // `ActiveInstitution` (ya resuelta por TenantGuard), nunca el body.
+      storageQuota: {
+        institutionId: institution.uid,
+        usedBytes: institution.storageUsedBytes,
+        maxMb: institution.subscriptionPlan.maxStorageMb,
+      },
+    });
+  }
+
+  @Delete('tracks/:uid/video')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequireContextRole(...TRACK_ROLES)
+  @ApiOperation({ summary: 'Borrar el video de la pista' })
+  async deleteVideo(
+    @Param('uid') trackId: string,
+    @CurrentUser('uid') userId: string,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.trackService.deleteVideo(trackId, userId, institution.uid);
   }
 }

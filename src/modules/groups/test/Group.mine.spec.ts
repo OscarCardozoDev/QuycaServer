@@ -50,4 +50,36 @@ describe('GroupService.getMyGroups', () => {
       { uid: 'g1', name: 'Teatro' },
     ]);
   });
+
+  // Tarea 0.1 — sin esto el sidebar no puede armar el formulario de alta por
+  // capacidades y vuelve a ramificar por slug de categoría.
+  it('pide mediaKinds y metadataSchema de la categoría, y los deja pasar', async () => {
+    prisma.usersGroups.findMany.mockResolvedValue([
+      {
+        group: {
+          uid: 'g1',
+          name: 'Teatro',
+          groupCategory: {
+            slug: 'teatro',
+            mediaKinds: ['VIDEO', 'AUDIO'],
+            metadataSchema: 'escenico',
+          },
+        },
+      },
+    ]);
+
+    const result = await service.getMyGroups('u1', 'inst-1');
+
+    const { select: querySelect } =
+      prisma.usersGroups.findMany.mock.calls[0][0];
+    expect(querySelect.group.select.groupCategory.select).toEqual(
+      expect.objectContaining({ mediaKinds: true, metadataSchema: true }),
+    );
+
+    expect(result[0].groupCategory).toEqual({
+      slug: 'teatro',
+      mediaKinds: ['VIDEO', 'AUDIO'],
+      metadataSchema: 'escenico',
+    });
+  });
 });

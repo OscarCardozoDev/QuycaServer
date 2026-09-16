@@ -197,7 +197,15 @@ export class GroupService {
         uid: true,
         name: true,
         description: true,
-        groupCategory: { select: { uid: true, name: true, slug: true } },
+        groupCategory: {
+          select: {
+            uid: true,
+            name: true,
+            slug: true,
+            mediaKinds: true,
+            metadataSchema: true,
+          },
+        },
         coverPhoto: { select: { url: true } },
         profesor: { select: { uid: true, name: true, lastName: true } },
         _count: { select: { users: true } },
@@ -212,7 +220,15 @@ export class GroupService {
     const group = await this.prisma.groups.findUnique({
       where: { uid: groupId },
       include: {
-        groupCategory: { select: { uid: true, name: true, slug: true } },
+        groupCategory: {
+          select: {
+            uid: true,
+            name: true,
+            slug: true,
+            mediaKinds: true,
+            metadataSchema: true,
+          },
+        },
         coverPhoto: { select: { uid: true, url: true } },
         profesor: { select: { uid: true, name: true } },
         users: { select: { user: { select: { uid: true, name: true } } } },
@@ -370,7 +386,9 @@ export class GroupService {
             // fuera rector, y el filtro no se podía armar: un alumno de
             // Música veía las lecciones de Artes. Mismo shape que devuelve
             // `getAllGroups`, para que el caché de grupos sea uno solo.
-            groupCategory: { select: { slug: true } },
+            groupCategory: {
+              select: { slug: true, mediaKinds: true, metadataSchema: true },
+            },
           },
         },
       },
@@ -635,7 +653,9 @@ export class GroupService {
       select: {
         uid: true,
         name: true,
-        groupCategory: { select: { name: true } },
+        groupCategory: {
+          select: { name: true, mediaKinds: true, metadataSchema: true },
+        },
         profesor: { select: { uid: true, name: true, lastName: true, username: true } },
       },
     });
@@ -672,6 +692,8 @@ export class GroupService {
       uid: group.uid,
       name: group.name,
       category: group.groupCategory?.name ?? '',
+      mediaKinds: group.groupCategory?.mediaKinds ?? [],
+      metadataSchema: group.groupCategory?.metadataSchema ?? null,
       profesor: {
         uid: group.profesor?.uid ?? '',
         name: fullName(group.profesor),

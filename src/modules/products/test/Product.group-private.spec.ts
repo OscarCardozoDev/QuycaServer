@@ -58,6 +58,17 @@ describe('ProductService — la lectura privada por grupo no lleva bypass', () =
     expect(where.status).toEqual({ not: 'DRAFT' });
   });
 
+  // Tarea 0.1 — el dashboard del grupo necesita mediaKinds/metadataSchema de
+  // su categoría sin volver a ramificar por slug.
+  it('pide mediaKinds y metadataSchema de la categoría del grupo', async () => {
+    await service.getAllByGroupPrivate(GROUP, {});
+
+    const { include } = prismaMock.products.findMany.mock.calls[0][0];
+    expect(include.group.select.groupCategory.select).toEqual(
+      expect.objectContaining({ mediaKinds: true, metadataSchema: true }),
+    );
+  });
+
   // Antes acá se afirmaba que la lectura pública `getAllByGroup` seguía viva.
   // Se borró el 2026-08-24: era el mismo `where: { groupId }` con
   // `runWithoutTenant()` y sin guards en el controller, o sea las obras PENDING

@@ -227,6 +227,7 @@ export const TrackScalarFieldEnum = {
   title: 'title',
   trackNo: 'trackNo',
   audioUrl: 'audioUrl',
+  videoUrl: 'videoUrl',
   durationSec: 'durationSec',
   lyrics: 'lyrics',
   productId: 'productId',

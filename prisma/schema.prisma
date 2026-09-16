@@ -306,6 +306,12 @@ model Track {
   /// obligatorio" vive acá, no en un `if` del servicio.
   audioUrl    String   @db.VarChar(500)
 
+  /// Tarea 0.4 — el video baja del lanzamiento a la pista SIN sacarlo del
+  /// producto: `Products.videoUrl` se queda como está, para las categorías
+  /// sin pistas (artes, teatro, danzas, cine). Nullable: una pista sin video
+  /// es normal, no un invariante roto como `audioUrl`.
+  videoUrl    String?  @db.VarChar(500)
+
   durationSec Int?
   lyrics      String?  @db.Text
 

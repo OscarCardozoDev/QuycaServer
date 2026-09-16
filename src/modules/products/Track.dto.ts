@@ -6,6 +6,7 @@ import {
   IsArray,
   IsEnum,
   IsNumber,
+  IsUUID,
   Min,
   Max,
   MaxLength,
@@ -92,6 +93,13 @@ export class UpdateTrackAuthorsDto {
   authors: ProductAuthorDto[];
 }
 
+/** `searchBy` no tiene enum de Prisma — es puramente de la búsqueda pública, vive solo acá. */
+export enum TrackSearchBy {
+  CANCION = 'cancion',
+  ARTISTA = 'artista',
+  INSTITUCION = 'institucion',
+}
+
 /**
  * Fase 6, tarea 6.2 — `GET /tracks/public`. Sin campos que agregue un guard
  * (es público, sin sesión): el service recibe este DTO tal cual, mismo
@@ -108,9 +116,32 @@ export class GetPublicTracksDto {
   @Transform(({ value }) => Number(value))
   limit?: number = 10;
 
-  /** Solo lanzamientos tipo ALBUM, para "ver el álbum" en vez de canciones sueltas. */
+  /** Acepta los tres: SINGLE, EP y ALBUM — las cuatro píldoras del diseño (con "All" = sin filtro). */
   @ApiPropertyOptional({ enum: ReleaseType, example: ReleaseType.ALBUM })
   @IsOptional()
   @IsEnum(ReleaseType)
   releaseType?: ReleaseType;
+
+  /** Texto libre de la barra de búsqueda. */
+  @ApiPropertyOptional({ example: 'Intro' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  q?: string;
+
+  /** Qué campo busca `q`. Default `cancion` cuando viene `q` sin `searchBy`. */
+  @ApiPropertyOptional({ enum: TrackSearchBy, example: TrackSearchBy.CANCION })
+  @IsOptional()
+  @IsEnum(TrackSearchBy)
+  searchBy?: TrackSearchBy;
+
+  /**
+   * "Más del artista" — por UID, nunca por nombre: dos artistas se pueden
+   * llamar igual y buscar por texto mezclaría obra ajena. Independiente de
+   * `q`/`searchBy`, se puede combinar con ellos.
+   */
+  @ApiPropertyOptional({ example: 'aa35ee0c-f81a-4739-aa4c-af4cdfa820d3' })
+  @IsOptional()
+  @IsUUID()
+  authorId?: string;
 }

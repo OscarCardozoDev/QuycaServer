@@ -594,6 +594,13 @@ export class ProductService {
               },
             },
           },
+          group: {
+            select: {
+              groupCategory: {
+                select: { mediaKinds: true, metadataSchema: true },
+              },
+            },
+          },
           tracks: ProductService.TRACK_INCLUDE,
         },
       }),
@@ -661,6 +668,13 @@ export class ProductService {
           styles: {
             select: { style: { select: { uid: true, name: true } } },
           },
+          group: {
+            select: {
+              groupCategory: {
+                select: { mediaKinds: true, metadataSchema: true },
+              },
+            },
+          },
           tracks: ProductService.TRACK_INCLUDE,
         },
       }),
@@ -715,6 +729,11 @@ export class ProductService {
         styleId: true,
       },
     },
+    group: {
+      select: {
+        groupCategory: { select: { mediaKinds: true, metadataSchema: true } },
+      },
+    },
     tracks: ProductService.TRACK_INCLUDE,
   } as const;
 
@@ -765,6 +784,13 @@ export class ProductService {
         styles: {
           select: {
             styleId: true,
+          },
+        },
+        group: {
+          select: {
+            groupCategory: {
+              select: { mediaKinds: true, metadataSchema: true },
+            },
           },
         },
         tracks: ProductService.TRACK_INCLUDE,
@@ -821,6 +847,13 @@ export class ProductService {
           select: {
             isAuthor: true,
             userId: true,
+          },
+        },
+        group: {
+          select: {
+            groupCategory: {
+              select: { mediaKinds: true, metadataSchema: true },
+            },
           },
         },
         tracks: ProductService.TRACK_INCLUDE,
@@ -1274,6 +1307,21 @@ export class ProductService {
     }
   }
 
+  /** Borra el audio de una pista del disco, best-effort, y descuenta sus
+   *  bytes de la cuota. Mismo trío que ya usa `TrackService.deleteTrack`
+   *  (`ownFileSizeBytes` + `photoManagement.remove` + `addStorageUsage`),
+   *  para AUDIO_ROOT en vez de VIDEO_ROOT — ver `removeOwnVideoIfLocal`. */
+  private async removeTrackAudio(url: string, institutionId: string): Promise<void> {
+    try {
+      const { folderPath, fileName } = parsePublicUrl(url, AUDIO_ROOT);
+      const freedBytes = await ownFileSizeBytes(fileName, folderPath, AUDIO_ROOT);
+      await photoManagement.remove(fileName, folderPath, AUDIO_ROOT);
+      await this.addStorageUsage(institutionId, -freedBytes);
+    } catch {
+      // Archivo ya no existe, no es crítico.
+    }
+  }
+
   async deleteVideo(productId: string, userId: string, institutionId: string) {
     const product = await this.prisma.products.findFirst({
       where: { uid: productId, authors: { some: { userId } } },
@@ -1301,12 +1349,80 @@ export class ProductService {
   }
 
   /* =========================
-   * DELETE
-   * =========================
-  async deleteProduct(productId: string) {
-    return this.prisma.products.delete({
-      where: { uid: productId },
+   * DELETE — DELETE /products/:uid (Tarea 0.5)
+   *
+   * Solo borra un DRAFT propio: una obra ya enviada a revisión (o
+   * aprobada, o rechazada) no se borra por acá. Autoría en el `where`,
+   * no en un `if` posterior — 404 para "no existe" y para "no es tuya",
+   * mismo criterio que `updateProductUseCase`/`submitProductUseCase`.
+   *
+   * `Products`, `Track`, `ProductPhoto`, `ProductStyle` y `UserProduct`
+   * llevan `ON DELETE RESTRICT`: hay que vaciar las filas puente y las
+   * pistas ANTES de borrar la fila de `Products`, o Postgres corta con
+   * una violación de FK. El `deleteProduct` viejo (un `products.delete`
+   * a secas, comentado acá abajo) nunca hacía esto y jamás habría
+   * funcionado para un producto con autores o fotos.
+   * ========================= */
+  async deleteProduct(
+    productId: string,
+    userId: string,
+    institutionId: string,
+  ) {
+    const product = await this.prisma.products.findFirst({
+      where: { uid: productId, authors: { some: { userId } } },
+      select: {
+        uid: true,
+        status: true,
+        videoUrl: true,
+        photos: {
+          select: { photoId: true, photo: { select: { url: true } } },
+        },
+        tracks: { select: { uid: true, audioUrl: true } },
+      },
     });
+    if (!product) throw new NotFoundException('Product not found');
+
+    if (product.status !== ProductStatus.DRAFT) {
+      throw new BadRequestException(
+        'Solo se puede borrar una obra en borrador (DRAFT)',
+      );
+    }
+
+    const trackUids = product.tracks.map((t) => t.uid);
+
+    await this.prisma.$transaction(async (tx) => {
+      if (trackUids.length) {
+        await tx.trackAuthor.deleteMany({
+          where: { trackId: { in: trackUids } },
+        });
+        await tx.track.deleteMany({ where: { uid: { in: trackUids } } });
+      }
+      await tx.productPhoto.deleteMany({ where: { productId } });
+      await tx.productStyle.deleteMany({ where: { productId } });
+      await tx.userProduct.deleteMany({ where: { productId } });
+      if (product.photos.length) {
+        await tx.photos.deleteMany({
+          where: { uid: { in: product.photos.map((p) => p.photoId) } },
+        });
+      }
+      await tx.products.delete({ where: { uid: productId } });
+    });
+
+    // Fila ya borrada → limpiar disco y descontar cuota. Best-effort: un
+    // `unlink` que falla nunca puede tumbar un borrado que ya pasó.
+    for (const track of product.tracks) {
+      await this.removeTrackAudio(track.audioUrl, institutionId);
+    }
+    await this.removeOwnVideoIfLocal(product.videoUrl, institutionId);
+    for (const photo of product.photos) {
+      try {
+        const { folderPath, fileName } = parsePublicUrl(photo.photo.url);
+        await photoManagement.remove(fileName, folderPath);
+      } catch {
+        // Archivo ya no existe, no es crítico.
+      }
+    }
+
+    return { success: true };
   }
-  */
 }
