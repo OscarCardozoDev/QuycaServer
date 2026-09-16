@@ -83,6 +83,14 @@ const PUBLIC_TRACK_SELECT = {
       uid: true,
       name: true,
       releaseType: true,
+      // `status` viaja para que la vista pública pueda EXIGIR `APPROVED` en vez
+      // de suponerlo (guarda G6 del plan del frontend). Sin la columna, el
+      // filtro del cliente no puede distinguir "aprobada" de "no vino el dato"
+      // y deja pasar todo: una guarda que no muerde.
+      status: true,
+      // La ficha del lanzamiento: el sello discográfico vive en `metadata.label`
+      // y el modal lo muestra en Créditos.
+      metadata: true,
       institution: { select: { uid: true, name: true, slug: true } },
       photos: {
         where: { isMain: true },
