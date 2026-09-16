@@ -52,4 +52,17 @@ describe('SetVideoDto — @IsUrl + lista blanca de hosts (guarda G11)', () => {
   it('undefined es válido — el archivo propio no manda videoUrl', async () => {
     expect(await errorsFor(undefined)).toHaveLength(0);
   });
+
+  // Fase 8, tarea 8.1 — el tope de almacenamiento lo provee el guard
+  // (`ActiveInstitution`), nunca el DTO: mismo criterio que `trackNo` en
+  // `CreateTrackDto` y que `maxGroups` en `CreateGroupDto`.
+  it('maxStorageMb en el body se rechaza — no es un campo whitelisteado', async () => {
+    const dto = plainToInstance(SetVideoDto, {
+      videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      maxStorageMb: 999_999,
+    });
+    const errors = await validate(dto, { whitelist: true, forbidNonWhitelisted: true });
+
+    expect(errors.some((e) => e.property === 'maxStorageMb')).toBe(true);
+  });
 });

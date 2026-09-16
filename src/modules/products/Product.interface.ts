@@ -73,6 +73,20 @@ export interface UpdateStatusUseCase {
  * `videoUrl` y `video` son mutuamente exclusivos: el servicio exige que
  * venga uno de los dos y prioriza el archivo si llegaran ambos.
  */
+/**
+ * Fase 8, tarea 8.1 — cuota de almacenamiento. El controller la arma desde
+ * `ActiveInstitution` (`institution.uid`, `institution.storageUsedBytes`,
+ * `institution.subscriptionPlan.maxStorageMb`), que ya resolvió `TenantGuard`
+ * — **nunca** un valor del body: un `maxStorageMb` en el DTO es cuota
+ * ilimitada para cualquiera, la misma regla que ya aplica `maxGroups` en
+ * `CreateGroupUseCase`.
+ */
+export interface StorageQuotaContext {
+  institutionId: string;
+  usedBytes: bigint;
+  maxMb: number | null;
+}
+
 export interface SetVideoUseCase {
   productId: string;
   userId: string;
@@ -81,4 +95,5 @@ export interface SetVideoUseCase {
   /** Archivo propio. `undefined` si `fileFilter` descartó el MIME — se
    *  rechaza explícito (G3), nunca un TypeError. */
   video?: Express.Multer.File;
+  storageQuota: StorageQuotaContext;
 }

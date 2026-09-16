@@ -16,6 +16,13 @@ jest.mock('src/utils/mediaUpload', () => ({
 
 const PRODUCT = 'prod-1';
 const AUTOR = 'u-autor';
+const INST = 'inst-1';
+
+// Fase 8, tarea 8.1 — plan sin límite: estos tests no ejercitan la cuota
+// (eso lo hace Track.storage-quota.spec.ts), pero `storageQuota` pasó a ser
+// un campo obligatorio del caso de uso — lo arma el controller, nunca el
+// cliente — así que hay que pasarlo igual en cada llamada.
+const NO_LIMIT = { institutionId: INST, usedBytes: 0n, maxMb: null };
 
 function fakeAudioFile(): Express.Multer.File {
   return {
@@ -42,6 +49,7 @@ describe('TrackService.createTrack', () => {
       products: { findFirst: jest.fn() },
       groups: { findUnique: jest.fn() },
       groupCategory: { findUnique: jest.fn() },
+      institution: { update: jest.fn().mockResolvedValue({}) },
       track: {
         aggregate: jest.fn().mockResolvedValue({ _max: { trackNo: null } }),
       },
@@ -80,6 +88,7 @@ describe('TrackService.createTrack', () => {
         userId: 'otro-usuario',
         title: 'Intro',
         audio: fakeAudioFile(),
+        storageQuota: NO_LIMIT,
       }),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
@@ -93,6 +102,7 @@ describe('TrackService.createTrack', () => {
         userId: AUTOR,
         title: 'Intro',
         audio: fakeAudioFile(),
+        storageQuota: NO_LIMIT,
       })
       .catch(() => {});
 
@@ -121,6 +131,7 @@ describe('TrackService.createTrack', () => {
         userId: AUTOR,
         title: 'Intro',
         audio: fakeAudioFile(),
+        storageQuota: NO_LIMIT,
       }),
     ).rejects.toThrow('Un producto de Artes Plásticas no acepta audio');
   });
@@ -158,6 +169,7 @@ describe('TrackService.createTrack', () => {
       userId: AUTOR,
       title: 'Intro',
       audio: fakeAudioFile(),
+      storageQuota: NO_LIMIT,
     });
 
     expect(createdData.trackNo).toBe(1);
@@ -200,6 +212,7 @@ describe('TrackService.createTrack', () => {
       userId: AUTOR,
       title: 'Pista 4',
       audio: fakeAudioFile(),
+      storageQuota: NO_LIMIT,
     });
 
     expect(createdData.trackNo).toBe(4);
@@ -232,6 +245,7 @@ describe('TrackService.createTrack', () => {
       userId: AUTOR,
       title: 'Intro',
       audio: fakeAudioFile(),
+      storageQuota: NO_LIMIT,
     });
 
     expect(productsUpdate).toHaveBeenCalledWith({
@@ -272,6 +286,7 @@ describe('TrackService.createTrack', () => {
       userId: AUTOR,
       title: 'Intro',
       audio: fakeAudioFile(),
+      storageQuota: NO_LIMIT,
     });
 
     expect(productsUpdate).toHaveBeenCalledWith({
@@ -291,6 +306,7 @@ describe('TrackService.createTrack', () => {
         userId: AUTOR,
         title: 'Intro',
         audio: undefined,
+        storageQuota: NO_LIMIT,
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
 

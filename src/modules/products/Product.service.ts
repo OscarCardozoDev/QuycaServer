@@ -4,6 +4,8 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Decimal } from '@prisma/client/runtime/client';
@@ -12,6 +14,7 @@ import {
   UpdateProductUseCase,
   UpdateStatusUseCase,
   SetVideoUseCase,
+  StorageQuotaContext,
   ProductStatus,
 } from './Product.interface';
 import { MediaKind, ReleaseType } from 'src/generated/prisma/client';
@@ -20,6 +23,7 @@ import { PhotosService } from 'src/modules/photos/Photos.service';
 import {
   photoManagement,
   parsePublicUrl,
+  ownFileSizeBytes,
   AUDIO_ROOT,
   VIDEO_ROOT,
 } from 'src/utils/photosManagement';
@@ -268,6 +272,62 @@ export class ProductService {
     return current === ProductStatus.DRAFT
       ? ProductStatus.DRAFT
       : ProductStatus.PENDING;
+  }
+
+  /* =========================
+   * CUOTA DE ALMACENAMIENTO — Fase 8, tarea 8.1
+   *
+   * `Institution` es bootstrap: no pasa por la extensión de tenant, todo
+   * filtro (`where: { uid: institutionId }`) va explícito. Público: lo
+   * reusa `TrackService` en `createTrack`/`updateTrack`/`deleteTrack`,
+   * mismo criterio que `assertActiveMembers`/`assertGroupInTenant`.
+   * ========================= */
+
+  /**
+   * Corta ANTES de escribir en la base si la subida excede la cuota del
+   * plan. Sync y sin tocar Prisma: `storageQuota` viaja armado desde el
+   * controller con lo que `ActiveInstitution` ya trae (`TenantGuard` la
+   * resuelve con `include: { subscriptionPlan: true }`), así que no hace
+   * falta una consulta extra acá. `incomingBytes` es
+   * `Express.Multer.File.size` — lo mide el servidor al escribir el
+   * archivo, nunca lo declara el cliente: no hay forma estructural de que
+   * un body mande un tope propio (regla dura de CLAUDE.md, la misma que
+   * cubre `maxGroups` en `Group.service.ts`).
+   *
+   * 402, no 400: mismo código que `FeatureGuard` y `assertPlanHasRoom` de
+   * grupos — lo que falta es plan, no que el request esté mal formado.
+   */
+  assertStorageQuota(
+    storageQuota: StorageQuotaContext,
+    incomingBytes: number,
+  ): void {
+    const { maxMb, usedBytes } = storageQuota;
+    if (maxMb === null) return; // sin límite, mismo criterio que maxGroups.
+
+    const maxBytes = BigInt(maxMb) * 1_048_576n;
+    const remaining = maxBytes - usedBytes;
+    const remainingMb = remaining > 0n ? Number(remaining) / 1_048_576 : 0;
+
+    if (BigInt(incomingBytes) > remaining) {
+      throw new HttpException(
+        `Tu plan permite ${maxMb} MB de almacenamiento y te quedan ${remainingMb.toFixed(1)} MB. Subí de plan o liberá espacio para subir este archivo.`,
+        HttpStatus.PAYMENT_REQUIRED,
+      );
+    }
+  }
+
+  /**
+   * Ajusta el contador acumulado de la institución: positivo al escribir un
+   * archivo, negativo al borrarlo. Ver el comentario de
+   * `Institution.storageUsedBytes` en schema.prisma para por qué es un
+   * contador y no un `du` por request, y qué pasa si se desincroniza.
+   */
+  async addStorageUsage(institutionId: string, deltaBytes: bigint): Promise<void> {
+    if (deltaBytes === 0n) return;
+    await this.prisma.institution.update({
+      where: { uid: institutionId },
+      data: { storageUsedBytes: { increment: deltaBytes } },
+    });
   }
 
   /* =========================
@@ -1128,20 +1188,26 @@ export class ProductService {
     return url.startsWith(`${VIDEO_ROOT.urlPrefix}/`);
   }
 
-  /** Borra el video viejo del disco, solo si era propio. Best-effort: un
-   *  archivo que ya no está no es un error. */
-  private async removeOwnVideoIfLocal(url: string | null): Promise<void> {
+  /** Borra el video viejo del disco, solo si era propio, y descuenta sus
+   *  bytes de la cuota (Fase 8, tarea 8.1). Best-effort: un archivo que ya
+   *  no está no es un error, y tampoco hay bytes que descontar. */
+  private async removeOwnVideoIfLocal(
+    url: string | null,
+    institutionId: string,
+  ): Promise<void> {
     if (!url || !this.isOwnVideoFile(url)) return;
     try {
       const { folderPath, fileName } = parsePublicUrl(url, VIDEO_ROOT);
+      const freedBytes = await ownFileSizeBytes(fileName, folderPath, VIDEO_ROOT);
       await photoManagement.remove(fileName, folderPath, VIDEO_ROOT);
+      await this.addStorageUsage(institutionId, -freedBytes);
     } catch {
       // Archivo ya no existe, no es crítico.
     }
   }
 
   async setVideo(data: SetVideoUseCase) {
-    const { productId, userId, videoUrl, video } = data;
+    const { productId, userId, videoUrl, video, storageQuota } = data;
 
     // G3 — `fileFilter` descarta un MIME no permitido con `cb(null, false)`,
     // que NO es un error: el handler recibe `video === undefined`. Cubre a
@@ -1171,6 +1237,13 @@ export class ProductService {
       const categoryId = await this.assertGroupInTenant(product.groupId);
       await this.assertCategoryAccepts(categoryId, MediaKind.VIDEO);
 
+      // Fase 8, tarea 8.1 — corta ANTES de escribir en la base si el
+      // archivo excede lo que le queda al plan. Un link externo no ocupa
+      // disco propio, así que no consume cuota.
+      if (video) {
+        this.assertStorageQuota(storageQuota, video.size);
+      }
+
       // El archivo tiene prioridad si llegaran los dos: no hay ambigüedad
       // real de negocio, y así el servicio nunca queda con un link a medio
       // validar mientras el archivo ya está escrito.
@@ -1188,7 +1261,11 @@ export class ProductService {
         },
       });
 
-      await this.removeOwnVideoIfLocal(product.videoUrl);
+      if (video) {
+        await this.addStorageUsage(storageQuota.institutionId, BigInt(video.size));
+      }
+
+      await this.removeOwnVideoIfLocal(product.videoUrl, storageQuota.institutionId);
 
       return { videoUrl: newVideoUrl };
     } catch (err) {
@@ -1197,7 +1274,7 @@ export class ProductService {
     }
   }
 
-  async deleteVideo(productId: string, userId: string) {
+  async deleteVideo(productId: string, userId: string, institutionId: string) {
     const product = await this.prisma.products.findFirst({
       where: { uid: productId, authors: { some: { userId } } },
       select: { uid: true, videoUrl: true, status: true },
@@ -1218,7 +1295,7 @@ export class ProductService {
       },
     });
 
-    await this.removeOwnVideoIfLocal(product.videoUrl);
+    await this.removeOwnVideoIfLocal(product.videoUrl, institutionId);
 
     return { success: true };
   }

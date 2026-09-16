@@ -3389,6 +3389,7 @@ export const SubscriptionPlanScalarFieldEnum = {
   features: 'features',
   maxUsers: 'maxUsers',
   maxGroups: 'maxGroups',
+  maxStorageMb: 'maxStorageMb',
   priceUsd: 'priceUsd',
   stripePriceId: 'stripePriceId',
   isActive: 'isActive',
@@ -3409,6 +3410,7 @@ export const InstitutionScalarFieldEnum = {
   trialEndsAt: 'trialEndsAt',
   subscriptionEndsAt: 'subscriptionEndsAt',
   planChosenAt: 'planChosenAt',
+  storageUsedBytes: 'storageUsedBytes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3819,6 +3821,20 @@ export type EnumInstitutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'InstitutionStatus[]'
  */
 export type ListEnumInstitutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InstitutionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt'
+ */
+export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt[]'
+ */
+export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
     
 
 

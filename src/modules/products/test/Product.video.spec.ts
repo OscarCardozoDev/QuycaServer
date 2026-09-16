@@ -32,6 +32,13 @@ const { photoManagement } = jest.requireMock('src/utils/photosManagement') as {
 const PRODUCT = 'prod-1';
 const AUTOR = 'u-autor';
 const GROUP = 'g-1';
+const INST = 'inst-1';
+
+// Fase 8, tarea 8.1 — plan sin límite: estos tests no ejercitan la cuota
+// (eso lo hace Product.storage-quota.spec.ts), pero `storageQuota` pasó a
+// ser un campo obligatorio del caso de uso — lo arma el controller, nunca
+// el cliente — así que hay que pasarlo igual en cada llamada.
+const NO_LIMIT = { institutionId: INST, usedBytes: 0n, maxMb: null };
 
 const fakeFile = (): Express.Multer.File =>
   ({
@@ -71,6 +78,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
           metadataSchema: 'visual',
         }),
       },
+      institution: { update: jest.fn().mockResolvedValue({}) },
     };
     service = new ProductService(prisma, {} as any);
   });
@@ -78,14 +86,14 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
   describe('setVideo', () => {
     it('sin link ni archivo → 400 explícito, nunca un TypeError', async () => {
       await expect(
-        service.setVideo({ productId: PRODUCT, userId: AUTOR }),
+        service.setVideo({ productId: PRODUCT, userId: AUTOR, storageQuota: NO_LIMIT }),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect(prisma.products.update).not.toHaveBeenCalled();
     });
 
     it('verifica los magic bytes cuando llega un archivo', async () => {
       const video = fakeFile();
-      await service.setVideo({ productId: PRODUCT, userId: AUTOR, video });
+      await service.setVideo({ productId: PRODUCT, userId: AUTOR, video, storageQuota: NO_LIMIT });
 
       expect(verifyUploadedFile).toHaveBeenCalledWith(video.path, 'video');
     });
@@ -99,7 +107,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
       const video = fakeFile();
 
       await expect(
-        service.setVideo({ productId: PRODUCT, userId: AUTOR, video }),
+        service.setVideo({ productId: PRODUCT, userId: AUTOR, video, storageQuota: NO_LIMIT }),
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
@@ -108,13 +116,13 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
       const video = fakeFile();
 
       await expect(
-        service.setVideo({ productId: PRODUCT, userId: 'otro', video }),
+        service.setVideo({ productId: PRODUCT, userId: 'otro', video, storageQuota: NO_LIMIT }),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
     it('con link externo, guarda la URL tal cual y marca PENDING', async () => {
       const videoUrl = 'https://www.youtube.com/watch?v=abc';
-      await service.setVideo({ productId: PRODUCT, userId: AUTOR, videoUrl });
+      await service.setVideo({ productId: PRODUCT, userId: AUTOR, videoUrl, storageQuota: NO_LIMIT });
 
       expect(prisma.products.update).toHaveBeenCalledWith({
         where: { uid: PRODUCT },
@@ -124,7 +132,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
 
     it('con archivo, guarda la ruta propia bajo /video/products/', async () => {
       const video = fakeFile();
-      await service.setVideo({ productId: PRODUCT, userId: AUTOR, video });
+      await service.setVideo({ productId: PRODUCT, userId: AUTOR, video, storageQuota: NO_LIMIT });
 
       expect(prisma.products.update).toHaveBeenCalledWith({
         where: { uid: PRODUCT },
@@ -147,6 +155,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
         productId: PRODUCT,
         userId: AUTOR,
         videoUrl: 'https://www.youtube.com/watch?v=abc',
+        storageQuota: NO_LIMIT,
       });
 
       expect(photoManagement.remove).toHaveBeenCalledWith(
@@ -167,6 +176,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
         productId: PRODUCT,
         userId: AUTOR,
         videoUrl: 'https://www.youtube.com/watch?v=abc',
+        storageQuota: NO_LIMIT,
       });
 
       expect(photoManagement.remove).not.toHaveBeenCalled();
@@ -180,7 +190,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
         videoUrl: '/video/products/own.mp4',
       });
 
-      await service.deleteVideo(PRODUCT, AUTOR);
+      await service.deleteVideo(PRODUCT, AUTOR, INST);
 
       expect(photoManagement.remove).toHaveBeenCalledWith(
         'own.mp4',
@@ -199,7 +209,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
         videoUrl: 'https://www.youtube.com/watch?v=abc',
       });
 
-      await service.deleteVideo(PRODUCT, AUTOR);
+      await service.deleteVideo(PRODUCT, AUTOR, INST);
 
       expect(photoManagement.remove).not.toHaveBeenCalled();
       expect(prisma.products.update).toHaveBeenCalledWith({
@@ -211,7 +221,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
     it('obra ajena → 404', async () => {
       prisma.products.findFirst.mockResolvedValue(null);
       await expect(
-        service.deleteVideo(PRODUCT, 'otro-usuario'),
+        service.deleteVideo(PRODUCT, 'otro-usuario', INST),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
@@ -221,7 +231,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
         videoUrl: null,
       });
 
-      const result = await service.deleteVideo(PRODUCT, AUTOR);
+      const result = await service.deleteVideo(PRODUCT, AUTOR, INST);
 
       expect(result).toEqual({ success: true });
       expect(prisma.products.update).not.toHaveBeenCalled();

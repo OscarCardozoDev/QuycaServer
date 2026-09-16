@@ -50,6 +50,15 @@ class AllowGuard implements CanActivate {
     const req = context.switchToHttp().getRequest();
     req.user = { uid: 'u-autor', sub: 'u-autor' };
     req.contextRole = 'independent';
+    // Fase 8, tarea 8.1 — el controller arma `storageQuota` desde
+    // `ActiveInstitution` en TODO request que llega al handler (incluso el
+    // que falla por MIME antes de tocar el servicio), así que hace falta
+    // acá aunque este spec no ejercite la cuota.
+    req.institution = {
+      uid: 'inst-1',
+      storageUsedBytes: 0n,
+      subscriptionPlan: { maxStorageMb: null },
+    };
     return true;
   }
 }

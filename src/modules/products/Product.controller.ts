@@ -274,12 +274,20 @@ export class ProductController {
     @Body() body: SetVideoDto,
     @UploadedFile() video: Express.Multer.File | undefined,
     @CurrentUser('uid') userId: string,
+    @Institution() institution: ActiveInstitution,
   ) {
     return this.productsService.setVideo({
       productId: params.uid,
       userId,
       videoUrl: body.videoUrl,
       video,
+      // Fase 8, tarea 8.1 — la cuota la arma el controller desde
+      // `ActiveInstitution` (ya resuelta por TenantGuard), nunca el body.
+      storageQuota: {
+        institutionId: institution.uid,
+        usedBytes: institution.storageUsedBytes,
+        maxMb: institution.subscriptionPlan.maxStorageMb,
+      },
     });
   }
 
@@ -290,7 +298,8 @@ export class ProductController {
   async deleteVideo(
     @Param() params: ProductParamsDto,
     @CurrentUser('uid') userId: string,
+    @Institution() institution: ActiveInstitution,
   ) {
-    return this.productsService.deleteVideo(params.uid, userId);
+    return this.productsService.deleteVideo(params.uid, userId, institution.uid);
   }
 }

@@ -142,6 +142,29 @@ function safeFileName(fileName: string): string {
 }
 
 /**
+ * Tamaño en disco de un archivo propio, en bytes. `0n` si ya no existe —
+ * mismo criterio best-effort que `photoManagement.remove()`: un archivo que
+ * ya no está no es un error.
+ *
+ * Existe para la cuota de almacenamiento (Fase 8, tarea 8.1): antes de
+ * borrar el audio o el video viejo hace falta saber cuántos bytes libera,
+ * para descontarlos de `Institution.storageUsedBytes`.
+ */
+export async function ownFileSizeBytes(
+  fileName: string,
+  folderPath = '',
+  root: MediaRoot = IMAGES_ROOT,
+): Promise<bigint> {
+  try {
+    const filePath = path.join(resolveFolder(folderPath, root), path.basename(fileName));
+    const stat = await fs.stat(filePath);
+    return BigInt(stat.size);
+  } catch {
+    return 0n;
+  }
+}
+
+/**
  * Convierte ruta relativa en URL pública
  */
 function buildPublicUrl(

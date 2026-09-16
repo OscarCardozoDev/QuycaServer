@@ -58,6 +58,9 @@ describe('ProductService.setVideo — no deja huérfanos en disco (criterio 4)',
         productId: PRODUCT,
         userId: 'otro-usuario',
         video,
+        // Fase 8, tarea 8.1 — campo obligatorio del caso de uso; este test
+        // nunca llega a usarlo (falla antes, por autoría).
+        storageQuota: { institutionId: 'inst-1', usedBytes: 0n, maxMb: null },
       }),
     ).rejects.toBeInstanceOf(NotFoundException);
 

@@ -383,7 +383,8 @@ export class InstitutionService {
       where: { isActive: true },
       select: {
         uid: true, name: true, slug: true,
-        features: true, maxUsers: true, maxGroups: true, priceUsd: true,
+        features: true, maxUsers: true, maxGroups: true, maxStorageMb: true,
+        priceUsd: true,
       },
       orderBy: { priceUsd: 'asc' },
     });

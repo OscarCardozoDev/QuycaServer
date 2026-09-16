@@ -14,6 +14,7 @@ jest.mock('src/utils/photosManagement', () => {
 
 const PRODUCT = 'prod-1';
 const AUTOR = 'u-autor';
+const INST = 'inst-1';
 
 /**
  * Fase 5, tarea 5.2 — `DELETE /tracks/:uid`. Criterio 4: la numeración queda
@@ -58,6 +59,11 @@ describe('TrackService.deleteTrack', () => {
           useValue: {
             nextStatusAfterEdit: (s: string) =>
               s === 'DRAFT' ? 'DRAFT' : 'PENDING',
+            // Fase 8, tarea 8.1 — `deleteTrack` lo llama para descontar la
+            // cuota; acá no se ejercita ese número (`ownFileSizeBytes` lee
+            // disco real y da 0 para esta ruta inexistente), así que un
+            // stub sin lógica alcanza.
+            addStorageUsage: jest.fn().mockResolvedValue(undefined),
           },
         },
       ],
@@ -70,13 +76,13 @@ describe('TrackService.deleteTrack', () => {
     prisma.track.findFirst.mockResolvedValue(null);
 
     await expect(
-      service.deleteTrack('track-2', 'otro-usuario'),
+      service.deleteTrack('track-2', 'otro-usuario', INST),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(prisma.track.update).not.toHaveBeenCalled();
   });
 
   it('la autoría se verifica en el where, vía el producto padre', async () => {
-    await service.deleteTrack('track-2', AUTOR).catch(() => {});
+    await service.deleteTrack('track-2', AUTOR, INST).catch(() => {});
 
     expect(prisma.track.findFirst).toHaveBeenCalledWith({
       where: {
@@ -94,7 +100,7 @@ describe('TrackService.deleteTrack', () => {
   });
 
   it('desactiva la pista borrada', async () => {
-    await service.deleteTrack('track-2', AUTOR);
+    await service.deleteTrack('track-2', AUTOR, INST);
 
     expect(prisma.track.update).toHaveBeenCalledWith({
       where: { uid: 'track-2' },
@@ -104,7 +110,7 @@ describe('TrackService.deleteTrack', () => {
 
   // Criterio 4 — deja 1..N contiguo, en el orden de trackNo previo.
   it('renumera las pistas restantes en 1..N contiguo', async () => {
-    await service.deleteTrack('track-2', AUTOR);
+    await service.deleteTrack('track-2', AUTOR, INST);
 
     const renumbered = prisma.$transaction.mock.calls[0][0];
     // Los primeros N-1 elementos son los updates de renumeración (el último
@@ -127,7 +133,7 @@ describe('TrackService.deleteTrack', () => {
   });
 
   it('marca el producto padre PENDING y limpia el feedback', async () => {
-    await service.deleteTrack('track-2', AUTOR);
+    await service.deleteTrack('track-2', AUTOR, INST);
 
     expect(prisma.products.update).toHaveBeenCalledWith({
       where: { uid: PRODUCT },
@@ -142,7 +148,7 @@ describe('TrackService.deleteTrack', () => {
       photoManagement: { remove: jest.Mock };
     };
 
-    await service.deleteTrack('track-2', AUTOR);
+    await service.deleteTrack('track-2', AUTOR, INST);
 
     expect(photoManagement.remove).toHaveBeenCalledWith(
       'track-2.mp3',

@@ -619,6 +619,12 @@ model SubscriptionPlan {
   features      Json
   maxUsers      Int?
   maxGroups     Int?
+  /// Tope de almacenamiento en disco (audio + video propios), en MB. `null` =
+  /// sin límite, mismo criterio que `maxGroups`. Fase 8, tarea 8.1
+  /// (obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md): sin esto,
+  /// el endpoint de video es un formulario para llenar los 29 GB de la VM,
+  /// compartidos con la base de datos.
+  maxStorageMb  Int?
   priceUsd      Decimal?      @db.Decimal(10,2)
   stripePriceId String?       @db.VarChar(100)
   isActive      Boolean       @default(true)
@@ -647,6 +653,29 @@ model Institution {
   /// onboarding le muestra la pantalla de planes. Elegir "seguir con el
   /// gratuito" también lo sella: omitir ES una decisión.
   planChosenAt       DateTime?
+
+  /// Contador ACUMULADO de bytes en disco (audio + video propios), no un
+  /// `du` calculado por request. Fase 8, tarea 8.1: sumar el disco por
+  /// institución en cada subida es caro con archivos de hasta 200 MB; este
+  /// contador se ajusta en el mismo request que escribe o borra un archivo
+  /// (`ProductService.addStorageUsage`), nunca recalculado desde cero.
+  ///
+  /// `BigInt` y no `Int`: el plan Academia permite 10 240 MB
+  /// (10 737 418 240 bytes), por encima del máximo de un `Int` de Postgres
+  /// (2 147 483 647). `BigInt` no serializa a JSON nativamente — main.ts
+  /// parchea `BigInt.prototype.toJSON` globalmente para que ningún endpoint
+  /// que incluya `Institution` completa (ej. `GET /institutions/:slug`)
+  /// reviente al responder.
+  ///
+  /// Riesgo aceptado: si algo borra un archivo por fuera de
+  /// `photoManagement`/`addStorageUsage` (un script, limpieza manual en el
+  /// host) el contador queda por ENCIMA del uso real — el lado seguro del
+  /// error, nunca deja pasar una subida que exceda el disco real, pero le
+  /// muestra a la institución menos cupo del que tiene. No hay hoy un
+  /// camino de borrado fuera de este código; si aparece uno, hace falta una
+  /// reconciliación (`du` real contra esta columna) que no se construyó en
+  /// esta fase.
+  storageUsedBytes   BigInt                  @default(0)
 
   subscriptionPlan  SubscriptionPlan       @relation(fields: [subscriptionPlanId], references: [uid])
   userInstitutions  UserInstitution[]

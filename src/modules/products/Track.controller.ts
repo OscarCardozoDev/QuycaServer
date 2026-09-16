@@ -85,6 +85,7 @@ export class TrackController {
     @Body() body: CreateTrackDto,
     @UploadedFile() audio: Express.Multer.File | undefined,
     @CurrentUser('uid') userId: string,
+    @Institution() institution: ActiveInstitution,
   ) {
     return this.trackService.createTrack({
       productId,
@@ -93,6 +94,13 @@ export class TrackController {
       durationSec: body.durationSec,
       lyrics: body.lyrics,
       audio,
+      // Fase 8, tarea 8.1 — la cuota la arma el controller desde
+      // `ActiveInstitution` (ya resuelta por TenantGuard), nunca el body.
+      storageQuota: {
+        institutionId: institution.uid,
+        usedBytes: institution.storageUsedBytes,
+        maxMb: institution.subscriptionPlan.maxStorageMb,
+      },
     });
   }
 
@@ -109,6 +117,7 @@ export class TrackController {
     @Body() body: UpdateTrackDto,
     @UploadedFile() audio: Express.Multer.File | undefined,
     @CurrentUser('uid') userId: string,
+    @Institution() institution: ActiveInstitution,
   ) {
     return this.trackService.updateTrack({
       trackId,
@@ -117,6 +126,13 @@ export class TrackController {
       durationSec: body.durationSec,
       lyrics: body.lyrics,
       audio,
+      // Fase 8, tarea 8.1 — la cuota la arma el controller desde
+      // `ActiveInstitution` (ya resuelta por TenantGuard), nunca el body.
+      storageQuota: {
+        institutionId: institution.uid,
+        usedBytes: institution.storageUsedBytes,
+        maxMb: institution.subscriptionPlan.maxStorageMb,
+      },
     });
   }
 
@@ -129,8 +145,9 @@ export class TrackController {
   async deleteTrack(
     @Param('uid') trackId: string,
     @CurrentUser('uid') userId: string,
+    @Institution() institution: ActiveInstitution,
   ) {
-    return this.trackService.deleteTrack(trackId, userId);
+    return this.trackService.deleteTrack(trackId, userId, institution.uid);
   }
 
   @Put('tracks/:uid/authors')

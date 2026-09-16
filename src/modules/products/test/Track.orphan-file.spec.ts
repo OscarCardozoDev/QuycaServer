@@ -70,6 +70,9 @@ describe('TrackService.createTrack — no deja huérfanos en disco (criterio 8)'
         userId: 'otro-usuario',
         title: 'Intro',
         audio,
+        // Fase 8, tarea 8.1 — campo obligatorio del caso de uso; este test
+        // nunca llega a usarlo (falla antes, por autoría).
+        storageQuota: { institutionId: 'inst-1', usedBytes: 0n, maxMb: null },
       }),
     ).rejects.toBeInstanceOf(NotFoundException);
 

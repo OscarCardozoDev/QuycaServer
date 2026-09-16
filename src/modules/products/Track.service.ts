@@ -12,6 +12,7 @@ import {
   AUDIO_ROOT,
   photoManagement,
   parsePublicUrl,
+  ownFileSizeBytes,
 } from 'src/utils/photosManagement';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
 import { ProductService } from './Product.service';
@@ -116,7 +117,7 @@ export class TrackService {
    * CREATE — POST /products/:uid/tracks
    * ========================= */
   async createTrack(data: CreateTrackUseCase) {
-    const { productId, userId, title, durationSec, lyrics, audio } = data;
+    const { productId, userId, title, durationSec, lyrics, audio, storageQuota } = data;
 
     // G3 — `fileFilter` descarta un MIME no permitido con `cb(null, false)`,
     // que NO es un error: el handler recibe `file === undefined`. 400
@@ -149,6 +150,10 @@ export class TrackService {
         MediaKind.AUDIO,
       );
 
+      // Fase 8, tarea 8.1 — corta ANTES de escribir en la base si el audio
+      // excede lo que le queda al plan.
+      this.productService.assertStorageQuota(storageQuota, audio.size);
+
       const { _max } = await this.prisma.track.aggregate({
         where: { productId },
         _max: { trackNo: true },
@@ -157,13 +162,13 @@ export class TrackService {
 
       const audioUrl = trackAudioUrl(audio.filename);
 
-      return await this.prisma.$transaction(async (tx) => {
+      const track = await this.prisma.$transaction(async (tx) => {
         // `institutionId` no se declara acá: la extensión de Prisma la
         // inyecta en la escritura real y la pisa si estuviera. El cast es
         // solo para que TypeScript acepte el literal sin ese campo
         // obligatorio en el tipo generado — mismo criterio que
         // Chapter.service.ts create().
-        const track = await tx.track.create({
+        const created = await tx.track.create({
           data: {
             title,
             trackNo,
@@ -184,8 +189,16 @@ export class TrackService {
           },
         });
 
-        return track;
+        return created;
       });
+
+      // Fase 8, tarea 8.1 — transacción exitosa → contar los bytes nuevos.
+      await this.productService.addStorageUsage(
+        storageQuota.institutionId,
+        BigInt(audio.size),
+      );
+
+      return track;
     } catch (err) {
       await safeUnlink(audio.path);
       throw err;
@@ -196,7 +209,7 @@ export class TrackService {
    * UPDATE — PATCH /tracks/:uid
    * ========================= */
   async updateTrack(data: UpdateTrackUseCase) {
-    const { trackId, userId, title, durationSec, lyrics, audio } = data;
+    const { trackId, userId, title, durationSec, lyrics, audio, storageQuota } = data;
 
     const track = await this.prisma.track.findFirst({
       where: {
@@ -224,6 +237,12 @@ export class TrackService {
     const newAudioUrl = audio ? trackAudioUrl(audio.filename) : undefined;
 
     try {
+      // Fase 8, tarea 8.1 — corta ANTES de escribir en la base si el audio
+      // nuevo excede lo que le queda al plan.
+      if (audio) {
+        this.productService.assertStorageQuota(storageQuota, audio.size);
+      }
+
       const updated = await this.prisma.$transaction(async (tx) => {
         const result = await tx.track.update({
           where: { uid: trackId },
@@ -244,14 +263,26 @@ export class TrackService {
         return result;
       });
 
-      // Transacción exitosa → borrar el audio viejo del disco, si se reemplazó.
+      // Transacción exitosa → contar los bytes nuevos y borrar el audio
+      // viejo del disco, si se reemplazó.
+      if (audio) {
+        await this.productService.addStorageUsage(
+          storageQuota.institutionId,
+          BigInt(audio.size),
+        );
+      }
       if (newAudioUrl) {
         try {
           const { folderPath, fileName } = parsePublicUrl(
             track.audioUrl,
             AUDIO_ROOT,
           );
+          const freedBytes = await ownFileSizeBytes(fileName, folderPath, AUDIO_ROOT);
           await photoManagement.remove(fileName, folderPath, AUDIO_ROOT);
+          await this.productService.addStorageUsage(
+            storageQuota.institutionId,
+            -freedBytes,
+          );
         } catch {
           // Archivo ya no existe, no es crítico.
         }
@@ -268,7 +299,7 @@ export class TrackService {
   /* =========================
    * DELETE — DELETE /tracks/:uid
    * ========================= */
-  async deleteTrack(trackId: string, userId: string) {
+  async deleteTrack(trackId: string, userId: string, institutionId: string) {
     const track = await this.prisma.track.findFirst({
       where: {
         uid: trackId,
@@ -318,7 +349,10 @@ export class TrackService {
         track.audioUrl,
         AUDIO_ROOT,
       );
+      // Fase 8, tarea 8.1 — descuenta los bytes liberados de la cuota.
+      const freedBytes = await ownFileSizeBytes(fileName, folderPath, AUDIO_ROOT);
       await photoManagement.remove(fileName, folderPath, AUDIO_ROOT);
+      await this.productService.addStorageUsage(institutionId, -freedBytes);
     } catch {
       // Archivo ya no existe, no es crítico.
     }

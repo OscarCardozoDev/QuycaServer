@@ -426,6 +426,7 @@ export const SubscriptionPlanScalarFieldEnum = {
   features: 'features',
   maxUsers: 'maxUsers',
   maxGroups: 'maxGroups',
+  maxStorageMb: 'maxStorageMb',
   priceUsd: 'priceUsd',
   stripePriceId: 'stripePriceId',
   isActive: 'isActive',
@@ -446,6 +447,7 @@ export const InstitutionScalarFieldEnum = {
   trialEndsAt: 'trialEndsAt',
   subscriptionEndsAt: 'subscriptionEndsAt',
   planChosenAt: 'planChosenAt',
+  storageUsedBytes: 'storageUsedBytes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

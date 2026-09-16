@@ -63,6 +63,12 @@ async function main() {
   // FeatureGuard los compara contra @RequireFeature(). Las etiquetas legibles
   // viven en src/modules/institutions/plan-features.ts y el chequeo de abajo
   // falla si acá se siembra un slug que ese catálogo no conoce.
+  //
+  // maxStorageMb — Fase 8, tarea 8.1. Ningún plan queda en `null` (sin
+  // límite): a diferencia de maxGroups/maxUsers, el costo de una subida sin
+  // tope es disco real en una VM de 29 GB compartida con la base de datos,
+  // no una fila más. Los números son un punto de partida, no una promesa
+  // comercial cerrada.
   const plans = [
     {
       name: 'Empírico',
@@ -70,6 +76,7 @@ async function main() {
       features: ['profile', 'public_gallery', 'portfolio', 'events_view'],
       maxUsers: null,
       maxGroups: null,
+      maxStorageMb: 512,
       priceUsd: 0,
     },
     {
@@ -82,6 +89,7 @@ async function main() {
       ],
       maxUsers: 50,
       maxGroups: 5,
+      maxStorageMb: 2048,
       priceUsd: 19,
     },
     {
@@ -95,6 +103,7 @@ async function main() {
       ],
       maxUsers: null,
       maxGroups: null,
+      maxStorageMb: 10240,
       priceUsd: 49,
     },
   ];
@@ -122,6 +131,7 @@ async function main() {
         features: plan.features,
         maxUsers: plan.maxUsers,
         maxGroups: plan.maxGroups,
+        maxStorageMb: plan.maxStorageMb,
         priceUsd: plan.priceUsd,
       },
       create: plan,

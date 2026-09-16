@@ -35,6 +35,15 @@ describe('CreateTrackDto', () => {
     expect(errors.some((e) => e.property === 'trackNo')).toBe(true);
   });
 
+  // Fase 8, tarea 8.1 — el tope de almacenamiento lo provee el guard
+  // (`ActiveInstitution`), nunca el DTO: mismo criterio que `trackNo`, y la
+  // misma regla que ya cubre `maxGroups` en `CreateGroupDto`.
+  it('maxStorageMb en el body se rechaza — no es un campo whitelisteado', async () => {
+    const errors = await validate_({ title: 'Intro', maxStorageMb: 999_999 });
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors.some((e) => e.property === 'maxStorageMb')).toBe(true);
+  });
+
   it('durationSec llega como string (multipart) y se transforma a number', async () => {
     const dto = plainToInstance(CreateTrackDto, {
       title: 'Intro',

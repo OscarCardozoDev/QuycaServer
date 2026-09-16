@@ -8,6 +8,8 @@
  * fuera del alcance de la extensión.
  */
 
+import type { StorageQuotaContext } from './Product.interface';
+
 export interface CreateTrackUseCase {
   productId: string;
   /** Quién sube: la obra tiene que ser suya. Criterio de `updateProductUseCase`. */
@@ -17,6 +19,8 @@ export interface CreateTrackUseCase {
   lyrics?: string;
   /** `undefined` si `fileFilter` descartó el MIME — se rechaza explícito, no TypeError. */
   audio: Express.Multer.File | undefined;
+  /** Fase 8, tarea 8.1 — la arma el controller desde `ActiveInstitution`, nunca el body. */
+  storageQuota: StorageQuotaContext;
 }
 
 export interface UpdateTrackUseCase {
@@ -27,6 +31,8 @@ export interface UpdateTrackUseCase {
   lyrics?: string;
   /** Si no viene, el audio ya guardado se conserva. */
   audio?: Express.Multer.File;
+  /** Fase 8, tarea 8.1 — la arma el controller desde `ActiveInstitution`, nunca el body. */
+  storageQuota: StorageQuotaContext;
 }
 
 export interface SetTrackAuthorsUseCase {
