@@ -30,6 +30,7 @@ describe('TrackService.deleteTrack', () => {
           uid: 'track-2',
           productId: PRODUCT,
           audioUrl: '/audio/products/track-2.mp3',
+          product: { status: 'PENDING' },
         }),
         update: jest.fn().mockResolvedValue({}),
         findMany: jest
@@ -50,7 +51,15 @@ describe('TrackService.deleteTrack', () => {
       providers: [
         TrackService,
         { provide: PrismaService, useValue: prisma },
-        { provide: ProductService, useValue: {} },
+        {
+          provide: ProductService,
+          // `deleteTrack` solo usa `nextStatusAfterEdit` de ProductService
+          // (Fase 7, tarea 7.1) — stub mínimo, no la clase real.
+          useValue: {
+            nextStatusAfterEdit: (s: string) =>
+              s === 'DRAFT' ? 'DRAFT' : 'PENDING',
+          },
+        },
       ],
     }).compile();
 
@@ -75,7 +84,12 @@ describe('TrackService.deleteTrack', () => {
         isActive: true,
         product: { authors: { some: { userId: AUTOR } } },
       },
-      select: { uid: true, productId: true, audioUrl: true },
+      select: {
+        uid: true,
+        productId: true,
+        audioUrl: true,
+        product: { select: { status: true } },
+      },
     });
   });
 

@@ -76,4 +76,23 @@ describe('ProductService — groupId tenant guard', () => {
     expect(result).toEqual({ uid: 'product-1', photos: [] });
     expect(prisma.products.create).toHaveBeenCalled();
   });
+
+  // Fase 7, tarea 7.1 — la subida es una pista por request: el producto
+  // existe unos segundos sin pistas. Nace en DRAFT, invisible en galería y
+  // cola del docente, hasta `POST /products/:uid/submit`.
+  it('nace en DRAFT, no en PENDING', async () => {
+    prisma.groups.findUnique.mockResolvedValue({ uid: 'group-1' });
+    prisma.products.create.mockResolvedValue({ uid: 'product-1' });
+
+    await service.createProductUseCase({
+      ...baseData,
+      product: { ...baseData.product, groupId: 'group-1' },
+    });
+
+    expect(prisma.products.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: 'DRAFT' }),
+      }),
+    );
+  });
 });

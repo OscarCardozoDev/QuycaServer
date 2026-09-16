@@ -98,7 +98,7 @@ describe('TrackService.createTrack', () => {
 
     expect(prisma.products.findFirst).toHaveBeenCalledWith({
       where: { uid: PRODUCT, authors: { some: { userId: AUTOR } } },
-      select: { uid: true, groupId: true },
+      select: { uid: true, groupId: true, status: true },
     });
   });
 
@@ -237,6 +237,46 @@ describe('TrackService.createTrack', () => {
     expect(productsUpdate).toHaveBeenCalledWith({
       where: { uid: PRODUCT },
       data: { status: 'PENDING', feedback: null },
+    });
+  });
+
+  // Fase 7, tarea 7.1 — un DRAFT tiene que poder acumular pistas SIN salir
+  // de DRAFT: si la primera subida lo mandara a PENDING, la cola del
+  // docente vería el mismo "lanzamiento a medias" que DRAFT existe para
+  // evitar. `nextStatusAfterEdit` es real acá (ProductService instanciado,
+  // no un stub), así que ejercita la lógica de verdad, no una promesa.
+  it('un producto DRAFT sigue DRAFT tras subir la primera pista', async () => {
+    prisma.products.findFirst.mockResolvedValue({
+      uid: PRODUCT,
+      groupId: 'grupo-musica',
+      status: 'DRAFT',
+    });
+    prisma.groups.findUnique.mockResolvedValue({ categoryId: 'cat-musica' });
+    prisma.groupCategory.findUnique.mockResolvedValue({
+      name: 'Música',
+      mediaKinds: [MediaKind.AUDIO],
+      metadataSchema: 'sonoro',
+    });
+
+    const productsUpdate = jest.fn().mockResolvedValue({});
+    prisma.$transaction.mockImplementation(
+      async (fn: (tx: unknown) => unknown) =>
+        fn({
+          track: { create: jest.fn().mockResolvedValue({ uid: 'track-1' }) },
+          products: { update: productsUpdate },
+        }),
+    );
+
+    await service.createTrack({
+      productId: PRODUCT,
+      userId: AUTOR,
+      title: 'Intro',
+      audio: fakeAudioFile(),
+    });
+
+    expect(productsUpdate).toHaveBeenCalledWith({
+      where: { uid: PRODUCT },
+      data: { status: 'DRAFT', feedback: null },
     });
   });
 

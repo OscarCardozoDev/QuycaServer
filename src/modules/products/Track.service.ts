@@ -137,7 +137,7 @@ export class TrackService {
     try {
       const product = await this.prisma.products.findFirst({
         where: { uid: productId, authors: { some: { userId } } },
-        select: { uid: true, groupId: true },
+        select: { uid: true, groupId: true, status: true },
       });
       if (!product) throw new NotFoundException('Product not found');
 
@@ -176,7 +176,12 @@ export class TrackService {
 
         await tx.products.update({
           where: { uid: productId },
-          data: { status: 'PENDING', feedback: null },
+          // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`: la
+          // primera pista de un lanzamiento nuevo no lo manda a revisión.
+          data: {
+            status: this.productService.nextStatusAfterEdit(product.status),
+            feedback: null,
+          },
         });
 
         return track;
@@ -199,7 +204,12 @@ export class TrackService {
         isActive: true,
         product: { authors: { some: { userId } } },
       },
-      select: { uid: true, productId: true, audioUrl: true },
+      select: {
+        uid: true,
+        productId: true,
+        audioUrl: true,
+        product: { select: { status: true } },
+      },
     });
     if (!track) {
       if (audio) await safeUnlink(audio.path);
@@ -222,7 +232,13 @@ export class TrackService {
 
         await tx.products.update({
           where: { uid: track.productId },
-          data: { status: 'PENDING', feedback: null },
+          // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
+          data: {
+            status: this.productService.nextStatusAfterEdit(
+              track.product.status,
+            ),
+            feedback: null,
+          },
         });
 
         return result;
@@ -259,7 +275,12 @@ export class TrackService {
         isActive: true,
         product: { authors: { some: { userId } } },
       },
-      select: { uid: true, productId: true, audioUrl: true },
+      select: {
+        uid: true,
+        productId: true,
+        audioUrl: true,
+        product: { select: { status: true } },
+      },
     });
     if (!track) throw new NotFoundException('Track not found');
 
@@ -284,7 +305,11 @@ export class TrackService {
       ),
       this.prisma.products.update({
         where: { uid: track.productId },
-        data: { status: 'PENDING', feedback: null },
+        // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
+        data: {
+          status: this.productService.nextStatusAfterEdit(track.product.status),
+          feedback: null,
+        },
       }),
     ]);
 
@@ -313,7 +338,11 @@ export class TrackService {
         isActive: true,
         product: { authors: { some: { userId } } },
       },
-      select: { uid: true, productId: true },
+      select: {
+        uid: true,
+        productId: true,
+        product: { select: { status: true } },
+      },
     });
     if (!track) throw new NotFoundException('Track not found');
 
@@ -342,7 +371,11 @@ export class TrackService {
 
       await tx.products.update({
         where: { uid: track.productId },
-        data: { status: 'PENDING', feedback: null },
+        // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
+        data: {
+          status: this.productService.nextStatusAfterEdit(track.product.status),
+          feedback: null,
+        },
       });
     });
 

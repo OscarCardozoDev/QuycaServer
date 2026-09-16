@@ -43,8 +43,19 @@ describe('ProductService — la lectura privada por grupo no lleva bypass', () =
     await service.getAllByGroupPrivate(GROUP, {});
 
     expect(prismaMock.products.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { groupId: GROUP } }),
+      expect.objectContaining({
+        where: { groupId: GROUP, status: { not: 'DRAFT' } },
+      }),
     );
+  });
+
+  // Fase 7, tarea 7.1 — el borrador ajeno no es asunto del grupo: solo su
+  // propio autor lo ve, en GET /products/mine.
+  it('excluye DRAFT del where — el borrador de otra persona no es asunto del grupo', async () => {
+    await service.getAllByGroupPrivate(GROUP, {});
+
+    const { where } = prismaMock.products.findMany.mock.calls[0][0];
+    expect(where.status).toEqual({ not: 'DRAFT' });
   });
 
   // Antes acá se afirmaba que la lectura pública `getAllByGroup` seguía viva.

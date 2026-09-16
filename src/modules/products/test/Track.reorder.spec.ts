@@ -128,9 +128,11 @@ describe('TrackService.setAuthors — marca PENDING (criterio 6, contraparte)', 
   it('reemplazar los autores de una pista marca el producto PENDING', async () => {
     const prisma: any = {
       track: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue({ uid: 'track-1', productId: PRODUCT }),
+        findFirst: jest.fn().mockResolvedValue({
+          uid: 'track-1',
+          productId: PRODUCT,
+          product: { status: 'PENDING' },
+        }),
       },
       userInstitution: {
         findMany: jest.fn().mockResolvedValue([{ userId: 'u-2' }]),

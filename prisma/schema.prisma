@@ -12,6 +12,11 @@ datasource db {
 // ENUMS
 //////////////////////////////////////////////////////
 enum ProductStatus {
+  /// La subida es una pista por request: el producto existe unos segundos
+  /// sin pistas. Nace acá, invisible en galería y cola del docente, hasta
+  /// que `POST /products/:uid/submit` valida los invariantes (Fase 7,
+  /// tarea 7.1) y recién ahí pasa a PENDING.
+  DRAFT
   PENDING
   APPROVED
   REJECTED

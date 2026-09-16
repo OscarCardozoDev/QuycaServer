@@ -93,6 +93,20 @@ export class ProductController {
     });
   }
 
+  // Fase 7, tarea 7.1 — `DRAFT` → `PENDING`. Recién acá se hacen cumplir los
+  // invariantes (foto principal, pista si la categoría acepta AUDIO,
+  // releaseType) que `create` no puede exigir de una sola vez.
+  @Post(':uid/submit')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequireContextRole(...PRODUCT_AUTHOR_ROLES)
+  @ApiOperation({ summary: 'Enviar la obra a revisión: DRAFT → PENDING' })
+  async submit(
+    @Param() params: ProductParamsDto,
+    @CurrentUser('uid') userId: string,
+  ) {
+    return this.productsService.submitProductUseCase(params.uid, userId);
+  }
+
   // ─── READ ─────────────────────────────────────────────────────────────────
   // Público: alimenta la galería sin sesión. Se resuelve en Task 13.
 

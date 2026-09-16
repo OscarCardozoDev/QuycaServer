@@ -246,6 +246,30 @@ export class ProductService {
     validateMetadataAgainstSchema(category.metadataSchema, metadata);
   }
 
+  /**
+   * Fase 7, tarea 7.1 — estado siguiente tras editar contenido (pista, foto,
+   * video, autores). Un `DRAFT` recién creado tiene que poder acumular
+   * pistas y archivos SIN salir de `DRAFT`: si cada subida lo empujara a
+   * `PENDING`, la cola del docente vería la misma "obra a medias en
+   * revisión" que `DRAFT` existe para evitar — el primer `POST
+   * /products/:uid/tracks` de un lanzamiento nuevo lo mandaría a revisión
+   * antes de que exista una sola pista más, exactamente el bug que el
+   * invariante de `submitProductUseCase` está para prevenir.
+   *
+   * Todo lo que YA salió de `DRAFT` (`PENDING`, `APPROVED`, `REJECTED`) sí
+   * vuelve a `PENDING` al editarse: es "la edición manda de nuevo a
+   * revisión", el criterio que trae `updateProductUseCase` desde la Fase 5.
+   *
+   * Público: `TrackService` lo reusa en sus cuatro mutaciones (crear,
+   * editar, borrar pista, fijar autores) — mismo criterio que
+   * `assertActiveMembers`/`assertGroupInTenant`.
+   */
+  nextStatusAfterEdit(current: ProductStatus): ProductStatus {
+    return current === ProductStatus.DRAFT
+      ? ProductStatus.DRAFT
+      : ProductStatus.PENDING;
+  }
+
   /* =========================
    * CREATE
    * ========================= */
@@ -337,6 +361,11 @@ export class ProductService {
         product.price !== undefined ? new Decimal(product.price) : undefined,
       audioUrl,
       institutionId,
+      // Fase 7, tarea 7.1 — nace en DRAFT, invisible en galería y cola del
+      // docente. La subida es una pista por request: el producto existe
+      // unos segundos sin pistas. `POST /products/:uid/submit` valida los
+      // invariantes y recién ahí pasa a PENDING.
+      status: ProductStatus.DRAFT,
     };
 
     /**
@@ -391,6 +420,64 @@ export class ProductService {
           isMain: p.isMain,
         })),
       };
+    });
+  }
+
+  /* =========================
+   * SUBMIT — POST /products/:uid/submit (Fase 7, tarea 7.1)
+   *
+   * `DRAFT` → `PENDING`, recién acá se hacen cumplir los invariantes que
+   * `POST /products/create` no puede exigir de una: la subida es una pista
+   * por request, así que el producto existe unos segundos sin pistas.
+   * Aplica a TODAS las categorías (decisión del plan) — el bug que arregla
+   * (una imagen que falla a mitad de subida deja una obra rota en la cola)
+   * es de `artes`, no de música.
+   * ========================= */
+  async submitProductUseCase(productId: string, userId: string) {
+    // Autoría en el where, no en un if posterior — 404, no 403.
+    const product = await this.prisma.products.findFirst({
+      where: { uid: productId, authors: { some: { userId } } },
+      select: {
+        uid: true,
+        status: true,
+        groupId: true,
+        releaseType: true,
+        photos: { where: { isMain: true }, select: { photoId: true } },
+        tracks: { where: { isActive: true }, select: { uid: true } },
+      },
+    });
+    if (!product) throw new NotFoundException('Product not found');
+
+    if (product.status !== ProductStatus.DRAFT) {
+      throw new BadRequestException('La obra ya fue enviada a revisión');
+    }
+
+    const categoryId = await this.assertGroupInTenant(product.groupId);
+    const category = await this.getCategoryMedia(categoryId);
+
+    // El mensaje dice QUÉ falta, no "faltan datos": lo lee alguien parado en
+    // un formulario (pedido explícito del brief de la Fase 7).
+    const missing: string[] = [];
+    if (!product.photos.length) {
+      missing.push('una foto principal');
+    }
+    if (category.mediaKinds.includes(MediaKind.AUDIO)) {
+      if (!product.tracks.length) missing.push('al menos una pista de audio');
+      if (!product.releaseType) {
+        missing.push('el tipo de lanzamiento (SINGLE, EP o ALBUM)');
+      }
+    }
+
+    if (missing.length) {
+      throw new BadRequestException(
+        `Para enviar a revisión falta: ${missing.join(', ')}`,
+      );
+    }
+
+    return this.prisma.products.update({
+      where: { uid: productId },
+      data: { status: ProductStatus.PENDING, feedback: null },
+      select: { uid: true, status: true },
     });
   }
 
@@ -648,7 +735,12 @@ export class ProductService {
     const { page = 1, limit = 10 } = options;
 
     return this.prisma.products.findMany({
-      where: { groupId },
+      // Fase 7, tarea 7.1 — un DRAFT ajeno no es asunto del grupo: es un
+      // borrador a medio subir, todavía sin pasar por `submit`. Solo su
+      // propio autor lo ve, en `GET /products/mine`. Excluido explícito
+      // (`not: 'DRAFT'`), no "solo PENDING/APPROVED/REJECTED" a mano: así
+      // un estado nuevo el día de mañana entra por default, no se olvida.
+      where: { groupId, status: { not: 'DRAFT' } },
       skip: (page - 1) * limit,
       take: limit,
       orderBy: { createdAt: 'desc' },
@@ -893,7 +985,10 @@ export class ProductService {
           where: { uid: productId },
           data: {
             ...parsedData,
-            status: ProductStatus.PENDING,
+            // Fase 7, tarea 7.1 — un DRAFT que se edita sigue DRAFT: recién
+            // `submit` lo manda a revisión. Todo lo demás (PENDING, APPROVED,
+            // REJECTED) vuelve a PENDING, como ya hacía esto.
+            status: this.nextStatusAfterEdit(product.status),
             feedback: null,
           },
         });
@@ -1069,7 +1164,7 @@ export class ProductService {
     try {
       const product = await this.prisma.products.findFirst({
         where: { uid: productId, authors: { some: { userId } } },
-        select: { uid: true, groupId: true, videoUrl: true },
+        select: { uid: true, groupId: true, videoUrl: true, status: true },
       });
       if (!product) throw new NotFoundException('Product not found');
 
@@ -1085,7 +1180,12 @@ export class ProductService {
 
       await this.prisma.products.update({
         where: { uid: productId },
-        data: { videoUrl: newVideoUrl, status: 'PENDING', feedback: null },
+        data: {
+          videoUrl: newVideoUrl,
+          // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
+          status: this.nextStatusAfterEdit(product.status),
+          feedback: null,
+        },
       });
 
       await this.removeOwnVideoIfLocal(product.videoUrl);
@@ -1100,7 +1200,7 @@ export class ProductService {
   async deleteVideo(productId: string, userId: string) {
     const product = await this.prisma.products.findFirst({
       where: { uid: productId, authors: { some: { userId } } },
-      select: { uid: true, videoUrl: true },
+      select: { uid: true, videoUrl: true, status: true },
     });
     if (!product) throw new NotFoundException('Product not found');
 
@@ -1110,7 +1210,12 @@ export class ProductService {
 
     await this.prisma.products.update({
       where: { uid: productId },
-      data: { videoUrl: null, status: 'PENDING', feedback: null },
+      data: {
+        videoUrl: null,
+        // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
+        status: this.nextStatusAfterEdit(product.status),
+        feedback: null,
+      },
     });
 
     await this.removeOwnVideoIfLocal(product.videoUrl);

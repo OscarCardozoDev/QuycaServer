@@ -77,4 +77,20 @@ describe('ProductService.getMine — bandeja propia, todos los estados', () => {
 
     expect(seenWhere).not.toHaveProperty('groupId');
   });
+
+  // Fase 7, tarea 7.1 — un DRAFT es mi borrador y lo quiero ver acá, aunque
+  // sea invisible en la galería y en la cola del docente.
+  it('un producto DRAFT viene incluido en el resultado', async () => {
+    prismaMock.products.findMany.mockImplementationOnce(() => ({
+      then(onFulfilled: (v: unknown[]) => unknown) {
+        return Promise.resolve([{ uid: 'p-borrador', status: 'DRAFT' }]).then(
+          onFulfilled,
+        );
+      },
+    }));
+
+    const result = await service.getMine('user-1');
+
+    expect(result).toEqual([{ uid: 'p-borrador', status: 'DRAFT' }]);
+  });
 });

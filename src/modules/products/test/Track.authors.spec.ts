@@ -21,9 +21,11 @@ describe('TrackService.setAuthors', () => {
   beforeEach(async () => {
     prisma = {
       track: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue({ uid: TRACK, productId: PRODUCT }),
+        findFirst: jest.fn().mockResolvedValue({
+          uid: TRACK,
+          productId: PRODUCT,
+          product: { status: 'PENDING' },
+        }),
       },
       userInstitution: { findMany: jest.fn() },
       trackAuthor: {
@@ -83,7 +85,11 @@ describe('TrackService.setAuthors', () => {
         isActive: true,
         product: { authors: { some: { userId: AUTOR } } },
       },
-      select: { uid: true, productId: true },
+      select: {
+        uid: true,
+        productId: true,
+        product: { select: { status: true } },
+      },
     });
   });
 
