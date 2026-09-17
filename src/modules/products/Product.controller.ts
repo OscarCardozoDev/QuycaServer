@@ -83,14 +83,12 @@ export class ProductController {
         price: body.price,
         madeAt: new Date(body.madeAt),
         groupId: body.groupId,
-        isSold: body.isSold,
         releaseType: body.releaseType,
         metadata: body.metadata,
       },
       authors: body.authors,
       styles: body.styles,
       images: body.images,
-      audio: body.audio,
       institutionId: institution.uid,
     });
   }
@@ -247,14 +245,12 @@ export class ProductController {
         description: body.description,
         price: body.price,
         madeAt: body.madeAt ? new Date(body.madeAt) : undefined,
-        isSold: body.isSold,
         releaseType: body.releaseType,
         metadata: body.metadata,
       },
       authors: body.authors,
       styles: body.styles,
       images: body.images,
-      audio: body.audio,
     });
   }
 

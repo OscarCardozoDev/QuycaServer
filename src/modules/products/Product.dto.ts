@@ -56,26 +56,6 @@ export class ProductImageDto {
 }
 
 /**
- * Audio de la obra, para la categoria `musica`.
- *
- * No lleva `folder` como ProductImageDto: el audio vive siempre en
- * `public/audio/products` (AUDIO_ROOT), y el nombre del archivo lo genera el
- * servidor con buildAudioFileName(). `name` es solo el nombre original, para
- * mostrarlo en el formulario; el backend lo descarta.
- */
-export class ProductAudioDto {
-  @ApiProperty({ example: 'data:audio/mpeg;base64,SUQzBAAA...' })
-  @IsString()
-  base64: string;
-
-  @ApiPropertyOptional({ example: 'cancion.mp3' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  name?: string;
-}
-
-/**
  * Fase 6, tarea 6.1 — guarda G11. Lista blanca de hosts para el link
  * externo de video: `@IsUrl` por sí solo acepta cualquier `https://` válido,
  * y sin la lista un `javascript:` pasa disfrazado de "otro protocolo" o un
@@ -189,11 +169,6 @@ export class CreateProductDto {
   @IsString()
   groupId: string;
 
-  @ApiPropertyOptional({ example: false })
-  @IsOptional()
-  @IsBoolean()
-  isSold?: boolean;
-
   /**
    * SINGLE | EP | ALBUM. Obligatorio donde la categoría acepta AUDIO, prohibido
    * donde no — lo decide `assertReleaseType`, no el cliente.
@@ -243,11 +218,6 @@ export class CreateProductDto {
   @Type(() => ProductImageDto)
   images?: ProductImageDto[];
 
-  @ApiPropertyOptional({ type: ProductAudioDto })
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => ProductAudioDto)
-  audio?: ProductAudioDto;
 }
 
 // ─── Actualizar status de UNA obra (aprobar o negar) ─────────────────────────
@@ -338,11 +308,6 @@ export class UpdateProductDto {
   @IsString()
   madeAt?: string;
 
-  @ApiPropertyOptional({ example: false })
-  @IsOptional()
-  @IsBoolean()
-  isSold?: boolean;
-
   /** SINGLE | EP | ALBUM. Ver `CreateProductDto.releaseType`. */
   @ApiPropertyOptional({ enum: ReleaseType, example: ReleaseType.EP })
   @IsOptional()
@@ -381,9 +346,4 @@ export class UpdateProductDto {
   @Type(() => UpdateProductImageDto)
   images?: UpdateProductImageDto[];
 
-  @ApiPropertyOptional({ type: ProductAudioDto })
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => ProductAudioDto)
-  audio?: ProductAudioDto;
 }

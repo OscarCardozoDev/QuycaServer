@@ -14,7 +14,6 @@ export interface CreateProductUseCase {
     description: string;
     price?: number;
     madeAt: Date;
-    isSold?: boolean;
     groupId: string;
     /** SINGLE | EP | ALBUM. Lo valida `assertReleaseType` contra la categoría. */
     releaseType?: ReleaseType;
@@ -36,8 +35,6 @@ export interface CreateProductUseCase {
     folder: string;
     isMain?: boolean;
   }[];
-  /** Audio de la obra (categoria `musica`). El data-URL lo valida audioDecoder. */
-  audio?: { base64: string };
   institutionId: string;
 }
 
@@ -59,7 +56,6 @@ export interface UpdateProductUseCase {
     description?: string;
     price?: number;
     madeAt?: Date;
-    isSold?: boolean;
     /** SINGLE | EP | ALBUM. Ver `CreateProductUseCase.product.releaseType`. */
     releaseType?: ReleaseType;
     /** Ficha técnica. Ver `CreateProductUseCase.product.metadata`. */
@@ -71,8 +67,6 @@ export interface UpdateProductUseCase {
   }[];
   styles?: string[];
   images?: UpdateProductImageUseCase[];
-  /** Audio nuevo. Si no viene, el que ya estaba se conserva. */
-  audio?: { base64: string };
 }
 
 export interface UpdateStatusUseCase {

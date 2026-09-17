@@ -117,10 +117,15 @@ describe('ProductService — lecturas públicas', () => {
       });
     });
 
-    it('devuelve audioUrl, que es lo que hace sonar la pagina', async () => {
+    // El audio dejo de colgar del producto: un lanzamiento tiene N pistas y el
+    // archivo es de la pista. Lo que hace sonar la pagina ahora es `tracks`.
+    it('devuelve las pistas, que son las que hacen sonar la pagina', async () => {
       await service.getGalleryHome({ categorySlug: 'musica' });
 
-      expect(selectDe(prismaMock.products.findMany).audioUrl).toBe(true);
+      const select = selectDe(prismaMock.products.findMany);
+      expect(select.audioUrl).toBeUndefined();
+      expect(select.tracks).toBeDefined();
+      expect(select.tracks.select.audioUrl).toBe(true);
     });
 
     it('no filtra por estado de aprobacion menos estricto al filtrar por categoria', async () => {

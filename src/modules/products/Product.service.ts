@@ -24,11 +24,12 @@ import {
   photoManagement,
   parsePublicUrl,
   ownFileSizeBytes,
+  // Sigue haciendo falta aunque `Products.audioUrl` ya no exista: el audio
+  // vive en `Track` y `deleteProduct` borra los archivos de sus pistas.
   AUDIO_ROOT,
   VIDEO_ROOT,
 } from 'src/utils/photosManagement';
 import { verifyUploadedFile } from 'src/utils/mediaUpload';
-import { decodeAudioBase64, buildAudioFileName } from 'src/utils/audioDecoder';
 import { v4 as uuidv4 } from 'uuid';
 import { promises as fs } from 'fs';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
@@ -50,15 +51,6 @@ function toJsonInput(
   metadata: Record<string, unknown> | undefined,
 ): Prisma.InputJsonValue | undefined {
   return metadata as Prisma.InputJsonValue | undefined;
-}
-
-/** `isSold` dentro de la ficha, cuando la ficha lo trae. `undefined` si no
- *  viene, para que el valor de la columna no se pise con `false`. */
-function metadataIsSold(
-  metadata: Record<string, unknown> | undefined,
-): boolean | undefined {
-  const value = metadata?.isSold;
-  return typeof value === 'boolean' ? value : undefined;
 }
 
 @Injectable()
@@ -354,28 +346,8 @@ export class ProductService {
   /* =========================
    * CREATE
    * ========================= */
-  /**
-   * Valida y guarda el audio, y devuelve la ruta publica que va a `audioUrl`.
-   *
-   * Escribe FUERA de la transaccion, igual que las imagenes: si la transaccion
-   * despues falla, el archivo queda huerfano en disco. Es la misma deuda que ya
-   * tienen las fotos, anotada en obsidian/Tareas/Musica-Lo-que-falta.
-   */
-  private async saveAudio(base64: string): Promise<string> {
-    const { buffer, extension } = decodeAudioBase64(base64);
-
-    const result = await photoManagement.save({
-      fileBuffer: buffer,
-      fileName: buildAudioFileName(extension),
-      folderPath: 'products',
-      root: AUDIO_ROOT,
-    });
-
-    return result.url;
-  }
-
   async createProductUseCase(data: CreateProductUseCase) {
-    const { product, styles, images, authors, audio, institutionId } = data;
+    const { product, styles, images, authors, institutionId } = data;
 
     // FASE 0️⃣ — Validar que el grupo y los autores pertenecen a la institución
     // activa, y que los estilos son de la categoría del grupo, antes de
@@ -441,26 +413,12 @@ export class ProductService {
       }
     };
 
-    /**
-     * Audio: se valida y escribe antes de la transaccion porque `audioUrl` es
-     * una columna del propio producto, no una tabla puente. Un data-URL invalido
-     * corta aca con 400, sin haber creado nada.
-     */
-    const audioUrl = audio ? await this.saveAudio(audio.base64) : undefined;
-
     /* Convertir price a Decimal */
     const parsedProduct = {
       ...product,
       price:
         product.price !== undefined ? new Decimal(product.price) : undefined,
       metadata: toJsonInput(product.metadata),
-      // `isSold` vive hoy en dos lugares: la columna propia y la clave del
-      // mismo nombre dentro de `metadata`. Mientras la columna exista, MANDA
-      // el de `metadata` y la columna queda como espejo — así la pantalla
-      // nueva escribe un solo lugar y la vieja sigue leyendo el que conoce.
-      // La columna se borra en la última tarea del plan, junto con `audioUrl`.
-      isSold: metadataIsSold(product.metadata) ?? product.isSold,
-      audioUrl,
       institutionId,
       // Fase 7, tarea 7.1 — nace en DRAFT, invisible en galería y cola del
       // docente. La subida es una pista por request: el producto existe
@@ -683,8 +641,6 @@ export class ProductService {
           uid: true,
           name: true,
           madeAt: true,
-          // null en toda obra que no sea de la categoria `musica`.
-          audioUrl: true,
           photos: {
             where: { isMain: true },
             select: {
@@ -1014,7 +970,7 @@ export class ProductService {
    * UPDATE
    * ========================= */
   async updateProductUseCase(data: UpdateProductUseCase) {
-    const { productId, userId, data: updateData, images, styles, audio } = data;
+    const { productId, userId, data: updateData, images, styles } = data;
 
     // El chequeo de autoría vive en el `where`, no en un `if` posterior: así no
     // hay forma de leer la obra ajena antes de rechazarla, y la respuesta es la
@@ -1115,10 +1071,6 @@ export class ProductService {
     }
 
     /* Convierte el precio de number a Decimal si está definido */
-    // Sin `audio` en el body, `audioUrl` queda undefined y Prisma no toca la
-    // columna: editar el titulo de una cancion no le borra el audio.
-    const audioUrl = audio ? await this.saveAudio(audio.base64) : undefined;
-
     const parsedData = {
       ...updateData,
       price:
@@ -1126,9 +1078,6 @@ export class ProductService {
           ? new Decimal(updateData.price)
           : undefined,
       metadata: toJsonInput(updateData.metadata),
-      // Mismo espejo que en create: si la ficha trae `isSold`, gana ella.
-      isSold: metadataIsSold(updateData.metadata) ?? updateData.isSold,
-      audioUrl,
     };
 
     /**

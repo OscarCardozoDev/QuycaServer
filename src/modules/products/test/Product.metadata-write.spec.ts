@@ -182,19 +182,15 @@ describe('ProductService — la ficha técnica se escribe y se valida', () => {
     });
   });
 
-  it('el isSold de la ficha manda sobre la columna espejo', async () => {
-    await service.createProductUseCase({
-      ...nuevaObra({ technique: 'Óleo', isSold: true }),
-      product: {
-        ...nuevaObra({ technique: 'Óleo', isSold: true }).product,
-        isSold: false,
-      },
-    });
-
-    expect(prisma.products.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ isSold: true }),
-      }),
+  // La columna espejo `Products.isSold` ya no existe: la ficha es el unico
+  // lugar donde vive el dato, que es de lo que se trataba borrarla.
+  it('isSold se guarda dentro de la ficha, sin columna aparte que mantener', async () => {
+    await service.createProductUseCase(
+      nuevaObra({ technique: 'Oleo', isSold: true }),
     );
+
+    const data = prisma.products.create.mock.calls[0][0].data;
+    expect(data.metadata).toEqual({ technique: 'Oleo', isSold: true });
+    expect(data).not.toHaveProperty('isSold');
   });
 });

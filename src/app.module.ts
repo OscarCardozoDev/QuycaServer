@@ -39,7 +39,7 @@ import configurationApp from 'config/configuration-app';
     }),
     // Audio de la pagina de musica. Carpeta y prefijo tienen que coincidir con
     // AUDIO_ROOT en src/utils/photosManagement.ts: esa URL se persiste en
-    // Products.audioUrl, cambiarla despues cuesta una migracion de datos.
+    // Track.audioUrl: una pista es la unidad que posee el archivo de audio.
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'public', 'audio'),
       serveRoot: '/audio',

@@ -24,7 +24,7 @@ export const IMAGES_ROOT: MediaRoot = { dir: 'images', urlPrefix: '/images' };
  * Audio — agregado para la página de música (MVP 2026-08-25).
  *
  * Va en su propia carpeta y no en `public/images/audio/`, que habría costado cero
- * líneas: la URL que sale de acá **se persiste** en `Products.audioUrl`, así que
+ * líneas: la URL que sale de acá **se persiste** en `Track.audioUrl`, así que
  * un prefijo equivocado se arregla después con una migración de datos y no con un
  * renombre.
  *
