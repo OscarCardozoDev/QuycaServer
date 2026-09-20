@@ -178,6 +178,10 @@ export class ProductService {
       title: true,
       trackNo: true,
       audioUrl: true,
+      // El video es de la pista donde hay pistas. Sin esta linea la pantalla de
+      // edicion no sabe que video tiene cada una: dibuja el selector, pero
+      // ciego, y parece que no se pudiera cargar ninguno.
+      videoUrl: true,
       durationSec: true,
       lyrics: true,
       authors: {
