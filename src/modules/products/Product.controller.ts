@@ -170,6 +170,18 @@ export class ProductController {
     return this.productsService.getByIdPrivate(params.uid, userId);
   }
 
+  // El revisor abre la obra entera (pistas, letra, video, ficha) antes de
+  // aprobarla. `mine/:uid` no le sirve: filtra por autoría y le da 404.
+  @Get('review/:uid')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequireContextRole('institutional', 'rector', 'coordinator')
+  @ApiOperation({
+    summary: 'Obra por ID para revisarla, en cualquier estado salvo DRAFT',
+  })
+  async getForReview(@Param() params: ProductParamsDto) {
+    return this.productsService.getByIdForReview(params.uid);
+  }
+
   @Get('getAuthor/:uid')
   @ApiOperation({ summary: 'Obtener obras por autor' })
   async getAllByAuthor(

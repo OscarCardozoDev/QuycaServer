@@ -754,6 +754,42 @@ export class ProductService {
     return product;
   }
 
+  /** Lo que ven el dueño (`getByIdPrivate`) y el revisor (`getByIdForReview`):
+   *  la obra entera, en cualquier estado. */
+  private static readonly PRODUCT_PRIVATE_INCLUDE = {
+    authors: {
+      select: {
+        isAuthor: true,
+        userId: true,
+      },
+    },
+    photos: {
+      select: {
+        photo: {
+          select: {
+            uid: true,
+            name: true,
+            url: true,
+          },
+        },
+        isMain: true,
+      },
+    },
+    styles: {
+      select: {
+        styleId: true,
+      },
+    },
+    group: {
+      select: {
+        groupCategory: {
+          select: { mediaKinds: true, metadataSchema: true },
+        },
+      },
+    },
+    tracks: ProductService.TRACK_INCLUDE,
+  } as const;
+
   /**
    * Privada — `GET /products/mine/:uid`. Cualquier estado, con `feedback` y
    * `status`: es lo que necesita el dueño para corregir una obra rechazada.
@@ -763,39 +799,26 @@ export class ProductService {
   async getByIdPrivate(uid: string, userId: string) {
     const product = await this.prisma.products.findFirst({
       where: { uid, authors: { some: { userId } } },
-      include: {
-        authors: {
-          select: {
-            isAuthor: true,
-            userId: true,
-          },
-        },
-        photos: {
-          select: {
-            photo: {
-              select: {
-                uid: true,
-                name: true,
-                url: true,
-              },
-            },
-            isMain: true,
-          },
-        },
-        styles: {
-          select: {
-            styleId: true,
-          },
-        },
-        group: {
-          select: {
-            groupCategory: {
-              select: { mediaKinds: true, metadataSchema: true },
-            },
-          },
-        },
-        tracks: ProductService.TRACK_INCLUDE,
-      },
+      include: ProductService.PRODUCT_PRIVATE_INCLUDE,
+    });
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    return product;
+  }
+
+  /**
+   * Revisión — `GET /products/review/:uid`. Lo mismo que ve el dueño, para que
+   * el revisor escuche y lea la obra antes de aprobarla. Sin filtro de autoría:
+   * el rol lo exige el controller y la institución la inyecta la extensión.
+   * Un DRAFT no se revisa todavía: 404, igual que en el listado del grupo.
+   */
+  async getByIdForReview(uid: string) {
+    const product = await this.prisma.products.findFirst({
+      where: { uid, status: { not: 'DRAFT' } },
+      include: ProductService.PRODUCT_PRIVATE_INCLUDE,
     });
 
     if (!product) {
