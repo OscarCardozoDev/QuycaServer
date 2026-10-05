@@ -114,3 +114,67 @@ describe('SqlInjectionGuard — el contenido de una reseña de libro', () => {
     expect(() => guard.canActivate(contextWithBody(body))).toThrow(ForbiddenException);
   });
 });
+
+/**
+ * Fase 4 (productos-por-categoria), tarea 4.2 — criterio de aceptación 5: un
+ * `credits[].name` o `technique` con comillas, apóstrofos y guiones largos
+ * legítimos no lo bloquea el `SqlInjectionGuard`.
+ *
+ * `metadata` SÍ está en `EXCLUDED_FIELDS` (corregido tras el FAIL del
+ * verificador): comillas y apóstrofos pasan limpio sin la exclusión, pero un
+ * inciso con `--` ("... técnica del empastado --") dispara `/--\s*$/m` — el
+ * mismo patrón que ya obligó a excluir `contentmd` y `blocks`. `technique`,
+ * `support`, `format` y `premiereVenue` son texto libre de hasta 200
+ * caracteres para prosa descriptiva, no una palabra suelta, así que el
+ * inciso es uso previsto, no un caso rebuscado.
+ */
+describe('SqlInjectionGuard — metadata de Products (comillas, apóstrofos y guiones largos legítimos)', () => {
+  const guard = new SqlInjectionGuard();
+
+  it('deja pasar un technique con comillas', () => {
+    const body = {
+      name: 'Óleo Marino',
+      metadata: {
+        technique: 'Óleo sobre lienzo, técnica del "empastado"',
+        materials: ['Óleo', 'Lienzo', 'Marco de madera "reciclada"'],
+      },
+    };
+
+    expect(guard.canActivate(contextWithBody(body))).toBe(true);
+  });
+
+  it('deja pasar credits[].name y crew[].name con apóstrofo', () => {
+    const body = {
+      name: 'Canción sin nombre',
+      metadata: {
+        label: "D'Angelo Records",
+        credits: [
+          { role: 'Compositora', name: "María José O'Higgins" },
+          { role: 'Productor', name: "Juan D'Angelo" },
+        ],
+      },
+    };
+
+    expect(guard.canActivate(contextWithBody(body))).toBe(true);
+  });
+
+  it('deja pasar un technique con un inciso escrito con guion largo (--)', () => {
+    const body = {
+      name: 'Óleo Marino',
+      metadata: {
+        technique: 'Óleo sobre lienzo -- técnica del empastado --',
+      },
+    };
+
+    expect(guard.canActivate(contextWithBody(body))).toBe(true);
+  });
+
+  it('sigue rechazando una inyección en un campo normal aunque metadata esté presente', () => {
+    const body = {
+      name: "x'; DROP TABLE Products; --",
+      metadata: { technique: 'Acuarela' },
+    };
+
+    expect(() => guard.canActivate(contextWithBody(body))).toThrow(ForbiddenException);
+  });
+});

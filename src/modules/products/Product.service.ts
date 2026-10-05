@@ -4,6 +4,8 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Decimal } from '@prisma/client/runtime/client';
@@ -11,21 +13,45 @@ import {
   CreateProductUseCase,
   UpdateProductUseCase,
   UpdateStatusUseCase,
+  SetVideoUseCase,
+  StorageQuotaContext,
   ProductStatus,
 } from './Product.interface';
+import { MediaKind, Prisma, ReleaseType } from 'src/generated/prisma/client';
 import { GetProductsDto } from './Product.dto';
 import { PhotosService } from 'src/modules/photos/Photos.service';
 import {
   photoManagement,
   parsePublicUrl,
+  ownFileSizeBytes,
+  // Sigue haciendo falta aunque `Products.audioUrl` ya no exista: el audio
+  // vive en `Track` y `deleteProduct` borra los archivos de sus pistas.
   AUDIO_ROOT,
+  VIDEO_ROOT,
 } from 'src/utils/photosManagement';
-import {
-  decodeAudioBase64,
-  buildAudioFileName,
-} from 'src/utils/audioDecoder';
+import { verifyUploadedFile } from 'src/utils/mediaUpload';
 import { v4 as uuidv4 } from 'uuid';
+import { promises as fs } from 'fs';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
+import { validateMetadataAgainstSchema } from './Product.metadata.validator';
+
+/** Best-effort: un archivo que ya no está no es un error al limpiar. Mismo
+ *  helper que ya usa `Track.service.ts`. */
+async function safeUnlink(filePath: string): Promise<void> {
+  await fs.unlink(filePath).catch(() => {});
+}
+
+/**
+ * `metadata` llega como objeto opaco (su forma la decide el `metadataSchema`
+ * de la categoría) y Prisma pide un `InputJsonValue` para una columna `Json`.
+ * `undefined` tiene que seguir siendo `undefined`: es lo que hace que un
+ * update sin ficha NO borre la que ya estaba.
+ */
+function toJsonInput(
+  metadata: Record<string, unknown> | undefined,
+): Prisma.InputJsonValue | undefined {
+  return metadata as Prisma.InputJsonValue | undefined;
+}
 
 @Injectable()
 export class ProductService {
@@ -41,7 +67,10 @@ export class ProductService {
    * styleId que llegue del cliente podría pertenecer a otra institución;
    * se valida explícitamente antes de escribir la relación.
    * ========================= */
-  private async assertActiveMembers(userIds: string[], institutionId: string) {
+  // Público: TrackService lo reusa para `setAuthors` (Fase 5, tarea 5.3) — el
+  // mismo criterio que createProductUseCase aplica para los autores de una
+  // pista.
+  async assertActiveMembers(userIds: string[], institutionId: string) {
     const unique = [...new Set(userIds)];
     if (!unique.length) return;
 
@@ -97,8 +126,13 @@ export class ProductService {
    * institutionId) point at another tenant's group. `groups.findUnique`
    * is itself scoped, so a foreign id simply comes back null.
    * ========================= */
-  /** Devuelve la categoría del grupo, que es contra la que se validan los estilos. */
-  private async assertGroupInTenant(groupId: string): Promise<string> {
+  /**
+   * Devuelve la categoría del grupo, que es contra la que se validan los
+   * estilos. Público: TrackService lo reusa en `createTrack` (Fase 5, tarea
+   * 5.1) para resolver la categoría del producto antes de llamar
+   * `assertCategoryAccepts`.
+   */
+  async assertGroupInTenant(groupId: string): Promise<string> {
     const group = await this.prisma.groups.findUnique({
       where: { uid: groupId },
       select: { uid: true, categoryId: true },
@@ -110,30 +144,214 @@ export class ProductService {
   }
 
   /* =========================
-   * CREATE
-   * ========================= */
-  /**
-   * Valida y guarda el audio, y devuelve la ruta publica que va a `audioUrl`.
+   * CAPACIDADES POR CATEGORÍA — EMBUDO ÚNICO (guarda G2)
    *
-   * Escribe FUERA de la transaccion, igual que las imagenes: si la transaccion
-   * despues falla, el archivo queda huerfano en disco. Es la misma deuda que ya
-   * tienen las fotos, anotada en obsidian/Tareas/Musica-Lo-que-falta.
+   * Antes de esta fase "esto es música" era el slug de la categoría
+   * comparado a mano, esparcido por el módulo. `GroupCategory.mediaKinds` es
+   * el dato desde la Fase 1 (seed en env/seed.static.ts);
+   * `assertCategoryAccepts` y `assertReleaseType` son el ÚNICO lugar de
+   * `src/modules/products/` que lo lee — nadie más vuelve a comparar un slug
+   * de categoría. Un spec estructural
+   * (`test/Product.category-access.spec.ts`) lee estos archivos de disco y
+   * falla si el slug de música vuelve a RAMIFICAR código (`===`, `case`,
+   * `.includes` como condición) — no si aparece como dato, que es el uso
+   * legítimo que sigue habiendo en el DTO y en el filtro de `getGalleryHome`.
+   * ========================= */
+  private static readonly MEDIA_KIND_LABEL: Record<MediaKind, string> = {
+    IMAGE: 'imágenes',
+    AUDIO: 'audio',
+    VIDEO: 'video',
+    TEXT: 'texto',
+  };
+
+  /**
+   * Fase 5, tarea 5.5 — las pistas de un lanzamiento, ordenadas por
+   * `trackNo`, con sus autores. Un solo objeto reusado en todos los `select`/
+   * `include` de lectura de `Products`: `getAll`, `getGalleryHome`, `getById`,
+   * `getAllByGroupPrivate`, `getAllByAuthor` y `getMine`.
    */
-  private async saveAudio(base64: string): Promise<string> {
-    const { buffer, extension } = decodeAudioBase64(base64);
+  private static readonly TRACK_INCLUDE = {
+    where: { isActive: true },
+    orderBy: { trackNo: 'asc' as const },
+    select: {
+      uid: true,
+      title: true,
+      trackNo: true,
+      audioUrl: true,
+      // El video es de la pista donde hay pistas. Sin esta linea la pantalla de
+      // edicion no sabe que video tiene cada una: dibuja el selector, pero
+      // ciego, y parece que no se pudiera cargar ninguno.
+      videoUrl: true,
+      durationSec: true,
+      lyrics: true,
+      authors: {
+        select: {
+          isAuthor: true,
+          user: { select: { uid: true, name: true, lastName: true } },
+        },
+      },
+    },
+  };
 
-    const result = await photoManagement.save({
-      fileBuffer: buffer,
-      fileName: buildAudioFileName(extension),
-      folderPath: 'products',
-      root: AUDIO_ROOT,
+  private async getCategoryMedia(categoryId: string): Promise<{
+    name: string;
+    mediaKinds: MediaKind[];
+    metadataSchema: string | null;
+  }> {
+    const category = await this.prisma.groupCategory.findUnique({
+      where: { uid: categoryId },
+      select: { name: true, mediaKinds: true, metadataSchema: true },
     });
-
-    return result.url;
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+    return category;
   }
 
+  /**
+   * Único método que decide si una categoría acepta un tipo de medio. Todo
+   * endpoint que suba audio, video o imagen (Fases 5 y 6) llama esto antes de
+   * escribir el archivo en disco.
+   */
+  async assertCategoryAccepts(
+    categoryId: string,
+    kind: MediaKind,
+  ): Promise<void> {
+    const category = await this.getCategoryMedia(categoryId);
+    if (!category.mediaKinds.includes(kind)) {
+      throw new BadRequestException(
+        `Un producto de ${category.name} no acepta ${ProductService.MEDIA_KIND_LABEL[kind]}`,
+      );
+    }
+  }
+
+  /**
+   * `releaseType` (SINGLE/EP/ALBUM) solo tiene sentido donde el lanzamiento
+   * puede tener pistas de audio.
+   *
+   * Guardado explícito: NUNCA se deriva de `tracks.length === 1` — un EP de
+   * cuatro pistas y un álbum de cuatro pistas son indistinguibles por
+   * conteo. El dato tiene que venir puesto por quien crea/envía el
+   * lanzamiento, no inferido de cuántas pistas tiene.
+   */
+  async assertReleaseType(
+    categoryId: string,
+    releaseType: ReleaseType | null | undefined,
+  ): Promise<void> {
+    const category = await this.getCategoryMedia(categoryId);
+    const acceptsAudio = category.mediaKinds.includes(MediaKind.AUDIO);
+
+    if (acceptsAudio && !releaseType) {
+      throw new BadRequestException(
+        `Un producto de ${category.name} necesita releaseType (SINGLE, EP o ALBUM)`,
+      );
+    }
+    if (!acceptsAudio && releaseType) {
+      throw new BadRequestException(
+        `Un producto de ${category.name} no acepta releaseType`,
+      );
+    }
+  }
+
+  /**
+   * Fase 4, tarea 4.2 — guarda G8. Resuelve `GroupCategory.metadataSchema` de
+   * la misma forma que `assertCategoryAccepts` resuelve `mediaKinds`, y le
+   * pasa el esquema ya resuelto a la whitelist pura de
+   * `Product.metadata.validator.ts`. El esquema NUNCA lo manda el cliente.
+   */
+  async assertMetadataValid(
+    categoryId: string,
+    metadata: unknown,
+  ): Promise<void> {
+    const category = await this.getCategoryMedia(categoryId);
+    validateMetadataAgainstSchema(category.metadataSchema, metadata);
+  }
+
+  /**
+   * Fase 7, tarea 7.1 — estado siguiente tras editar contenido (pista, foto,
+   * video, autores). Un `DRAFT` recién creado tiene que poder acumular
+   * pistas y archivos SIN salir de `DRAFT`: si cada subida lo empujara a
+   * `PENDING`, la cola del docente vería la misma "obra a medias en
+   * revisión" que `DRAFT` existe para evitar — el primer `POST
+   * /products/:uid/tracks` de un lanzamiento nuevo lo mandaría a revisión
+   * antes de que exista una sola pista más, exactamente el bug que el
+   * invariante de `submitProductUseCase` está para prevenir.
+   *
+   * Todo lo que YA salió de `DRAFT` (`PENDING`, `APPROVED`, `REJECTED`) sí
+   * vuelve a `PENDING` al editarse: es "la edición manda de nuevo a
+   * revisión", el criterio que trae `updateProductUseCase` desde la Fase 5.
+   *
+   * Público: `TrackService` lo reusa en sus cuatro mutaciones (crear,
+   * editar, borrar pista, fijar autores) — mismo criterio que
+   * `assertActiveMembers`/`assertGroupInTenant`.
+   */
+  nextStatusAfterEdit(current: ProductStatus): ProductStatus {
+    return current === ProductStatus.DRAFT
+      ? ProductStatus.DRAFT
+      : ProductStatus.PENDING;
+  }
+
+  /* =========================
+   * CUOTA DE ALMACENAMIENTO — Fase 8, tarea 8.1
+   *
+   * `Institution` es bootstrap: no pasa por la extensión de tenant, todo
+   * filtro (`where: { uid: institutionId }`) va explícito. Público: lo
+   * reusa `TrackService` en `createTrack`/`updateTrack`/`deleteTrack`,
+   * mismo criterio que `assertActiveMembers`/`assertGroupInTenant`.
+   * ========================= */
+
+  /**
+   * Corta ANTES de escribir en la base si la subida excede la cuota del
+   * plan. Sync y sin tocar Prisma: `storageQuota` viaja armado desde el
+   * controller con lo que `ActiveInstitution` ya trae (`TenantGuard` la
+   * resuelve con `include: { subscriptionPlan: true }`), así que no hace
+   * falta una consulta extra acá. `incomingBytes` es
+   * `Express.Multer.File.size` — lo mide el servidor al escribir el
+   * archivo, nunca lo declara el cliente: no hay forma estructural de que
+   * un body mande un tope propio (regla dura de CLAUDE.md, la misma que
+   * cubre `maxGroups` en `Group.service.ts`).
+   *
+   * 402, no 400: mismo código que `FeatureGuard` y `assertPlanHasRoom` de
+   * grupos — lo que falta es plan, no que el request esté mal formado.
+   */
+  assertStorageQuota(
+    storageQuota: StorageQuotaContext,
+    incomingBytes: number,
+  ): void {
+    const { maxMb, usedBytes } = storageQuota;
+    if (maxMb === null) return; // sin límite, mismo criterio que maxGroups.
+
+    const maxBytes = BigInt(maxMb) * 1_048_576n;
+    const remaining = maxBytes - usedBytes;
+    const remainingMb = remaining > 0n ? Number(remaining) / 1_048_576 : 0;
+
+    if (BigInt(incomingBytes) > remaining) {
+      throw new HttpException(
+        `Tu plan permite ${maxMb} MB de almacenamiento y te quedan ${remainingMb.toFixed(1)} MB. Subí de plan o liberá espacio para subir este archivo.`,
+        HttpStatus.PAYMENT_REQUIRED,
+      );
+    }
+  }
+
+  /**
+   * Ajusta el contador acumulado de la institución: positivo al escribir un
+   * archivo, negativo al borrarlo. Ver el comentario de
+   * `Institution.storageUsedBytes` en schema.prisma para por qué es un
+   * contador y no un `du` por request, y qué pasa si se desincroniza.
+   */
+  async addStorageUsage(institutionId: string, deltaBytes: bigint): Promise<void> {
+    if (deltaBytes === 0n) return;
+    await this.prisma.institution.update({
+      where: { uid: institutionId },
+      data: { storageUsedBytes: { increment: deltaBytes } },
+    });
+  }
+
+  /* =========================
+   * CREATE
+   * ========================= */
   async createProductUseCase(data: CreateProductUseCase) {
-    const { product, styles, images, authors, audio, institutionId } = data;
+    const { product, styles, images, authors, institutionId } = data;
 
     // FASE 0️⃣ — Validar que el grupo y los autores pertenecen a la institución
     // activa, y que los estilos son de la categoría del grupo, antes de
@@ -149,6 +367,19 @@ export class ProductService {
 
     if (styles?.length) {
       await this.assertStylesMatchCategory(styles, categoryId);
+    }
+
+    // `releaseType` es obligatorio donde la categoría acepta AUDIO y prohibido
+    // donde no. Se valida siempre, incluso cuando no viene: que falte en un
+    // lanzamiento de música es justo el caso que hay que rechazar.
+    await this.assertReleaseType(categoryId, product.releaseType);
+
+    // Guarda G8 — la ficha técnica se valida contra el esquema de la categoría
+    // ANTES de escribir nada: una clave inventada o un texto de 5 MB no llegan
+    // a la columna `Json`, que Postgres no valida por su cuenta. Solo si viene:
+    // sin ficha no hay nada que validar y la consulta de la categoría sobra.
+    if (product.metadata !== undefined) {
+      await this.assertMetadataValid(categoryId, product.metadata);
     }
 
     /**
@@ -186,20 +417,18 @@ export class ProductService {
       }
     };
 
-    /**
-     * Audio: se valida y escribe antes de la transaccion porque `audioUrl` es
-     * una columna del propio producto, no una tabla puente. Un data-URL invalido
-     * corta aca con 400, sin haber creado nada.
-     */
-    const audioUrl = audio ? await this.saveAudio(audio.base64) : undefined;
-
     /* Convertir price a Decimal */
     const parsedProduct = {
       ...product,
       price:
         product.price !== undefined ? new Decimal(product.price) : undefined,
-      audioUrl,
+      metadata: toJsonInput(product.metadata),
       institutionId,
+      // Fase 7, tarea 7.1 — nace en DRAFT, invisible en galería y cola del
+      // docente. La subida es una pista por request: el producto existe
+      // unos segundos sin pistas. `POST /products/:uid/submit` valida los
+      // invariantes y recién ahí pasa a PENDING.
+      status: ProductStatus.DRAFT,
     };
 
     /**
@@ -258,6 +487,64 @@ export class ProductService {
   }
 
   /* =========================
+   * SUBMIT — POST /products/:uid/submit (Fase 7, tarea 7.1)
+   *
+   * `DRAFT` → `PENDING`, recién acá se hacen cumplir los invariantes que
+   * `POST /products/create` no puede exigir de una: la subida es una pista
+   * por request, así que el producto existe unos segundos sin pistas.
+   * Aplica a TODAS las categorías (decisión del plan) — el bug que arregla
+   * (una imagen que falla a mitad de subida deja una obra rota en la cola)
+   * es de `artes`, no de música.
+   * ========================= */
+  async submitProductUseCase(productId: string, userId: string) {
+    // Autoría en el where, no en un if posterior — 404, no 403.
+    const product = await this.prisma.products.findFirst({
+      where: { uid: productId, authors: { some: { userId } } },
+      select: {
+        uid: true,
+        status: true,
+        groupId: true,
+        releaseType: true,
+        photos: { where: { isMain: true }, select: { photoId: true } },
+        tracks: { where: { isActive: true }, select: { uid: true } },
+      },
+    });
+    if (!product) throw new NotFoundException('Product not found');
+
+    if (product.status !== ProductStatus.DRAFT) {
+      throw new BadRequestException('La obra ya fue enviada a revisión');
+    }
+
+    const categoryId = await this.assertGroupInTenant(product.groupId);
+    const category = await this.getCategoryMedia(categoryId);
+
+    // El mensaje dice QUÉ falta, no "faltan datos": lo lee alguien parado en
+    // un formulario (pedido explícito del brief de la Fase 7).
+    const missing: string[] = [];
+    if (!product.photos.length) {
+      missing.push('una foto principal');
+    }
+    if (category.mediaKinds.includes(MediaKind.AUDIO)) {
+      if (!product.tracks.length) missing.push('al menos una pista de audio');
+      if (!product.releaseType) {
+        missing.push('el tipo de lanzamiento (SINGLE, EP o ALBUM)');
+      }
+    }
+
+    if (missing.length) {
+      throw new BadRequestException(
+        `Para enviar a revisión falta: ${missing.join(', ')}`,
+      );
+    }
+
+    return this.prisma.products.update({
+      where: { uid: productId },
+      data: { status: ProductStatus.PENDING, feedback: null },
+      select: { uid: true, status: true },
+    });
+  }
+
+  /* =========================
    * READ
    * ========================= */
 
@@ -310,6 +597,14 @@ export class ProductService {
               },
             },
           },
+          group: {
+            select: {
+              groupCategory: {
+                select: { mediaKinds: true, metadataSchema: true },
+              },
+            },
+          },
+          tracks: ProductService.TRACK_INCLUDE,
         },
       }),
     );
@@ -350,8 +645,6 @@ export class ProductService {
           uid: true,
           name: true,
           madeAt: true,
-          // null en toda obra que no sea de la categoria `musica`.
-          audioUrl: true,
           photos: {
             where: { isMain: true },
             select: {
@@ -376,43 +669,157 @@ export class ProductService {
           styles: {
             select: { style: { select: { uid: true, name: true } } },
           },
+          group: {
+            select: {
+              groupCategory: {
+                select: { mediaKinds: true, metadataSchema: true },
+              },
+            },
+          },
+          tracks: ProductService.TRACK_INCLUDE,
         },
       }),
     );
   }
 
-  // Público: alimenta la galería sin sesión, ver Product.controller.ts.
-  async getById(uid: string) {
-    const product = await runWithoutTenant(() =>
-      this.prisma.products.findUnique({
-        where: { uid },
-        include: {
-          authors: {
-            select: {
-              isAuthor: true,
-              userId: true,
-            },
-          },
-          photos: {
-            select: {
-              photo: {
-                select: {
-                  uid: true,
-                  name: true,
-                  url: true,
-                },
-              },
-              isMain: true,
-            },
-          },
-          styles: {
-            select: {
-              styleId: true,
-            },
+  /**
+   * Fase 6, tarea 6.3 — `GET /products/get/:uid` era público, SIN
+   * `@UseGuards` y con `where: { uid }` a secas: con solo el uid devolvía la
+   * fila entera —precio, `status` y el `feedback` del docente— de una obra
+   * en cualquier estado. Se parte en dos, mismo precedente que `getGroup` →
+   * `GET /products/group/:uid` el 2026-08-24
+   * (obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md):
+   *
+   * - `getByIdPublic`: `APPROVED` + `isActive` en el `where`, `select`
+   *   explícito que NUNCA lista `feedback` ni `status` — a propósito no es
+   *   `include`, que habría devuelto la fila completa igual que antes.
+   * - `getByIdPrivate`: autoría en el `where` (404, no 403), cualquier
+   *   estado, con `feedback` — para que el dueño pueda corregir lo
+   *   rechazado. Ver `ShowImage.tsx` (pública) vs `UpdatePicture.tsx`
+   *   (privada) en el plan.
+   */
+  private static readonly PRODUCT_PUBLIC_SELECT = {
+    uid: true,
+    name: true,
+    description: true,
+    price: true,
+    madeAt: true,
+    videoUrl: true,
+    metadata: true,
+    releaseType: true,
+    authors: {
+      select: {
+        isAuthor: true,
+        userId: true,
+      },
+    },
+    photos: {
+      select: {
+        photo: {
+          select: {
+            uid: true,
+            name: true,
+            url: true,
           },
         },
+        isMain: true,
+      },
+    },
+    styles: {
+      select: {
+        styleId: true,
+      },
+    },
+    group: {
+      select: {
+        groupCategory: { select: { mediaKinds: true, metadataSchema: true } },
+      },
+    },
+    tracks: ProductService.TRACK_INCLUDE,
+  } as const;
+
+  // Público: alimenta la ficha de detalle sin sesión, ver Product.controller.ts.
+  async getByIdPublic(uid: string) {
+    const product = await runWithoutTenant(() =>
+      this.prisma.products.findFirst({
+        where: { uid, status: 'APPROVED', isActive: true },
+        select: ProductService.PRODUCT_PUBLIC_SELECT,
       }),
     );
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    return product;
+  }
+
+  /** Lo que ven el dueño (`getByIdPrivate`) y el revisor (`getByIdForReview`):
+   *  la obra entera, en cualquier estado. */
+  private static readonly PRODUCT_PRIVATE_INCLUDE = {
+    authors: {
+      select: {
+        isAuthor: true,
+        userId: true,
+      },
+    },
+    photos: {
+      select: {
+        photo: {
+          select: {
+            uid: true,
+            name: true,
+            url: true,
+          },
+        },
+        isMain: true,
+      },
+    },
+    styles: {
+      select: {
+        styleId: true,
+      },
+    },
+    group: {
+      select: {
+        groupCategory: {
+          select: { mediaKinds: true, metadataSchema: true },
+        },
+      },
+    },
+    tracks: ProductService.TRACK_INCLUDE,
+  } as const;
+
+  /**
+   * Privada — `GET /products/mine/:uid`. Cualquier estado, con `feedback` y
+   * `status`: es lo que necesita el dueño para corregir una obra rechazada.
+   * Autoría en el `where`, no en un `if` posterior: 404, no 403 — mismo
+   * criterio que `updateProductUseCase`.
+   */
+  async getByIdPrivate(uid: string, userId: string) {
+    const product = await this.prisma.products.findFirst({
+      where: { uid, authors: { some: { userId } } },
+      include: ProductService.PRODUCT_PRIVATE_INCLUDE,
+    });
+
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    return product;
+  }
+
+  /**
+   * Revisión — `GET /products/review/:uid`. Lo mismo que ve el dueño, para que
+   * el revisor escuche y lea la obra antes de aprobarla. Sin filtro de autoría:
+   * el rol lo exige el controller y la institución la inyecta la extensión.
+   * Un DRAFT no se revisa todavía: 404, igual que en el listado del grupo.
+   */
+  async getByIdForReview(uid: string) {
+    const product = await this.prisma.products.findFirst({
+      where: { uid, status: { not: 'DRAFT' } },
+      include: ProductService.PRODUCT_PRIVATE_INCLUDE,
+    });
 
     if (!product) {
       throw new NotFoundException('Product not found');
@@ -434,14 +841,16 @@ export class ProductService {
    * devuelve vacío. La pública existe para la galería, que no tiene tenant
    * resuelto — ver el spec 2026-08-12-pantalla-del-grupo-design § 5.
    */
-  async getAllByGroupPrivate(
-    groupId: string,
-    options: GetProductsDto = {},
-  ) {
+  async getAllByGroupPrivate(groupId: string, options: GetProductsDto = {}) {
     const { page = 1, limit = 10 } = options;
 
     return this.prisma.products.findMany({
-      where: { groupId },
+      // Fase 7, tarea 7.1 — un DRAFT ajeno no es asunto del grupo: es un
+      // borrador a medio subir, todavía sin pasar por `submit`. Solo su
+      // propio autor lo ve, en `GET /products/mine`. Excluido explícito
+      // (`not: 'DRAFT'`), no "solo PENDING/APPROVED/REJECTED" a mano: así
+      // un estado nuevo el día de mañana entra por default, no se olvida.
+      where: { groupId, status: { not: 'DRAFT' } },
       skip: (page - 1) * limit,
       take: limit,
       orderBy: { createdAt: 'desc' },
@@ -464,6 +873,14 @@ export class ProductService {
             userId: true,
           },
         },
+        group: {
+          select: {
+            groupCategory: {
+              select: { mediaKinds: true, metadataSchema: true },
+            },
+          },
+        },
+        tracks: ProductService.TRACK_INCLUDE,
       },
     });
   }
@@ -517,6 +934,7 @@ export class ProductService {
           group: {
             select: { uid: true, name: true },
           },
+          tracks: ProductService.TRACK_INCLUDE,
         },
       }),
     );
@@ -570,6 +988,7 @@ export class ProductService {
             styleId: true,
           },
         },
+        tracks: ProductService.TRACK_INCLUDE,
       },
     });
   }
@@ -578,7 +997,7 @@ export class ProductService {
    * UPDATE
    * ========================= */
   async updateProductUseCase(data: UpdateProductUseCase) {
-    const { productId, userId, data: updateData, images, styles, audio } = data;
+    const { productId, userId, data: updateData, images, styles } = data;
 
     // El chequeo de autoría vive en el `where`, no en un `if` posterior: así no
     // hay forma de leer la obra ajena antes de rechazarla, y la respuesta es la
@@ -614,6 +1033,25 @@ export class ProductService {
       await this.assertStylesMatchCategory(
         styles,
         await this.assertGroupInTenant(product.groupId),
+      );
+    }
+
+    // Mismo criterio que en create, pero solo si el cliente lo manda: no
+    // exigirlo en cada edición de una obra que ya lo tiene puesto.
+    if (updateData.releaseType !== undefined) {
+      await this.assertReleaseType(
+        await this.assertGroupInTenant(product.groupId),
+        updateData.releaseType,
+      );
+    }
+
+    // Guarda G8 — la ficha se valida contra el esquema de la categoría **del
+    // producto** (resuelta desde su propio `groupId`), nunca contra una que
+    // mande el cliente.
+    if (updateData.metadata !== undefined) {
+      await this.assertMetadataValid(
+        await this.assertGroupInTenant(product.groupId),
+        updateData.metadata,
       );
     }
 
@@ -660,17 +1098,13 @@ export class ProductService {
     }
 
     /* Convierte el precio de number a Decimal si está definido */
-    // Sin `audio` en el body, `audioUrl` queda undefined y Prisma no toca la
-    // columna: editar el titulo de una cancion no le borra el audio.
-    const audioUrl = audio ? await this.saveAudio(audio.base64) : undefined;
-
     const parsedData = {
       ...updateData,
       price:
         updateData.price !== undefined
           ? new Decimal(updateData.price)
           : undefined,
-      audioUrl,
+      metadata: toJsonInput(updateData.metadata),
     };
 
     /**
@@ -683,7 +1117,10 @@ export class ProductService {
           where: { uid: productId },
           data: {
             ...parsedData,
-            status: ProductStatus.PENDING,
+            // Fase 7, tarea 7.1 — un DRAFT que se edita sigue DRAFT: recién
+            // `submit` lo manda a revisión. Todo lo demás (PENDING, APPROVED,
+            // REJECTED) vuelve a PENDING, como ya hacía esto.
+            status: this.nextStatusAfterEdit(product.status),
             feedback: null,
           },
         });
@@ -810,12 +1247,221 @@ export class ProductService {
   }
 
   /* =========================
-   * DELETE
-   * ========================= 
-  async deleteProduct(productId: string) {
-    return this.prisma.products.delete({
-      where: { uid: productId },
-    });
+   * VIDEO — PUT/DELETE /products/:uid/video (Fase 6, tarea 6.1)
+   *
+   * Una sola columna, dos caminos: el prefijo de `videoUrl` distingue link
+   * externo (`https://…`) de archivo propio (`/video/…`, VIDEO_ROOT). El
+   * DELETE solo borra del disco lo que es nuestro — un link externo no es un
+   * archivo que este servidor posea.
+   * ========================= */
+
+  /** `true` si la URL es un archivo propio, servido desde VIDEO_ROOT. */
+  private isOwnVideoFile(url: string): boolean {
+    return url.startsWith(`${VIDEO_ROOT.urlPrefix}/`);
   }
-  */
+
+  /** Borra el video viejo del disco, solo si era propio, y descuenta sus
+   *  bytes de la cuota (Fase 8, tarea 8.1). Best-effort: un archivo que ya
+   *  no está no es un error, y tampoco hay bytes que descontar. */
+  private async removeOwnVideoIfLocal(
+    url: string | null,
+    institutionId: string,
+  ): Promise<void> {
+    if (!url || !this.isOwnVideoFile(url)) return;
+    try {
+      const { folderPath, fileName } = parsePublicUrl(url, VIDEO_ROOT);
+      const freedBytes = await ownFileSizeBytes(fileName, folderPath, VIDEO_ROOT);
+      await photoManagement.remove(fileName, folderPath, VIDEO_ROOT);
+      await this.addStorageUsage(institutionId, -freedBytes);
+    } catch {
+      // Archivo ya no existe, no es crítico.
+    }
+  }
+
+  async setVideo(data: SetVideoUseCase) {
+    const { productId, userId, videoUrl, video, storageQuota } = data;
+
+    // G3 — `fileFilter` descarta un MIME no permitido con `cb(null, false)`,
+    // que NO es un error: el handler recibe `video === undefined`. Cubre a
+    // la vez "MIME no permitido" y "no mandaron ni link ni archivo" — 400
+    // explícito, nunca un TypeError al leer `video.path`.
+    if (!video && !videoUrl) {
+      throw new BadRequestException(
+        'Mandá un link de video válido o un archivo en un formato permitido',
+      );
+    }
+
+    // Magic bytes DESPUÉS de escribir — se auto-limpia y lanza si no matchea.
+    if (video) {
+      await verifyUploadedFile(video.path, 'video');
+    }
+
+    // El resto del trabajo puede fallar por autoría, categoría o la propia
+    // base — si eso pasa con el archivo YA validado y escrito, queda
+    // huérfano en disco para siempre si no se limpia acá.
+    try {
+      const product = await this.prisma.products.findFirst({
+        where: { uid: productId, authors: { some: { userId } } },
+        select: { uid: true, groupId: true, videoUrl: true, status: true },
+      });
+      if (!product) throw new NotFoundException('Product not found');
+
+      const categoryId = await this.assertGroupInTenant(product.groupId);
+      await this.assertCategoryAccepts(categoryId, MediaKind.VIDEO);
+
+      // Fase 8, tarea 8.1 — corta ANTES de escribir en la base si el
+      // archivo excede lo que le queda al plan. Un link externo no ocupa
+      // disco propio, así que no consume cuota.
+      if (video) {
+        this.assertStorageQuota(storageQuota, video.size);
+      }
+
+      // El archivo tiene prioridad si llegaran los dos: no hay ambigüedad
+      // real de negocio, y así el servicio nunca queda con un link a medio
+      // validar mientras el archivo ya está escrito.
+      const newVideoUrl = video
+        ? `${VIDEO_ROOT.urlPrefix}/products/${video.filename}`
+        : (videoUrl as string);
+
+      await this.prisma.products.update({
+        where: { uid: productId },
+        data: {
+          videoUrl: newVideoUrl,
+          // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
+          status: this.nextStatusAfterEdit(product.status),
+          feedback: null,
+        },
+      });
+
+      if (video) {
+        await this.addStorageUsage(storageQuota.institutionId, BigInt(video.size));
+      }
+
+      await this.removeOwnVideoIfLocal(product.videoUrl, storageQuota.institutionId);
+
+      return { videoUrl: newVideoUrl };
+    } catch (err) {
+      if (video) await safeUnlink(video.path);
+      throw err;
+    }
+  }
+
+  /** Borra el audio de una pista del disco, best-effort, y descuenta sus
+   *  bytes de la cuota. Mismo trío que ya usa `TrackService.deleteTrack`
+   *  (`ownFileSizeBytes` + `photoManagement.remove` + `addStorageUsage`),
+   *  para AUDIO_ROOT en vez de VIDEO_ROOT — ver `removeOwnVideoIfLocal`. */
+  private async removeTrackAudio(url: string, institutionId: string): Promise<void> {
+    try {
+      const { folderPath, fileName } = parsePublicUrl(url, AUDIO_ROOT);
+      const freedBytes = await ownFileSizeBytes(fileName, folderPath, AUDIO_ROOT);
+      await photoManagement.remove(fileName, folderPath, AUDIO_ROOT);
+      await this.addStorageUsage(institutionId, -freedBytes);
+    } catch {
+      // Archivo ya no existe, no es crítico.
+    }
+  }
+
+  async deleteVideo(productId: string, userId: string, institutionId: string) {
+    const product = await this.prisma.products.findFirst({
+      where: { uid: productId, authors: { some: { userId } } },
+      select: { uid: true, videoUrl: true, status: true },
+    });
+    if (!product) throw new NotFoundException('Product not found');
+
+    if (!product.videoUrl) {
+      return { success: true };
+    }
+
+    await this.prisma.products.update({
+      where: { uid: productId },
+      data: {
+        videoUrl: null,
+        // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
+        status: this.nextStatusAfterEdit(product.status),
+        feedback: null,
+      },
+    });
+
+    await this.removeOwnVideoIfLocal(product.videoUrl, institutionId);
+
+    return { success: true };
+  }
+
+  /* =========================
+   * DELETE — DELETE /products/:uid (Tarea 0.5)
+   *
+   * Solo borra un DRAFT propio: una obra ya enviada a revisión (o
+   * aprobada, o rechazada) no se borra por acá. Autoría en el `where`,
+   * no en un `if` posterior — 404 para "no existe" y para "no es tuya",
+   * mismo criterio que `updateProductUseCase`/`submitProductUseCase`.
+   *
+   * `Products`, `Track`, `ProductPhoto`, `ProductStyle` y `UserProduct`
+   * llevan `ON DELETE RESTRICT`: hay que vaciar las filas puente y las
+   * pistas ANTES de borrar la fila de `Products`, o Postgres corta con
+   * una violación de FK. El `deleteProduct` viejo (un `products.delete`
+   * a secas, comentado acá abajo) nunca hacía esto y jamás habría
+   * funcionado para un producto con autores o fotos.
+   * ========================= */
+  async deleteProduct(
+    productId: string,
+    userId: string,
+    institutionId: string,
+  ) {
+    const product = await this.prisma.products.findFirst({
+      where: { uid: productId, authors: { some: { userId } } },
+      select: {
+        uid: true,
+        status: true,
+        videoUrl: true,
+        photos: {
+          select: { photoId: true, photo: { select: { url: true } } },
+        },
+        tracks: { select: { uid: true, audioUrl: true } },
+      },
+    });
+    if (!product) throw new NotFoundException('Product not found');
+
+    if (product.status !== ProductStatus.DRAFT) {
+      throw new BadRequestException(
+        'Solo se puede borrar una obra en borrador (DRAFT)',
+      );
+    }
+
+    const trackUids = product.tracks.map((t) => t.uid);
+
+    await this.prisma.$transaction(async (tx) => {
+      if (trackUids.length) {
+        await tx.trackAuthor.deleteMany({
+          where: { trackId: { in: trackUids } },
+        });
+        await tx.track.deleteMany({ where: { uid: { in: trackUids } } });
+      }
+      await tx.productPhoto.deleteMany({ where: { productId } });
+      await tx.productStyle.deleteMany({ where: { productId } });
+      await tx.userProduct.deleteMany({ where: { productId } });
+      if (product.photos.length) {
+        await tx.photos.deleteMany({
+          where: { uid: { in: product.photos.map((p) => p.photoId) } },
+        });
+      }
+      await tx.products.delete({ where: { uid: productId } });
+    });
+
+    // Fila ya borrada → limpiar disco y descontar cuota. Best-effort: un
+    // `unlink` que falla nunca puede tumbar un borrado que ya pasó.
+    for (const track of product.tracks) {
+      await this.removeTrackAudio(track.audioUrl, institutionId);
+    }
+    await this.removeOwnVideoIfLocal(product.videoUrl, institutionId);
+    for (const photo of product.photos) {
+      try {
+        const { folderPath, fileName } = parsePublicUrl(photo.photo.url);
+        await photoManagement.remove(fileName, folderPath);
+      } catch {
+        // Archivo ya no existe, no es crítico.
+      }
+    }
+
+    return { success: true };
+  }
 }

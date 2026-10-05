@@ -29,12 +29,14 @@ export type AggregateSubscriptionPlan = {
 export type SubscriptionPlanAvgAggregateOutputType = {
   maxUsers: number | null
   maxGroups: number | null
+  maxStorageMb: number | null
   priceUsd: runtime.Decimal | null
 }
 
 export type SubscriptionPlanSumAggregateOutputType = {
   maxUsers: number | null
   maxGroups: number | null
+  maxStorageMb: number | null
   priceUsd: runtime.Decimal | null
 }
 
@@ -44,6 +46,7 @@ export type SubscriptionPlanMinAggregateOutputType = {
   slug: string | null
   maxUsers: number | null
   maxGroups: number | null
+  maxStorageMb: number | null
   priceUsd: runtime.Decimal | null
   stripePriceId: string | null
   isActive: boolean | null
@@ -57,6 +60,7 @@ export type SubscriptionPlanMaxAggregateOutputType = {
   slug: string | null
   maxUsers: number | null
   maxGroups: number | null
+  maxStorageMb: number | null
   priceUsd: runtime.Decimal | null
   stripePriceId: string | null
   isActive: boolean | null
@@ -71,6 +75,7 @@ export type SubscriptionPlanCountAggregateOutputType = {
   features: number
   maxUsers: number
   maxGroups: number
+  maxStorageMb: number
   priceUsd: number
   stripePriceId: number
   isActive: number
@@ -83,12 +88,14 @@ export type SubscriptionPlanCountAggregateOutputType = {
 export type SubscriptionPlanAvgAggregateInputType = {
   maxUsers?: true
   maxGroups?: true
+  maxStorageMb?: true
   priceUsd?: true
 }
 
 export type SubscriptionPlanSumAggregateInputType = {
   maxUsers?: true
   maxGroups?: true
+  maxStorageMb?: true
   priceUsd?: true
 }
 
@@ -98,6 +105,7 @@ export type SubscriptionPlanMinAggregateInputType = {
   slug?: true
   maxUsers?: true
   maxGroups?: true
+  maxStorageMb?: true
   priceUsd?: true
   stripePriceId?: true
   isActive?: true
@@ -111,6 +119,7 @@ export type SubscriptionPlanMaxAggregateInputType = {
   slug?: true
   maxUsers?: true
   maxGroups?: true
+  maxStorageMb?: true
   priceUsd?: true
   stripePriceId?: true
   isActive?: true
@@ -125,6 +134,7 @@ export type SubscriptionPlanCountAggregateInputType = {
   features?: true
   maxUsers?: true
   maxGroups?: true
+  maxStorageMb?: true
   priceUsd?: true
   stripePriceId?: true
   isActive?: true
@@ -226,6 +236,7 @@ export type SubscriptionPlanGroupByOutputType = {
   features: runtime.JsonValue
   maxUsers: number | null
   maxGroups: number | null
+  maxStorageMb: number | null
   priceUsd: runtime.Decimal | null
   stripePriceId: string | null
   isActive: boolean
@@ -263,6 +274,7 @@ export type SubscriptionPlanWhereInput = {
   features?: Prisma.JsonFilter<"SubscriptionPlan">
   maxUsers?: Prisma.IntNullableFilter<"SubscriptionPlan"> | number | null
   maxGroups?: Prisma.IntNullableFilter<"SubscriptionPlan"> | number | null
+  maxStorageMb?: Prisma.IntNullableFilter<"SubscriptionPlan"> | number | null
   priceUsd?: Prisma.DecimalNullableFilter<"SubscriptionPlan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: Prisma.StringNullableFilter<"SubscriptionPlan"> | string | null
   isActive?: Prisma.BoolFilter<"SubscriptionPlan"> | boolean
@@ -278,6 +290,7 @@ export type SubscriptionPlanOrderByWithRelationInput = {
   features?: Prisma.SortOrder
   maxUsers?: Prisma.SortOrderInput | Prisma.SortOrder
   maxGroups?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxStorageMb?: Prisma.SortOrderInput | Prisma.SortOrder
   priceUsd?: Prisma.SortOrderInput | Prisma.SortOrder
   stripePriceId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -296,6 +309,7 @@ export type SubscriptionPlanWhereUniqueInput = Prisma.AtLeast<{
   features?: Prisma.JsonFilter<"SubscriptionPlan">
   maxUsers?: Prisma.IntNullableFilter<"SubscriptionPlan"> | number | null
   maxGroups?: Prisma.IntNullableFilter<"SubscriptionPlan"> | number | null
+  maxStorageMb?: Prisma.IntNullableFilter<"SubscriptionPlan"> | number | null
   priceUsd?: Prisma.DecimalNullableFilter<"SubscriptionPlan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: Prisma.StringNullableFilter<"SubscriptionPlan"> | string | null
   isActive?: Prisma.BoolFilter<"SubscriptionPlan"> | boolean
@@ -311,6 +325,7 @@ export type SubscriptionPlanOrderByWithAggregationInput = {
   features?: Prisma.SortOrder
   maxUsers?: Prisma.SortOrderInput | Prisma.SortOrder
   maxGroups?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxStorageMb?: Prisma.SortOrderInput | Prisma.SortOrder
   priceUsd?: Prisma.SortOrderInput | Prisma.SortOrder
   stripePriceId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -333,6 +348,7 @@ export type SubscriptionPlanScalarWhereWithAggregatesInput = {
   features?: Prisma.JsonWithAggregatesFilter<"SubscriptionPlan">
   maxUsers?: Prisma.IntNullableWithAggregatesFilter<"SubscriptionPlan"> | number | null
   maxGroups?: Prisma.IntNullableWithAggregatesFilter<"SubscriptionPlan"> | number | null
+  maxStorageMb?: Prisma.IntNullableWithAggregatesFilter<"SubscriptionPlan"> | number | null
   priceUsd?: Prisma.DecimalNullableWithAggregatesFilter<"SubscriptionPlan"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: Prisma.StringNullableWithAggregatesFilter<"SubscriptionPlan"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"SubscriptionPlan"> | boolean
@@ -347,6 +363,7 @@ export type SubscriptionPlanCreateInput = {
   features: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: number | null
   maxGroups?: number | null
+  maxStorageMb?: number | null
   priceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: string | null
   isActive?: boolean
@@ -362,6 +379,7 @@ export type SubscriptionPlanUncheckedCreateInput = {
   features: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: number | null
   maxGroups?: number | null
+  maxStorageMb?: number | null
   priceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: string | null
   isActive?: boolean
@@ -377,6 +395,7 @@ export type SubscriptionPlanUpdateInput = {
   features?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxGroups?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStorageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   priceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -392,6 +411,7 @@ export type SubscriptionPlanUncheckedUpdateInput = {
   features?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxGroups?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStorageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   priceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -407,6 +427,7 @@ export type SubscriptionPlanCreateManyInput = {
   features: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: number | null
   maxGroups?: number | null
+  maxStorageMb?: number | null
   priceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: string | null
   isActive?: boolean
@@ -421,6 +442,7 @@ export type SubscriptionPlanUpdateManyMutationInput = {
   features?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxGroups?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStorageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   priceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -435,6 +457,7 @@ export type SubscriptionPlanUncheckedUpdateManyInput = {
   features?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxGroups?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStorageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   priceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -449,6 +472,7 @@ export type SubscriptionPlanCountOrderByAggregateInput = {
   features?: Prisma.SortOrder
   maxUsers?: Prisma.SortOrder
   maxGroups?: Prisma.SortOrder
+  maxStorageMb?: Prisma.SortOrder
   priceUsd?: Prisma.SortOrder
   stripePriceId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -459,6 +483,7 @@ export type SubscriptionPlanCountOrderByAggregateInput = {
 export type SubscriptionPlanAvgOrderByAggregateInput = {
   maxUsers?: Prisma.SortOrder
   maxGroups?: Prisma.SortOrder
+  maxStorageMb?: Prisma.SortOrder
   priceUsd?: Prisma.SortOrder
 }
 
@@ -468,6 +493,7 @@ export type SubscriptionPlanMaxOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   maxUsers?: Prisma.SortOrder
   maxGroups?: Prisma.SortOrder
+  maxStorageMb?: Prisma.SortOrder
   priceUsd?: Prisma.SortOrder
   stripePriceId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -481,6 +507,7 @@ export type SubscriptionPlanMinOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   maxUsers?: Prisma.SortOrder
   maxGroups?: Prisma.SortOrder
+  maxStorageMb?: Prisma.SortOrder
   priceUsd?: Prisma.SortOrder
   stripePriceId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -491,20 +518,13 @@ export type SubscriptionPlanMinOrderByAggregateInput = {
 export type SubscriptionPlanSumOrderByAggregateInput = {
   maxUsers?: Prisma.SortOrder
   maxGroups?: Prisma.SortOrder
+  maxStorageMb?: Prisma.SortOrder
   priceUsd?: Prisma.SortOrder
 }
 
 export type SubscriptionPlanScalarRelationFilter = {
   is?: Prisma.SubscriptionPlanWhereInput
   isNot?: Prisma.SubscriptionPlanWhereInput
-}
-
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
 }
 
 export type SubscriptionPlanCreateNestedOneWithoutInstitutionsInput = {
@@ -528,6 +548,7 @@ export type SubscriptionPlanCreateWithoutInstitutionsInput = {
   features: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: number | null
   maxGroups?: number | null
+  maxStorageMb?: number | null
   priceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: string | null
   isActive?: boolean
@@ -542,6 +563,7 @@ export type SubscriptionPlanUncheckedCreateWithoutInstitutionsInput = {
   features: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: number | null
   maxGroups?: number | null
+  maxStorageMb?: number | null
   priceUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: string | null
   isActive?: boolean
@@ -572,6 +594,7 @@ export type SubscriptionPlanUpdateWithoutInstitutionsInput = {
   features?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxGroups?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStorageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   priceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -586,6 +609,7 @@ export type SubscriptionPlanUncheckedUpdateWithoutInstitutionsInput = {
   features?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   maxUsers?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   maxGroups?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStorageMb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   priceUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   stripePriceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -631,6 +655,7 @@ export type SubscriptionPlanSelect<ExtArgs extends runtime.Types.Extensions.Inte
   features?: boolean
   maxUsers?: boolean
   maxGroups?: boolean
+  maxStorageMb?: boolean
   priceUsd?: boolean
   stripePriceId?: boolean
   isActive?: boolean
@@ -647,6 +672,7 @@ export type SubscriptionPlanSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   features?: boolean
   maxUsers?: boolean
   maxGroups?: boolean
+  maxStorageMb?: boolean
   priceUsd?: boolean
   stripePriceId?: boolean
   isActive?: boolean
@@ -661,6 +687,7 @@ export type SubscriptionPlanSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   features?: boolean
   maxUsers?: boolean
   maxGroups?: boolean
+  maxStorageMb?: boolean
   priceUsd?: boolean
   stripePriceId?: boolean
   isActive?: boolean
@@ -675,6 +702,7 @@ export type SubscriptionPlanSelectScalar = {
   features?: boolean
   maxUsers?: boolean
   maxGroups?: boolean
+  maxStorageMb?: boolean
   priceUsd?: boolean
   stripePriceId?: boolean
   isActive?: boolean
@@ -682,7 +710,7 @@ export type SubscriptionPlanSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SubscriptionPlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "slug" | "features" | "maxUsers" | "maxGroups" | "priceUsd" | "stripePriceId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["subscriptionPlan"]>
+export type SubscriptionPlanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "slug" | "features" | "maxUsers" | "maxGroups" | "maxStorageMb" | "priceUsd" | "stripePriceId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["subscriptionPlan"]>
 export type SubscriptionPlanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   institutions?: boolean | Prisma.SubscriptionPlan$institutionsArgs<ExtArgs>
   _count?: boolean | Prisma.SubscriptionPlanCountOutputTypeDefaultArgs<ExtArgs>
@@ -702,6 +730,14 @@ export type $SubscriptionPlanPayload<ExtArgs extends runtime.Types.Extensions.In
     features: runtime.JsonValue
     maxUsers: number | null
     maxGroups: number | null
+    /**
+     * Tope de almacenamiento en disco (audio + video propios), en MB. `null` =
+     * sin límite, mismo criterio que `maxGroups`. Fase 8, tarea 8.1
+     * (obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md): sin esto,
+     * el endpoint de video es un formulario para llenar los 29 GB de la VM,
+     * compartidos con la base de datos.
+     */
+    maxStorageMb: number | null
     priceUsd: runtime.Decimal | null
     stripePriceId: string | null
     isActive: boolean
@@ -1137,6 +1173,7 @@ export interface SubscriptionPlanFieldRefs {
   readonly features: Prisma.FieldRef<"SubscriptionPlan", 'Json'>
   readonly maxUsers: Prisma.FieldRef<"SubscriptionPlan", 'Int'>
   readonly maxGroups: Prisma.FieldRef<"SubscriptionPlan", 'Int'>
+  readonly maxStorageMb: Prisma.FieldRef<"SubscriptionPlan", 'Int'>
   readonly priceUsd: Prisma.FieldRef<"SubscriptionPlan", 'Decimal'>
   readonly stripePriceId: Prisma.FieldRef<"SubscriptionPlan", 'String'>
   readonly isActive: Prisma.FieldRef<"SubscriptionPlan", 'Boolean'>

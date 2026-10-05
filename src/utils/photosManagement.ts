@@ -24,7 +24,7 @@ export const IMAGES_ROOT: MediaRoot = { dir: 'images', urlPrefix: '/images' };
  * Audio — agregado para la página de música (MVP 2026-08-25).
  *
  * Va en su propia carpeta y no en `public/images/audio/`, que habría costado cero
- * líneas: la URL que sale de acá **se persiste** en `Products.audioUrl`, así que
+ * líneas: la URL que sale de acá **se persiste** en `Track.audioUrl`, así que
  * un prefijo equivocado se arregla después con una migración de datos y no con un
  * renombre.
  *
@@ -35,6 +35,17 @@ export const IMAGES_ROOT: MediaRoot = { dir: 'images', urlPrefix: '/images' };
  * `obsidian/Raw/Planes/`, dentro del vault, justamente por esto.
  */
 export const AUDIO_ROOT: MediaRoot = { dir: 'audio', urlPrefix: '/audio' };
+
+/**
+ * Video — agregado para productos por categoría
+ * (`obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md`).
+ *
+ * Va en su propia carpeta y no en `public/images/video/`, por la misma razón
+ * que `AUDIO_ROOT`: la URL que sale de acá **se persiste** en `Products.videoUrl`,
+ * así que un prefijo equivocado se arregla después con una migración de datos y
+ * no con un renombre.
+ */
+export const VIDEO_ROOT: MediaRoot = { dir: 'video', urlPrefix: '/video' };
 
 /**
  * Las subcarpetas que el cliente puede elegir. Refuerzo de los DTOs — la barrera
@@ -97,7 +108,7 @@ export interface GetPhotoResult {
  * pelado dejaría pasar `/app/public/images-robado`, que empieza igual y es otro
  * directorio.
  */
-function resolveFolder(folderPath = '', root: MediaRoot = IMAGES_ROOT): string {
+export function resolveFolder(folderPath = '', root: MediaRoot = IMAGES_ROOT): string {
   const base = path.resolve(PUBLIC_ROOT, root.dir);
   const target = path.resolve(base, folderPath);
 
@@ -128,6 +139,29 @@ function safeFileName(fileName: string): string {
   }
 
   return base;
+}
+
+/**
+ * Tamaño en disco de un archivo propio, en bytes. `0n` si ya no existe —
+ * mismo criterio best-effort que `photoManagement.remove()`: un archivo que
+ * ya no está no es un error.
+ *
+ * Existe para la cuota de almacenamiento (Fase 8, tarea 8.1): antes de
+ * borrar el audio o el video viejo hace falta saber cuántos bytes libera,
+ * para descontarlos de `Institution.storageUsedBytes`.
+ */
+export async function ownFileSizeBytes(
+  fileName: string,
+  folderPath = '',
+  root: MediaRoot = IMAGES_ROOT,
+): Promise<bigint> {
+  try {
+    const filePath = path.join(resolveFolder(folderPath, root), path.basename(fileName));
+    const stat = await fs.stat(filePath);
+    return BigInt(stat.size);
+  } catch {
+    return 0n;
+  }
 }
 
 /**

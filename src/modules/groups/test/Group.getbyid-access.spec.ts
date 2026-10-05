@@ -43,6 +43,18 @@ describe('GroupService.getById — el detalle del grupo también es cerrado', ()
     expect(prisma.usersGroups.findUnique).not.toHaveBeenCalled();
   });
 
+  // Tarea 0.1 — sin mediaKinds/metadataSchema en el include, el frontend no
+  // puede armar el formulario de alta por capacidades y vuelve a ramificar
+  // por slug de categoría.
+  it('pide mediaKinds y metadataSchema de la categoría en el include', async () => {
+    await service.getById(ARTES_GROUP, RECTOR, 'rector');
+
+    const { include } = prisma.groups.findUnique.mock.calls[0][0];
+    expect(include.groupCategory.select).toEqual(
+      expect.objectContaining({ mediaKinds: true, metadataSchema: true }),
+    );
+  });
+
   it('un miembro del grupo entra', async () => {
     prisma.usersGroups.findUnique.mockResolvedValue({ uid: 'ug-1' });
 

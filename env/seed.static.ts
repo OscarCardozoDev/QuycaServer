@@ -1,4 +1,4 @@
-import { PrismaClient } from '../src/generated/prisma/client';
+import { PrismaClient, MediaKind } from '../src/generated/prisma/client';
 import { FEATURE_LABELS } from '../src/modules/institutions/plan-features';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
@@ -63,6 +63,12 @@ async function main() {
   // FeatureGuard los compara contra @RequireFeature(). Las etiquetas legibles
   // viven en src/modules/institutions/plan-features.ts y el chequeo de abajo
   // falla si acá se siembra un slug que ese catálogo no conoce.
+  //
+  // maxStorageMb — Fase 8, tarea 8.1. Ningún plan queda en `null` (sin
+  // límite): a diferencia de maxGroups/maxUsers, el costo de una subida sin
+  // tope es disco real en una VM de 29 GB compartida con la base de datos,
+  // no una fila más. Los números son un punto de partida, no una promesa
+  // comercial cerrada.
   const plans = [
     {
       name: 'Empírico',
@@ -70,6 +76,7 @@ async function main() {
       features: ['profile', 'public_gallery', 'portfolio', 'events_view'],
       maxUsers: null,
       maxGroups: null,
+      maxStorageMb: 512,
       priceUsd: 0,
     },
     {
@@ -82,6 +89,7 @@ async function main() {
       ],
       maxUsers: 50,
       maxGroups: 5,
+      maxStorageMb: 2048,
       priceUsd: 19,
     },
     {
@@ -95,6 +103,7 @@ async function main() {
       ],
       maxUsers: null,
       maxGroups: null,
+      maxStorageMb: 10240,
       priceUsd: 49,
     },
   ];
@@ -122,6 +131,7 @@ async function main() {
         features: plan.features,
         maxUsers: plan.maxUsers,
         maxGroups: plan.maxGroups,
+        maxStorageMb: plan.maxStorageMb,
         priceUsd: plan.priceUsd,
       },
       create: plan,
@@ -132,12 +142,17 @@ async function main() {
   }
 
   // 4. GroupCategories
+  //
+  // mediaKinds/metadataSchema agregados el 2026-09-14 (plan
+  // productos-por-categoria): declaran qué acepta cada categoría como dato,
+  // no como un `if` de slug en el código. `literatura` no lleva
+  // metadataSchema: tiene su propio módulo (Book/BookReview).
   const categories = [
-    { name: 'Artes Plásticas', slug: 'artes', iconSlug: 'palette' },
-    { name: 'Teatro', slug: 'teatro', iconSlug: 'theater' },
-    { name: 'Danzas', slug: 'danzas', iconSlug: 'dance' },
-    { name: 'Música', slug: 'musica', iconSlug: 'music-note' },
-    { name: 'Canto', slug: 'canto', iconSlug: 'microphone' },
+    { name: 'Artes Plásticas', slug: 'artes', iconSlug: 'palette', mediaKinds: [MediaKind.IMAGE, MediaKind.VIDEO], metadataSchema: 'visual' },
+    { name: 'Teatro', slug: 'teatro', iconSlug: 'theater', mediaKinds: [MediaKind.VIDEO, MediaKind.IMAGE], metadataSchema: 'escenico' },
+    { name: 'Danzas', slug: 'danzas', iconSlug: 'dance', mediaKinds: [MediaKind.VIDEO, MediaKind.IMAGE], metadataSchema: 'escenico' },
+    { name: 'Música', slug: 'musica', iconSlug: 'music-note', mediaKinds: [MediaKind.AUDIO, MediaKind.IMAGE, MediaKind.VIDEO], metadataSchema: 'sonoro' },
+    { name: 'Canto', slug: 'canto', iconSlug: 'microphone', mediaKinds: [MediaKind.AUDIO, MediaKind.IMAGE, MediaKind.VIDEO], metadataSchema: 'sonoro' },
     // Agregadas el 2026-09-13. Aditivas: ninguna de las cinco de arriba se
     // renombró ni se fusionó, así que los grupos, lecciones, estilos y
     // solicitudes que ya cuelgan de ellas quedan intactos.
@@ -145,18 +160,20 @@ async function main() {
     // `literatura` no es decorativa: es el slug que el sidebar compara para
     // mostrar la Biblioteca de reseñas (`MENU.biblioteca.categorySlug` en
     // QuycaClient/src/lib/menu.ts). Cambiarlo acá apaga esa entrada.
-    { name: 'Literatura', slug: 'literatura', iconSlug: 'book-open' },
-    { name: 'Cine', slug: 'cine', iconSlug: 'film' },
+    { name: 'Literatura', slug: 'literatura', iconSlug: 'book-open', mediaKinds: [MediaKind.TEXT, MediaKind.IMAGE], metadataSchema: null },
+    { name: 'Cine', slug: 'cine', iconSlug: 'film', mediaKinds: [MediaKind.VIDEO, MediaKind.IMAGE], metadataSchema: 'audiovisual' },
   ];
 
+  // upsert, no "crear si no existe": las 7 categorías ya existen en toda base
+  // sembrada antes de esta fecha, y un `create` condicionado a `!existing`
+  // nunca les habría aplicado mediaKinds/metadataSchema.
   for (const cat of categories) {
-    const existing = await prisma.groupCategory.findUnique({ where: { slug: cat.slug } });
-    if (!existing) {
-      await prisma.groupCategory.create({ data: cat });
-      console.log(`  ✅ GroupCategory "${cat.slug}" created`);
-    } else {
-      console.log(`  ⏭  GroupCategory "${cat.slug}" already exists`);
-    }
+    await prisma.groupCategory.upsert({
+      where: { slug: cat.slug },
+      update: { mediaKinds: cat.mediaKinds, metadataSchema: cat.metadataSchema },
+      create: cat,
+    });
+    console.log(`  ✅ GroupCategory "${cat.slug}" upserted`);
   }
 
   // 5. Institution: quyca-platform

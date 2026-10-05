@@ -4,16 +4,22 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  IsUrl,
   IsNumber,
   IsBoolean,
   IsArray,
   IsEnum,
   IsIn,
+  IsObject,
   MaxLength,
+  Validate,
   ValidateIf,
   ValidateNested,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
 } from 'class-validator';
 import { ProductStatus } from './Product.interface';
+import { ReleaseType } from 'src/generated/prisma/client';
 import { MEDIA_FOLDERS } from 'src/utils/photosManagement';
 
 export class ProductAuthorDto {
@@ -50,23 +56,54 @@ export class ProductImageDto {
 }
 
 /**
- * Audio de la obra, para la categoria `musica`.
- *
- * No lleva `folder` como ProductImageDto: el audio vive siempre en
- * `public/audio/products` (AUDIO_ROOT), y el nombre del archivo lo genera el
- * servidor con buildAudioFileName(). `name` es solo el nombre original, para
- * mostrarlo en el formulario; el backend lo descarta.
+ * Fase 6, tarea 6.1 — guarda G11. Lista blanca de hosts para el link
+ * externo de video: `@IsUrl` por sí solo acepta cualquier `https://` válido,
+ * y sin la lista un `javascript:` pasa disfrazado de "otro protocolo" o un
+ * host cualquiera queda embebido en el iframe del frontend. Ver
+ * obsidian/Decisiones/Validacion-de-Entradas.md.
  */
-export class ProductAudioDto {
-  @ApiProperty({ example: 'data:audio/mpeg;base64,SUQzBAAA...' })
-  @IsString()
-  base64: string;
+const ALLOWED_VIDEO_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'youtu.be',
+  'vimeo.com',
+  'www.vimeo.com',
+]);
 
-  @ApiPropertyOptional({ example: 'cancion.mp3' })
+@ValidatorConstraint({ name: 'isAllowedVideoHost', async: false })
+class IsAllowedVideoHostConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown): boolean {
+    if (typeof value !== 'string') return false;
+    try {
+      const url = new URL(value);
+      return (
+        url.protocol === 'https:' &&
+        ALLOWED_VIDEO_HOSTS.has(url.hostname.toLowerCase())
+      );
+    } catch {
+      return false;
+    }
+  }
+  defaultMessage(): string {
+    return 'videoUrl debe ser un link https de YouTube o Vimeo';
+  }
+}
+
+/**
+ * `PUT /products/:uid/video` — el link externo. El archivo propio no lleva
+ * DTO: llega por `FileInterceptor('video', ...)`, mismo criterio que
+ * `CreateTrackDto`/`audio`. `videoUrl` es opcional porque el mismo endpoint
+ * también acepta el archivo; el servicio exige que venga uno de los dos.
+ */
+export class SetVideoDto {
+  @ApiPropertyOptional({
+    example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+  })
   @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  name?: string;
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @Validate(IsAllowedVideoHostConstraint)
+  @MaxLength(500)
+  videoUrl?: string;
 }
 
 export class ProductParamsDto {
@@ -132,10 +169,35 @@ export class CreateProductDto {
   @IsString()
   groupId: string;
 
-  @ApiPropertyOptional({ example: false })
+  /**
+   * SINGLE | EP | ALBUM. Obligatorio donde la categoría acepta AUDIO, prohibido
+   * donde no — lo decide `assertReleaseType`, no el cliente.
+   *
+   * Guardado explícito y NUNCA derivado de `tracks.length`: un EP de cuatro
+   * pistas y un álbum de cuatro pistas son indistinguibles por conteo.
+   */
+  @ApiPropertyOptional({ enum: ReleaseType, example: ReleaseType.ALBUM })
   @IsOptional()
-  @IsBoolean()
-  isSold?: boolean;
+  @IsEnum(ReleaseType)
+  releaseType?: ReleaseType;
+
+  /**
+   * Ficha técnica de la obra. Su forma la decide `GroupCategory.metadataSchema`
+   * (visual | sonoro | escenico | audiovisual), así que el DTO **no puede**
+   * enumerar sus campos: acá solo se exige que sea un objeto. Quien valida la
+   * forma, las claves permitidas y los techos es `assertMetadataValid`, con el
+   * esquema resuelto por el servidor desde la categoría del grupo — el cliente
+   * nunca manda el esquema (guarda G8), o elegiría el que valida lo que quiere
+   * escribir.
+   */
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    example: { technique: 'Acuarela', widthCm: 30, isSold: false },
+  })
+  @IsOptional()
+  @IsObject()
+  metadata?: Record<string, unknown>;
 
   @ApiProperty({ type: [ProductAuthorDto] })
   @IsArray()
@@ -156,11 +218,6 @@ export class CreateProductDto {
   @Type(() => ProductImageDto)
   images?: ProductImageDto[];
 
-  @ApiPropertyOptional({ type: ProductAudioDto })
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => ProductAudioDto)
-  audio?: ProductAudioDto;
 }
 
 // ─── Actualizar status de UNA obra (aprobar o negar) ─────────────────────────
@@ -251,10 +308,23 @@ export class UpdateProductDto {
   @IsString()
   madeAt?: string;
 
-  @ApiPropertyOptional({ example: false })
+  /** SINGLE | EP | ALBUM. Ver `CreateProductDto.releaseType`. */
+  @ApiPropertyOptional({ enum: ReleaseType, example: ReleaseType.EP })
   @IsOptional()
-  @IsBoolean()
-  isSold?: boolean;
+  @IsEnum(ReleaseType)
+  releaseType?: ReleaseType;
+
+  /** Ficha técnica. Ver el comentario en `CreateProductDto.metadata`: la valida
+   *  `assertMetadataValid` contra el esquema de la categoría **del producto**,
+   *  no contra uno que mande el cliente. */
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    example: { technique: 'Óleo', isSold: true },
+  })
+  @IsOptional()
+  @IsObject()
+  metadata?: Record<string, unknown>;
 
   @ApiPropertyOptional({ type: [String] })
   @IsOptional()
@@ -276,9 +346,4 @@ export class UpdateProductDto {
   @Type(() => UpdateProductImageDto)
   images?: UpdateProductImageDto[];
 
-  @ApiPropertyOptional({ type: ProductAudioDto })
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => ProductAudioDto)
-  audio?: ProductAudioDto;
 }

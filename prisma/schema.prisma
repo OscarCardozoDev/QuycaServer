@@ -12,6 +12,11 @@ datasource db {
 // ENUMS
 //////////////////////////////////////////////////////
 enum ProductStatus {
+  /// La subida es una pista por request: el producto existe unos segundos
+  /// sin pistas. Nace acá, invisible en galería y cola del docente, hasta
+  /// que `POST /products/:uid/submit` valida los invariantes (Fase 7,
+  /// tarea 7.1) y recién ahí pasa a PENDING.
+  DRAFT
   PENDING
   APPROVED
   REJECTED
@@ -65,6 +70,19 @@ enum RequestStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+enum MediaKind {
+  IMAGE
+  AUDIO
+  VIDEO
+  TEXT
+}
+
+enum ReleaseType {
+  SINGLE
+  EP
+  ALBUM
 }
 
 //////////////////////////////////////////////////////
@@ -130,6 +148,7 @@ model Users {
   lessonsAuthored Lessons[]        @relation("LessonAuthor")
   lessonProgress  LessonProgress[]
   bookReviews    BookReview[]     @relation("ReviewAuthor")
+  trackAuthors   TrackAuthor[]
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -236,15 +255,14 @@ model Products {
   isActive     Boolean       @default(true)
 
   price        Decimal?      @db.Decimal(10,2)
-  isSold       Boolean       @default(false)
   madeAt       DateTime
 
-  // Audio de la obra, para la categoria `musica`. Nullable: en una pintura va null.
-  // Guarda la ruta publica que devuelve photoManagement con AUDIO_ROOT
-  // (`/audio/<carpeta>/<uuid>.mp3`), no el archivo. MVP = una cancion por obra;
-  // los albumes con varias pistas estan en obsidian/Tareas/Musica-Lo-que-falta.
-  audioUrl     String?       @db.VarChar(500)
-  
+  /// Link externo (`https://…`) o archivo propio (`/video/…`). El prefijo dice cuál.
+  videoUrl     String?       @db.VarChar(500)
+  metadata     Json?
+  /// null en toda categoría que no acepte AUDIO.
+  releaseType  ReleaseType?
+
   groupId      String        @db.Uuid
   group        Groups        @relation(fields: [groupId], references: [uid])
 
@@ -255,12 +273,71 @@ model Products {
   photos       ProductPhoto[]
   events       EventProduct[]
   authors      UserProduct[]
+  tracks       Track[]
 
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
   @@index([institutionId])
   @@index([institutionId, status])
+}
+
+//////////////////////////////////////////////////////
+// TRACKS
+//////////////////////////////////////////////////////
+
+model Track {
+  uid         String   @id @default(uuid()) @db.Uuid
+  title       String   @db.VarChar(100)
+
+  /// Orden dentro del lanzamiento, 1..N contiguo. SIN @@unique, por la misma
+  /// razón que Chapters.sequence: reordenar reescribe todas las filas en una
+  /// transacción y Postgres valida UNIQUE fila por fila.
+  trackNo     Int
+
+  /// NOT NULL: una pista sin audio no es una pista. El invariante de "audio
+  /// obligatorio" vive acá, no en un `if` del servicio.
+  audioUrl    String   @db.VarChar(500)
+
+  /// Tarea 0.4 — el video baja del lanzamiento a la pista SIN sacarlo del
+  /// producto: `Products.videoUrl` se queda como está, para las categorías
+  /// sin pistas (artes, teatro, danzas, cine). Nullable: una pista sin video
+  /// es normal, no un invariante roto como `audioUrl`.
+  videoUrl    String?  @db.VarChar(500)
+
+  durationSec Int?
+  lyrics      String?  @db.Text
+
+  productId   String   @db.Uuid
+  product     Products @relation(fields: [productId], references: [uid])
+
+  /// Desnormalizado, como Chapters: sin esta columna el filtro pediría un join
+  /// y quedaría fuera del alcance de la extensión de tenant.
+  institutionId String      @db.Uuid
+  institution   Institution @relation(fields: [institutionId], references: [uid])
+
+  authors     TrackAuthor[]
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([institutionId])
+  @@index([productId, trackNo])
+}
+
+/// Tabla puente, SIN `institutionId`, igual que `UserProduct`. Se llega
+/// siempre por el `Track` padre, que sí es scoped.
+model TrackAuthor {
+  uid      String  @id @default(uuid()) @db.Uuid
+  trackId  String  @db.Uuid
+  userId   String  @db.Uuid
+  /// Principal vs colaborador, mismo criterio que UserProduct.isAuthor.
+  isAuthor Boolean @default(true)
+
+  track    Track   @relation(fields: [trackId], references: [uid])
+  user     Users   @relation(fields: [userId], references: [uid])
+
+  @@unique([trackId, userId])
 }
 
 //////////////////////////////////////////////////////
@@ -541,6 +618,12 @@ model SubscriptionPlan {
   features      Json
   maxUsers      Int?
   maxGroups     Int?
+  /// Tope de almacenamiento en disco (audio + video propios), en MB. `null` =
+  /// sin límite, mismo criterio que `maxGroups`. Fase 8, tarea 8.1
+  /// (obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md): sin esto,
+  /// el endpoint de video es un formulario para llenar los 29 GB de la VM,
+  /// compartidos con la base de datos.
+  maxStorageMb  Int?
   priceUsd      Decimal?      @db.Decimal(10,2)
   stripePriceId String?       @db.VarChar(100)
   isActive      Boolean       @default(true)
@@ -570,6 +653,29 @@ model Institution {
   /// gratuito" también lo sella: omitir ES una decisión.
   planChosenAt       DateTime?
 
+  /// Contador ACUMULADO de bytes en disco (audio + video propios), no un
+  /// `du` calculado por request. Fase 8, tarea 8.1: sumar el disco por
+  /// institución en cada subida es caro con archivos de hasta 200 MB; este
+  /// contador se ajusta en el mismo request que escribe o borra un archivo
+  /// (`ProductService.addStorageUsage`), nunca recalculado desde cero.
+  ///
+  /// `BigInt` y no `Int`: el plan Academia permite 10 240 MB
+  /// (10 737 418 240 bytes), por encima del máximo de un `Int` de Postgres
+  /// (2 147 483 647). `BigInt` no serializa a JSON nativamente — main.ts
+  /// parchea `BigInt.prototype.toJSON` globalmente para que ningún endpoint
+  /// que incluya `Institution` completa (ej. `GET /institutions/:slug`)
+  /// reviente al responder.
+  ///
+  /// Riesgo aceptado: si algo borra un archivo por fuera de
+  /// `photoManagement`/`addStorageUsage` (un script, limpieza manual en el
+  /// host) el contador queda por ENCIMA del uso real — el lado seguro del
+  /// error, nunca deja pasar una subida que exceda el disco real, pero le
+  /// muestra a la institución menos cupo del que tiene. No hay hoy un
+  /// camino de borrado fuera de este código; si aparece uno, hace falta una
+  /// reconciliación (`du` real contra esta columna) que no se construyó en
+  /// esta fase.
+  storageUsedBytes   BigInt                  @default(0)
+
   subscriptionPlan  SubscriptionPlan       @relation(fields: [subscriptionPlanId], references: [uid])
   userInstitutions  UserInstitution[]
   groups            Groups[]
@@ -585,6 +691,7 @@ model Institution {
   chapters          Chapters[]
   books             Book[]
   bookReviews       BookReview[]
+  tracks            Track[]
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -616,6 +723,13 @@ model GroupCategory {
   slug      String   @db.VarChar(30) @unique
   iconSlug  String   @db.VarChar(50)
   isActive  Boolean  @default(true)
+
+  /// Qué medios acepta un producto de esta categoría. Dato, no `if`: agregar
+  /// "Fotografía" o "Escultura" mañana es una fila en la seed.
+  mediaKinds     MediaKind[] @default([IMAGE])
+
+  /// Qué esquema valida su `metadata`: visual | sonoro | escenico | audiovisual.
+  metadataSchema String?     @db.VarChar(30)
 
   groups    Groups[]
   styles    Styles[]

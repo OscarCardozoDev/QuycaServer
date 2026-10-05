@@ -40,6 +40,33 @@ describe('CategoriesService', () => {
     expect(result).toHaveLength(1);
   });
 
+  // Tarea 0.1 — sin esto el frontend no puede armar el formulario de alta
+  // por capacidades. `getActiveCategories` no lleva `select`, así que
+  // Prisma ya devuelve todas las columnas escalares del modelo: este test
+  // fija que ningún `select` futuro las recorte.
+  it('getActiveCategories no recorta con un select — mediaKinds y metadataSchema viajan', async () => {
+    prisma.groupCategory.findMany.mockResolvedValue([
+      {
+        uid: '1',
+        slug: 'musica',
+        isActive: true,
+        mediaKinds: ['AUDIO'],
+        metadataSchema: 'sonoro',
+      },
+    ]);
+
+    const result = await service.getActiveCategories();
+
+    const { select } = prisma.groupCategory.findMany.mock.calls[0][0];
+    expect(select).toBeUndefined();
+    expect(result[0]).toEqual(
+      expect.objectContaining({
+        mediaKinds: ['AUDIO'],
+        metadataSchema: 'sonoro',
+      }),
+    );
+  });
+
   it('createCategory throws ConflictException on duplicate slug', async () => {
     prisma.groupCategory.findUnique.mockResolvedValue({ uid: 'existing' });
     await expect(service.createCategory({ name: 'Artes', slug: 'artes', iconSlug: 'palette' }))

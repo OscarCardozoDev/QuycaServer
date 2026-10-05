@@ -25,6 +25,9 @@ export const SCOPED_MODELS = new Set<string>([
   'Book',
   'BookReview', // Privado de su autor, pero `institutionId` es la primera barrera; el
                 // filtro por `authorId` se escribe en el servicio, fuera de la extensión.
+  'Track', // Se consulta por su propio uid (PATCH /tracks/:uid), no por el Products
+           // padre: sin el alta acá, institutionId queda decorativo y es fuga
+           // cross-tenant. TrackAuthor NO va acá: es tabla puente, se llega por Track.
 ]);
 
 type TenantAction =

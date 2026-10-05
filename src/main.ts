@@ -17,6 +17,19 @@ import { ValidationPipe } from '@nestjs/common';
 // `nest start --watch`, que NO corre tsc-alias — y ahi se rompe.
 import { PrismaService } from 'src/prisma/prisma.service';
 
+// `Institution.storageUsedBytes` (Fase 8, tarea 8.1) es la primera columna
+// `BigInt` del schema. Node no sabe serializar un `bigint` a JSON —
+// `JSON.stringify` tira `TypeError` en cualquier endpoint que devuelva una
+// `Institution` completa (ej. `GET /institutions/:slug`, que hace
+// `include: { subscriptionPlan: true }` y no selecciona campo por campo).
+// Parche global en vez de acordarse de excluir la columna en cada `select`
+// nuevo: los valores reales (bytes de disco de una institución) están muy
+// por debajo de `Number.MAX_SAFE_INTEGER`, así que la conversión no pierde
+// precisión.
+(BigInt.prototype as unknown as { toJSON(): number }).toJSON = function () {
+  return Number(this);
+};
+
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);

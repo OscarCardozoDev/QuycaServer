@@ -39,10 +39,18 @@ import configurationApp from 'config/configuration-app';
     }),
     // Audio de la pagina de musica. Carpeta y prefijo tienen que coincidir con
     // AUDIO_ROOT en src/utils/photosManagement.ts: esa URL se persiste en
-    // Products.audioUrl, cambiarla despues cuesta una migracion de datos.
+    // Track.audioUrl: una pista es la unidad que posee el archivo de audio.
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'public', 'audio'),
       serveRoot: '/audio',
+      serveStaticOptions: { index: false },
+    }),
+    // Video de productos por categoria. Carpeta y prefijo tienen que coincidir
+    // con VIDEO_ROOT en src/utils/photosManagement.ts: esa URL se persiste en
+    // Products.videoUrl, cambiarla despues cuesta una migracion de datos.
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'public', 'video'),
+      serveRoot: '/video',
       serveStaticOptions: { index: false },
     }),
     // Default global flojo (1000/min) a propósito: no es la defensa real,

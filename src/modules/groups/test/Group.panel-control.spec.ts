@@ -25,7 +25,11 @@ describe('GroupService — panel de control', () => {
         findUnique: jest.fn().mockResolvedValue({
           uid: GRUPO,
           name: 'Artes',
-          groupCategory: { name: 'Artes plásticas' },
+          groupCategory: {
+            name: 'Artes plásticas',
+            mediaKinds: ['IMAGE'],
+            metadataSchema: 'visual',
+          },
           profesor: {
             uid: 'u-prof',
             name: 'Ana',
@@ -80,6 +84,8 @@ describe('GroupService — panel de control', () => {
         uid: GRUPO,
         name: 'Artes',
         category: 'Artes plásticas',
+        mediaKinds: ['IMAGE'],
+        metadataSchema: 'visual',
         profesor: { uid: 'u-prof', name: 'Ana Gómez', username: 'ana' },
         students: { total: 3 },
         products: { total: 6, approved: 4, pending: 2, rejected: 0 },
@@ -91,6 +97,18 @@ describe('GroupService — panel de control', () => {
           completed: 1,
         },
       });
+    });
+
+    // Tarea 0.1 — sin mediaKinds/metadataSchema en el select, el frontend no
+    // puede armar el formulario de alta por capacidades y vuelve a ramificar
+    // por slug de categoría.
+    it('pide mediaKinds y metadataSchema en el select de groupCategory', async () => {
+      await service.getGroupStats(GRUPO, RECTOR, 'rector');
+
+      const { select } = prisma.groups.findUnique.mock.calls[0][0];
+      expect(select.groupCategory.select).toEqual(
+        expect.objectContaining({ mediaKinds: true, metadataSchema: true }),
+      );
     });
 
     it('un estado sin filas cuenta 0, no undefined', async () => {

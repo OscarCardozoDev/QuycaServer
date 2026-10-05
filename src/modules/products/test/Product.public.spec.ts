@@ -71,6 +71,17 @@ describe('ProductService — lecturas públicas', () => {
     });
   });
 
+  // Tarea 0.1 — sin mediaKinds/metadataSchema de la categoría del grupo, el
+  // frontend no puede armar el formulario de alta por capacidades.
+  it('getAll pide mediaKinds y metadataSchema de la categoría del grupo', async () => {
+    await service.getAll();
+
+    const { include } = prismaMock.products.findMany.mock.calls[0][0];
+    expect(include.group.select.groupCategory.select).toEqual(
+      expect.objectContaining({ mediaKinds: true, metadataSchema: true }),
+    );
+  });
+
   // ── Filtro por categoria: la vitrina de musica (`/music`) ──────────────────
 
   const selectDe = (mock: jest.Mock) => mock.mock.calls[0][0].select;
@@ -106,10 +117,15 @@ describe('ProductService — lecturas públicas', () => {
       });
     });
 
-    it('devuelve audioUrl, que es lo que hace sonar la pagina', async () => {
+    // El audio dejo de colgar del producto: un lanzamiento tiene N pistas y el
+    // archivo es de la pista. Lo que hace sonar la pagina ahora es `tracks`.
+    it('devuelve las pistas, que son las que hacen sonar la pagina', async () => {
       await service.getGalleryHome({ categorySlug: 'musica' });
 
-      expect(selectDe(prismaMock.products.findMany).audioUrl).toBe(true);
+      const select = selectDe(prismaMock.products.findMany);
+      expect(select.audioUrl).toBeUndefined();
+      expect(select.tracks).toBeDefined();
+      expect(select.tracks.select.audioUrl).toBe(true);
     });
 
     it('no filtra por estado de aprobacion menos estricto al filtrar por categoria', async () => {
@@ -119,6 +135,20 @@ describe('ProductService — lecturas públicas', () => {
         isActive: true,
         status: 'APPROVED',
       });
+    });
+
+    // Tarea 0.1 — sin esto la vitrina por categoría no puede saber qué
+    // capacidades acepta la categoría de cada obra sin volver a ramificar
+    // por slug.
+    it('pide mediaKinds y metadataSchema de la categoría del grupo', async () => {
+      await service.getGalleryHome();
+
+      expect(
+        selectDe(prismaMock.products.findMany).group.select.groupCategory
+          .select,
+      ).toEqual(
+        expect.objectContaining({ mediaKinds: true, metadataSchema: true }),
+      );
     });
   });
 });
