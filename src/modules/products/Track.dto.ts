@@ -96,6 +96,8 @@ export class UpdateTrackAuthorsDto {
 /** `searchBy` no tiene enum de Prisma — es puramente de la búsqueda pública, vive solo acá. */
 export enum TrackSearchBy {
   CANCION = 'cancion',
+  /** Nombre del lanzamiento (`product.name`): así un álbum se encuentra como álbum. */
+  ALBUM = 'album',
   ARTISTA = 'artista',
   INSTITUCION = 'institucion',
 }
@@ -159,4 +161,14 @@ export class GetPublicTracksDto {
   @IsOptional()
   @IsUUID()
   authorId?: string;
+
+  /**
+   * Todas las pistas de un lanzamiento — la ficha del álbum/EP. Sin esto la
+   * lista salía del pool que la galería ya tenía cargado, cortado por la
+   * búsqueda y el `limit`. Mismo `where` público: no abre otra puerta.
+   */
+  @ApiPropertyOptional({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
+  @IsOptional()
+  @IsUUID()
+  productId?: string;
 }

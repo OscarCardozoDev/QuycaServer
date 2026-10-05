@@ -291,4 +291,28 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
     expect((where.product as Prisma.ProductsWhereInput).status).toBe('APPROVED');
     expect((where.product as Prisma.ProductsWhereInput).isActive).toBe(true);
   });
+
+  it('searchBy=album busca por product.name, dentro del mismo where de product (no lo reemplaza)', async () => {
+    await service.getPublicTracks({ q: 'Luciano', searchBy: TrackSearchBy.ALBUM });
+
+    expect(whereDe(prisma.track.findMany)).toEqual({
+      isActive: true,
+      product: {
+        status: 'APPROVED',
+        isActive: true,
+        name: { contains: 'Luciano', mode: 'insensitive' },
+      },
+    });
+  });
+
+  it('productId trae las pistas de un lanzamiento, sin perder APPROVED/isActive', async () => {
+    prisma.track.findMany.mockResolvedValue([]);
+
+    await service.getPublicTracks({ productId: 'prod-abc' });
+
+    const where = whereDe(prisma.track.findMany);
+    expect(where.productId).toBe('prod-abc');
+    expect((where.product as Prisma.ProductsWhereInput).status).toBe('APPROVED');
+    expect((where.product as Prisma.ProductsWhereInput).isActive).toBe(true);
+  });
 });

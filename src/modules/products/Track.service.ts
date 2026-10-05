@@ -151,6 +151,7 @@ export class TrackService {
       searchBy,
       authorId,
       uid,
+      productId,
     } = options;
 
     // Sin `searchBy` explícito, `q` busca por canción — mismo default que el
@@ -165,6 +166,9 @@ export class TrackService {
       ...(releaseType ? { releaseType } : {}),
       ...(q && effectiveSearchBy === TrackSearchBy.INSTITUCION
         ? { institution: { name: { contains: q, mode: 'insensitive' } } }
+        : {}),
+      ...(q && effectiveSearchBy === TrackSearchBy.ALBUM
+        ? { name: { contains: q, mode: 'insensitive' } }
         : {}),
     };
 
@@ -202,6 +206,7 @@ export class TrackService {
         where: {
           isActive: true,
           ...(uid ? { uid } : {}),
+          ...(productId ? { productId } : {}),
           product: productWhere,
           ...(andConditions.length ? { AND: andConditions } : {}),
         },
