@@ -15,11 +15,37 @@ import {
   UpdateEventProductsUseCase,
   AddEventPhotoUseCase,
   RespondEventInvitationUseCase,
+  EventCalendarQuery,
   EventStatus,
   EventPhotoType,
   InvitationStatus,
 } from './Event.interface';
 import { GetEventsDto } from './Event.dto';
+import type { Prisma } from 'src/generated/prisma/client';
+
+const CALENDAR_EVENT_SELECT = {
+  uid: true,
+  name: true,
+  eventType: true,
+  startDate: true,
+  endDate: true,
+  isVirtual: true,
+  locationUrl: true,
+} as const;
+
+const PUBLIC_CALENDAR_EVENT_SELECT = {
+  ...CALENDAR_EVENT_SELECT,
+  institutionId: true,
+  institution: { select: { name: true } },
+} as const;
+
+type CalendarEvent = Prisma.EventsGetPayload<{
+  select: typeof CALENDAR_EVENT_SELECT;
+}>;
+type PublicCalendarEvent = Omit<
+  Prisma.EventsGetPayload<{ select: typeof PUBLIC_CALENDAR_EVENT_SELECT }>,
+  'institutionId'
+>;
 
 /* =========================
  * TIPOS AUXILIARES
@@ -200,6 +226,53 @@ export class EventService {
 
     // Lazy complete: marcar como COMPLETED los que ya pasaron
     return Promise.all(events.map((e) => this.lazyComplete(e)));
+  }
+
+  // Calendario del dashboard. `own` = eventos de la institución activa (la
+  // extensión de tenant filtra sola). `public` = APPROVED de otras galerías,
+  // misma exposición que `getUpcoming`, que ya es cross-tenant y sin sesión.
+  async getCalendar({ from, to, institutionId }: EventCalendarQuery): Promise<{
+    own: CalendarEvent[];
+    public: PublicCalendarEvent[];
+  }> {
+    // `startDate` es un instante real y `from`/`to` también (ISO del cliente, en su hora local): sin ajustes.
+    const fromDate = new Date(from);
+    const toDate = new Date(to);
+    const days = (toDate.getTime() - fromDate.getTime()) / 86_400_000;
+    if (Number.isNaN(days) || days < 0 || days > 62) {
+      throw new BadRequestException(
+        'Invalid range: "to" must be >= "from" and span at most 62 days',
+      );
+    }
+
+    const inRange = { isActive: true, startDate: { gte: fromDate, lte: toDate } };
+
+    const own = await this.prisma.events.findMany({
+      where: {
+        ...inRange,
+        status: { in: [EventStatus.APPROVED, EventStatus.COMPLETED] },
+      },
+      select: CALENDAR_EVENT_SELECT,
+      orderBy: { startDate: 'asc' },
+    });
+
+    // Sin filtro de tenant a propósito; NO se escribe institutionId en el where
+    // (regla 4). Los propios se descartan en memoria por el institutionId del select.
+    const others = await runWithoutTenant(() =>
+      this.prisma.events.findMany({
+        where: { ...inRange, status: EventStatus.APPROVED },
+        select: PUBLIC_CALENDAR_EVENT_SELECT,
+        orderBy: { startDate: 'asc' },
+      }),
+    );
+
+    return {
+      own,
+      public: others
+        .filter((e) => e.institutionId !== institutionId)
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        .map(({ institutionId: _omit, ...rest }) => rest),
+    };
   }
 
   // Público: alimenta la galería sin sesión, ver Event.controller.ts.

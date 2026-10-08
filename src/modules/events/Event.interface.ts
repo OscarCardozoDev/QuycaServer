@@ -75,6 +75,14 @@ export interface RespondEventInvitationUseCase {
   status: Exclude<InvitationStatus, 'PENDING'>;
 }
 
+// Rango del DTO + la institución activa (TenantGuard): sirve para descartar
+// de los públicos los eventos propios. El cliente no la manda.
+export interface EventCalendarQuery {
+  from: string;
+  to: string;
+  institutionId: string;
+}
+
 /* =========================
  * PORTAFOLIO DEL ARTISTA
  * ========================= */

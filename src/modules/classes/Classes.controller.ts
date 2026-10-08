@@ -7,6 +7,7 @@ import {
   Body,
   Param,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ClassesService } from './Classes.service';
@@ -15,12 +16,16 @@ import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
-import type { ActiveInstitution } from 'src/interface/jwtPayload';
+import type {
+  ActiveInstitution,
+  AuthenticatedRequest,
+} from 'src/interface/jwtPayload';
 import { CurrentUser } from 'src/decorators/currentUser';
 import {
   ClassParamsDto,
   GroupParamDto,
   GetClassesDto,
+  CalendarRangeDto,
   CreateClassDto,
   UpdateTopicDto,
   AttendDto,
@@ -71,6 +76,38 @@ export class ClassesController {
       classId: body.classId,
       userId,
       institutionId: institution.uid,
+    });
+  }
+
+  // Cualquier miembro: lo que ve se acota por rol en el service.
+  @Get('calendar')
+  @ApiOperation({
+    summary: 'Grupos visibles del usuario y sus clases en un rango de fechas',
+  })
+  async getCalendar(
+    @Query() query: CalendarRangeDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.classesService.getCalendar({
+      from: query.from,
+      to: query.to,
+      uid,
+      contextRole: req.contextRole || '',
+    });
+  }
+
+  @Get('attendance-summary')
+  @UseGuards(ContextRoleGuard)
+  @RequireContextRole('rector', 'coordinator', 'institutional', 'independent')
+  @ApiOperation({ summary: 'Resumen de asistencia por grupo (semestre)' })
+  async getAttendanceSummary(
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.classesService.getAttendanceSummary({
+      uid,
+      contextRole: req.contextRole || '',
     });
   }
 

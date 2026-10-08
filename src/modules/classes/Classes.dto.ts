@@ -32,6 +32,19 @@ export class GetClassesDto {
   to?: string;
 }
 
+/** Rango del calendario: solo fecha (YYYY-MM-DD). El tope de 62 días lo valida el service. */
+export class CalendarRangeDto {
+  @ApiProperty({ example: '2026-09-28' })
+  @IsDateString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'from must be YYYY-MM-DD' })
+  from: string;
+
+  @ApiProperty({ example: '2026-11-08' })
+  @IsDateString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'to must be YYYY-MM-DD' })
+  to: string;
+}
+
 export class CreateClassDto {
   @ApiProperty({ example: 'uuid-del-grupo' })
   @IsString()

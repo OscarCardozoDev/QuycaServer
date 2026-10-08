@@ -1,8 +1,10 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return -- mocks de jest: mock.calls es any */
 import { Test } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventService } from '../Event.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { PhotosService } from 'src/modules/photos/Photos.service';
+import { tenantStorage } from 'src/tenant/tenant-context';
 
 const APPROVED_PAST_EVENT = {
   uid: 'event-1',
@@ -128,5 +130,106 @@ describe('EventService - lazyComplete', () => {
     mockPrisma.events.findUnique.mockResolvedValue(null);
 
     await expect(service.getById('nonexistent')).rejects.toThrow(NotFoundException);
+  });
+});
+
+describe('EventService - getCalendar', () => {
+  let service: EventService;
+  const range = {
+    from: '2026-10-05T05:00:00.000Z',
+    to: '2026-10-12T04:59:59.999Z',
+    institutionId: 'inst-A',
+  };
+  const ev = (uid: string, institutionId: string) => ({
+    uid,
+    name: uid,
+    eventType: 'EXHIBITION',
+    startDate: new Date('2026-10-08T18:00:00Z'),
+    endDate: null,
+    isVirtual: false,
+    locationUrl: null,
+    institutionId,
+    institution: { name: `Galeria ${institutionId}` },
+  });
+
+  beforeEach(async () => {
+    const module = await Test.createTestingModule({
+      providers: [
+        EventService,
+        { provide: PrismaService, useValue: mockPrisma },
+        { provide: PhotosService, useValue: mockPhotosService },
+      ],
+    }).compile();
+    service = module.get(EventService);
+    jest.resetAllMocks();
+  });
+
+  it('own query is scoped (no bypass, no institutionId in where) and filters status/isActive/range', async () => {
+    const bypassSeen: (boolean | undefined)[] = [];
+    mockPrisma.events.findMany.mockImplementation(() => {
+      bypassSeen.push(tenantStorage.getStore()?.bypass);
+      return Promise.resolve([]);
+    });
+
+    await service.getCalendar(range);
+
+    const [own, pub] = mockPrisma.events.findMany.mock.calls.map((c) => c[0]);
+    expect(own.where.status).toEqual({ in: ['APPROVED', 'COMPLETED'] });
+    expect(own.where.isActive).toBe(true);
+    expect(own.where.startDate).toEqual({
+      gte: new Date('2026-10-05T05:00:00.000Z'),
+      lte: new Date('2026-10-12T04:59:59.999Z'),
+    });
+    expect(pub.where.startDate).toEqual(own.where.startDate);
+    expect(own.where).not.toHaveProperty('institutionId');
+    // public query: APPROVED only, bypass on, and still no institutionId filter
+    expect(pub.where.status).toBe('APPROVED');
+    expect(pub.where).not.toHaveProperty('institutionId');
+    expect(bypassSeen).toEqual([undefined, true]);
+  });
+
+  it('drops the active institution from public events and strips institutionId from the output', async () => {
+    mockPrisma.events.findMany
+      .mockResolvedValueOnce([ev('mine', 'inst-A')])
+      .mockResolvedValueOnce([ev('mine', 'inst-A'), ev('theirs', 'inst-B')]);
+
+    const result = await service.getCalendar(range);
+
+    expect(result.own.map((e) => e.uid)).toEqual(['mine']);
+    expect(result.public.map((e) => e.uid)).toEqual(['theirs']);
+    expect(result.public[0].institution).toEqual({ name: 'Galeria inst-B' });
+    expect(result.public[0]).not.toHaveProperty('institutionId');
+  });
+
+  it('passes the client instants to the where untouched, whatever the time zone', async () => {
+    mockPrisma.events.findMany.mockResolvedValue([]);
+
+    await service.getCalendar({
+      from: '2026-10-05T05:00:00.000Z',
+      to: '2026-10-06T14:30:00.000Z',
+      institutionId: 'inst-A',
+    });
+
+    expect(mockPrisma.events.findMany.mock.calls[0][0].where.startDate).toEqual({
+      gte: new Date('2026-10-05T05:00:00.000Z'),
+      lte: new Date('2026-10-06T14:30:00.000Z'),
+    });
+  });
+
+  it('never asks for PENDING events in the public query', async () => {
+    mockPrisma.events.findMany.mockResolvedValue([]);
+    await service.getCalendar(range);
+    const statuses = mockPrisma.events.findMany.mock.calls.map((c) => c[0].where.status);
+    expect(JSON.stringify(statuses)).not.toContain('PENDING');
+  });
+
+  it.each([
+    ['inverted range', { from: '2026-10-12T04:59:59.999Z', to: '2026-10-05T05:00:00.000Z' }],
+    ['63 days', { from: '2026-10-01T00:00:00.000Z', to: '2026-12-03T00:00:00.000Z' }],
+  ])('rejects %s before any query', async (_n, r) => {
+    await expect(
+      service.getCalendar({ ...r, institutionId: 'inst-A' }),
+    ).rejects.toThrow(BadRequestException);
+    expect(mockPrisma.events.findMany).not.toHaveBeenCalled();
   });
 });

@@ -4,18 +4,151 @@ import {
   NotFoundException,
   ConflictException,
   ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from 'src/prisma/prisma.service';
+import type { Prisma } from 'src/generated/prisma/client';
 import type {
   CreateClassUseCase,
   UpdateTopicUseCase,
   AttendUseCase,
   CurrentClassResult,
+  CalendarQuery,
+  AttendanceSummaryQuery,
+  AttendanceSummaryRow,
 } from './Classes.interface';
+
+const CALENDAR_GROUP_SELECT = {
+  uid: true,
+  name: true,
+  profesor: { select: { uid: true, name: true, lastName: true } },
+  schedules: {
+    where: { isActive: true },
+    select: { dayOfWeek: true, startTime: true, endTime: true },
+  },
+} as const;
+
+const CALENDAR_CLASS_SELECT = {
+  uid: true,
+  date: true,
+  startTime: true,
+  endTime: true,
+  topic: true,
+  groupId: true,
+  scheduleId: true,
+} as const;
+
+export type CalendarGroup = Prisma.GroupsGetPayload<{
+  select: typeof CALENDAR_GROUP_SELECT;
+}>;
+export type CalendarClass = Prisma.ClassesGetPayload<{
+  select: typeof CALENDAR_CLASS_SELECT;
+}>;
+
+const MAX_RANGE_DAYS = 62;
+const DAY_MS = 86_400_000;
 
 @Injectable()
 export class ClassesService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    private readonly configService: ConfigService,
+  ) {}
+
+  /** rector/coordinator ven todos los grupos; el resto, los que dicta o donde es miembro. */
+  private visibleGroupsWhere(
+    uid: string,
+    contextRole: string,
+  ): Prisma.GroupsWhereInput {
+    if (contextRole === 'rector' || contextRole === 'coordinator') {
+      return { isActive: true };
+    }
+    return {
+      isActive: true,
+      OR: [{ profesorId: uid }, { users: { some: { userId: uid } } }],
+    };
+  }
+
+  async getCalendar({
+    from,
+    to,
+    uid,
+    contextRole,
+  }: CalendarQuery): Promise<{
+    groups: CalendarGroup[];
+    classes: CalendarClass[];
+  }> {
+    // `Classes.date` es medianoche UTC: se compara contra medianoche UTC.
+    const fromDate = new Date(`${from}T00:00:00.000Z`);
+    const toDate = new Date(`${to}T00:00:00.000Z`);
+    const days = (toDate.getTime() - fromDate.getTime()) / DAY_MS;
+    if (Number.isNaN(days) || days < 0 || days + 1 > MAX_RANGE_DAYS) {
+      throw new BadRequestException(
+        `Invalid range: "to" must be >= "from" and span at most ${MAX_RANGE_DAYS} days`,
+      );
+    }
+
+    const groups = await this.prisma.groups.findMany({
+      where: this.visibleGroupsWhere(uid, contextRole),
+      select: CALENDAR_GROUP_SELECT,
+      orderBy: { name: 'asc' },
+    });
+    if (groups.length === 0) return { groups: [], classes: [] };
+
+    const classes = await this.prisma.classes.findMany({
+      where: {
+        groupId: { in: groups.map((g) => g.uid) },
+        isActive: true,
+        date: { gte: fromDate, lte: toDate },
+      },
+      select: CALENDAR_CLASS_SELECT,
+      orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+    });
+
+    return { groups, classes };
+  }
+
+  async getAttendanceSummary({
+    uid,
+    contextRole,
+  }: AttendanceSummaryQuery): Promise<AttendanceSummaryRow[]> {
+    const groups = await this.prisma.groups.findMany({
+      where:
+        contextRole === 'rector' || contextRole === 'coordinator'
+          ? { isActive: true }
+          : { isActive: true, profesorId: uid },
+      select: { uid: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+
+    // Clases con `date` anterior a hoy (medianoche UTC, como se guardan).
+    // Medianoche UTC del día UTC actual; el error de borde es de horas, aceptable para un % semestral.
+    const now = new Date();
+    const today = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    );
+    const userTypeId = this.configService.get<string>('config.roles.user');
+
+    // ponytail: 3 queries por grupo; groupBy si una institución pasa de ~50 grupos.
+    return Promise.all(
+      groups.map(async ({ uid: groupId, name }) => {
+        const classWhere = { groupId, isActive: true, date: { lt: today } };
+        const [held, students, attended] = await Promise.all([
+          this.prisma.classes.count({ where: classWhere }),
+          this.prisma.usersGroups.count({
+            where: { groupId, user: { userTypeId } },
+          }),
+          this.prisma.attendance.count({ where: { class: classWhere } }),
+        ]);
+        const rate =
+          held * students === 0
+            ? null
+            : Math.round((attended / (held * students)) * 100);
+        return { groupId, name, held, rate };
+      }),
+    );
+  }
 
   private getCurrentTimeStr(): string {
     return new Date().toLocaleTimeString('en-GB', {

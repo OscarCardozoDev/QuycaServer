@@ -9,6 +9,7 @@ import {
   IsIn,
   IsUrl,
   IsDateString,
+  IsISO8601,
   ValidateIf,
   ValidateNested,
   MaxLength,
@@ -22,6 +23,20 @@ import {
 import { MEDIA_FOLDERS } from 'src/utils/photosManagement';
 
 // ─── Params ──────────────────────────────────────────────────────────────────
+
+/**
+ * Rango del calendario como instantes ISO 8601 completos: el cliente calcula
+ * inicio y fin en su hora local (cada institución tiene su zona), el server no ajusta nada.
+ */
+export class EventCalendarRangeDto {
+  @ApiProperty({ example: '2026-10-05T05:00:00.000Z' })
+  @IsISO8601({ strict: true })
+  from: string;
+
+  @ApiProperty({ example: '2026-10-12T04:59:59.999Z' })
+  @IsISO8601({ strict: true })
+  to: string;
+}
 
 export class EventParamsDto {
   @ApiProperty({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })

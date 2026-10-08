@@ -28,6 +28,7 @@ import {
   SendInvitationDto,
   RespondInvitationDto,
   GetEventsDto,
+  EventCalendarRangeDto,
   EventParamsDto,
   EventPhotoParamsDto,
   EventGroupParamsDto,
@@ -97,6 +98,23 @@ export class EventController {
   })
   async getHome(@Query() query: GetEventsDto) {
     return this.eventService.getHome(query);
+  }
+
+  @Get('calendar')
+  @UseGuards(AuthGuard, TenantGuard)
+  @ApiOperation({
+    summary:
+      'Eventos del calendario: propios de la institución activa y públicos de otras',
+  })
+  async getCalendar(
+    @Query() query: EventCalendarRangeDto,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.eventService.getCalendar({
+      from: query.from,
+      to: query.to,
+      institutionId: institution.uid,
+    });
   }
 
   @Get('getByGroup/:uid')
