@@ -5,19 +5,20 @@ import {
   Min,
   Max,
   IsOptional,
+  IsUUID,
   Matches,
 } from 'class-validator';
 import { HORA_HHMM, HORA_HHMM_MSG } from 'src/common/validation';
 
 export class ScheduleParamsDto {
   @ApiProperty({ example: 'uuid-del-horario' })
-  @IsString()
+  @IsUUID()
   uid: string;
 }
 
 export class GroupParamDto {
   @ApiProperty({ example: 'uuid-del-grupo' })
-  @IsString()
+  @IsUUID()
   groupId: string;
 }
 

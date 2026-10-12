@@ -59,6 +59,7 @@ async function createInstitution(suffix: string): Promise<string> {
       name: `Identidad ${suffix}`,
       slug: `iso-identity-${suffix}`,
       status: 'ACTIVE',
+      timezone: 'UTC',
       subscriptionPlanId: plan.uid,
     },
     select: { uid: true },

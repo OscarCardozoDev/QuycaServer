@@ -20,22 +20,30 @@ const mockPrisma = {
     findUnique: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
+    updateMany: jest.fn(),
     count: jest.fn(),
   },
   usersGroups: { findFirst: jest.fn(), count: jest.fn() },
-  attendance: { create: jest.fn(), findMany: jest.fn(), count: jest.fn() },
+  attendance: {
+    create: jest.fn(),
+    findMany: jest.fn(),
+    findFirst: jest.fn(),
+    delete: jest.fn(),
+    count: jest.fn(),
+  },
   groups: { findUnique: jest.fn(), findMany: jest.fn() },
 };
 
 const mockConfig = { get: jest.fn().mockReturnValue('type-user') };
+const TZ = 'America/Bogota';
 
-// Local-time constructor avoids UTC-offset shifting the date to the wrong day
+// Medianoche UTC, como se guarda Classes.date
 const CLASS_TODAY = {
   uid: 'class-1',
   groupId: 'group-1',
   startTime: '10:00',
   endTime: '11:00',
-  date: new Date(2026, 3, 24, 0, 0, 0), // April 24 local time
+  date: new Date('2026-04-24T00:00:00.000Z'),
 };
 
 describe('ClassesService', () => {
@@ -262,32 +270,215 @@ describe('ClassesService', () => {
     jest.useRealTimers();
   });
 
-  // ─── create (FK guard — groupId must belong to the active tenant) ───────────
-  //
-  // `groupId` is a direct FK on `Classes`, not filtered by the tenant
-  // extension on nested reads. `groups.findUnique` IS scoped, so a foreign
-  // groupId resolves to null and must block the write before any Classes
-  // row (which would otherwise be correctly stamped with the caller's own
-  // institutionId, but point at a foreign group) is created.
+  // ─── calendar / summary: lo que suma la ventana de Clases ───────────────────
+
+  describe('calendar y resumen con canceladas', () => {
+    it('el calendario pide la asistencia PROPIA y los campos de cancelación, y no filtra canceladas', async () => {
+      mockPrisma.groups.findMany.mockResolvedValue([
+        { uid: 'g1', name: 'A', profesor: null, schedules: [] },
+      ]);
+      mockPrisma.classes.findMany.mockResolvedValue([]);
+
+      await service.getCalendar({
+        from: '2026-10-05',
+        to: '2026-10-11',
+        uid: 'u1',
+        contextRole: 'student',
+      });
+
+      const args = mockPrisma.classes.findMany.mock.calls[0][0];
+      expect(args.select.attendance).toEqual({
+        where: { userId: 'u1' },
+        select: { takenAt: true },
+      });
+      expect(args.select).toMatchObject({
+        review: true,
+        cancelledAt: true,
+        cancelReason: true,
+        rescheduledFrom: true,
+      });
+      expect(args.where).not.toHaveProperty('cancelledAt');
+    });
+
+    it('attendance-summary no cuenta las canceladas como dictadas ni en la tasa', async () => {
+      mockPrisma.groups.findMany.mockResolvedValue([{ uid: 'g1', name: 'A' }]);
+      mockPrisma.classes.count.mockResolvedValue(0);
+      mockPrisma.usersGroups.count.mockResolvedValue(0);
+      mockPrisma.attendance.count.mockResolvedValue(0);
+
+      await service.getAttendanceSummary({ uid: 'u1', contextRole: 'rector' });
+
+      expect(mockPrisma.classes.count.mock.calls[0][0].where).toMatchObject({
+        cancelledAt: null,
+      });
+      expect(
+        mockPrisma.attendance.count.mock.calls[0][0].where.class,
+      ).toMatchObject({ cancelledAt: null });
+    });
+  });
+
+  // ─── guard de dueño ─────────────────────────────────────────────────────────
+
+  describe('guard de dueño del grupo', () => {
+    const OWNER = { uid: 'prof-1', contextRole: 'institutional', timezone: TZ };
+    const STRANGER = { uid: 'prof-2', contextRole: 'institutional', timezone: TZ };
+    const RECTOR = { uid: 'rector-1', contextRole: 'rector', timezone: TZ };
+
+    beforeEach(() => {
+      mockPrisma.groups.findUnique.mockResolvedValue({
+        uid: 'group-1',
+        name: 'Pintura',
+        profesorId: 'prof-1',
+        _count: { users: 4 },
+      });
+      mockPrisma.classes.findUnique.mockResolvedValue({
+        ...CLASS_TODAY,
+        cancelledAt: null,
+        rescheduledFrom: null,
+      });
+    });
+
+    it('un institutional que no dicta el grupo recibe 403 en create, lista, detalle, topic, cancelar, restaurar, reprogramar, quitar asistencia y cancelar rango', async () => {
+      const f = 'class-1';
+      const calls: Promise<unknown>[] = [
+        service.create({
+          groupId: 'group-1',
+          date: new Date('2026-10-20T00:00:00Z'),
+          startTime: '10:00',
+          endTime: '11:00',
+          institutionId: 'inst-1',
+          ...STRANGER,
+        }),
+        service.getByGroup({ groupId: 'group-1', ...STRANGER }),
+        service.getDetail({ classId: f, ...STRANGER }),
+        service.updateTopic({ classId: f, topic: 'x', ...STRANGER }),
+        service.cancel({ classId: f, reason: 'x', ...STRANGER }),
+        service.restore({ classId: f, ...STRANGER }),
+        service.reschedule({
+          classId: f,
+          date: '2026-10-30',
+          startTime: '10:00',
+          endTime: '11:00',
+          ...STRANGER,
+        }),
+        service.removeAttendance({ classId: f, attendanceId: 'a1', ...STRANGER }),
+        service.cancelRange({
+          groupId: 'group-1',
+          from: '2026-10-20',
+          to: '2026-10-22',
+          reason: 'x',
+          ...STRANGER,
+        }),
+      ];
+      for (const c of calls) {
+        await expect(c).rejects.toThrow(ForbiddenException);
+      }
+      expect(mockPrisma.classes.create).not.toHaveBeenCalled();
+      expect(mockPrisma.classes.update).not.toHaveBeenCalled();
+      expect(mockPrisma.classes.updateMany).not.toHaveBeenCalled();
+      expect(mockPrisma.attendance.delete).not.toHaveBeenCalled();
+    });
+
+    it('el rector pasa en un grupo que no dicta', async () => {
+      mockPrisma.classes.findMany.mockResolvedValue([]);
+      await expect(
+        service.getByGroup({ groupId: 'group-1', ...RECTOR }),
+      ).resolves.toBeDefined();
+    });
+
+    it('el dueño pasa', async () => {
+      mockPrisma.classes.findMany.mockResolvedValue([]);
+      await expect(
+        service.getByGroup({ groupId: 'group-1', ...OWNER }),
+      ).resolves.toBeDefined();
+    });
+
+    it('el coordinator pasa en cualquier grupo del tenant', async () => {
+      mockPrisma.classes.findMany.mockResolvedValue([]);
+      await expect(
+        service.getByGroup({
+          groupId: 'group-1',
+          uid: 'c-1',
+          contextRole: 'coordinator',
+          timezone: TZ,
+        }),
+      ).resolves.toBeDefined();
+    });
+
+    it('un grupo de otro tenant (scoped → null) es 404 y no escribe nada', async () => {
+      mockPrisma.groups.findUnique.mockResolvedValue(null);
+      await expect(
+        service.create({
+          groupId: 'foreign',
+          date: new Date('2026-10-20T00:00:00Z'),
+          startTime: '10:00',
+          endTime: '11:00',
+          institutionId: 'inst-1',
+          ...RECTOR,
+        }),
+      ).rejects.toThrow(NotFoundException);
+      await expect(
+        service.getByGroup({ groupId: 'foreign', ...RECTOR }),
+      ).rejects.toThrow(NotFoundException);
+      expect(mockPrisma.classes.create).not.toHaveBeenCalled();
+      expect(mockPrisma.classes.findMany).not.toHaveBeenCalled();
+    });
+
+    it('una clase inexistente es 404', async () => {
+      mockPrisma.classes.findUnique.mockResolvedValue(null);
+      await expect(
+        service.getDetail({ classId: 'nope', ...RECTOR }),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('el controller exige rector/coordinator/institutional en las rutas de gestión', () => {
+      const guard = new ContextRoleGuard(new Reflector());
+      const ctx = (handler: unknown, contextRole: string) =>
+        ({
+          getHandler: () => handler,
+          getClass: () => ClassesController,
+          switchToHttp: () => ({ getRequest: () => ({ contextRole }) }),
+        }) as unknown as ExecutionContext;
+      const proto = ClassesController.prototype;
+      for (const h of [
+        proto.getDetail,
+        proto.getByGroup,
+        proto.cancel,
+        proto.restore,
+        proto.reschedule,
+        proto.cancelRange,
+        proto.removeAttendance,
+        proto.updateTopic,
+        proto.create,
+      ]) {
+        expect(() => guard.canActivate(ctx(h, 'student'))).toThrow(
+          ForbiddenException,
+        );
+        expect(guard.canActivate(ctx(h, 'institutional'))).toBe(true);
+      }
+    });
+  });
+
+  // ─── create ─────────────────────────────────────────────────────────────────
 
   describe('create', () => {
     const params = {
       groupId: 'group-1',
-      date: new Date(2026, 3, 24, 0, 0, 0),
+      date: new Date('2026-04-24T00:00:00Z'),
       startTime: '10:00',
       endTime: '11:00',
       institutionId: 'inst-1',
+      uid: 'rector-1',
+      contextRole: 'rector',
+      timezone: TZ,
     };
 
-    it('throws NotFoundException for a groupId outside the active tenant and writes nothing', async () => {
-      mockPrisma.groups.findUnique.mockResolvedValue(null); // extension scoped it out
-
-      await expect(service.create(params)).rejects.toThrow(NotFoundException);
-      expect(mockPrisma.classes.create).not.toHaveBeenCalled();
-    });
-
-    it('creates the class when the group belongs to the active tenant', async () => {
-      mockPrisma.groups.findUnique.mockResolvedValue({ uid: 'group-1' });
+    it('crea la clase cuando el grupo es del tenant y el rol puede gestionarlo', async () => {
+      mockPrisma.groups.findUnique.mockResolvedValue({
+        uid: 'group-1',
+        profesorId: 'x',
+        _count: { users: 0 },
+      });
       mockPrisma.classes.create.mockResolvedValue({ uid: 'class-new' });
 
       const result = await service.create(params);
@@ -308,146 +499,505 @@ describe('ClassesService', () => {
     });
   });
 
-  // ─── getByGroup (read-side guard) ────────────────────────────────────────────
-  //
-  // The tenant extension only rewrites the top-level `where` of the call it
-  // intercepts — it does NOT scope the nested `group: {...}` relation that
-  // `getByGroup` selects. Without the explicit `groups.findUnique` check, a
-  // foreign groupId planted on a Classes row (see the `create` guard above)
-  // would leak that foreign group's name/category/professor through the
-  // nested select. A foreign groupId must return an empty list instead.
+  // ─── getByGroup ─────────────────────────────────────────────────────────────
 
   describe('getByGroup', () => {
-    it('returns nothing for a groupId outside the active tenant, without leaking the nested relation', async () => {
-      mockPrisma.groups.findUnique.mockResolvedValue(null); // extension scoped it out
+    it('devuelve { group, classes } con memberCount y attendanceCount aplanado', async () => {
+      mockPrisma.groups.findUnique.mockResolvedValue({
+        uid: 'group-1',
+        name: 'Pintura',
+        profesorId: 'r',
+        _count: { users: 7 },
+      });
+      mockPrisma.classes.findMany.mockResolvedValue([
+        { uid: 'c1', date: CLASS_TODAY.date, startTime: '10:00', endTime: '11:00', _count: { attendance: 3 } },
+      ]);
 
-      const result = await service.getByGroup('foreign-group');
+      const res = await service.getByGroup({
+        groupId: 'group-1',
+        uid: 'r',
+        contextRole: 'rector',
+        timezone: TZ,
+      });
 
-      expect(result).toEqual([]);
+      expect(res.group).toEqual({ uid: 'group-1', name: 'Pintura', memberCount: 7 });
+      expect(res.classes[0]).toMatchObject({ uid: 'c1', attendanceCount: 3 });
+      expect(res.classes[0]).not.toHaveProperty('_count');
+      const args = mockPrisma.classes.findMany.mock.calls[0][0];
+      expect(args.where).toEqual({ groupId: 'group-1', isActive: true });
+      expect(args.orderBy).toEqual([{ date: 'asc' }, { startTime: 'asc' }]);
+    });
+  });
+
+  // ─── detalle y cierre de asistencia (3 días) ────────────────────────────────
+
+  describe('getDetail / attendanceLocked', () => {
+    const RECTOR = { uid: 'r', contextRole: 'rector', timezone: TZ };
+    const detailRow = (date: string) => ({
+      uid: 'c1',
+      date: new Date(`${date}T00:00:00Z`),
+      attendance: [],
+      group: {
+        uid: 'group-1',
+        name: 'Pintura',
+        profesor: null,
+        _count: { users: 5 },
+      },
+    });
+
+    beforeEach(() => {
+      mockPrisma.groups.findUnique.mockResolvedValue({
+        uid: 'group-1',
+        profesorId: 'r',
+        _count: { users: 5 },
+      });
+    });
+
+    it.each([
+      // clase 2026-10-09: último día editable 2026-10-12
+      ['2026-10-12T20:00:00Z', false], // 15:00 Bogotá del día 12: aún editable
+      ['2026-10-13T04:30:00Z', false], // 23:30 Bogotá del 12: en UTC ya es 13, pero aquí aún es 12
+      ['2026-10-13T05:00:00Z', true], // 00:00 Bogotá del 13: cerrada
+    ])('a las %s locked=%s', async (now, locked) => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date(now));
+      mockPrisma.classes.findUnique
+        .mockResolvedValueOnce({ uid: 'c1', groupId: 'group-1', date: new Date('2026-10-09T00:00:00Z'), cancelledAt: null, rescheduledFrom: null })
+        .mockResolvedValueOnce(detailRow('2026-10-09'));
+
+      const res = await service.getDetail({ classId: 'c1', ...RECTOR });
+
+      expect(res.attendanceEditableUntil).toBe('2026-10-12');
+      expect(res.attendanceLocked).toBe(locked);
+      expect(res.memberCount).toBe(5);
+    });
+
+    it('DELETE de asistencia: 403 con la lista cerrada y no borra', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-10-13T05:00:00Z'));
+      mockPrisma.classes.findUnique.mockResolvedValue({ uid: 'c1', groupId: 'group-1', date: new Date('2026-10-09T00:00:00Z') });
+
+      await expect(
+        service.removeAttendance({ classId: 'c1', attendanceId: 'a1', ...RECTOR }),
+      ).rejects.toThrow(ForbiddenException);
+      expect(mockPrisma.attendance.delete).not.toHaveBeenCalled();
+    });
+
+    it('DELETE de asistencia dentro del plazo borra el registro', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-10-12T20:00:00Z'));
+      mockPrisma.classes.findUnique.mockResolvedValue({ uid: 'c1', groupId: 'group-1', date: new Date('2026-10-09T00:00:00Z') });
+      mockPrisma.attendance.findFirst.mockResolvedValue({ uid: 'a1' });
+      mockPrisma.attendance.delete.mockResolvedValue({});
+
+      await expect(
+        service.removeAttendance({ classId: 'c1', attendanceId: 'a1', ...RECTOR }),
+      ).resolves.toEqual({ success: true });
+      expect(mockPrisma.attendance.findFirst).toHaveBeenCalledWith({
+        where: { uid: 'a1', classId: 'c1' },
+        select: { uid: true },
+      });
+      expect(mockPrisma.attendance.delete).toHaveBeenCalledWith({ where: { uid: 'a1' } });
+    });
+
+    it('un registro que no pertenece a esa clase es 404 y no borra', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-10-12T20:00:00Z'));
+      mockPrisma.classes.findUnique.mockResolvedValue({ uid: 'c1', groupId: 'group-1', date: new Date('2026-10-09T00:00:00Z') });
+      mockPrisma.attendance.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.removeAttendance({ classId: 'c1', attendanceId: 'foreign', ...RECTOR }),
+      ).rejects.toThrow(NotFoundException);
+      expect(mockPrisma.attendance.delete).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── cancelar / restaurar / reprogramar ─────────────────────────────────────
+
+  describe('cancel / restore / reschedule', () => {
+    const RECTOR = { uid: 'r', contextRole: 'rector', timezone: TZ };
+    const NOW = '2026-10-12T15:00:00Z'; // lunes 12, 10:00 Bogotá
+
+    const stubClass = (over: object) =>
+      mockPrisma.classes.findUnique.mockResolvedValue({
+        uid: 'c1',
+        groupId: 'group-1',
+        date: new Date('2026-10-14T00:00:00Z'),
+        cancelledAt: null,
+        rescheduledFrom: null,
+        ...over,
+      });
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date(NOW));
+      mockPrisma.groups.findUnique.mockResolvedValue({
+        uid: 'group-1',
+        profesorId: 'r',
+        _count: { users: 0 },
+      });
+      mockPrisma.classes.update.mockResolvedValue({ uid: 'c1' });
+    });
+
+    it('cancelar guarda cancelledAt, motivo y quién canceló', async () => {
+      stubClass({});
+      await service.cancel({ classId: 'c1', reason: 'Receso', ...RECTOR });
+      const data = mockPrisma.classes.update.mock.calls[0][0].data;
+      expect(data.cancelReason).toBe('Receso');
+      expect(data.cancelledById).toBe('r');
+      expect(data.cancelledAt).toEqual(new Date(NOW));
+    });
+
+    it('cancelar una ya cancelada es 409', async () => {
+      stubClass({ cancelledAt: new Date() });
+      await expect(
+        service.cancel({ classId: 'c1', reason: 'x', ...RECTOR }),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it('cancelar una pasada es 400; la de hoy sí se puede', async () => {
+      stubClass({ date: new Date('2026-10-11T00:00:00Z') });
+      await expect(
+        service.cancel({ classId: 'c1', reason: 'x', ...RECTOR }),
+      ).rejects.toThrow(BadRequestException);
+
+      stubClass({ date: new Date('2026-10-12T00:00:00Z') });
+      await expect(
+        service.cancel({ classId: 'c1', reason: 'x', ...RECTOR }),
+      ).resolves.toBeDefined();
+    });
+
+    it('"hoy" es el de la institución: a las 23:30 de Bogotá la clase del día aún no es pasada', async () => {
+      jest.setSystemTime(new Date('2026-10-13T04:30:00Z')); // UTC ya es 13
+      stubClass({ date: new Date('2026-10-12T00:00:00Z') });
+      await expect(
+        service.cancel({ classId: 'c1', reason: 'x', ...RECTOR }),
+      ).resolves.toBeDefined();
+    });
+
+    it('restaurar limpia los tres campos; si no está cancelada es 409', async () => {
+      stubClass({ cancelledAt: new Date() });
+      await service.restore({ classId: 'c1', ...RECTOR });
+      expect(mockPrisma.classes.update.mock.calls[0][0].data).toEqual({
+        cancelledAt: null,
+        cancelReason: null,
+        cancelledById: null,
+      });
+
+      stubClass({});
+      await expect(service.restore({ classId: 'c1', ...RECTOR })).rejects.toThrow(
+        ConflictException,
+      );
+    });
+
+    const move = (over: object = {}) =>
+      service.reschedule({
+        classId: 'c1',
+        date: '2026-10-20',
+        startTime: '14:00',
+        endTime: '16:00',
+        ...RECTOR,
+        ...over,
+      });
+
+    it('reprogramar guarda la fecha original en rescheduledFrom', async () => {
+      stubClass({});
+      await move();
+      const data = mockPrisma.classes.update.mock.calls[0][0].data;
+      expect(data.date).toEqual(new Date('2026-10-20T00:00:00.000Z'));
+      expect(data.rescheduledFrom).toEqual(new Date('2026-10-14T00:00:00.000Z'));
+    });
+
+    it('mover una clase ya movida conserva la fecha ORIGINAL', async () => {
+      const original = new Date('2026-10-14T00:00:00Z');
+      stubClass({ date: new Date('2026-10-16T00:00:00Z'), rescheduledFrom: original });
+      await move();
+      expect(mockPrisma.classes.update.mock.calls[0][0].data.rescheduledFrom).toEqual(original);
+    });
+
+    it('reprogramar: 400 si la clase es pasada, 400 si la fecha nueva es anterior a hoy, 400 si start >= end, 409 si está cancelada', async () => {
+      stubClass({ date: new Date('2026-10-10T00:00:00Z') });
+      await expect(move()).rejects.toThrow(BadRequestException);
+
+      stubClass({});
+      await expect(move({ date: '2026-10-11' })).rejects.toThrow(BadRequestException);
+      await expect(move({ startTime: '16:00', endTime: '16:00' })).rejects.toThrow(BadRequestException);
+      await expect(move({ date: '2026-02-31' })).rejects.toThrow(BadRequestException);
+
+      stubClass({ cancelledAt: new Date() });
+      await expect(move()).rejects.toThrow(ConflictException);
+      expect(mockPrisma.classes.update).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── cancelar por rango ─────────────────────────────────────────────────────
+
+  describe('cancelRange', () => {
+    const base = {
+      groupId: 'group-1',
+      from: '2026-10-19',
+      to: '2026-10-21',
+      reason: 'Receso',
+      uid: 'r',
+      contextRole: 'rector',
+      timezone: TZ,
+    };
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-10-12T15:00:00Z'));
+      mockPrisma.groups.findUnique.mockResolvedValue({
+        uid: 'group-1',
+        profesorId: 'r',
+        _count: { users: 0 },
+      });
+    });
+
+    it('cancela las clases sin asistencia y salta las que tienen', async () => {
+      mockPrisma.classes.findMany.mockResolvedValue([
+        { uid: 'a', date: new Date('2026-10-19T00:00:00Z'), _count: { attendance: 0 } },
+        { uid: 'b', date: new Date('2026-10-20T00:00:00Z'), _count: { attendance: 2 } },
+        { uid: 'c', date: new Date('2026-10-21T00:00:00Z'), _count: { attendance: 0 } },
+      ]);
+      mockPrisma.classes.updateMany.mockResolvedValue({ count: 2 });
+
+      const res = await service.cancelRange(base);
+
+      expect(res).toEqual({
+        cancelled: 2,
+        skipped: [{ uid: 'b', date: '2026-10-20', reason: 'has-attendance' }],
+      });
+      const upd = mockPrisma.classes.updateMany.mock.calls[0][0];
+      expect(upd.where).toEqual({ uid: { in: ['a', 'c'] } });
+      expect(upd.data).toMatchObject({ cancelReason: 'Receso', cancelledById: 'r' });
+      // solo las no canceladas del grupo, en el rango
+      expect(mockPrisma.classes.findMany.mock.calls[0][0].where).toMatchObject({
+        groupId: 'group-1',
+        cancelledAt: null,
+      });
+    });
+
+    it('si todas tienen asistencia no escribe nada', async () => {
+      mockPrisma.classes.findMany.mockResolvedValue([
+        { uid: 'b', date: new Date('2026-10-20T00:00:00Z'), _count: { attendance: 1 } },
+      ]);
+      const res = await service.cancelRange(base);
+      expect(res.cancelled).toBe(0);
+      expect(mockPrisma.classes.updateMany).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['empieza en el pasado', { from: '2026-10-11', to: '2026-10-13' }],
+      ['to < from', { from: '2026-10-21', to: '2026-10-19' }],
+      ['más de 62 días', { from: '2026-10-12', to: '2026-12-14' }],
+    ])('rango que %s es 400 y no consulta clases', async (_n, over) => {
+      await expect(service.cancelRange({ ...base, ...over })).rejects.toThrow(
+        BadRequestException,
+      );
       expect(mockPrisma.classes.findMany).not.toHaveBeenCalled();
     });
 
-    it('returns the classes when the group belongs to the active tenant', async () => {
-      mockPrisma.groups.findUnique.mockResolvedValue({ uid: 'group-1' });
-      mockPrisma.classes.findMany.mockResolvedValue([CLASS_TODAY]);
-
-      const result = await service.getByGroup('group-1');
-
-      expect(result).toEqual([CLASS_TODAY]);
-      expect(mockPrisma.classes.findMany).toHaveBeenCalled();
+    it('acepta exactamente 62 días empezando hoy', async () => {
+      mockPrisma.classes.findMany.mockResolvedValue([]);
+      await expect(
+        service.cancelRange({ ...base, from: '2026-10-12', to: '2026-12-12' }),
+      ).resolves.toEqual({ cancelled: 0, skipped: [] });
     });
   });
 
   // ─── getCurrentClass ────────────────────────────────────────────────────────
 
   describe('getCurrentClass', () => {
-    it('returns active class when current time is within window', async () => {
+    const q = { groupId: 'group-1', uid: 'u1', timezone: TZ };
+    const row = (over: object = {}) => ({
+      uid: 'class-1',
+      startTime: '10:00',
+      endTime: '11:00',
+      attendance: [],
+      ...over,
+    });
+
+    it('devuelve la clase activa cuando la hora local está dentro de la ventana', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-04-24T15:30:00Z')); // 10:30 Bogotá
+      mockPrisma.classes.findMany.mockResolvedValue([row()]);
+
+      expect(await service.getCurrentClass(q)).toEqual({
+        active: true,
+        classId: 'class-1',
+        attendedAt: null,
+      });
+    });
+
+    it('busca la fecha de HOY EN LA ZONA de la institución, sin canceladas', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-04-25T01:30:00Z')); // 20:30 Bogotá del 24, UTC ya es 25
+      mockPrisma.classes.findMany.mockResolvedValue([]);
+
+      await service.getCurrentClass(q);
+
+      const args = mockPrisma.classes.findMany.mock.calls[0][0];
+      expect(args.where).toEqual({
+        groupId: 'group-1',
+        isActive: true,
+        cancelledAt: null,
+        date: new Date('2026-04-24T00:00:00.000Z'),
+      });
+      expect(args.select.attendance).toEqual({
+        where: { userId: 'u1' },
+        select: { takenAt: true },
+      });
+    });
+
+    it('una clase de 19 a 21 está activa a las 20 h de Bogotá (01:00Z del día siguiente)', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-04-25T01:00:00Z'));
+      mockPrisma.classes.findMany.mockResolvedValue([
+        row({ startTime: '19:00', endTime: '21:00' }),
+      ]);
+
+      expect(await service.getCurrentClass(q)).toMatchObject({ active: true });
+    });
+
+    it('devuelve attendedAt cuando el usuario ya registró asistencia', async () => {
       jest.useFakeTimers();
       jest.setSystemTime(new Date('2026-04-24T15:30:00Z'));
-      mockPrisma.classes.findMany.mockResolvedValue([CLASS_TODAY]);
+      const takenAt = new Date('2026-04-24T15:05:00Z');
+      mockPrisma.classes.findMany.mockResolvedValue([
+        row({ attendance: [{ takenAt }] }),
+      ]);
 
-      const result = await service.getCurrentClass('group-1');
-
-      expect(result).toEqual({ active: true, classId: 'class-1' });
+      expect(await service.getCurrentClass(q)).toMatchObject({
+        attendedAt: takenAt.toISOString(),
+      });
     });
 
-    it('returns inactive when current time is before class window', async () => {
+    it.each([
+      ['antes de la ventana', '2026-04-24T14:59:00Z'],
+      ['después de la ventana', '2026-04-24T16:01:00Z'],
+    ])('inactiva %s', async (_n, now) => {
       jest.useFakeTimers();
-      jest.setSystemTime(new Date('2026-04-24T14:59:00Z'));
-      mockPrisma.classes.findMany.mockResolvedValue([CLASS_TODAY]);
+      jest.setSystemTime(new Date(now));
+      mockPrisma.classes.findMany.mockResolvedValue([row()]);
 
-      const result = await service.getCurrentClass('group-1');
-
-      expect(result).toEqual({ active: false });
+      expect(await service.getCurrentClass(q)).toEqual({ active: false });
     });
 
-    it('returns inactive when current time is after class window', async () => {
-      jest.useFakeTimers();
-      jest.setSystemTime(new Date('2026-04-24T16:01:00Z'));
-      mockPrisma.classes.findMany.mockResolvedValue([CLASS_TODAY]);
-
-      const result = await service.getCurrentClass('group-1');
-
-      expect(result).toEqual({ active: false });
-    });
-
-    it('returns inactive when no classes exist today', async () => {
+    it('inactiva sin clases hoy', async () => {
       jest.useFakeTimers();
       jest.setSystemTime(new Date('2026-04-24T15:30:00Z'));
       mockPrisma.classes.findMany.mockResolvedValue([]);
 
-      const result = await service.getCurrentClass('group-1');
-
-      expect(result).toEqual({ active: false });
+      expect(await service.getCurrentClass(q)).toEqual({ active: false });
     });
 
-    it('returns first active class when multiple classes today', async () => {
+    it('con varias clases hoy devuelve la que está en curso', async () => {
       jest.useFakeTimers();
-      jest.setSystemTime(new Date('2026-04-24T19:30:00Z'));
+      jest.setSystemTime(new Date('2026-04-24T19:30:00Z')); // 14:30 Bogotá
       mockPrisma.classes.findMany.mockResolvedValue([
-        { ...CLASS_TODAY, uid: 'class-morning', startTime: '10:00', endTime: '11:00' },
-        { ...CLASS_TODAY, uid: 'class-afternoon', startTime: '14:00', endTime: '16:00' },
+        row({ uid: 'class-morning' }),
+        row({ uid: 'class-afternoon', startTime: '14:00', endTime: '16:00' }),
       ]);
 
-      const result = await service.getCurrentClass('group-1');
-
-      expect(result).toEqual({ active: true, classId: 'class-afternoon' });
+      expect(await service.getCurrentClass(q)).toMatchObject({
+        classId: 'class-afternoon',
+      });
     });
   });
 
   // ─── attend ─────────────────────────────────────────────────────────────────
 
   describe('attend', () => {
-    const params = { classId: 'class-1', userId: 'user-1', institutionId: 'inst-1' };
+    const params = {
+      classId: 'class-1',
+      userId: 'user-1',
+      institutionId: 'inst-1',
+      timezone: TZ,
+    };
+    const CLASS = { ...CLASS_TODAY, cancelledAt: null };
 
     it('throws NotFoundException when class does not exist', async () => {
       mockPrisma.classes.findUnique.mockResolvedValue(null);
-
       await expect(service.attend(params)).rejects.toThrow(NotFoundException);
+    });
+
+    it('una clase CANCELADA responde 403 aunque sea hoy y esté en horario', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-04-24T15:30:00Z'));
+      mockPrisma.classes.findUnique.mockResolvedValue({
+        ...CLASS,
+        cancelledAt: new Date(),
+      });
+      mockPrisma.usersGroups.findFirst.mockResolvedValue({ uid: 'ug-1' });
+
+      await expect(service.attend(params)).rejects.toThrow(ForbiddenException);
+      expect(mockPrisma.attendance.create).not.toHaveBeenCalled();
     });
 
     it('throws ForbiddenException when class is not today', async () => {
       jest.useFakeTimers();
       jest.setSystemTime(new Date('2026-04-24T15:30:00Z'));
       mockPrisma.classes.findUnique.mockResolvedValue({
-        ...CLASS_TODAY,
-        date: new Date(2026, 3, 23, 0, 0, 0), // yesterday, local time
+        ...CLASS,
+        date: new Date('2026-04-23T00:00:00Z'),
       });
-
       await expect(service.attend(params)).rejects.toThrow(ForbiddenException);
     });
 
     it('throws ForbiddenException when class is today but outside time window', async () => {
       jest.useFakeTimers();
       jest.setSystemTime(new Date('2026-04-24T17:00:00Z'));
-      mockPrisma.classes.findUnique.mockResolvedValue(CLASS_TODAY);
-
+      mockPrisma.classes.findUnique.mockResolvedValue(CLASS);
       await expect(service.attend(params)).rejects.toThrow(ForbiddenException);
+    });
+
+    it('una clase de 19 a 21 deja asistir a las 20 h de Bogotá (01:00Z: en UTC ya es el día siguiente)', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-04-25T01:00:00Z'));
+      mockPrisma.classes.findUnique.mockResolvedValue({
+        ...CLASS,
+        startTime: '19:00',
+        endTime: '21:00',
+      });
+      mockPrisma.usersGroups.findFirst.mockResolvedValue({ uid: 'ug-1' });
+      mockPrisma.attendance.create.mockResolvedValue({ uid: 'att-1' });
+
+      await expect(service.attend(params)).resolves.toEqual({ success: true });
+    });
+
+    it('la zona es la de la institución: en Asia/Tokyo la misma hora UTC es otro día', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-04-24T15:30:00Z')); // 00:30 del 25 en Tokio
+      mockPrisma.classes.findUnique.mockResolvedValue(CLASS);
+      mockPrisma.usersGroups.findFirst.mockResolvedValue({ uid: 'ug-1' });
+
+      await expect(
+        service.attend({ ...params, timezone: 'Asia/Tokyo' }),
+      ).rejects.toThrow(ForbiddenException);
     });
 
     it('throws ForbiddenException when user is not in the group', async () => {
       jest.useFakeTimers();
       jest.setSystemTime(new Date('2026-04-24T15:30:00Z'));
-      mockPrisma.classes.findUnique.mockResolvedValue(CLASS_TODAY);
+      mockPrisma.classes.findUnique.mockResolvedValue(CLASS);
       mockPrisma.usersGroups.findFirst.mockResolvedValue(null);
-
       await expect(service.attend(params)).rejects.toThrow(ForbiddenException);
     });
 
     it('throws ConflictException on duplicate attendance (P2002)', async () => {
       jest.useFakeTimers();
       jest.setSystemTime(new Date('2026-04-24T15:30:00Z'));
-      mockPrisma.classes.findUnique.mockResolvedValue(CLASS_TODAY);
+      mockPrisma.classes.findUnique.mockResolvedValue(CLASS);
       mockPrisma.usersGroups.findFirst.mockResolvedValue({ uid: 'ug-1' });
       mockPrisma.attendance.create.mockRejectedValue({ code: 'P2002' });
-
       await expect(service.attend(params)).rejects.toThrow(ConflictException);
     });
 
     it('returns success when all conditions are met', async () => {
       jest.useFakeTimers();
       jest.setSystemTime(new Date('2026-04-24T15:30:00Z'));
-      mockPrisma.classes.findUnique.mockResolvedValue(CLASS_TODAY);
+      mockPrisma.classes.findUnique.mockResolvedValue(CLASS);
       mockPrisma.usersGroups.findFirst.mockResolvedValue({ uid: 'ug-1' });
       mockPrisma.attendance.create.mockResolvedValue({ uid: 'att-1' });
 

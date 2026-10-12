@@ -1,7 +1,18 @@
-import { Injectable, Inject, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  Inject,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from 'src/prisma/prisma.service';
-import type { CreateScheduleUseCase, UpdateScheduleUseCase } from './Schedule.interface';
+import { todayIn, dateKey, keyToDate } from 'src/utils/institutionTime';
+import type {
+  CreateScheduleUseCase,
+  UpdateScheduleUseCase,
+  RemoveScheduleUseCase,
+  ScheduleGroupQuery,
+} from './Schedule.interface';
 
 @Injectable()
 export class ScheduleService {
@@ -11,45 +22,63 @@ export class ScheduleService {
   ) {}
 
   /* =========================
-   * FK GUARD
-   * `groupId` is a direct FK on `Schedule` supplied by the client. The
-   * tenant extension only scopes the top-level call it intercepts, not
-   * nested relations resolved by FK — so an unchecked foreign groupId
-   * would let a `Schedule`/`Classes` row (correctly stamped with the
-   * caller's institutionId) point at another tenant's group. Since
-   * `Groups` is itself scoped, `groups.findUnique` on a foreign id
-   * simply returns null.
+   * GUARD DE DUEÑO (mismo criterio que ClassesService)
+   * rector/coordinator: cualquier grupo del tenant. institutional: solo si
+   * dicta el grupo. `groups.findUnique` es scoped: un grupo de otro tenant
+   * vuelve null → 404. Cubre además el FK guard de `groupId` (lo manda el
+   * cliente y la extensión no filtra relaciones anidadas).
    * ========================= */
-  private async assertGroupInTenant(groupId: string): Promise<void> {
+  private async assertCanManageGroup(
+    groupId: string,
+    uid: string,
+    contextRole: string,
+  ): Promise<void> {
     const group = await this.prisma.groups.findUnique({
       where: { uid: groupId },
-      select: { uid: true },
+      select: { profesorId: true },
     });
-    if (!group) {
-      throw new NotFoundException('Group not found');
+    if (!group) throw new NotFoundException('Group not found');
+    const isAdmin = contextRole === 'rector' || contextRole === 'coordinator';
+    if (!isAdmin && group.profesorId !== uid) {
+      throw new ForbiddenException('You do not manage this group');
     }
   }
 
-  private getSemesterEndDate(): Date {
-    const raw = this.config.get<string>('config.semesterEndDate');
-    return raw ? new Date(raw) : new Date(new Date().getFullYear(), 11, 15);
+  /** Resuelve el grupo del horario (scoped) y exige ser su dueño. */
+  private async assertCanManageSchedule(
+    scheduleId: string,
+    uid: string,
+    contextRole: string,
+  ) {
+    const schedule = await this.prisma.schedule.findUnique({
+      where: { uid: scheduleId },
+      select: { groupId: true },
+    });
+    if (!schedule) throw new NotFoundException('Schedule not found');
+    await this.assertCanManageGroup(schedule.groupId, uid, contextRole);
+    return schedule;
   }
 
-  private generateSessionDates(dayOfWeek: number): Date[] {
-    const semesterEnd = this.getSemesterEndDate();
+  private getSemesterEndDate(tz: string): Date {
+    const raw = this.config.get<string>('config.semesterEndDate');
+    if (raw) return new Date(raw);
+    const year = todayIn(tz).slice(0, 4);
+    return keyToDate(`${year}-12-15`);
+  }
+
+  /** Fechas (medianoche UTC) desde hoy en `tz` hasta el fin de semestre, cada 7 días. */
+  private generateSessionDates(dayOfWeek: number, tz: string): Date[] {
+    const semesterEnd = this.getSemesterEndDate(tz);
     const dates: Date[] = [];
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const current = new Date(today);
-    while (current.getDay() !== dayOfWeek) {
-      current.setDate(current.getDate() + 1);
+    const current = keyToDate(todayIn(tz));
+    while (current.getUTCDay() !== dayOfWeek) {
+      current.setUTCDate(current.getUTCDate() + 1);
     }
 
     while (current <= semesterEnd) {
       dates.push(new Date(current));
-      current.setDate(current.getDate() + 7);
+      current.setUTCDate(current.getUTCDate() + 7);
     }
 
     return dates;
@@ -58,7 +87,7 @@ export class ScheduleService {
   async create(data: CreateScheduleUseCase) {
     const { groupId, dayOfWeek, startTime, endTime, institutionId } = data;
 
-    await this.assertGroupInTenant(groupId);
+    await this.assertCanManageGroup(groupId, data.uid, data.contextRole);
 
     return this.prisma.$transaction(async (tx) => {
       const schedule = await tx.schedule.create({
@@ -66,7 +95,7 @@ export class ScheduleService {
         select: { uid: true },
       });
 
-      const dates = this.generateSessionDates(dayOfWeek);
+      const dates = this.generateSessionDates(dayOfWeek, data.timezone);
 
       if (dates.length > 0) {
         await tx.classes.createMany({
@@ -85,14 +114,46 @@ export class ScheduleService {
     });
   }
 
-  async getByGroup(groupId: string) {
+  async getByGroup({ groupId, uid, contextRole }: ScheduleGroupQuery) {
+    await this.assertCanManageGroup(groupId, uid, contextRole);
     return this.prisma.schedule.findMany({
       where: { groupId, isActive: true },
       orderBy: { dayOfWeek: 'asc' },
     });
   }
 
-  async update({ scheduleId, data, institutionId }: UpdateScheduleUseCase) {
+  /**
+   * Borra las clases futuras del horario que no tienen historia: sin
+   * asistencia, sin cancelar y sin reprogramar. "Futuras" = estrictamente
+   * después de hoy en la zona de la institución; la de hoy no se toca.
+   */
+  private deleteUntouchedFutureClasses(
+    tx: Pick<PrismaService, 'classes'>,
+    scheduleId: string,
+    timezone: string,
+  ) {
+    return tx.classes.deleteMany({
+      where: {
+        scheduleId,
+        isActive: true,
+        date: { gt: keyToDate(todayIn(timezone)) },
+        cancelledAt: null,
+        rescheduledFrom: null,
+        attendance: { none: {} },
+      },
+    });
+  }
+
+  async update({
+    scheduleId,
+    data,
+    institutionId,
+    uid,
+    contextRole,
+    timezone,
+  }: UpdateScheduleUseCase) {
+    await this.assertCanManageSchedule(scheduleId, uid, contextRole);
+
     return this.prisma.$transaction(async (tx) => {
       const current = await tx.schedule.findUniqueOrThrow({
         where: { uid: scheduleId },
@@ -101,37 +162,41 @@ export class ScheduleService {
       const updated = await tx.schedule.update({
         where: { uid: scheduleId },
         data,
-        select: { uid: true, groupId: true, dayOfWeek: true, startTime: true, endTime: true },
+        select: {
+          uid: true,
+          groupId: true,
+          dayOfWeek: true,
+          startTime: true,
+          endTime: true,
+        },
       });
 
-      const futureClasses = await tx.classes.findMany({
-        where: { scheduleId, date: { gte: new Date() }, isActive: true },
-        select: { uid: true },
-      });
-
-      const futureIds = futureClasses.map((c) => c.uid);
-
-      if (futureIds.length > 0) {
-        const attended = await tx.attendance.findMany({
-          where: { classId: { in: futureIds } },
-          select: { classId: true },
-        });
-        const attendedIds = new Set(attended.map((a) => a.classId));
-        const toDelete = futureIds.filter((id) => !attendedIds.has(id));
-
-        if (toDelete.length > 0) {
-          await tx.classes.deleteMany({ where: { uid: { in: toDelete } } });
-        }
-      }
+      await this.deleteUntouchedFutureClasses(tx, scheduleId, timezone);
 
       const dayOfWeek = data.dayOfWeek ?? current.dayOfWeek;
       const startTime = data.startTime ?? current.startTime;
       const endTime = data.endTime ?? current.endTime;
-      const dates = this.generateSessionDates(dayOfWeek);
 
-      if (dates.length > 0) {
+      // Fechas que el horario ya tiene: la `date` actual y, si la clase se
+      // movió, también la original (`rescheduledFrom`), para no recrearla.
+      // `Classes` no tiene unique (scheduleId, date): sin esto se duplicaba.
+      const existing = await tx.classes.findMany({
+        where: { scheduleId },
+        select: { date: true, rescheduledFrom: true },
+      });
+      const taken = new Set<string>();
+      for (const c of existing) {
+        taken.add(dateKey(c.date));
+        if (c.rescheduledFrom) taken.add(dateKey(c.rescheduledFrom));
+      }
+
+      const missing = this.generateSessionDates(dayOfWeek, timezone).filter(
+        (d) => !taken.has(dateKey(d)),
+      );
+
+      if (missing.length > 0) {
         await tx.classes.createMany({
-          data: dates.map((date) => ({
+          data: missing.map((date) => ({
             groupId: updated.groupId,
             scheduleId,
             date,
@@ -139,7 +204,6 @@ export class ScheduleService {
             endTime,
             institutionId,
           })),
-          skipDuplicates: true,
         });
       }
 
@@ -147,32 +211,21 @@ export class ScheduleService {
     });
   }
 
-  async remove(scheduleId: string) {
+  async remove({
+    scheduleId,
+    uid,
+    contextRole,
+    timezone,
+  }: RemoveScheduleUseCase) {
+    await this.assertCanManageSchedule(scheduleId, uid, contextRole);
+
     return this.prisma.$transaction(async (tx) => {
       await tx.schedule.update({
         where: { uid: scheduleId },
         data: { isActive: false },
       });
 
-      const futureClasses = await tx.classes.findMany({
-        where: { scheduleId, date: { gte: new Date() }, isActive: true },
-        select: { uid: true },
-      });
-
-      const futureIds = futureClasses.map((c) => c.uid);
-
-      if (futureIds.length > 0) {
-        const attended = await tx.attendance.findMany({
-          where: { classId: { in: futureIds } },
-          select: { classId: true },
-        });
-        const attendedIds = new Set(attended.map((a) => a.classId));
-        const toDelete = futureIds.filter((id) => !attendedIds.has(id));
-
-        if (toDelete.length > 0) {
-          await tx.classes.deleteMany({ where: { uid: { in: toDelete } } });
-        }
-      }
+      await this.deleteUntouchedFutureClasses(tx, scheduleId, timezone);
 
       return { success: true };
     });

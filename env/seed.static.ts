@@ -188,6 +188,7 @@ async function main() {
         name: 'Quyca Platform',
         slug: 'quyca-platform',
         type: 'EDUCATIONAL',
+        timezone: 'UTC', // plataforma: no dicta clases, la zona no se usa
         status: 'ACTIVE',
         subscriptionPlanId: empiricoUid,
         // quyca-platform no es una institución cliente: su plan lo fija el

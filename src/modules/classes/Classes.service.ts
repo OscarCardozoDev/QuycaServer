@@ -9,14 +9,30 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from 'src/prisma/prisma.service';
 import type { Prisma } from 'src/generated/prisma/client';
+import {
+  todayIn,
+  nowHHmmIn,
+  dateKey,
+  addDays,
+  keyToDate,
+} from 'src/utils/institutionTime';
 import type {
+  ClassActor,
   CreateClassUseCase,
   UpdateTopicUseCase,
   AttendUseCase,
+  CurrentClassQuery,
   CurrentClassResult,
   CalendarQuery,
   AttendanceSummaryQuery,
   AttendanceSummaryRow,
+  GroupClassesQuery,
+  ClassRef,
+  CancelClassUseCase,
+  RescheduleClassUseCase,
+  CancelRangeUseCase,
+  CancelRangeResult,
+  RemoveAttendanceUseCase,
 } from './Classes.interface';
 
 const CALENDAR_GROUP_SELECT = {
@@ -29,25 +45,80 @@ const CALENDAR_GROUP_SELECT = {
   },
 } as const;
 
-const CALENDAR_CLASS_SELECT = {
+/** La asistencia es la PROPIA (`userId`): el calendario no expone la de otros. */
+const calendarClassSelect = (uid: string) =>
+  ({
+    uid: true,
+    date: true,
+    startTime: true,
+    endTime: true,
+    topic: true,
+    review: true,
+    groupId: true,
+    scheduleId: true,
+    cancelledAt: true,
+    cancelReason: true,
+    rescheduledFrom: true,
+    attendance: { where: { userId: uid }, select: { takenAt: true } },
+  }) as const;
+
+const GROUP_CLASS_SELECT = {
   uid: true,
   date: true,
   startTime: true,
   endTime: true,
   topic: true,
-  groupId: true,
   scheduleId: true,
+  cancelledAt: true,
+  cancelReason: true,
+  rescheduledFrom: true,
+  _count: { select: { attendance: true } },
+} as const;
+
+const CLASS_DETAIL_SELECT = {
+  uid: true,
+  date: true,
+  startTime: true,
+  endTime: true,
+  topic: true,
+  review: true,
+  scheduleId: true,
+  cancelledAt: true,
+  cancelReason: true,
+  rescheduledFrom: true,
+  cancelledBy: { select: { name: true, lastName: true } },
+  schedule: { select: { dayOfWeek: true, startTime: true, endTime: true } },
+  group: {
+    select: {
+      uid: true,
+      name: true,
+      profesor: { select: { uid: true, name: true, lastName: true } },
+      _count: { select: { users: true } },
+    },
+  },
+  attendance: {
+    orderBy: { takenAt: 'asc' },
+    select: {
+      uid: true,
+      takenAt: true,
+      user: {
+        select: { uid: true, name: true, lastName: true, username: true },
+      },
+    },
+  },
 } as const;
 
 export type CalendarGroup = Prisma.GroupsGetPayload<{
   select: typeof CALENDAR_GROUP_SELECT;
 }>;
 export type CalendarClass = Prisma.ClassesGetPayload<{
-  select: typeof CALENDAR_CLASS_SELECT;
+  select: ReturnType<typeof calendarClassSelect>;
 }>;
 
 const MAX_RANGE_DAYS = 62;
 const DAY_MS = 86_400_000;
+/** Días después de la clase en que la lista de asistencia sigue editable. */
+const ATTENDANCE_EDIT_DAYS = 3;
 
 @Injectable()
 export class ClassesService {
@@ -70,12 +141,7 @@ export class ClassesService {
     };
   }
 
-  async getCalendar({
-    from,
-    to,
-    uid,
-    contextRole,
-  }: CalendarQuery): Promise<{
+  async getCalendar({ from, to, uid, contextRole }: CalendarQuery): Promise<{
     groups: CalendarGroup[];
     classes: CalendarClass[];
   }> {
@@ -96,13 +162,14 @@ export class ClassesService {
     });
     if (groups.length === 0) return { groups: [], classes: [] };
 
+    // Las canceladas se siguen devolviendo: el calendario las dibuja tachadas.
     const classes = await this.prisma.classes.findMany({
       where: {
         groupId: { in: groups.map((g) => g.uid) },
         isActive: true,
         date: { gte: fromDate, lte: toDate },
       },
-      select: CALENDAR_CLASS_SELECT,
+      select: calendarClassSelect(uid),
       orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
     });
 
@@ -133,7 +200,13 @@ export class ClassesService {
     // ponytail: 3 queries por grupo; groupBy si una institución pasa de ~50 grupos.
     return Promise.all(
       groups.map(async ({ uid: groupId, name }) => {
-        const classWhere = { groupId, isActive: true, date: { lt: today } };
+        // Una clase cancelada no se dictó: no cuenta como "dictada" ni en la tasa.
+        const classWhere = {
+          groupId,
+          isActive: true,
+          cancelledAt: null,
+          date: { lt: today },
+        };
         const [held, students, attended] = await Promise.all([
           this.prisma.classes.count({ where: classWhere }),
           this.prisma.usersGroups.count({
@@ -150,104 +223,100 @@ export class ClassesService {
     );
   }
 
-  private getCurrentTimeStr(): string {
-    return new Date().toLocaleTimeString('en-GB', {
-      timeZone: 'America/Bogota',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-  }
-
-  private getTodayRange(): { start: Date; end: Date } {
-    const now = new Date();
-    const start = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate(),
-      0,
-      0,
-      0,
-    );
-    const end = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate(),
-      23,
-      59,
-      59,
-    );
-    return { start, end };
-  }
-
   /* =========================
-   * FK GUARD
-   * `groupId` arrives from the client and is a direct FK on `Classes`
-   * (not a bridge table). The tenant extension only rewrites the
-   * top-level `where`/`data` of the call it intercepts — it does NOT
-   * scope nested `include`/`select` relations resolved by FK. So a
-   * `groupId` from another tenant, left unchecked, lets a `Classes` row
-   * (correctly stamped with the caller's own institutionId) point at a
-   * foreign `Groups` row, and any read that nests `group: {...}` off of
-   * it leaks that foreign group's name/category/professor identity.
-   * `groups.findUnique` is itself scoped, so a foreign id simply comes
-   * back null — the check is just "did the scoped lookup find it".
+   * GUARD DE DUEÑO
+   * rector/coordinator gestionan cualquier grupo del tenant; `institutional`
+   * solo el que dicta (`Groups.profesorId`). `groups.findUnique` es scoped:
+   * un grupo de otro tenant vuelve null → 404, igual que uno inexistente.
+   * También cubre el FK guard de `groupId` (el cliente lo manda).
    * ========================= */
-  private async assertGroupInTenant(groupId: string): Promise<void> {
+  private async assertCanManageGroup(
+    groupId: string,
+    uid: string,
+    contextRole: string,
+  ) {
     const group = await this.prisma.groups.findUnique({
       where: { uid: groupId },
-      select: { uid: true },
-    });
-    if (!group) {
-      throw new NotFoundException('Group not found');
-    }
-  }
-
-  async getByGroup(groupId: string, from?: string, to?: string) {
-    // Read-side half of the same guard: a foreign groupId must return
-    // nothing, not leak the nested `group` relation below.
-    const group = await this.prisma.groups.findUnique({
-      where: { uid: groupId },
-      select: { uid: true },
-    });
-    if (!group) return [];
-
-    const where: Record<string, unknown> = { groupId, isActive: true };
-
-    if (from || to) {
-      where.date = {
-        ...(from && { gte: new Date(from) }),
-        ...(to && { lte: new Date(to) }),
-      };
-    }
-
-    return this.prisma.classes.findMany({
-      where,
-      orderBy: { date: 'asc' },
       select: {
         uid: true,
-        date: true,
-        startTime: true,
-        endTime: true,
-        topic: true,
-        review: true,
-        groupId: true,
-        scheduleId: true,
-        group: {
-          select: {
-            name: true,
-            categoryId: true,
-            profesor: {
-              select: { uid: true, name: true, lastName: true },
-            },
-          },
-        },
+        name: true,
+        profesorId: true,
+        _count: { select: { users: true } },
       },
     });
+    if (!group) throw new NotFoundException('Group not found');
+    const isAdmin = contextRole === 'rector' || contextRole === 'coordinator';
+    if (!isAdmin && group.profesorId !== uid) {
+      throw new ForbiddenException('You do not manage this group');
+    }
+    return group;
+  }
+
+  private async assertCanManageClass(classId: string, actor: ClassActor) {
+    const cls = await this.prisma.classes.findUnique({
+      where: { uid: classId },
+      select: {
+        uid: true,
+        groupId: true,
+        date: true,
+        cancelledAt: true,
+        rescheduledFrom: true,
+      },
+    });
+    if (!cls) throw new NotFoundException('Class not found');
+    await this.assertCanManageGroup(cls.groupId, actor.uid, actor.contextRole);
+    return cls;
+  }
+
+  async getByGroup({ groupId, uid, contextRole }: GroupClassesQuery) {
+    const group = await this.assertCanManageGroup(groupId, uid, contextRole);
+
+    const rows = await this.prisma.classes.findMany({
+      where: { groupId, isActive: true },
+      orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+      select: GROUP_CLASS_SELECT,
+    });
+
+    return {
+      group: {
+        uid: group.uid,
+        name: group.name,
+        memberCount: group._count.users,
+      },
+      classes: rows.map(({ _count, ...c }) => ({
+        ...c,
+        attendanceCount: _count.attendance,
+      })),
+    };
+  }
+
+  async getDetail({ classId, uid, contextRole, timezone }: ClassRef) {
+    await this.assertCanManageClass(classId, { uid, contextRole, timezone });
+
+    const cls = await this.prisma.classes.findUnique({
+      where: { uid: classId },
+      select: CLASS_DETAIL_SELECT,
+    });
+    if (!cls) throw new NotFoundException('Class not found');
+
+    const { group, ...rest } = cls;
+    const { _count, profesor, ...groupRest } = group;
+    const attendanceEditableUntil = addDays(
+      dateKey(cls.date),
+      ATTENDANCE_EDIT_DAYS,
+    );
+    return {
+      ...rest,
+      group: groupRest,
+      profesor,
+      memberCount: _count.users,
+      attendanceEditableUntil,
+      attendanceLocked: todayIn(timezone) > attendanceEditableUntil,
+    };
   }
 
   async create(data: CreateClassUseCase) {
-    await this.assertGroupInTenant(data.groupId);
+    await this.assertCanManageGroup(data.groupId, data.uid, data.contextRole);
 
     return this.prisma.classes.create({
       data: {
@@ -263,7 +332,15 @@ export class ClassesService {
     });
   }
 
-  async updateTopic({ classId, topic, review }: UpdateTopicUseCase) {
+  async updateTopic({
+    classId,
+    topic,
+    review,
+    uid,
+    contextRole,
+    timezone,
+  }: UpdateTopicUseCase) {
+    await this.assertCanManageClass(classId, { uid, contextRole, timezone });
     return this.prisma.classes.update({
       where: { uid: classId },
       data: { topic, review },
@@ -271,42 +348,219 @@ export class ClassesService {
     });
   }
 
-  async getAttendance(classId: string) {
-    const cls = await this.prisma.classes.findUnique({
-      where: { uid: classId },
+  async cancel({
+    classId,
+    reason,
+    uid,
+    contextRole,
+    timezone,
+  }: CancelClassUseCase) {
+    const cls = await this.assertCanManageClass(classId, {
+      uid,
+      contextRole,
+      timezone,
     });
-    if (!cls) throw new NotFoundException('Class not found');
-
-    return this.prisma.attendance.findMany({
-      where: { classId },
-      select: {
-        uid: true,
-        takenAt: true,
-        user: {
-          select: { uid: true, name: true, lastName: true, username: true },
-        },
+    if (cls.cancelledAt) throw new ConflictException('Class already cancelled');
+    if (dateKey(cls.date) < todayIn(timezone)) {
+      throw new BadRequestException('A past class cannot be cancelled');
+    }
+    return this.prisma.classes.update({
+      where: { uid: classId },
+      data: {
+        cancelledAt: new Date(),
+        cancelReason: reason,
+        cancelledById: uid,
       },
-      orderBy: { takenAt: 'asc' },
+      select: { uid: true, cancelledAt: true, cancelReason: true },
     });
   }
 
-  async getCurrentClass(groupId: string): Promise<CurrentClassResult> {
-    const { start, end } = this.getTodayRange();
-    const currentTime = this.getCurrentTimeStr();
+  async restore({ classId, uid, contextRole, timezone }: ClassRef) {
+    const cls = await this.assertCanManageClass(classId, {
+      uid,
+      contextRole,
+      timezone,
+    });
+    if (!cls.cancelledAt) throw new ConflictException('Class is not cancelled');
+    return this.prisma.classes.update({
+      where: { uid: classId },
+      data: { cancelledAt: null, cancelReason: null, cancelledById: null },
+      select: { uid: true, cancelledAt: true },
+    });
+  }
+
+  async reschedule({
+    classId,
+    date,
+    startTime,
+    endTime,
+    uid,
+    contextRole,
+    timezone,
+  }: RescheduleClassUseCase) {
+    const cls = await this.assertCanManageClass(classId, {
+      uid,
+      contextRole,
+      timezone,
+    });
+    const today = todayIn(timezone);
+    const newDate = keyToDate(date);
+
+    if (Number.isNaN(newDate.getTime())) {
+      throw new BadRequestException('Invalid date');
+    }
+    if (dateKey(cls.date) < today) {
+      throw new BadRequestException('A past class cannot be rescheduled');
+    }
+    if (date < today) {
+      throw new BadRequestException('The new date cannot be in the past');
+    }
+    if (startTime >= endTime) {
+      throw new BadRequestException('startTime must be before endTime');
+    }
+    if (cls.cancelledAt) {
+      throw new ConflictException('A cancelled class cannot be rescheduled');
+    }
+
+    return this.prisma.classes.update({
+      where: { uid: classId },
+      data: {
+        date: newDate,
+        startTime,
+        endTime,
+        // La fecha original se guarda una sola vez: mover dos veces la conserva.
+        rescheduledFrom: cls.rescheduledFrom ?? cls.date,
+      },
+      select: {
+        uid: true,
+        date: true,
+        startTime: true,
+        endTime: true,
+        rescheduledFrom: true,
+      },
+    });
+  }
+
+  async cancelRange({
+    groupId,
+    from,
+    to,
+    reason,
+    uid,
+    contextRole,
+    timezone,
+  }: CancelRangeUseCase): Promise<CancelRangeResult> {
+    await this.assertCanManageGroup(groupId, uid, contextRole);
+
+    const fromDate = keyToDate(from);
+    const toDate = keyToDate(to);
+    const days = (toDate.getTime() - fromDate.getTime()) / DAY_MS;
+    if (Number.isNaN(days) || days < 0 || days + 1 > MAX_RANGE_DAYS) {
+      throw new BadRequestException(
+        `Invalid range: "to" must be >= "from" and span at most ${MAX_RANGE_DAYS} days`,
+      );
+    }
+    if (from < todayIn(timezone)) {
+      throw new BadRequestException('The range cannot start in the past');
+    }
+
+    const inRange = await this.prisma.classes.findMany({
+      where: {
+        groupId,
+        isActive: true,
+        cancelledAt: null,
+        date: { gte: fromDate, lte: toDate },
+      },
+      select: {
+        uid: true,
+        date: true,
+        _count: { select: { attendance: true } },
+      },
+    });
+
+    const skipped = inRange
+      .filter((c) => c._count.attendance > 0)
+      .map((c) => ({
+        uid: c.uid,
+        date: dateKey(c.date),
+        reason: 'has-attendance' as const,
+      }));
+    const toCancel = inRange
+      .filter((c) => c._count.attendance === 0)
+      .map((c) => c.uid);
+
+    if (toCancel.length > 0) {
+      await this.prisma.classes.updateMany({
+        where: { uid: { in: toCancel } },
+        data: {
+          cancelledAt: new Date(),
+          cancelReason: reason,
+          cancelledById: uid,
+        },
+      });
+    }
+    return { cancelled: toCancel.length, skipped };
+  }
+
+  async removeAttendance({
+    classId,
+    attendanceId,
+    uid,
+    contextRole,
+    timezone,
+  }: RemoveAttendanceUseCase) {
+    const cls = await this.assertCanManageClass(classId, {
+      uid,
+      contextRole,
+      timezone,
+    });
+
+    const lastEditableDay = addDays(dateKey(cls.date), ATTENDANCE_EDIT_DAYS);
+    if (todayIn(timezone) > lastEditableDay) {
+      throw new ForbiddenException('Attendance list is closed for this class');
+    }
+
+    const record = await this.prisma.attendance.findFirst({
+      where: { uid: attendanceId, classId },
+      select: { uid: true },
+    });
+    if (!record) throw new NotFoundException('Attendance record not found');
+
+    await this.prisma.attendance.delete({ where: { uid: attendanceId } });
+    return { success: true };
+  }
+
+  async getCurrentClass({
+    groupId,
+    uid,
+    timezone,
+  }: CurrentClassQuery): Promise<CurrentClassResult> {
+    const today = keyToDate(todayIn(timezone));
+    const currentTime = nowHHmmIn(timezone);
 
     const classes = await this.prisma.classes.findMany({
-      where: { groupId, isActive: true, date: { gte: start, lte: end } },
-      select: { uid: true, startTime: true, endTime: true },
+      where: { groupId, isActive: true, cancelledAt: null, date: today },
+      select: {
+        uid: true,
+        startTime: true,
+        endTime: true,
+        attendance: { where: { userId: uid }, select: { takenAt: true } },
+      },
     });
 
     const active = classes.find(
       (c) => currentTime >= c.startTime && currentTime <= c.endTime,
     );
+    if (!active) return { active: false };
 
-    return active ? { active: true, classId: active.uid } : { active: false };
+    return {
+      active: true,
+      classId: active.uid,
+      attendedAt: active.attendance[0]?.takenAt.toISOString() ?? null,
+    };
   }
 
-  async attend({ classId, userId, institutionId }: AttendUseCase) {
+  async attend({ classId, userId, institutionId, timezone }: AttendUseCase) {
     const cls = await this.prisma.classes.findUnique({
       where: { uid: classId },
       select: {
@@ -315,14 +569,14 @@ export class ClassesService {
         startTime: true,
         endTime: true,
         date: true,
+        cancelledAt: true,
       },
     });
     if (!cls) throw new NotFoundException('Class not found');
+    if (cls.cancelledAt) throw new ForbiddenException('Class is cancelled');
 
-    const { start, end } = this.getTodayRange();
-    const currentTime = this.getCurrentTimeStr();
-    const classDate = new Date(cls.date);
-    const isToday = classDate >= start && classDate <= end;
+    const currentTime = nowHHmmIn(timezone);
+    const isToday = dateKey(cls.date) === todayIn(timezone);
     const isNow = currentTime >= cls.startTime && currentTime <= cls.endTime;
 
     if (!isToday || !isNow) {

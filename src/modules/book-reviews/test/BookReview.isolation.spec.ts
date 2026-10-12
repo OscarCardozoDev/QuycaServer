@@ -70,6 +70,7 @@ beforeAll(async () => {
       name: `Reseñas ${SUFFIX}`,
       slug: `iso-reviews-${SUFFIX}`,
       status: 'ACTIVE',
+      timezone: 'UTC',
       subscriptionPlanId: plan.uid,
     },
     select: { uid: true },

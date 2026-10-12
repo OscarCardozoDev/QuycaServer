@@ -43,7 +43,7 @@ describe('InstitutionService', () => {
       prisma.institution.findUnique.mockResolvedValue(mockInstitution);
       await expect(service.createInstitution({
         name: 'Test', slug: 'test-uni', type: 'EDUCATIONAL',
-        representativeName: 'A', representativeLastName: 'B',
+        timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
         email: 'a@b.com', password: 'Pass@1234!',
       })).rejects.toThrow(ConflictException);
     });
@@ -55,7 +55,7 @@ describe('InstitutionService', () => {
       prisma.subscriptionPlan.findUnique.mockResolvedValue(null);
       await expect(service.createInstitution({
         name: 'Test', slug: 'new-slug', type: 'EDUCATIONAL',
-        representativeName: 'A', representativeLastName: 'B',
+        timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
         email: 'a@b.com', password: 'Pass@1234!',
       })).rejects.toThrow(NotFoundException);
     });
@@ -70,13 +70,13 @@ describe('InstitutionService', () => {
 
       const result = await service.createInstitution({
         name: 'Test Uni', slug: 'test-uni', type: 'EDUCATIONAL',
-        representativeName: 'John', representativeLastName: 'Doe',
+        timezone: 'UTC', representativeName: 'John', representativeLastName: 'Doe',
         email: 'rector@test.edu', password: 'Pass@1234!',
       });
 
       expect(result).toEqual({ uid: 'inst-uid' });
       expect(prisma.institution.create).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining({ slug: 'test-uni', type: 'EDUCATIONAL' }) })
+        expect.objectContaining({ data: expect.objectContaining({ slug: 'test-uni', type: 'EDUCATIONAL', timezone: 'UTC' }) })
       );
       expect(prisma.userInstitution.create).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ contextRole: 'rector' }) })

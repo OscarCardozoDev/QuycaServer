@@ -1,4 +1,11 @@
-export interface CreateScheduleUseCase {
+/** Contexto que provee el guard (nunca el cliente). */
+export interface ScheduleActor {
+  uid: string;
+  contextRole: string;
+  timezone: string;
+}
+
+export interface CreateScheduleUseCase extends ScheduleActor {
   groupId: string;
   dayOfWeek: number;
   startTime: string;
@@ -6,8 +13,18 @@ export interface CreateScheduleUseCase {
   institutionId: string;
 }
 
-export interface UpdateScheduleUseCase {
+export interface UpdateScheduleUseCase extends ScheduleActor {
   scheduleId: string;
-  data: Partial<Pick<CreateScheduleUseCase, 'dayOfWeek' | 'startTime' | 'endTime'>>;
+  data: Partial<
+    Pick<CreateScheduleUseCase, 'dayOfWeek' | 'startTime' | 'endTime'>
+  >;
   institutionId: string;
+}
+
+export interface RemoveScheduleUseCase extends ScheduleActor {
+  scheduleId: string;
+}
+
+export interface ScheduleGroupQuery extends ScheduleActor {
+  groupId: string;
 }

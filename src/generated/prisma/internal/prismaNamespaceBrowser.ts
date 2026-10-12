@@ -399,6 +399,10 @@ export const ClassesScalarFieldEnum = {
   topic: 'topic',
   review: 'review',
   isActive: 'isActive',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  cancelledById: 'cancelledById',
+  rescheduledFrom: 'rescheduledFrom',
   institutionId: 'institutionId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -447,6 +451,7 @@ export const InstitutionScalarFieldEnum = {
   subscriptionEndsAt: 'subscriptionEndsAt',
   planChosenAt: 'planChosenAt',
   storageUsedBytes: 'storageUsedBytes',
+  timezone: 'timezone',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

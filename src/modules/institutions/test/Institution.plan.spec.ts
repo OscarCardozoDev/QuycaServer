@@ -41,7 +41,7 @@ describe('InstitutionService — plan', () => {
 
       await service.createInstitution({
         name: 'Uni', slug: 'uni', type: 'EDUCATIONAL',
-        representativeName: 'A', representativeLastName: 'B',
+        timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
         email: 'a@b.com', password: 'hash12345',
       } as any);
 

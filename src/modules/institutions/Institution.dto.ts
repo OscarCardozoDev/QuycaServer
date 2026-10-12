@@ -7,6 +7,7 @@ import {
   Matches,
   IsOptional,
   IsBoolean,
+  IsTimeZone,
 } from 'class-validator';
 import {
   NOMBRE_PERSONA,
@@ -44,6 +45,11 @@ export class CreateInstitutionDto {
   @IsString()
   @Matches(NOMBRE_PERSONA, { message: NOMBRE_PERSONA_MSG })
   representativeLastName: string;
+
+  @ApiProperty({ example: 'America/Lima', description: 'Zona horaria IANA' })
+  @IsTimeZone()
+  @MaxLength(64)
+  timezone: string;
 
   @ApiProperty() @IsEmail() @MaxLength(MAX_EMAIL) email: string;
   @ApiProperty()

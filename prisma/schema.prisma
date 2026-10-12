@@ -149,6 +149,7 @@ model Users {
   lessonProgress  LessonProgress[]
   bookReviews    BookReview[]     @relation("ReviewAuthor")
   trackAuthors   TrackAuthor[]
+  cancelledClasses Classes[]      @relation("ClassCancelledBy")
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -577,8 +578,15 @@ model Classes {
   review     String?   @db.VarChar(1000)
   isActive   Boolean   @default(true)
 
+  cancelledAt     DateTime?
+  cancelReason    String?   @db.VarChar(300)
+  cancelledById   String?   @db.Uuid
+  /// Fecha original (medianoche UTC) si la clase se movió con reprogramar.
+  rescheduledFrom DateTime?
+
   group      Groups    @relation(fields: [groupId], references: [uid])
   schedule   Schedule? @relation(fields: [scheduleId], references: [uid])
+  cancelledBy Users?   @relation("ClassCancelledBy", fields: [cancelledById], references: [uid])
   attendance Attendance[]
 
   institutionId String      @db.Uuid
@@ -675,6 +683,11 @@ model Institution {
   /// reconciliación (`du` real contra esta columna) que no se construyó en
   /// esta fase.
   storageUsedBytes   BigInt                  @default(0)
+
+  /// Zona horaria IANA ("America/Bogota"). Define qué es "hoy" y "ahora" para
+  /// las clases de la institución. Sin default a propósito: la declara quien
+  /// la crea. Ver obsidian/Raw/Planes/2026-10-12-ventana-de-clases.md.
+  timezone           String                  @db.VarChar(64)
 
   subscriptionPlan  SubscriptionPlan       @relation(fields: [subscriptionPlanId], references: [uid])
   userInstitutions  UserInstitution[]

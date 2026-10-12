@@ -34,6 +34,10 @@ export type ClassesMinAggregateOutputType = {
   topic: string | null
   review: string | null
   isActive: boolean | null
+  cancelledAt: Date | null
+  cancelReason: string | null
+  cancelledById: string | null
+  rescheduledFrom: Date | null
   institutionId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -49,6 +53,10 @@ export type ClassesMaxAggregateOutputType = {
   topic: string | null
   review: string | null
   isActive: boolean | null
+  cancelledAt: Date | null
+  cancelReason: string | null
+  cancelledById: string | null
+  rescheduledFrom: Date | null
   institutionId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -64,6 +72,10 @@ export type ClassesCountAggregateOutputType = {
   topic: number
   review: number
   isActive: number
+  cancelledAt: number
+  cancelReason: number
+  cancelledById: number
+  rescheduledFrom: number
   institutionId: number
   createdAt: number
   updatedAt: number
@@ -81,6 +93,10 @@ export type ClassesMinAggregateInputType = {
   topic?: true
   review?: true
   isActive?: true
+  cancelledAt?: true
+  cancelReason?: true
+  cancelledById?: true
+  rescheduledFrom?: true
   institutionId?: true
   createdAt?: true
   updatedAt?: true
@@ -96,6 +112,10 @@ export type ClassesMaxAggregateInputType = {
   topic?: true
   review?: true
   isActive?: true
+  cancelledAt?: true
+  cancelReason?: true
+  cancelledById?: true
+  rescheduledFrom?: true
   institutionId?: true
   createdAt?: true
   updatedAt?: true
@@ -111,6 +131,10 @@ export type ClassesCountAggregateInputType = {
   topic?: true
   review?: true
   isActive?: true
+  cancelledAt?: true
+  cancelReason?: true
+  cancelledById?: true
+  rescheduledFrom?: true
   institutionId?: true
   createdAt?: true
   updatedAt?: true
@@ -199,6 +223,10 @@ export type ClassesGroupByOutputType = {
   topic: string | null
   review: string | null
   isActive: boolean
+  cancelledAt: Date | null
+  cancelReason: string | null
+  cancelledById: string | null
+  rescheduledFrom: Date | null
   institutionId: string
   createdAt: Date
   updatedAt: Date
@@ -235,11 +263,16 @@ export type ClassesWhereInput = {
   topic?: Prisma.StringNullableFilter<"Classes"> | string | null
   review?: Prisma.StringNullableFilter<"Classes"> | string | null
   isActive?: Prisma.BoolFilter<"Classes"> | boolean
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Classes"> | Date | string | null
+  cancelReason?: Prisma.StringNullableFilter<"Classes"> | string | null
+  cancelledById?: Prisma.UuidNullableFilter<"Classes"> | string | null
+  rescheduledFrom?: Prisma.DateTimeNullableFilter<"Classes"> | Date | string | null
   institutionId?: Prisma.UuidFilter<"Classes"> | string
   createdAt?: Prisma.DateTimeFilter<"Classes"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Classes"> | Date | string
   group?: Prisma.XOR<Prisma.GroupsScalarRelationFilter, Prisma.GroupsWhereInput>
   schedule?: Prisma.XOR<Prisma.ScheduleNullableScalarRelationFilter, Prisma.ScheduleWhereInput> | null
+  cancelledBy?: Prisma.XOR<Prisma.UsersNullableScalarRelationFilter, Prisma.UsersWhereInput> | null
   attendance?: Prisma.AttendanceListRelationFilter
   institution?: Prisma.XOR<Prisma.InstitutionScalarRelationFilter, Prisma.InstitutionWhereInput>
 }
@@ -254,11 +287,16 @@ export type ClassesOrderByWithRelationInput = {
   topic?: Prisma.SortOrderInput | Prisma.SortOrder
   review?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledById?: Prisma.SortOrderInput | Prisma.SortOrder
+  rescheduledFrom?: Prisma.SortOrderInput | Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   group?: Prisma.GroupsOrderByWithRelationInput
   schedule?: Prisma.ScheduleOrderByWithRelationInput
+  cancelledBy?: Prisma.UsersOrderByWithRelationInput
   attendance?: Prisma.AttendanceOrderByRelationAggregateInput
   institution?: Prisma.InstitutionOrderByWithRelationInput
 }
@@ -276,11 +314,16 @@ export type ClassesWhereUniqueInput = Prisma.AtLeast<{
   topic?: Prisma.StringNullableFilter<"Classes"> | string | null
   review?: Prisma.StringNullableFilter<"Classes"> | string | null
   isActive?: Prisma.BoolFilter<"Classes"> | boolean
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Classes"> | Date | string | null
+  cancelReason?: Prisma.StringNullableFilter<"Classes"> | string | null
+  cancelledById?: Prisma.UuidNullableFilter<"Classes"> | string | null
+  rescheduledFrom?: Prisma.DateTimeNullableFilter<"Classes"> | Date | string | null
   institutionId?: Prisma.UuidFilter<"Classes"> | string
   createdAt?: Prisma.DateTimeFilter<"Classes"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Classes"> | Date | string
   group?: Prisma.XOR<Prisma.GroupsScalarRelationFilter, Prisma.GroupsWhereInput>
   schedule?: Prisma.XOR<Prisma.ScheduleNullableScalarRelationFilter, Prisma.ScheduleWhereInput> | null
+  cancelledBy?: Prisma.XOR<Prisma.UsersNullableScalarRelationFilter, Prisma.UsersWhereInput> | null
   attendance?: Prisma.AttendanceListRelationFilter
   institution?: Prisma.XOR<Prisma.InstitutionScalarRelationFilter, Prisma.InstitutionWhereInput>
 }, "uid">
@@ -295,6 +338,10 @@ export type ClassesOrderByWithAggregationInput = {
   topic?: Prisma.SortOrderInput | Prisma.SortOrder
   review?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelledById?: Prisma.SortOrderInput | Prisma.SortOrder
+  rescheduledFrom?: Prisma.SortOrderInput | Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -316,6 +363,10 @@ export type ClassesScalarWhereWithAggregatesInput = {
   topic?: Prisma.StringNullableWithAggregatesFilter<"Classes"> | string | null
   review?: Prisma.StringNullableWithAggregatesFilter<"Classes"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Classes"> | boolean
+  cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Classes"> | Date | string | null
+  cancelReason?: Prisma.StringNullableWithAggregatesFilter<"Classes"> | string | null
+  cancelledById?: Prisma.UuidNullableWithAggregatesFilter<"Classes"> | string | null
+  rescheduledFrom?: Prisma.DateTimeNullableWithAggregatesFilter<"Classes"> | Date | string | null
   institutionId?: Prisma.UuidWithAggregatesFilter<"Classes"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Classes"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Classes"> | Date | string
@@ -329,10 +380,14 @@ export type ClassesCreateInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  rescheduledFrom?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutClassesInput
   schedule?: Prisma.ScheduleCreateNestedOneWithoutClassesInput
+  cancelledBy?: Prisma.UsersCreateNestedOneWithoutCancelledClassesInput
   attendance?: Prisma.AttendanceCreateNestedManyWithoutClassInput
   institution: Prisma.InstitutionCreateNestedOneWithoutClassesInput
 }
@@ -347,6 +402,10 @@ export type ClassesUncheckedCreateInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  cancelledById?: string | null
+  rescheduledFrom?: Date | string | null
   institutionId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -361,10 +420,14 @@ export type ClassesUpdateInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutClassesNestedInput
   schedule?: Prisma.ScheduleUpdateOneWithoutClassesNestedInput
+  cancelledBy?: Prisma.UsersUpdateOneWithoutCancelledClassesNestedInput
   attendance?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
   institution?: Prisma.InstitutionUpdateOneRequiredWithoutClassesNestedInput
 }
@@ -379,6 +442,10 @@ export type ClassesUncheckedUpdateInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -395,6 +462,10 @@ export type ClassesCreateManyInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  cancelledById?: string | null
+  rescheduledFrom?: Date | string | null
   institutionId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -408,6 +479,9 @@ export type ClassesUpdateManyMutationInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -422,6 +496,10 @@ export type ClassesUncheckedUpdateManyInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -447,6 +525,10 @@ export type ClassesCountOrderByAggregateInput = {
   topic?: Prisma.SortOrder
   review?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  cancelledById?: Prisma.SortOrder
+  rescheduledFrom?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -462,6 +544,10 @@ export type ClassesMaxOrderByAggregateInput = {
   topic?: Prisma.SortOrder
   review?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  cancelledById?: Prisma.SortOrder
+  rescheduledFrom?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -477,6 +563,10 @@ export type ClassesMinOrderByAggregateInput = {
   topic?: Prisma.SortOrder
   review?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  cancelledById?: Prisma.SortOrder
+  rescheduledFrom?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -485,6 +575,48 @@ export type ClassesMinOrderByAggregateInput = {
 export type ClassesScalarRelationFilter = {
   is?: Prisma.ClassesWhereInput
   isNot?: Prisma.ClassesWhereInput
+}
+
+export type ClassesCreateNestedManyWithoutCancelledByInput = {
+  create?: Prisma.XOR<Prisma.ClassesCreateWithoutCancelledByInput, Prisma.ClassesUncheckedCreateWithoutCancelledByInput> | Prisma.ClassesCreateWithoutCancelledByInput[] | Prisma.ClassesUncheckedCreateWithoutCancelledByInput[]
+  connectOrCreate?: Prisma.ClassesCreateOrConnectWithoutCancelledByInput | Prisma.ClassesCreateOrConnectWithoutCancelledByInput[]
+  createMany?: Prisma.ClassesCreateManyCancelledByInputEnvelope
+  connect?: Prisma.ClassesWhereUniqueInput | Prisma.ClassesWhereUniqueInput[]
+}
+
+export type ClassesUncheckedCreateNestedManyWithoutCancelledByInput = {
+  create?: Prisma.XOR<Prisma.ClassesCreateWithoutCancelledByInput, Prisma.ClassesUncheckedCreateWithoutCancelledByInput> | Prisma.ClassesCreateWithoutCancelledByInput[] | Prisma.ClassesUncheckedCreateWithoutCancelledByInput[]
+  connectOrCreate?: Prisma.ClassesCreateOrConnectWithoutCancelledByInput | Prisma.ClassesCreateOrConnectWithoutCancelledByInput[]
+  createMany?: Prisma.ClassesCreateManyCancelledByInputEnvelope
+  connect?: Prisma.ClassesWhereUniqueInput | Prisma.ClassesWhereUniqueInput[]
+}
+
+export type ClassesUpdateManyWithoutCancelledByNestedInput = {
+  create?: Prisma.XOR<Prisma.ClassesCreateWithoutCancelledByInput, Prisma.ClassesUncheckedCreateWithoutCancelledByInput> | Prisma.ClassesCreateWithoutCancelledByInput[] | Prisma.ClassesUncheckedCreateWithoutCancelledByInput[]
+  connectOrCreate?: Prisma.ClassesCreateOrConnectWithoutCancelledByInput | Prisma.ClassesCreateOrConnectWithoutCancelledByInput[]
+  upsert?: Prisma.ClassesUpsertWithWhereUniqueWithoutCancelledByInput | Prisma.ClassesUpsertWithWhereUniqueWithoutCancelledByInput[]
+  createMany?: Prisma.ClassesCreateManyCancelledByInputEnvelope
+  set?: Prisma.ClassesWhereUniqueInput | Prisma.ClassesWhereUniqueInput[]
+  disconnect?: Prisma.ClassesWhereUniqueInput | Prisma.ClassesWhereUniqueInput[]
+  delete?: Prisma.ClassesWhereUniqueInput | Prisma.ClassesWhereUniqueInput[]
+  connect?: Prisma.ClassesWhereUniqueInput | Prisma.ClassesWhereUniqueInput[]
+  update?: Prisma.ClassesUpdateWithWhereUniqueWithoutCancelledByInput | Prisma.ClassesUpdateWithWhereUniqueWithoutCancelledByInput[]
+  updateMany?: Prisma.ClassesUpdateManyWithWhereWithoutCancelledByInput | Prisma.ClassesUpdateManyWithWhereWithoutCancelledByInput[]
+  deleteMany?: Prisma.ClassesScalarWhereInput | Prisma.ClassesScalarWhereInput[]
+}
+
+export type ClassesUncheckedUpdateManyWithoutCancelledByNestedInput = {
+  create?: Prisma.XOR<Prisma.ClassesCreateWithoutCancelledByInput, Prisma.ClassesUncheckedCreateWithoutCancelledByInput> | Prisma.ClassesCreateWithoutCancelledByInput[] | Prisma.ClassesUncheckedCreateWithoutCancelledByInput[]
+  connectOrCreate?: Prisma.ClassesCreateOrConnectWithoutCancelledByInput | Prisma.ClassesCreateOrConnectWithoutCancelledByInput[]
+  upsert?: Prisma.ClassesUpsertWithWhereUniqueWithoutCancelledByInput | Prisma.ClassesUpsertWithWhereUniqueWithoutCancelledByInput[]
+  createMany?: Prisma.ClassesCreateManyCancelledByInputEnvelope
+  set?: Prisma.ClassesWhereUniqueInput | Prisma.ClassesWhereUniqueInput[]
+  disconnect?: Prisma.ClassesWhereUniqueInput | Prisma.ClassesWhereUniqueInput[]
+  delete?: Prisma.ClassesWhereUniqueInput | Prisma.ClassesWhereUniqueInput[]
+  connect?: Prisma.ClassesWhereUniqueInput | Prisma.ClassesWhereUniqueInput[]
+  update?: Prisma.ClassesUpdateWithWhereUniqueWithoutCancelledByInput | Prisma.ClassesUpdateWithWhereUniqueWithoutCancelledByInput[]
+  updateMany?: Prisma.ClassesUpdateManyWithWhereWithoutCancelledByInput | Prisma.ClassesUpdateManyWithWhereWithoutCancelledByInput[]
+  deleteMany?: Prisma.ClassesScalarWhereInput | Prisma.ClassesScalarWhereInput[]
 }
 
 export type ClassesCreateNestedManyWithoutGroupInput = {
@@ -627,6 +759,92 @@ export type ClassesUncheckedUpdateManyWithoutInstitutionNestedInput = {
   deleteMany?: Prisma.ClassesScalarWhereInput | Prisma.ClassesScalarWhereInput[]
 }
 
+export type ClassesCreateWithoutCancelledByInput = {
+  uid?: string
+  date: Date | string
+  startTime: string
+  endTime: string
+  topic?: string | null
+  review?: string | null
+  isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  rescheduledFrom?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  group: Prisma.GroupsCreateNestedOneWithoutClassesInput
+  schedule?: Prisma.ScheduleCreateNestedOneWithoutClassesInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutClassInput
+  institution: Prisma.InstitutionCreateNestedOneWithoutClassesInput
+}
+
+export type ClassesUncheckedCreateWithoutCancelledByInput = {
+  uid?: string
+  groupId: string
+  scheduleId?: string | null
+  date: Date | string
+  startTime: string
+  endTime: string
+  topic?: string | null
+  review?: string | null
+  isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  rescheduledFrom?: Date | string | null
+  institutionId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutClassInput
+}
+
+export type ClassesCreateOrConnectWithoutCancelledByInput = {
+  where: Prisma.ClassesWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClassesCreateWithoutCancelledByInput, Prisma.ClassesUncheckedCreateWithoutCancelledByInput>
+}
+
+export type ClassesCreateManyCancelledByInputEnvelope = {
+  data: Prisma.ClassesCreateManyCancelledByInput | Prisma.ClassesCreateManyCancelledByInput[]
+  skipDuplicates?: boolean
+}
+
+export type ClassesUpsertWithWhereUniqueWithoutCancelledByInput = {
+  where: Prisma.ClassesWhereUniqueInput
+  update: Prisma.XOR<Prisma.ClassesUpdateWithoutCancelledByInput, Prisma.ClassesUncheckedUpdateWithoutCancelledByInput>
+  create: Prisma.XOR<Prisma.ClassesCreateWithoutCancelledByInput, Prisma.ClassesUncheckedCreateWithoutCancelledByInput>
+}
+
+export type ClassesUpdateWithWhereUniqueWithoutCancelledByInput = {
+  where: Prisma.ClassesWhereUniqueInput
+  data: Prisma.XOR<Prisma.ClassesUpdateWithoutCancelledByInput, Prisma.ClassesUncheckedUpdateWithoutCancelledByInput>
+}
+
+export type ClassesUpdateManyWithWhereWithoutCancelledByInput = {
+  where: Prisma.ClassesScalarWhereInput
+  data: Prisma.XOR<Prisma.ClassesUpdateManyMutationInput, Prisma.ClassesUncheckedUpdateManyWithoutCancelledByInput>
+}
+
+export type ClassesScalarWhereInput = {
+  AND?: Prisma.ClassesScalarWhereInput | Prisma.ClassesScalarWhereInput[]
+  OR?: Prisma.ClassesScalarWhereInput[]
+  NOT?: Prisma.ClassesScalarWhereInput | Prisma.ClassesScalarWhereInput[]
+  uid?: Prisma.UuidFilter<"Classes"> | string
+  groupId?: Prisma.UuidFilter<"Classes"> | string
+  scheduleId?: Prisma.UuidNullableFilter<"Classes"> | string | null
+  date?: Prisma.DateTimeFilter<"Classes"> | Date | string
+  startTime?: Prisma.StringFilter<"Classes"> | string
+  endTime?: Prisma.StringFilter<"Classes"> | string
+  topic?: Prisma.StringNullableFilter<"Classes"> | string | null
+  review?: Prisma.StringNullableFilter<"Classes"> | string | null
+  isActive?: Prisma.BoolFilter<"Classes"> | boolean
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Classes"> | Date | string | null
+  cancelReason?: Prisma.StringNullableFilter<"Classes"> | string | null
+  cancelledById?: Prisma.UuidNullableFilter<"Classes"> | string | null
+  rescheduledFrom?: Prisma.DateTimeNullableFilter<"Classes"> | Date | string | null
+  institutionId?: Prisma.UuidFilter<"Classes"> | string
+  createdAt?: Prisma.DateTimeFilter<"Classes"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Classes"> | Date | string
+}
+
 export type ClassesCreateWithoutGroupInput = {
   uid?: string
   date: Date | string
@@ -635,9 +853,13 @@ export type ClassesCreateWithoutGroupInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  rescheduledFrom?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   schedule?: Prisma.ScheduleCreateNestedOneWithoutClassesInput
+  cancelledBy?: Prisma.UsersCreateNestedOneWithoutCancelledClassesInput
   attendance?: Prisma.AttendanceCreateNestedManyWithoutClassInput
   institution: Prisma.InstitutionCreateNestedOneWithoutClassesInput
 }
@@ -651,6 +873,10 @@ export type ClassesUncheckedCreateWithoutGroupInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  cancelledById?: string | null
+  rescheduledFrom?: Date | string | null
   institutionId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -683,24 +909,6 @@ export type ClassesUpdateManyWithWhereWithoutGroupInput = {
   data: Prisma.XOR<Prisma.ClassesUpdateManyMutationInput, Prisma.ClassesUncheckedUpdateManyWithoutGroupInput>
 }
 
-export type ClassesScalarWhereInput = {
-  AND?: Prisma.ClassesScalarWhereInput | Prisma.ClassesScalarWhereInput[]
-  OR?: Prisma.ClassesScalarWhereInput[]
-  NOT?: Prisma.ClassesScalarWhereInput | Prisma.ClassesScalarWhereInput[]
-  uid?: Prisma.UuidFilter<"Classes"> | string
-  groupId?: Prisma.UuidFilter<"Classes"> | string
-  scheduleId?: Prisma.UuidNullableFilter<"Classes"> | string | null
-  date?: Prisma.DateTimeFilter<"Classes"> | Date | string
-  startTime?: Prisma.StringFilter<"Classes"> | string
-  endTime?: Prisma.StringFilter<"Classes"> | string
-  topic?: Prisma.StringNullableFilter<"Classes"> | string | null
-  review?: Prisma.StringNullableFilter<"Classes"> | string | null
-  isActive?: Prisma.BoolFilter<"Classes"> | boolean
-  institutionId?: Prisma.UuidFilter<"Classes"> | string
-  createdAt?: Prisma.DateTimeFilter<"Classes"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Classes"> | Date | string
-}
-
 export type ClassesCreateWithoutScheduleInput = {
   uid?: string
   date: Date | string
@@ -709,9 +917,13 @@ export type ClassesCreateWithoutScheduleInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  rescheduledFrom?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutClassesInput
+  cancelledBy?: Prisma.UsersCreateNestedOneWithoutCancelledClassesInput
   attendance?: Prisma.AttendanceCreateNestedManyWithoutClassInput
   institution: Prisma.InstitutionCreateNestedOneWithoutClassesInput
 }
@@ -725,6 +937,10 @@ export type ClassesUncheckedCreateWithoutScheduleInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  cancelledById?: string | null
+  rescheduledFrom?: Date | string | null
   institutionId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -765,10 +981,14 @@ export type ClassesCreateWithoutAttendanceInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  rescheduledFrom?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutClassesInput
   schedule?: Prisma.ScheduleCreateNestedOneWithoutClassesInput
+  cancelledBy?: Prisma.UsersCreateNestedOneWithoutCancelledClassesInput
   institution: Prisma.InstitutionCreateNestedOneWithoutClassesInput
 }
 
@@ -782,6 +1002,10 @@ export type ClassesUncheckedCreateWithoutAttendanceInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  cancelledById?: string | null
+  rescheduledFrom?: Date | string | null
   institutionId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -811,10 +1035,14 @@ export type ClassesUpdateWithoutAttendanceInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutClassesNestedInput
   schedule?: Prisma.ScheduleUpdateOneWithoutClassesNestedInput
+  cancelledBy?: Prisma.UsersUpdateOneWithoutCancelledClassesNestedInput
   institution?: Prisma.InstitutionUpdateOneRequiredWithoutClassesNestedInput
 }
 
@@ -828,6 +1056,10 @@ export type ClassesUncheckedUpdateWithoutAttendanceInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -841,10 +1073,14 @@ export type ClassesCreateWithoutInstitutionInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  rescheduledFrom?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutClassesInput
   schedule?: Prisma.ScheduleCreateNestedOneWithoutClassesInput
+  cancelledBy?: Prisma.UsersCreateNestedOneWithoutCancelledClassesInput
   attendance?: Prisma.AttendanceCreateNestedManyWithoutClassInput
 }
 
@@ -858,6 +1094,10 @@ export type ClassesUncheckedCreateWithoutInstitutionInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  cancelledById?: string | null
+  rescheduledFrom?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutClassInput
@@ -889,6 +1129,80 @@ export type ClassesUpdateManyWithWhereWithoutInstitutionInput = {
   data: Prisma.XOR<Prisma.ClassesUpdateManyMutationInput, Prisma.ClassesUncheckedUpdateManyWithoutInstitutionInput>
 }
 
+export type ClassesCreateManyCancelledByInput = {
+  uid?: string
+  groupId: string
+  scheduleId?: string | null
+  date: Date | string
+  startTime: string
+  endTime: string
+  topic?: string | null
+  review?: string | null
+  isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  rescheduledFrom?: Date | string | null
+  institutionId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ClassesUpdateWithoutCancelledByInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  group?: Prisma.GroupsUpdateOneRequiredWithoutClassesNestedInput
+  schedule?: Prisma.ScheduleUpdateOneWithoutClassesNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
+  institution?: Prisma.InstitutionUpdateOneRequiredWithoutClassesNestedInput
+}
+
+export type ClassesUncheckedUpdateWithoutCancelledByInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutClassNestedInput
+}
+
+export type ClassesUncheckedUpdateManyWithoutCancelledByInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ClassesCreateManyGroupInput = {
   uid?: string
   scheduleId?: string | null
@@ -898,6 +1212,10 @@ export type ClassesCreateManyGroupInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  cancelledById?: string | null
+  rescheduledFrom?: Date | string | null
   institutionId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -911,9 +1229,13 @@ export type ClassesUpdateWithoutGroupInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   schedule?: Prisma.ScheduleUpdateOneWithoutClassesNestedInput
+  cancelledBy?: Prisma.UsersUpdateOneWithoutCancelledClassesNestedInput
   attendance?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
   institution?: Prisma.InstitutionUpdateOneRequiredWithoutClassesNestedInput
 }
@@ -927,6 +1249,10 @@ export type ClassesUncheckedUpdateWithoutGroupInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -942,6 +1268,10 @@ export type ClassesUncheckedUpdateManyWithoutGroupInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -956,6 +1286,10 @@ export type ClassesCreateManyScheduleInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  cancelledById?: string | null
+  rescheduledFrom?: Date | string | null
   institutionId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -969,9 +1303,13 @@ export type ClassesUpdateWithoutScheduleInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutClassesNestedInput
+  cancelledBy?: Prisma.UsersUpdateOneWithoutCancelledClassesNestedInput
   attendance?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
   institution?: Prisma.InstitutionUpdateOneRequiredWithoutClassesNestedInput
 }
@@ -985,6 +1323,10 @@ export type ClassesUncheckedUpdateWithoutScheduleInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1000,6 +1342,10 @@ export type ClassesUncheckedUpdateManyWithoutScheduleInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1015,6 +1361,10 @@ export type ClassesCreateManyInstitutionInput = {
   topic?: string | null
   review?: string | null
   isActive?: boolean
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  cancelledById?: string | null
+  rescheduledFrom?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1027,10 +1377,14 @@ export type ClassesUpdateWithoutInstitutionInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutClassesNestedInput
   schedule?: Prisma.ScheduleUpdateOneWithoutClassesNestedInput
+  cancelledBy?: Prisma.UsersUpdateOneWithoutCancelledClassesNestedInput
   attendance?: Prisma.AttendanceUpdateManyWithoutClassNestedInput
 }
 
@@ -1044,6 +1398,10 @@ export type ClassesUncheckedUpdateWithoutInstitutionInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutClassNestedInput
@@ -1059,6 +1417,10 @@ export type ClassesUncheckedUpdateManyWithoutInstitutionInput = {
   topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rescheduledFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1104,11 +1466,16 @@ export type ClassesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   topic?: boolean
   review?: boolean
   isActive?: boolean
+  cancelledAt?: boolean
+  cancelReason?: boolean
+  cancelledById?: boolean
+  rescheduledFrom?: boolean
   institutionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Classes$scheduleArgs<ExtArgs>
+  cancelledBy?: boolean | Prisma.Classes$cancelledByArgs<ExtArgs>
   attendance?: boolean | Prisma.Classes$attendanceArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.ClassesCountOutputTypeDefaultArgs<ExtArgs>
@@ -1124,11 +1491,16 @@ export type ClassesSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   topic?: boolean
   review?: boolean
   isActive?: boolean
+  cancelledAt?: boolean
+  cancelReason?: boolean
+  cancelledById?: boolean
+  rescheduledFrom?: boolean
   institutionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Classes$scheduleArgs<ExtArgs>
+  cancelledBy?: boolean | Prisma.Classes$cancelledByArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["classes"]>
 
@@ -1142,11 +1514,16 @@ export type ClassesSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   topic?: boolean
   review?: boolean
   isActive?: boolean
+  cancelledAt?: boolean
+  cancelReason?: boolean
+  cancelledById?: boolean
+  rescheduledFrom?: boolean
   institutionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Classes$scheduleArgs<ExtArgs>
+  cancelledBy?: boolean | Prisma.Classes$cancelledByArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["classes"]>
 
@@ -1160,15 +1537,20 @@ export type ClassesSelectScalar = {
   topic?: boolean
   review?: boolean
   isActive?: boolean
+  cancelledAt?: boolean
+  cancelReason?: boolean
+  cancelledById?: boolean
+  rescheduledFrom?: boolean
   institutionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ClassesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "groupId" | "scheduleId" | "date" | "startTime" | "endTime" | "topic" | "review" | "isActive" | "institutionId" | "createdAt" | "updatedAt", ExtArgs["result"]["classes"]>
+export type ClassesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "groupId" | "scheduleId" | "date" | "startTime" | "endTime" | "topic" | "review" | "isActive" | "cancelledAt" | "cancelReason" | "cancelledById" | "rescheduledFrom" | "institutionId" | "createdAt" | "updatedAt", ExtArgs["result"]["classes"]>
 export type ClassesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Classes$scheduleArgs<ExtArgs>
+  cancelledBy?: boolean | Prisma.Classes$cancelledByArgs<ExtArgs>
   attendance?: boolean | Prisma.Classes$attendanceArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.ClassesCountOutputTypeDefaultArgs<ExtArgs>
@@ -1176,11 +1558,13 @@ export type ClassesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type ClassesIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Classes$scheduleArgs<ExtArgs>
+  cancelledBy?: boolean | Prisma.Classes$cancelledByArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
 }
 export type ClassesIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Classes$scheduleArgs<ExtArgs>
+  cancelledBy?: boolean | Prisma.Classes$cancelledByArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
 }
 
@@ -1189,6 +1573,7 @@ export type $ClassesPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     group: Prisma.$GroupsPayload<ExtArgs>
     schedule: Prisma.$SchedulePayload<ExtArgs> | null
+    cancelledBy: Prisma.$UsersPayload<ExtArgs> | null
     attendance: Prisma.$AttendancePayload<ExtArgs>[]
     institution: Prisma.$InstitutionPayload<ExtArgs>
   }
@@ -1202,6 +1587,13 @@ export type $ClassesPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     topic: string | null
     review: string | null
     isActive: boolean
+    cancelledAt: Date | null
+    cancelReason: string | null
+    cancelledById: string | null
+    /**
+     * Fecha original (medianoche UTC) si la clase se movió con reprogramar.
+     */
+    rescheduledFrom: Date | null
     institutionId: string
     createdAt: Date
     updatedAt: Date
@@ -1601,6 +1993,7 @@ export interface Prisma__ClassesClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   group<T extends Prisma.GroupsDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GroupsDefaultArgs<ExtArgs>>): Prisma.Prisma__GroupsClient<runtime.Types.Result.GetResult<Prisma.$GroupsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   schedule<T extends Prisma.Classes$scheduleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Classes$scheduleArgs<ExtArgs>>): Prisma.Prisma__ScheduleClient<runtime.Types.Result.GetResult<Prisma.$SchedulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  cancelledBy<T extends Prisma.Classes$cancelledByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Classes$cancelledByArgs<ExtArgs>>): Prisma.Prisma__UsersClient<runtime.Types.Result.GetResult<Prisma.$UsersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   attendance<T extends Prisma.Classes$attendanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Classes$attendanceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   institution<T extends Prisma.InstitutionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InstitutionDefaultArgs<ExtArgs>>): Prisma.Prisma__InstitutionClient<runtime.Types.Result.GetResult<Prisma.$InstitutionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1641,6 +2034,10 @@ export interface ClassesFieldRefs {
   readonly topic: Prisma.FieldRef<"Classes", 'String'>
   readonly review: Prisma.FieldRef<"Classes", 'String'>
   readonly isActive: Prisma.FieldRef<"Classes", 'Boolean'>
+  readonly cancelledAt: Prisma.FieldRef<"Classes", 'DateTime'>
+  readonly cancelReason: Prisma.FieldRef<"Classes", 'String'>
+  readonly cancelledById: Prisma.FieldRef<"Classes", 'String'>
+  readonly rescheduledFrom: Prisma.FieldRef<"Classes", 'DateTime'>
   readonly institutionId: Prisma.FieldRef<"Classes", 'String'>
   readonly createdAt: Prisma.FieldRef<"Classes", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Classes", 'DateTime'>
@@ -2056,6 +2453,25 @@ export type Classes$scheduleArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   include?: Prisma.ScheduleInclude<ExtArgs> | null
   where?: Prisma.ScheduleWhereInput
+}
+
+/**
+ * Classes.cancelledBy
+ */
+export type Classes$cancelledByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Users
+   */
+  select?: Prisma.UsersSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Users
+   */
+  omit?: Prisma.UsersOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UsersInclude<ExtArgs> | null
+  where?: Prisma.UsersWhereInput
 }
 
 /**

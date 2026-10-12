@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Patch,
+  Delete,
   UseGuards,
   Body,
   Param,
@@ -23,13 +24,27 @@ import type {
 import { CurrentUser } from 'src/decorators/currentUser';
 import {
   ClassParamsDto,
+  AttendanceParamsDto,
   GroupParamDto,
-  GetClassesDto,
   CalendarRangeDto,
   CreateClassDto,
   UpdateTopicDto,
   AttendDto,
+  CancelClassDto,
+  RescheduleClassDto,
+  CancelRangeDto,
 } from './Classes.dto';
+
+/** Contexto del guard (nunca del DTO): quién, con qué rol y en qué zona. */
+const actorOf = (
+  uid: string,
+  req: AuthenticatedRequest,
+  institution: ActiveInstitution,
+) => ({
+  uid,
+  contextRole: req.contextRole || '',
+  timezone: institution.timezone,
+});
 
 @ApiTags('classes')
 @UseGuards(AuthGuard, TenantGuard)
@@ -44,6 +59,8 @@ export class ClassesController {
   @ApiOperation({ summary: 'Crear clase manual' })
   async create(
     @Body() body: CreateClassDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
     @Institution() institution: ActiveInstitution,
   ) {
     return this.classesService.create({
@@ -53,6 +70,7 @@ export class ClassesController {
       endTime: body.endTime,
       topic: body.topic,
       institutionId: institution.uid,
+      ...actorOf(uid, req, institution),
     });
   }
 
@@ -76,6 +94,7 @@ export class ClassesController {
       classId: body.classId,
       userId,
       institutionId: institution.uid,
+      timezone: institution.timezone,
     });
   }
 
@@ -111,28 +130,71 @@ export class ClassesController {
     });
   }
 
-  @Get('group/:groupId')
-  @ApiOperation({ summary: 'Obtener sesiones del grupo para el calendario' })
-  async getByGroup(
-    @Param() params: GroupParamDto,
-    @Query() query: GetClassesDto,
-  ) {
-    return this.classesService.getByGroup(params.groupId, query.from, query.to);
-  }
-
-  @Get('current/:groupId')
-  @ApiOperation({ summary: '¿Hay clase activa ahora para el grupo?' })
-  async getCurrent(@Param() params: GroupParamDto) {
-    return this.classesService.getCurrentClass(params.groupId);
-  }
-
-  // Parameterized routes after
-  @Get(':uid/attendance')
+  @Post('cancel-range')
   @UseGuards(ContextRoleGuard)
   @RequireContextRole('rector', 'coordinator', 'institutional')
-  @ApiOperation({ summary: 'Listar estudiantes que asistieron a la clase' })
-  async getAttendance(@Param() params: ClassParamsDto) {
-    return this.classesService.getAttendance(params.uid);
+  @ApiOperation({
+    summary:
+      'Cancelar las clases de un grupo en un rango; salta las que tienen asistencia',
+  })
+  async cancelRange(
+    @Body() body: CancelRangeDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.classesService.cancelRange({
+      ...body,
+      ...actorOf(uid, req, institution),
+    });
+  }
+
+  @Get('group/:groupId')
+  @UseGuards(ContextRoleGuard)
+  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @ApiOperation({ summary: 'Clases del grupo con su resumen de asistencia' })
+  async getByGroup(
+    @Param() params: GroupParamDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.classesService.getByGroup({
+      groupId: params.groupId,
+      ...actorOf(uid, req, institution),
+    });
+  }
+
+  // Cualquier miembro del grupo (Home del estudiante): no gestiona nada.
+  @Get('current/:groupId')
+  @ApiOperation({ summary: '¿Hay clase activa ahora para el grupo?' })
+  async getCurrent(
+    @Param() params: GroupParamDto,
+    @CurrentUser('uid') uid: string,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.classesService.getCurrentClass({
+      groupId: params.groupId,
+      uid,
+      timezone: institution.timezone,
+    });
+  }
+
+  // Parameterized routes after: `:uid` va DESPUÉS de todas las rutas fijas.
+  @Get(':uid')
+  @UseGuards(ContextRoleGuard)
+  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @ApiOperation({ summary: 'Detalle de la clase con su lista de asistencia' })
+  async getDetail(
+    @Param() params: ClassParamsDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.classesService.getDetail({
+      classId: params.uid,
+      ...actorOf(uid, req, institution),
+    });
   }
 
   @Patch(':uid/topic')
@@ -142,11 +204,89 @@ export class ClassesController {
   async updateTopic(
     @Param() params: ClassParamsDto,
     @Body() body: UpdateTopicDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+    @Institution() institution: ActiveInstitution,
   ) {
     return this.classesService.updateTopic({
       classId: params.uid,
       topic: body.topic,
       review: body.review,
+      ...actorOf(uid, req, institution),
+    });
+  }
+
+  @Patch(':uid/cancel')
+  @UseGuards(ContextRoleGuard)
+  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @ApiOperation({ summary: 'Cancelar una clase (no pasada) con motivo' })
+  async cancel(
+    @Param() params: ClassParamsDto,
+    @Body() body: CancelClassDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.classesService.cancel({
+      classId: params.uid,
+      reason: body.reason,
+      ...actorOf(uid, req, institution),
+    });
+  }
+
+  @Patch(':uid/restore')
+  @UseGuards(ContextRoleGuard)
+  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @ApiOperation({ summary: 'Restaurar una clase cancelada' })
+  async restore(
+    @Param() params: ClassParamsDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.classesService.restore({
+      classId: params.uid,
+      ...actorOf(uid, req, institution),
+    });
+  }
+
+  @Patch(':uid/reschedule')
+  @UseGuards(ContextRoleGuard)
+  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @ApiOperation({ summary: 'Mover la clase a otra fecha/hora' })
+  async reschedule(
+    @Param() params: ClassParamsDto,
+    @Body() body: RescheduleClassDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.classesService.reschedule({
+      classId: params.uid,
+      date: body.date,
+      startTime: body.startTime,
+      endTime: body.endTime,
+      ...actorOf(uid, req, institution),
+    });
+  }
+
+  @Delete(':uid/attendance/:attendanceUid')
+  @UseGuards(ContextRoleGuard)
+  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @ApiOperation({
+    summary:
+      'Quitar un registro de asistencia (hasta 3 días después de la clase)',
+  })
+  async removeAttendance(
+    @Param() params: AttendanceParamsDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.classesService.removeAttendance({
+      classId: params.uid,
+      attendanceId: params.attendanceUid,
+      ...actorOf(uid, req, institution),
     });
   }
 }

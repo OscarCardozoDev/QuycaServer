@@ -59,6 +59,7 @@ export class InstitutionService {
         data: {
           name: data.name,
           slug: data.slug,
+          timezone: data.timezone,
           type: data.type,
           status: 'TRIAL',
           subscriptionPlanId: plan.uid,
