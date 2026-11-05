@@ -22,6 +22,8 @@ import {
   UserUidResult,
   AuthorInfo,
   USER_SELECT,
+  USER_PUBLIC_SELECT,
+  UserPublicRow,
   USER_WITH_MEMBERSHIP_SELECT,
 } from './User.interface';
 import { UpdateUserDto } from './User.dto';
@@ -67,14 +69,37 @@ export class UserService {
     });
   }
 
-  async getUser(uid: string): Promise<UserRow> {
+  /**
+   * El perfil completo (teléfono, género, datos de rol, grupos) solo lo ven la
+   * propia persona y el director de una institución donde los dos son miembros
+   * activos. Los demás reciben lo mismo que el perfil público (AB#264).
+   */
+  async getUser(uid: string, requesterUid: string): Promise<UserRow | UserPublicRow> {
+    const full = uid === requesterUid || (await this.isDirectorOf(requesterUid, uid));
     const user = await this.prismaService.users.findUnique({
       where: { uid },
-      select: USER_SELECT,
+      select: full ? USER_SELECT : USER_PUBLIC_SELECT,
     });
 
     if (!user) throw new NotFoundException(`User not found`);
     return user;
+  }
+
+  /** ¿`directorUid` dirige alguna institución donde `memberUid` es miembro activo? */
+  private async isDirectorOf(directorUid: string, memberUid: string): Promise<boolean> {
+    // UserInstitution es bootstrap: no pasa por la extensión de tenant, así que
+    // el cruce entre instituciones va explícito acá. Los roles se unifican en
+    // `director` con AB#60.
+    const shared = await this.prismaService.userInstitution.findFirst({
+      where: {
+        userId: directorUid,
+        isActive: true,
+        contextRole: { in: ['rector', 'coordinator'] },
+        institution: { userInstitutions: { some: { userId: memberUid, isActive: true } } },
+      },
+      select: { uid: true },
+    });
+    return shared !== null;
   }
 
   async getMe(uid: string) {

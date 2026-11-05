@@ -26,7 +26,26 @@ export const USER_SELECT = {
 } as const;
 
 /**
- * Un usuario con sus relaciones básicas. Lo que devuelve `getUser`.
+ * Lo que cualquier sesión puede ver de otra persona: lo mismo que su perfil
+ * público. Sin teléfono, género, datos de rol ni grupos (AB#264).
+ */
+export const USER_PUBLIC_SELECT = {
+  uid: true,
+  name: true,
+  lastName: true,
+  username: true,
+  description: true,
+  photoId: true,
+  photo: { select: { uid: true, url: true } },
+} as const;
+
+export type UserPublicRow = Prisma.UsersGetPayload<{
+  select: typeof USER_PUBLIC_SELECT;
+}>;
+
+/**
+ * Un usuario con sus relaciones básicas. Lo que devuelve `getUser` a la propia
+ * persona y al director de una institución que compartan.
  *
  * Reemplaza a la vieja interfaz `UserWithRelations`, que tenía **todas** las
  * relaciones `?` y `| null` — no porque los datos lo fueran, sino porque un

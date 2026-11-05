@@ -54,9 +54,12 @@ export class UserController {
     });
   }
 
+  // Solo el director: la lista trae teléfono, género y datos de rol de todos los
+  // miembros (AB#265). Las tres pantallas que la usan son de administración.
   @Get('allActive')
   @ApiOperation({ summary: 'Obtener todos los usuarios activos' })
-  @UseGuards(AuthGuard, TenantGuard)
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequireContextRole('rector', 'coordinator')
   @HttpCode(HttpStatus.OK)
   async getActiveUsers(@Institution() institution: { uid: string }) {
     return this.userService.getActiveUsers(institution.uid);
@@ -80,15 +83,15 @@ export class UserController {
   // `AuthGuard` agregado el 2026-08-25: devolvía el usuario completo a
   // cualquiera que conociera el UUID, sin sesión. El portafolio público sale de
   // `GET /user/author/:uid`, que sí es anónimo a propósito y devuelve solo lo
-  // que se muestra de un artista. Alcanza con exigir sesión: un usuario puede
-  // pedir el perfil de otro (miembros del grupo, autores de una obra).
+  // que se muestra de un artista. Con sesión, el perfil completo solo lo ven
+  // la propia persona y su director; los demás reciben lo público (AB#264).
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.11.
   @Get(':uid')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Obtener usuario por UID' })
   @HttpCode(HttpStatus.OK)
-  async getUser(@Param('uid') uid: string) {
-    return this.userService.getUser(uid);
+  async getUser(@Param('uid') uid: string, @CurrentUser('uid') requesterUid: string) {
+    return this.userService.getUser(uid, requesterUid);
   }
 
   @Put('update')
