@@ -73,6 +73,8 @@ export interface UpdateStatusUseCase {
   uid: string;
   status: ProductStatus;
   feedback?: string;
+  /** Quien revisa, del JWT: no puede revisar una obra propia. */
+  reviewerUid: string;
 }
 
 /**

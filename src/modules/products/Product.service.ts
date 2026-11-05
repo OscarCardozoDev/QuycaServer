@@ -1225,16 +1225,42 @@ export class ProductService {
       throw error;
     }
   }
+  /**
+   * Solo se revisan obras `PENDING` de otro autor. Antes el `update` aceptaba
+   * cualquier estado: un docente aprobaba su propia obra o el borrador que un
+   * estudiante todavía no había enviado (AB#545).
+   */
   async updateStatus(data: UpdateStatusUseCase) {
-    return this.prisma.products.update({
-      where: { uid: data.uid },
+    const { count } = await this.prisma.products.updateMany({
+      where: {
+        uid: data.uid,
+        status: ProductStatus.PENDING,
+        authors: { none: { userId: data.reviewerUid } },
+      },
       data: { status: data.status, feedback: data.feedback ?? null },
     });
+
+    if (count === 0) {
+      const exists = await this.prisma.products.findUnique({
+        where: { uid: data.uid },
+        select: { uid: true },
+      });
+      if (!exists) throw new NotFoundException('Product not found');
+      throw new BadRequestException(
+        'Solo se revisan obras pendientes de otro autor',
+      );
+    }
+
+    return this.prisma.products.findUnique({ where: { uid: data.uid } });
   }
 
-  async approveMany(productIds: string[]) {
+  async approveMany(productIds: string[], reviewerUid: string) {
     return this.prisma.products.updateMany({
-      where: { uid: { in: productIds }, status: 'PENDING' },
+      where: {
+        uid: { in: productIds },
+        status: 'PENDING',
+        authors: { none: { userId: reviewerUid } },
+      },
       data: { status: 'APPROVED' },
     });
   }

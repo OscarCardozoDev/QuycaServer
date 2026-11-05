@@ -212,8 +212,8 @@ export class ProductController {
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.1.
   @RequireContextRole('institutional', 'rector', 'coordinator')
   @ApiOperation({ summary: 'Aprobar varias obras seleccionadas a la vez' })
-  approveManyProducts(@Body() dto: ApproveManyDto) {
-    return this.productsService.approveMany(dto.productIds);
+  approveManyProducts(@Body() dto: ApproveManyDto, @CurrentUser('uid') uid: string) {
+    return this.productsService.approveMany(dto.productIds, uid);
   }
 
   @Patch('status/:uid')
@@ -227,11 +227,13 @@ export class ProductController {
   updateProductStatus(
     @Param('uid', new ParseUUIDPipe()) uid: string,
     @Body() dto: UpdateProductStatusDto,
+    @CurrentUser('uid') reviewerUid: string,
   ) {
     return this.productsService.updateStatus({
       uid,
       status: dto.status,
       feedback: dto.feedback,
+      reviewerUid,
     });
   }
 

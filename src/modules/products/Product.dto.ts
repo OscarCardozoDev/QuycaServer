@@ -225,8 +225,10 @@ export class CreateProductDto {
 // feedback es requerido solo cuando status === 'REJECTED'.
 
 export class UpdateProductStatusDto {
-  @ApiProperty({ enum: ProductStatus, example: ProductStatus.APPROVED })
-  @IsEnum(ProductStatus)
+  // Solo el resultado de una revisión: aceptar cualquier `ProductStatus`
+  // dejaba devolver una obra a DRAFT o aprobar un borrador (AB#545).
+  @ApiProperty({ enum: [ProductStatus.APPROVED, ProductStatus.REJECTED], example: ProductStatus.APPROVED })
+  @IsIn([ProductStatus.APPROVED, ProductStatus.REJECTED])
   status: ProductStatus;
 
   @ApiPropertyOptional({ example: 'La resolución de la imagen es muy baja.' })
