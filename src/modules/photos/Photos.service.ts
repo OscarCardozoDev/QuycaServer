@@ -6,7 +6,8 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { photoManagement, parsePublicUrl } from 'src/utils/photosManagement';
-import { v4 as uuidv4 } from 'uuid';
+import { decodeImageBase64 } from 'src/utils/imageDecoder';
+import { buildFileName } from 'src/utils/mediaSignature';
 
 import { PhotoResponse } from './Photos.interface';
 import { CreatePhotoDto, UpdatePhotoDto } from './Photos.dto';
@@ -16,43 +17,17 @@ export class PhotosService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   // ───────────────────────────────────────────────────────────────
-  // Helpers
-  // ───────────────────────────────────────────────────────────────
-
-  private base64ToBuffer(base64: string): {
-    buffer: Buffer;
-    extension: string;
-  } {
-    const match = base64.match(/^data:image\/(\w+);base64,(.+)$/);
-
-    if (match) {
-      const [, extension, data] = match;
-      return {
-        buffer: Buffer.from(data, 'base64'),
-        extension,
-      };
-    }
-
-    // Sin prefijo — asume jpeg por defecto
-    return {
-      buffer: Buffer.from(base64, 'base64'),
-      extension: 'jpeg',
-    };
-  }
-
-  // ───────────────────────────────────────────────────────────────
   // CREATE
   // ───────────────────────────────────────────────────────────────
 
   async createPhotoUseCase(params: CreatePhotoDto): Promise<PhotoResponse> {
-    const { base64, name, folder } = params;
+    const { base64, folder } = params;
     let fileResult: { url: string };
-    const { buffer, extension } = this.base64ToBuffer(base64);
-
-    const uid = uuidv4();
-    const fileName = name.includes('.')
-      ? `${uid}_${name}`
-      : `${uid}_${name}.${extension}`;
+    // El tipo sale de los bytes y el nombre lo genera el servidor: el `name`
+    // del cliente se descarta. Con él se colaban extensiones servibles como
+    // página (`x.html`, AB#263) y rutas que se comían el prefijo uuid (AB#274).
+    const { buffer, extension } = decodeImageBase64(base64);
+    const fileName = buildFileName(extension);
 
     try {
       fileResult = await photoManagement.save({
@@ -117,7 +92,7 @@ export class PhotosService {
       throw new NotFoundException('Photo not found');
     }
 
-    const { buffer } = this.base64ToBuffer(params.base64);
+    const { buffer } = decodeImageBase64(params.base64);
 
     const { folderPath, fileName } = parsePublicUrl(photo.url);
 

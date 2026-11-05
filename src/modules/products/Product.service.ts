@@ -30,7 +30,8 @@ import {
   VIDEO_ROOT,
 } from 'src/utils/photosManagement';
 import { verifyUploadedFile } from 'src/utils/mediaUpload';
-import { v4 as uuidv4 } from 'uuid';
+import { decodeImageBase64 } from 'src/utils/imageDecoder';
+import { buildFileName } from 'src/utils/mediaSignature';
 import { promises as fs } from 'fs';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
 import { validateMetadataAgainstSchema } from './Product.metadata.validator';
@@ -1068,18 +1069,10 @@ export class ProductService {
 
     if (images && images.length > 0) {
       for (const img of images.filter((i) => !i.isExisting)) {
-        const base64 = img.base64!;
-        const match = base64.match(/^data:image\/(\w+);base64,(.+)$/);
-        const buffer = match
-          ? Buffer.from(match[2], 'base64')
-          : Buffer.from(base64, 'base64');
-        const extension = match ? match[1] : 'jpeg';
-
-        const uid = uuidv4();
-        const rawName = img.name!;
-        const fileName = rawName.includes('.')
-          ? `${uid}_${rawName}`
-          : `${uid}_${rawName}.${extension}`;
+        // Mismo decodificador que `PhotosService`: tipo por los bytes y nombre
+        // generado por el servidor (AB#263, AB#274).
+        const { buffer, extension } = decodeImageBase64(img.base64!);
+        const fileName = buildFileName(extension);
         const folder = img.folder ?? 'products';
 
         const fileResult = await photoManagement.save({
