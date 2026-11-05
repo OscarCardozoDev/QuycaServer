@@ -216,6 +216,15 @@ export class RefreshTokenService {
         );
       }
 
+      // Una cuenta desactivada no renueva su sesión (AB#267).
+      const user = await this.prismaService.users.findUnique({
+        where: { uid: old.uid },
+        select: { isActive: true },
+      });
+      if (user && !user.isActive) {
+        throw new UnauthorizedException('La cuenta está desactivada');
+      }
+
       const accessToken = await this.signAccessToken(old.uid, old.userTypeId);
       return { accessToken, refreshToken: newRawToken };
     }

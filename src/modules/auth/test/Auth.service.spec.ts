@@ -10,6 +10,7 @@ const mockPrisma = {
   verificationCodes: {
     updateMany: jest.fn(),
     create: jest.fn(),
+    count: jest.fn(),
   },
 };
 
@@ -46,6 +47,7 @@ describe('AuthService — code generation', () => {
     mockPrisma.credentials.findUnique.mockResolvedValue({ uid: 'u1', mail: 'a@b.com' });
     mockPrisma.verificationCodes.updateMany.mockResolvedValue({});
     mockPrisma.verificationCodes.create.mockResolvedValue({});
+    mockPrisma.verificationCodes.count.mockResolvedValue(0);
   });
 
   it('sendVerificationCode uses crypto.randomInt, not Math.random', async () => {

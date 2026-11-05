@@ -4,11 +4,13 @@ import {
   Injectable,
   UnauthorizedException,
   InternalServerErrorException,
+  Inject,
   ForbiddenException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
+import { PrismaService } from 'src/prisma/prisma.service';
 import type {
   AuthenticatedRequest,
   JwtPayload,
@@ -21,6 +23,7 @@ export class AuthGuard implements CanActivate {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly reflector: Reflector,
+    @Inject(PrismaService) private readonly prisma: PrismaService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -46,6 +49,18 @@ export class AuthGuard implements CanActivate {
       request.user = payload;
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
+    }
+
+    // Una cuenta desactivada pierde la sesión en el acto, no cuando vence el
+    // access token (hasta 15 min). Es un lookup por clave primaria por
+    // request; `TenantGuard` ya hace otro. Sin fila en `Users` (onboarding,
+    // antes del perfil) no hay nada que revisar (AB#267).
+    const user = await this.prisma.users.findUnique({
+      where: { uid: payload.uid },
+      select: { isActive: true },
+    });
+    if (user && !user.isActive) {
+      throw new UnauthorizedException('La cuenta está desactivada');
     }
 
     // 2️⃣ Verificar roles si el endpoint los requiere

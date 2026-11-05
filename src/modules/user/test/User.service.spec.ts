@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 
 const mockPrisma = {
   users: { findUnique: jest.fn(), update: jest.fn() },
-  userInstitution: { findFirst: jest.fn() },
+  userInstitution: { findFirst: jest.fn(), update: jest.fn() },
 };
 
 const mockPhotos = {
@@ -111,6 +111,8 @@ describe('UserService — institution-scoped admin actions', () => {
     });
   });
 
+  // AB#266: el director desactiva la membresía en su institución, nunca la
+  // cuenta (`Users.isActive`), que es global.
   describe('deactivateUserAsAdmin', () => {
     it('throws NotFoundException and issues no update when the target uid is not an active member of the active institution', async () => {
       mockPrisma.userInstitution.findFirst.mockResolvedValue(null);
@@ -122,24 +124,27 @@ describe('UserService — institution-scoped admin actions', () => {
       expect(mockPrisma.userInstitution.findFirst).toHaveBeenCalledWith({
         where: { userId: 'other-uid', institutionId: 'inst-active', isActive: true },
       });
-      expect(mockPrisma.users.findUnique).not.toHaveBeenCalled();
+      expect(mockPrisma.userInstitution.update).not.toHaveBeenCalled();
       expect(mockPrisma.users.update).not.toHaveBeenCalled();
     });
 
-    it('proceeds when the target uid IS an active member of the active institution', async () => {
+    it('deactivates only the membership in the active institution, never the account', async () => {
       mockPrisma.userInstitution.findFirst.mockResolvedValue({ uid: 'ui1' });
-      mockPrisma.users.findUnique.mockResolvedValue({ uid: 'u1' });
-      mockPrisma.users.update.mockResolvedValue({ uid: 'u1' });
+      mockPrisma.userInstitution.update.mockResolvedValue({ uid: 'ui1' });
 
       const result = await service.deactivateUserAsAdmin('u1', 'inst-active');
 
       expect(result).toEqual({ uid: 'u1' });
-      expect(mockPrisma.users.update).toHaveBeenCalled();
+      expect(mockPrisma.userInstitution.update).toHaveBeenCalledWith({
+        where: { userId_institutionId: { userId: 'u1', institutionId: 'inst-active' } },
+        data: { isActive: false },
+      });
+      expect(mockPrisma.users.update).not.toHaveBeenCalled();
     });
   });
 
   describe('reactivateUserAsAdmin', () => {
-    it('throws NotFoundException and issues no update when the target uid is not an active member of the active institution', async () => {
+    it('only reactivates a membership the director deactivated (inactive, without leftAt)', async () => {
       mockPrisma.userInstitution.findFirst.mockResolvedValue(null);
 
       await expect(
@@ -147,21 +152,24 @@ describe('UserService — institution-scoped admin actions', () => {
       ).rejects.toThrow(NotFoundException);
 
       expect(mockPrisma.userInstitution.findFirst).toHaveBeenCalledWith({
-        where: { userId: 'other-uid', institutionId: 'inst-active', isActive: true },
+        where: { userId: 'other-uid', institutionId: 'inst-active', isActive: false, leftAt: null },
+        select: { uid: true },
       });
-      expect(mockPrisma.users.findUnique).not.toHaveBeenCalled();
-      expect(mockPrisma.users.update).not.toHaveBeenCalled();
+      expect(mockPrisma.userInstitution.update).not.toHaveBeenCalled();
     });
 
-    it('proceeds when the target uid IS an active member of the active institution', async () => {
+    it('reactivates the membership, never the account', async () => {
       mockPrisma.userInstitution.findFirst.mockResolvedValue({ uid: 'ui1' });
-      mockPrisma.users.findUnique.mockResolvedValue({ uid: 'u1' });
-      mockPrisma.users.update.mockResolvedValue({ uid: 'u1' });
+      mockPrisma.userInstitution.update.mockResolvedValue({ uid: 'ui1' });
 
       const result = await service.reactivateUserAsAdmin('u1', 'inst-active');
 
       expect(result).toEqual({ uid: 'u1' });
-      expect(mockPrisma.users.update).toHaveBeenCalled();
+      expect(mockPrisma.userInstitution.update).toHaveBeenCalledWith({
+        where: { uid: 'ui1' },
+        data: { isActive: true },
+      });
+      expect(mockPrisma.users.update).not.toHaveBeenCalled();
     });
   });
 });

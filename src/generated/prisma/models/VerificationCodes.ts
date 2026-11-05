@@ -20,8 +20,18 @@ export type VerificationCodesModel = runtime.Types.Result.DefaultSelection<Prism
 
 export type AggregateVerificationCodes = {
   _count: VerificationCodesCountAggregateOutputType | null
+  _avg: VerificationCodesAvgAggregateOutputType | null
+  _sum: VerificationCodesSumAggregateOutputType | null
   _min: VerificationCodesMinAggregateOutputType | null
   _max: VerificationCodesMaxAggregateOutputType | null
+}
+
+export type VerificationCodesAvgAggregateOutputType = {
+  attempts: number | null
+}
+
+export type VerificationCodesSumAggregateOutputType = {
+  attempts: number | null
 }
 
 export type VerificationCodesMinAggregateOutputType = {
@@ -30,6 +40,7 @@ export type VerificationCodesMinAggregateOutputType = {
   code: string | null
   expiresAt: Date | null
   usedAt: Date | null
+  attempts: number | null
   createdAt: Date | null
 }
 
@@ -39,6 +50,7 @@ export type VerificationCodesMaxAggregateOutputType = {
   code: string | null
   expiresAt: Date | null
   usedAt: Date | null
+  attempts: number | null
   createdAt: Date | null
 }
 
@@ -48,10 +60,19 @@ export type VerificationCodesCountAggregateOutputType = {
   code: number
   expiresAt: number
   usedAt: number
+  attempts: number
   createdAt: number
   _all: number
 }
 
+
+export type VerificationCodesAvgAggregateInputType = {
+  attempts?: true
+}
+
+export type VerificationCodesSumAggregateInputType = {
+  attempts?: true
+}
 
 export type VerificationCodesMinAggregateInputType = {
   uid?: true
@@ -59,6 +80,7 @@ export type VerificationCodesMinAggregateInputType = {
   code?: true
   expiresAt?: true
   usedAt?: true
+  attempts?: true
   createdAt?: true
 }
 
@@ -68,6 +90,7 @@ export type VerificationCodesMaxAggregateInputType = {
   code?: true
   expiresAt?: true
   usedAt?: true
+  attempts?: true
   createdAt?: true
 }
 
@@ -77,6 +100,7 @@ export type VerificationCodesCountAggregateInputType = {
   code?: true
   expiresAt?: true
   usedAt?: true
+  attempts?: true
   createdAt?: true
   _all?: true
 }
@@ -119,6 +143,18 @@ export type VerificationCodesAggregateArgs<ExtArgs extends runtime.Types.Extensi
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: VerificationCodesAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: VerificationCodesSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: VerificationCodesMinAggregateInputType
@@ -149,6 +185,8 @@ export type VerificationCodesGroupByArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   _count?: VerificationCodesCountAggregateInputType | true
+  _avg?: VerificationCodesAvgAggregateInputType
+  _sum?: VerificationCodesSumAggregateInputType
   _min?: VerificationCodesMinAggregateInputType
   _max?: VerificationCodesMaxAggregateInputType
 }
@@ -159,8 +197,11 @@ export type VerificationCodesGroupByOutputType = {
   code: string
   expiresAt: Date
   usedAt: Date | null
+  attempts: number
   createdAt: Date
   _count: VerificationCodesCountAggregateOutputType | null
+  _avg: VerificationCodesAvgAggregateOutputType | null
+  _sum: VerificationCodesSumAggregateOutputType | null
   _min: VerificationCodesMinAggregateOutputType | null
   _max: VerificationCodesMaxAggregateOutputType | null
 }
@@ -189,6 +230,7 @@ export type VerificationCodesWhereInput = {
   code?: Prisma.StringFilter<"VerificationCodes"> | string
   expiresAt?: Prisma.DateTimeFilter<"VerificationCodes"> | Date | string
   usedAt?: Prisma.DateTimeNullableFilter<"VerificationCodes"> | Date | string | null
+  attempts?: Prisma.IntFilter<"VerificationCodes"> | number
   createdAt?: Prisma.DateTimeFilter<"VerificationCodes"> | Date | string
 }
 
@@ -198,6 +240,7 @@ export type VerificationCodesOrderByWithRelationInput = {
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   usedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  attempts?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -210,6 +253,7 @@ export type VerificationCodesWhereUniqueInput = Prisma.AtLeast<{
   code?: Prisma.StringFilter<"VerificationCodes"> | string
   expiresAt?: Prisma.DateTimeFilter<"VerificationCodes"> | Date | string
   usedAt?: Prisma.DateTimeNullableFilter<"VerificationCodes"> | Date | string | null
+  attempts?: Prisma.IntFilter<"VerificationCodes"> | number
   createdAt?: Prisma.DateTimeFilter<"VerificationCodes"> | Date | string
 }, "uid">
 
@@ -219,10 +263,13 @@ export type VerificationCodesOrderByWithAggregationInput = {
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   usedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  attempts?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.VerificationCodesCountOrderByAggregateInput
+  _avg?: Prisma.VerificationCodesAvgOrderByAggregateInput
   _max?: Prisma.VerificationCodesMaxOrderByAggregateInput
   _min?: Prisma.VerificationCodesMinOrderByAggregateInput
+  _sum?: Prisma.VerificationCodesSumOrderByAggregateInput
 }
 
 export type VerificationCodesScalarWhereWithAggregatesInput = {
@@ -234,6 +281,7 @@ export type VerificationCodesScalarWhereWithAggregatesInput = {
   code?: Prisma.StringWithAggregatesFilter<"VerificationCodes"> | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"VerificationCodes"> | Date | string
   usedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"VerificationCodes"> | Date | string | null
+  attempts?: Prisma.IntWithAggregatesFilter<"VerificationCodes"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"VerificationCodes"> | Date | string
 }
 
@@ -243,6 +291,7 @@ export type VerificationCodesCreateInput = {
   code: string
   expiresAt: Date | string
   usedAt?: Date | string | null
+  attempts?: number
   createdAt?: Date | string
 }
 
@@ -252,6 +301,7 @@ export type VerificationCodesUncheckedCreateInput = {
   code: string
   expiresAt: Date | string
   usedAt?: Date | string | null
+  attempts?: number
   createdAt?: Date | string
 }
 
@@ -261,6 +311,7 @@ export type VerificationCodesUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -270,6 +321,7 @@ export type VerificationCodesUncheckedUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -279,6 +331,7 @@ export type VerificationCodesCreateManyInput = {
   code: string
   expiresAt: Date | string
   usedAt?: Date | string | null
+  attempts?: number
   createdAt?: Date | string
 }
 
@@ -288,6 +341,7 @@ export type VerificationCodesUpdateManyMutationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -297,6 +351,7 @@ export type VerificationCodesUncheckedUpdateManyInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -306,7 +361,12 @@ export type VerificationCodesCountOrderByAggregateInput = {
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   usedAt?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type VerificationCodesAvgOrderByAggregateInput = {
+  attempts?: Prisma.SortOrder
 }
 
 export type VerificationCodesMaxOrderByAggregateInput = {
@@ -315,6 +375,7 @@ export type VerificationCodesMaxOrderByAggregateInput = {
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   usedAt?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -324,7 +385,20 @@ export type VerificationCodesMinOrderByAggregateInput = {
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   usedAt?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type VerificationCodesSumOrderByAggregateInput = {
+  attempts?: Prisma.SortOrder
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 
@@ -335,6 +409,7 @@ export type VerificationCodesSelect<ExtArgs extends runtime.Types.Extensions.Int
   code?: boolean
   expiresAt?: boolean
   usedAt?: boolean
+  attempts?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["verificationCodes"]>
 
@@ -344,6 +419,7 @@ export type VerificationCodesSelectCreateManyAndReturn<ExtArgs extends runtime.T
   code?: boolean
   expiresAt?: boolean
   usedAt?: boolean
+  attempts?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["verificationCodes"]>
 
@@ -353,6 +429,7 @@ export type VerificationCodesSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   code?: boolean
   expiresAt?: boolean
   usedAt?: boolean
+  attempts?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["verificationCodes"]>
 
@@ -362,10 +439,11 @@ export type VerificationCodesSelectScalar = {
   code?: boolean
   expiresAt?: boolean
   usedAt?: boolean
+  attempts?: boolean
   createdAt?: boolean
 }
 
-export type VerificationCodesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "credentialUid" | "code" | "expiresAt" | "usedAt" | "createdAt", ExtArgs["result"]["verificationCodes"]>
+export type VerificationCodesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "credentialUid" | "code" | "expiresAt" | "usedAt" | "attempts" | "createdAt", ExtArgs["result"]["verificationCodes"]>
 
 export type $VerificationCodesPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "VerificationCodes"
@@ -376,6 +454,12 @@ export type $VerificationCodesPayload<ExtArgs extends runtime.Types.Extensions.I
     code: string
     expiresAt: Date
     usedAt: Date | null
+    /**
+     * Intentos fallidos contra este código. Al llegar al tope
+     * (`MAX_CODE_ATTEMPTS` en Auth.service.ts) el código se anula: sin esto los
+     * 6 dígitos se adivinaban probando (AB#83).
+     */
+    attempts: number
     createdAt: Date
   }, ExtArgs["result"]["verificationCodes"]>
   composites: {}
@@ -805,6 +889,7 @@ export interface VerificationCodesFieldRefs {
   readonly code: Prisma.FieldRef<"VerificationCodes", 'String'>
   readonly expiresAt: Prisma.FieldRef<"VerificationCodes", 'DateTime'>
   readonly usedAt: Prisma.FieldRef<"VerificationCodes", 'DateTime'>
+  readonly attempts: Prisma.FieldRef<"VerificationCodes", 'Int'>
   readonly createdAt: Prisma.FieldRef<"VerificationCodes", 'DateTime'>
 }
     

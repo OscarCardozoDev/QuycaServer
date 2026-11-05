@@ -179,6 +179,10 @@ model VerificationCodes {
   code          String    @db.VarChar(6)
   expiresAt     DateTime
   usedAt        DateTime?
+  /// Intentos fallidos contra este código. Al llegar al tope
+  /// (`MAX_CODE_ATTEMPTS` en Auth.service.ts) el código se anula: sin esto los
+  /// 6 dígitos se adivinaban probando (AB#83).
+  attempts      Int       @default(0)
 
   createdAt     DateTime  @default(now())
 

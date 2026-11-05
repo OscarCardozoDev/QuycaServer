@@ -166,6 +166,7 @@ export const VerificationCodesScalarFieldEnum = {
   code: 'code',
   expiresAt: 'expiresAt',
   usedAt: 'usedAt',
+  attempts: 'attempts',
   createdAt: 'createdAt'
 } as const
 

@@ -4,6 +4,7 @@ import {
   Body,
   Res,
   UnauthorizedException,
+  ForbiddenException,
   UseGuards,
   Req,
   Get,
@@ -111,6 +112,11 @@ export class AuthController {
     const isValid = await verifyText(auth.password, credential.password);
     if (!isValid) {
       throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    // Después de la contraseña, para no revelar qué cuentas existen (AB#267).
+    if (credential.isActive === false) {
+      throw new ForbiddenException('La cuenta está desactivada');
     }
 
     const tokens = await this.refreshTokenService.issuePair(

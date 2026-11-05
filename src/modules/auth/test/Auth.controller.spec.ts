@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { PrismaService } from 'src/prisma/prisma.service';
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -43,6 +44,8 @@ describe('AuthController', () => {
         { provide: JwtService,    useValue: mockJwtService },
         { provide: RefreshTokenService, useValue: mockRefreshTokenService },
         { provide: ConfigService, useValue: mockConfigService },
+        // AuthGuard (send-code, verify-code) revisa si la cuenta está activa.
+        { provide: PrismaService, useValue: { users: { findUnique: jest.fn() } } },
       ],
     }).compile();
 
@@ -96,6 +99,30 @@ describe('AuthController', () => {
 
       expect(statusEmailMissing).toBe(401);
       expect(statusWrongPassword).toBe(401);
+    });
+  });
+
+  describe('login — cuenta desactivada (AB#267)', () => {
+    const body = { mail: 'x@test.com', password: 'pass123' };
+    const inactive = { uid: 'u1', password: 'hashed', userTypeId: 'type-1', isActive: false, nextSteps: [] };
+
+    it('responde 403 y no pone cookies si la contraseña es correcta', async () => {
+      mockAuthService.getCredentialByEmail.mockResolvedValue(inactive);
+      jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(true);
+      const res = { cookie: jest.fn() } as any;
+
+      await expect(controller.login(body, res)).rejects.toMatchObject({ status: 403 });
+      expect(res.cookie).not.toHaveBeenCalled();
+    });
+
+    it('con contraseña errada responde el mismo 401 genérico: no revela que la cuenta existe', async () => {
+      mockAuthService.getCredentialByEmail.mockResolvedValue(inactive);
+      jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(false);
+
+      await expect(controller.login(body, mockRes)).rejects.toMatchObject({
+        status: 401,
+        message: 'Credenciales inválidas',
+      });
     });
   });
 

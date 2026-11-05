@@ -4,6 +4,8 @@ import {
   BadRequestException,
   NotFoundException,
   InternalServerErrorException,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
@@ -17,6 +19,11 @@ import { resolveOnboardingSteps, OnboardingStep } from './onboarding-steps';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
 import { hashText } from 'src/utils/crypto.util';
 import { randomInt } from 'crypto';
+
+/** Intentos fallidos por código antes de anularlo (AB#83). */
+export const MAX_CODE_ATTEMPTS = 5;
+/** Códigos de verificación que una cuenta puede pedir por hora (AB#84). */
+export const MAX_CODES_PER_HOUR = 5;
 
 @Injectable()
 export class AuthService {
@@ -37,13 +44,15 @@ export class AuthService {
 
     const userProfile = await this.prismaService.users.findUnique({
       where: { uid: credential.uid },
-      select: { userTypeId: true },
+      select: { userTypeId: true, isActive: true },
     });
 
     return {
       uid: credential.uid,
       password: credential.password,
       userTypeId: userProfile?.userTypeId ?? null,
+      // Sin perfil todavía (onboarding) cuenta como activa.
+      isActive: userProfile?.isActive ?? true,
       nextSteps: await this.getOnboardingSteps(credential.uid, credential.mail),
     };
   }
@@ -141,6 +150,19 @@ export class AuthService {
     });
     if (!credential) throw new NotFoundException('Credencial no encontrada');
 
+    // Por cuenta y no por IP: `send-code` no trae correo en el body, así que
+    // el throttler global lo contaría por IP y un laboratorio detrás de un NAT
+    // se bloquearía entero. Cada envío es un correo pagado por Quyca (AB#84).
+    const recent = await this.prismaService.verificationCodes.count({
+      where: { credentialUid: uid, createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } },
+    });
+    if (recent >= MAX_CODES_PER_HOUR) {
+      throw new HttpException(
+        'Pediste demasiados códigos. Esperá una hora o usá el último que te llegó.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
     await this.createAndSendCode({
       credentialUid: uid,
       toEmail: credential.mail,
@@ -153,16 +175,34 @@ export class AuthService {
     uid: string,
     code: string,
   ): Promise<{ verified: boolean }> {
-    const record = await this.prismaService.verificationCodes.findFirst({
-      where: {
-        credentialUid: uid,
-        code,
-        usedAt: null,
-        expiresAt: { gt: new Date() },
-      },
+    // Solo cuenta el último código: crear uno anula los anteriores. Si se
+    // anuló por intentos, se sigue respondiendo 429 hasta que pida otro, para
+    // que la pantalla diga qué hacer en vez de "inválido o expirado".
+    const latest = await this.prismaService.verificationCodes.findFirst({
+      where: { credentialUid: uid },
+      orderBy: { createdAt: 'desc' },
     });
 
+    if (latest && latest.attempts >= MAX_CODE_ATTEMPTS) {
+      throw this.tooManyAttempts();
+    }
+
+    const active =
+      latest && !latest.usedAt && latest.expiresAt > new Date() ? latest : null;
+
+    const record = active && active.code === code ? active : null;
+
     if (!record) {
+      // Sin tope, 6 dígitos se adivinan probando: al quinto fallo el código
+      // se anula y hay que pedir otro (AB#83).
+      if (active) {
+        const attempts = active.attempts + 1;
+        await this.prismaService.verificationCodes.update({
+          where: { uid: active.uid },
+          data: { attempts, ...(attempts >= MAX_CODE_ATTEMPTS && { usedAt: new Date() }) },
+        });
+        if (attempts >= MAX_CODE_ATTEMPTS) throw this.tooManyAttempts();
+      }
       throw new BadRequestException('Código inválido o expirado');
     }
 
@@ -177,6 +217,13 @@ export class AuthService {
     });
 
     return { verified: true };
+  }
+
+  private tooManyAttempts(): HttpException {
+    return new HttpException(
+      'Demasiados intentos con este código. Pedí uno nuevo.',
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
   }
 
   async getCredentialsWithoutProfile(): Promise<CredentialWithoutProfile[]> {

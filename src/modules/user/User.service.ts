@@ -396,13 +396,23 @@ export class UserService {
     return this.applyDeactivation(uid);
   }
 
-  /** Administrative: uid is an arbitrary target. institutionId is required. */
+  /**
+   * Administrative: el director desactiva la MEMBRESÍA en su institución, no la
+   * cuenta. Antes cambiaba `Users.isActive`, que es global: la persona quedaba
+   * fuera también de sus otras instituciones (AB#266). `TenantGuard` ya rechaza
+   * una membresía inactiva. `leftAt` queda nulo: distingue "lo desactivó el
+   * director" de "salió por su cuenta" (`leaveInstitution`).
+   */
   async deactivateUserAsAdmin(
     uid: string,
     institutionId: string,
   ): Promise<UserUidResult> {
     await this.assertMemberOfInstitution(uid, institutionId);
-    return this.applyDeactivation(uid);
+    await this.prismaService.userInstitution.update({
+      where: { userId_institutionId: { userId: uid, institutionId } },
+      data: { isActive: false },
+    });
+    return { uid };
   }
 
   // ─── reactivateUser: administrative only — no self-service route exists ──
@@ -411,19 +421,18 @@ export class UserService {
     uid: string,
     institutionId: string,
   ): Promise<UserUidResult> {
-    await this.assertMemberOfInstitution(uid, institutionId);
-
-    const user = await this.prismaService.users.findUnique({
-      where: { uid },
+    // Solo una membresía que desactivó el director: quien salió por su cuenta
+    // (`leftAt`) vuelve con una invitación, no por decisión del director.
+    const membership = await this.prismaService.userInstitution.findFirst({
+      where: { userId: uid, institutionId, isActive: false, leftAt: null },
       select: { uid: true },
     });
-    if (!user) throw new NotFoundException(`User with uid ${uid} not found`);
+    if (!membership) throw new NotFoundException('User not found');
 
-    const updated = await this.prismaService.users.update({
-      where: { uid },
-      data: { isActive: true, finishAt: null },
-      select: { uid: true },
+    await this.prismaService.userInstitution.update({
+      where: { uid: membership.uid },
+      data: { isActive: true },
     });
-    return { uid: updated.uid };
+    return { uid };
   }
 }

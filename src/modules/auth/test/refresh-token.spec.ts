@@ -15,7 +15,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 describe('RefreshTokenService (Redis real, db 1)', () => {
   let redis: Redis;
   let service: RefreshTokenService;
-  let prismaMock: { credentials: { findUnique: jest.Mock } };
+  let prismaMock: { credentials: { findUnique: jest.Mock }; users: { findUnique: jest.Mock } };
 
   beforeAll(() => {
     const baseUrl = process.env.REDIS_AUTH_URL;
@@ -24,7 +24,7 @@ describe('RefreshTokenService (Redis real, db 1)', () => {
     }
     redis = new Redis(`${baseUrl}/1`);
 
-    prismaMock = { credentials: { findUnique: jest.fn() } };
+    prismaMock = { credentials: { findUnique: jest.fn() }, users: { findUnique: jest.fn() } };
     service = new RefreshTokenService(
       prismaMock as unknown as PrismaService,
       { client: redis } as unknown as RedisService,
@@ -43,6 +43,8 @@ describe('RefreshTokenService (Redis real, db 1)', () => {
     prismaMock.credentials.findUnique.mockResolvedValue({
       passwordChangedAt: new Date(0),
     });
+    prismaMock.users.findUnique.mockReset();
+    prismaMock.users.findUnique.mockResolvedValue({ isActive: true });
   });
 
   it('rota: emite un par nuevo y el token viejo deja de servir', async () => {
@@ -145,5 +147,12 @@ describe('RefreshTokenService (Redis real, db 1)', () => {
     await expect(
       service.revokeByToken('token-que-nunca-existio'),
     ).resolves.toBeUndefined();
+  });
+
+  it('rotar con una cuenta desactivada responde 401 (AB#267)', async () => {
+    const { refreshToken } = await service.issuePair('u-inactiva', null);
+    prismaMock.users.findUnique.mockResolvedValue({ isActive: false });
+
+    await expect(service.rotate(refreshToken)).rejects.toThrow('La cuenta está desactivada');
   });
 });
