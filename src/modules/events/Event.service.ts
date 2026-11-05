@@ -409,15 +409,29 @@ export class EventService {
   // desde EventDetail.tsx/EditEvent.tsx y es contenido de galería (nombre
   // de grupos expositores, obras, fotos del evento, nombre del organizador
   // — sin datos de contacto).
-  async getById(uid: string) {
-    // Envuelve el findUnique Y el update condicional de lazyComplete en un
-    // único runWithoutTenant: lazyComplete dispara su propio
+  //
+  // `scope` decide qué se puede leer (AB#272):
+  //   - 'public': sin sesión y entre instituciones. Solo eventos publicados
+  //     (APPROVED o COMPLETED) y activos; antes devolvía también los
+  //     pendientes y rechazados de cualquier institución.
+  //   - 'manage': la edición del organizador. Sin bypass: la extensión de
+  //     tenant acota a la institución activa, y ve cualquier estado.
+  async getById(uid: string, scope: 'public' | 'manage' = 'public') {
+    // En 'public' envuelve el fetch Y el update condicional de lazyComplete
+    // en un único runWithoutTenant: lazyComplete dispara su propio
     // `prisma.events.update` (modelo scoped) cuando el evento está APPROVED
     // y ya pasó su fecha, y ese update queda fuera del bypass si solo se
     // envuelve el fetch inicial.
-    return runWithoutTenant(async () => {
-      const event = await this.prisma.events.findUnique({
-        where: { uid },
+    const read = async () => {
+      const event = await this.prisma.events.findFirst({
+        where:
+          scope === 'public'
+            ? {
+                uid,
+                isActive: true,
+                status: { in: [EventStatus.APPROVED, EventStatus.COMPLETED] },
+              }
+            : { uid },
         include: {
           groups: {
             select: {
@@ -458,7 +472,8 @@ export class EventService {
 
       // Variable separada para no reasignar `event` y mantener el tipo de Prisma intacto
       return this.lazyComplete(event);
-    });
+    };
+    return scope === 'public' ? runWithoutTenant(read) : read();
   }
 
   // Público: alimenta la galería sin sesión, ver Event.controller.ts.

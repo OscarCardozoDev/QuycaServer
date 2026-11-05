@@ -166,10 +166,20 @@ export class EventController {
     return this.eventService.getPendingInvitations(profesorId);
   }
 
+  // Solo eventos publicados: antes entregaba sin sesión los pendientes y
+  // rechazados de cualquier institución (AB#272). La edición usa `manage/:uid`.
   @Get('get/:uid')
-  @ApiOperation({ summary: 'Obtener detalle completo de un evento (público)' })
+  @ApiOperation({ summary: 'Obtener detalle de un evento publicado (público)' })
   async getById(@Param() params: EventParamsDto) {
-    return this.eventService.getById(params.uid);
+    return this.eventService.getById(params.uid, 'public');
+  }
+
+  @Get('manage/:uid')
+  @ApiOperation({ summary: 'Detalle de un evento de la institución activa, en cualquier estado' })
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequireContextRole('institutional', 'rector', 'coordinator')
+  async getForManage(@Param() params: EventParamsDto) {
+    return this.eventService.getById(params.uid, 'manage');
   }
 
   // ─── UPDATE ───────────────────────────────────────────────────────────────

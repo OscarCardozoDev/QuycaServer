@@ -36,6 +36,7 @@ const APPROVED_FUTURE_EVENT = {
 const mockPrisma = {
   events: {
     findUnique: jest.fn(),
+    findFirst: jest.fn(),
     findMany: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
@@ -74,7 +75,7 @@ describe('EventService - lazyComplete', () => {
   });
 
   it('marks APPROVED event as COMPLETED when startDate is in the past', async () => {
-    mockPrisma.events.findUnique.mockResolvedValue(APPROVED_PAST_EVENT);
+    mockPrisma.events.findFirst.mockResolvedValue(APPROVED_PAST_EVENT);
     mockPrisma.events.update.mockResolvedValue({
       ...APPROVED_PAST_EVENT,
       status: 'COMPLETED',
@@ -90,7 +91,7 @@ describe('EventService - lazyComplete', () => {
   });
 
   it('does not update APPROVED event when startDate is in the future', async () => {
-    mockPrisma.events.findUnique.mockResolvedValue(APPROVED_FUTURE_EVENT);
+    mockPrisma.events.findFirst.mockResolvedValue(APPROVED_FUTURE_EVENT);
 
     const result = await service.getById('event-2');
 
@@ -104,9 +105,9 @@ describe('EventService - lazyComplete', () => {
       uid: 'event-3',
       status: 'PENDING',
     };
-    mockPrisma.events.findUnique.mockResolvedValue(pendingPastEvent);
+    mockPrisma.events.findFirst.mockResolvedValue(pendingPastEvent);
 
-    const result = await service.getById('event-3');
+    const result = await service.getById('event-3', 'manage');
 
     expect(mockPrisma.events.update).not.toHaveBeenCalled();
     expect(result.status).toBe('PENDING');
@@ -118,16 +119,34 @@ describe('EventService - lazyComplete', () => {
       uid: 'event-4',
       status: 'CANCELLED',
     };
-    mockPrisma.events.findUnique.mockResolvedValue(cancelledPastEvent);
+    mockPrisma.events.findFirst.mockResolvedValue(cancelledPastEvent);
 
-    const result = await service.getById('event-4');
+    const result = await service.getById('event-4', 'manage');
 
     expect(mockPrisma.events.update).not.toHaveBeenCalled();
     expect(result.status).toBe('CANCELLED');
   });
 
+  it('public scope only reads active APPROVED or COMPLETED events (AB#272)', async () => {
+    mockPrisma.events.findFirst.mockResolvedValue(null);
+
+    await expect(service.getById('event-5')).rejects.toThrow(NotFoundException);
+    expect(mockPrisma.events.findFirst.mock.calls[0][0].where).toEqual({
+      uid: 'event-5',
+      isActive: true,
+      status: { in: ['APPROVED', 'COMPLETED'] },
+    });
+  });
+
+  it('manage scope reads any status, scoped by the tenant extension', async () => {
+    mockPrisma.events.findFirst.mockResolvedValue(null);
+
+    await expect(service.getById('event-6', 'manage')).rejects.toThrow(NotFoundException);
+    expect(mockPrisma.events.findFirst.mock.calls[0][0].where).toEqual({ uid: 'event-6' });
+  });
+
   it('throws NotFoundException when event does not exist', async () => {
-    mockPrisma.events.findUnique.mockResolvedValue(null);
+    mockPrisma.events.findFirst.mockResolvedValue(null);
 
     await expect(service.getById('nonexistent')).rejects.toThrow(NotFoundException);
   });
