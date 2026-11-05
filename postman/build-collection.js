@@ -828,25 +828,8 @@ const photosFolder = {
       ],
     }),
     makeItem({
-      name: 'Edit Photo',
-      method: 'PUT', url: '{{baseUrl}}/photos/edit/{{photoId}}',
-      headers: jsonHeader(), body: { base64: TEST_BASE64 },
-      tests: [
-        "pm.test('Status 200', () => pm.response.to.have.status(200));",
-        "const json = pm.response.json();",
-        "pm.test('Has uid', () => pm.expect(json.uid).to.be.a('string'));",
-        "pm.test('Has url', () => pm.expect(json.url).to.be.a('string'));",
-      ],
-    }),
-    makeItem({
       name: 'Get Photo - 404',
       method: 'GET', url: '{{baseUrl}}/photos/get/00000000-0000-0000-0000-000000000000',
-      tests: ["pm.test('Status 404', () => pm.response.to.have.status(404));"],
-    }),
-    makeItem({
-      name: 'Edit Photo - 404',
-      method: 'PUT', url: '{{baseUrl}}/photos/edit/00000000-0000-0000-0000-000000000000',
-      headers: jsonHeader(), body: { base64: TEST_BASE64 },
       tests: ["pm.test('Status 404', () => pm.response.to.have.status(404));"],
     }),
   ],

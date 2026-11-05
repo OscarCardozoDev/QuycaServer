@@ -26,8 +26,3 @@ export class CreatePhotoDto {
   folder: string;
 }
 
-export class UpdatePhotoDto {
-  @ApiProperty({ example: '/9j/4AAQSkZJRgAB...' })
-  @IsString()
-  base64: string;
-}

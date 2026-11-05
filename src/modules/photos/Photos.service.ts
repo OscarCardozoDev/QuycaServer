@@ -10,7 +10,7 @@ import { decodeImageBase64 } from 'src/utils/imageDecoder';
 import { buildFileName } from 'src/utils/mediaSignature';
 
 import { PhotoResponse } from './Photos.interface';
-import { CreatePhotoDto, UpdatePhotoDto } from './Photos.dto';
+import { CreatePhotoDto } from './Photos.dto';
 
 @Injectable()
 export class PhotosService {
@@ -68,39 +68,6 @@ export class PhotosService {
     if (!photo || !photo.url) {
       throw new NotFoundException('Photo not found');
     }
-
-    return {
-      uid: photo.uid,
-      name: photo.name,
-      url: photo.url,
-    };
-  }
-
-  // ───────────────────────────────────────────────────────────────
-  // UPDATE
-  // ───────────────────────────────────────────────────────────────
-
-  async updatePhotoUseCase(
-    photoId: string,
-    params: UpdatePhotoDto,
-  ): Promise<PhotoResponse> {
-    const photo = await this.prisma.photos.findUnique({
-      where: { uid: photoId },
-    });
-
-    if (!photo) {
-      throw new NotFoundException('Photo not found');
-    }
-
-    const { buffer } = decodeImageBase64(params.base64);
-
-    const { folderPath, fileName } = parsePublicUrl(photo.url);
-
-    await photoManagement.edit({
-      fileBuffer: buffer,
-      fileName,
-      folderPath,
-    });
 
     return {
       uid: photo.uid,
