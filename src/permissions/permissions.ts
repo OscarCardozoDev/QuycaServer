@@ -22,6 +22,9 @@ export const PERMISSIONS = {
   'content.request': ['rector', 'coordinator'],
   'groups.manage': ['rector', 'coordinator'],
   'groups.edit': ['rector', 'coordinator', 'institutional'],
+  // Unirse uno mismo a un grupo: solo en quyca-platform (el independiente vive
+  // ahí hasta tener su tenant). En una institución, al estudiante lo agregan.
+  'groups.join': ['self-taught', 'independent'],
   'classes.manage': ['rector', 'coordinator', 'institutional'],
   'classes.attend': ['student', 'self-taught', 'independent'],
   'attendance.summary': ['rector', 'coordinator', 'institutional', 'independent'],

@@ -146,6 +146,11 @@ export class GroupController {
     if (targetUserId !== uid && !can(req.contextRole, 'groups.edit')) {
       throw new ForbiddenException('Solo un rector, coordinador o profesor puede agregar a otra persona a un grupo');
     }
+    // Unirse uno mismo solo en quyca-platform: en una institución, al
+    // estudiante lo agrega el director o el docente (AB#543).
+    if (targetUserId === uid && !can(req.contextRole, 'groups.join')) {
+      throw new ForbiddenException('En esta institución, al grupo te agrega el director o tu docente');
+    }
     return this.groupService.addStudentToGroups({
       userId: targetUserId,
       groupIds: body.groupIds,

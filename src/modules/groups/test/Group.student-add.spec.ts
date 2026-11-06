@@ -10,11 +10,19 @@ describe('GroupController.addStudent', () => {
     controller = new GroupController(groupService as any);
   });
 
-  it('un miembro sin rol puede sumarse a sí mismo', async () => {
+  it('en una institución, el estudiante no se suma solo a un grupo (AB#543)', async () => {
+    const body = { groupIds: ['g1'] };
+    const req = { contextRole: 'student' } as any;
+
+    await expect(controller.addStudent('u1', body, { uid: 'inst-1' } as any, req)).rejects.toThrow(ForbiddenException);
+    expect(groupService.addStudentToGroups).not.toHaveBeenCalled();
+  });
+
+  it('el autodidacta se suma solo a un grupo de quyca-platform', async () => {
     const uid = 'u1';
     const body = { groupIds: ['g1'] };
     const institution = { uid: 'inst-1' } as any;
-    const req = { contextRole: 'student' } as any;
+    const req = { contextRole: 'self-taught' } as any;
 
     await controller.addStudent(uid, body, institution, req);
 
