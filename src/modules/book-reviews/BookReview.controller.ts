@@ -13,7 +13,6 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { CurrentUser } from 'src/decorators/currentUser';
 import { Institution } from 'src/decorators/institution.decorator';
 import type { Institution as InstitutionModel } from 'src/generated/prisma/client';
@@ -24,11 +23,12 @@ import {
   CreateBookReviewDto,
   UpdateBookReviewDto,
 } from './BookReview.dto';
+import { RequirePermission } from 'src/permissions/permissions';
 
 @ApiTags('book-reviews')
 @Controller('book-reviews')
 @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-@RequireContextRole('student', 'self-taught')
+@RequirePermission('reviews.write')
 export class BookReviewController {
   constructor(private readonly bookReviewService: BookReviewService) {}
 

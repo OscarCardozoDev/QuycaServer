@@ -14,7 +14,6 @@ import { ScheduleService } from './Schedule.service';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import { CurrentUser } from 'src/decorators/currentUser';
 import type {
@@ -27,6 +26,7 @@ import {
   ScheduleParamsDto,
   GroupParamDto,
 } from './Schedule.dto';
+import { RequirePermission } from 'src/permissions/permissions';
 
 /** Contexto del guard (nunca del DTO): quién, con qué rol y en qué zona. */
 const actorOf = (
@@ -47,7 +47,7 @@ export class ScheduleController {
 
   @Post('create')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({ summary: 'Crear horario y generar sesiones del semestre' })
   async create(
     @Body() body: CreateScheduleDto,
@@ -64,7 +64,7 @@ export class ScheduleController {
 
   @Get('group/:groupId')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({ summary: 'Obtener horarios activos del grupo' })
   async getByGroup(
     @Param() params: GroupParamDto,
@@ -80,7 +80,7 @@ export class ScheduleController {
 
   @Put(':uid')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({ summary: 'Actualizar horario y regenerar sesiones futuras' })
   async update(
     @Param() params: ScheduleParamsDto,
@@ -99,7 +99,7 @@ export class ScheduleController {
 
   @Delete(':uid')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({
     summary:
       'Desactivar horario y eliminar sesiones futuras sin asistencia, cancelación ni reprogramación',

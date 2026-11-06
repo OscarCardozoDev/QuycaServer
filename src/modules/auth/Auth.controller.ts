@@ -30,6 +30,7 @@ import {
 import { AuthGuard } from 'src/guards/jwt.guard';
 import type { AuthenticatedRequest } from 'src/interface/jwtPayload';
 import { Roles } from 'src/decorators/roles.decorator';
+import { AnySession, Public } from 'src/permissions/permissions';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -94,6 +95,7 @@ export class AuthController {
   // 5 cada 5 min, contados por email (AccountThrottlerGuard): frena la
   // fuerza bruta sobre una cuenta sin bloquear al resto del laboratorio.
   @Throttle({ default: { limit: 5, ttl: 300_000 } })
+  @Public()
   @Post('login')
   @ApiOperation({ summary: 'Iniciar sesión' })
   @ApiResponse({ status: 201, type: AuthSessionResponseDto })
@@ -135,6 +137,7 @@ export class AuthController {
   // 20 cada hora: alcanza para uso legítimo (una familia, un lab probando
   // altas) y frena el spam de cuentas.
   @Throttle({ default: { limit: 20, ttl: 3_600_000 } })
+  @Public()
   @Post('register')
   @ApiOperation({ summary: 'Registrar usuario' })
   @ApiResponse({ status: 201, type: AuthSessionResponseDto })
@@ -170,6 +173,7 @@ export class AuthController {
   // media aula de golpe cuando venza el token en bloque. El resguardo contra
   // abuso de esta ruta queda del lado de nginx (zona `api`, no `auth` —
   // Fase 2 del plan).
+  @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Rotar el par access/refresh token' })
@@ -204,6 +208,7 @@ export class AuthController {
 
   // Tampoco se decora: mismo motivo que 'refresh' arriba, un cierre de
   // sesión en tanda (fin de una clase) no puede toparse con un límite.
+  @Public()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cerrar sesión' })
@@ -226,6 +231,7 @@ export class AuthController {
     return { message: 'Logged out' };
   }
 
+  @AnySession()
   @Post('send-code')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Enviar código de verificación por correo' })
@@ -234,6 +240,7 @@ export class AuthController {
     return { message: 'Código enviado' };
   }
 
+  @AnySession()
   @Post('verify-code')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Verificar código de correo' })
@@ -259,6 +266,7 @@ export class AuthController {
   // 3 cada 15 min: esta ruta manda correo (cuota de Resend), no solo cuenta
   // intentos.
   @Throttle({ default: { limit: 3, ttl: 900_000 } })
+  @Public()
   @Post('forgot-password')
   @ApiOperation({ summary: 'Solicitar código de recuperación de contraseña' })
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
@@ -269,6 +277,7 @@ export class AuthController {
   // 3 cada 15 min: mismo motivo que forgot-password, y además el código de
   // 6 dígitos es un blanco de fuerza bruta si no se limita.
   @Throttle({ default: { limit: 3, ttl: 900_000 } })
+  @Public()
   @Post('reset-password')
   @ApiOperation({ summary: 'Resetear contraseña con código de verificación' })
   async resetPassword(@Body() dto: ResetPasswordDto) {

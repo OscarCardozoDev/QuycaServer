@@ -12,7 +12,6 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import type { Institution as InstitutionModel } from 'src/generated/prisma/client';
 import { BookService } from './Book.service';
@@ -23,11 +22,12 @@ import {
   UpdateBookDto,
   UpdateBookIdentityDto,
 } from './Book.dto';
+import { RequirePermission } from 'src/permissions/permissions';
 
 @ApiTags('books')
 @Controller('books')
 @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-@RequireContextRole('student', 'self-taught')
+@RequirePermission('reviews.write')
 export class BookController {
   constructor(private readonly bookService: BookService) {}
 
@@ -44,14 +44,7 @@ export class BookController {
    * y siguen siendo solo del alumno.
    */
   @Get()
-  @RequireContextRole(
-    'student',
-    'self-taught',
-    'rector',
-    'coordinator',
-    'institutional',
-    'independent',
-  )
+  @RequirePermission('books.read')
   @ApiOperation({
     summary: 'Buscar libros por título o autor (autocompletado)',
   })
@@ -101,7 +94,7 @@ export class BookController {
    * entran `student` ni `self-taught`.
    */
   @Patch(':uid/identity')
-  @RequireContextRole('rector', 'coordinator', 'institutional', 'independent')
+  @RequirePermission('books.fix')
   @ApiOperation({
     summary: 'Corregir el título o el autor de un libro (docente o institución)',
   })

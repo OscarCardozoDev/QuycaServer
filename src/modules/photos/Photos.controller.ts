@@ -10,12 +10,14 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { PhotosService } from './Photos.service';
 import { CreatePhotoDto, PhotoParamsDto } from './Photos.dto';
 import { AuthGuard } from 'src/guards/jwt.guard';
+import { AnySession, Public } from 'src/permissions/permissions';
 
 @ApiTags('photos')
 @Controller('photos')
 export class PhotosController {
   constructor(private readonly photosService: PhotosService) {}
 
+  @Public()
   @Get('get/:uid')
   @ApiOperation({ summary: 'Obtener foto por UID' })
   async getPhoto(@Param() params: PhotoParamsDto) {
@@ -32,6 +34,7 @@ export class PhotosController {
   // Cambiar una foto es subir una nueva desde el endpoint de su dueño
   // (`PATCH /user/photo`, la edición de la obra o del evento).
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.11.
+  @AnySession()
   @Post('create')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Crear foto' })

@@ -23,14 +23,15 @@ import type { JwtPayload } from 'src/interface/jwtPayload';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
+import { AnySession, Public, RequirePermission } from 'src/permissions/permissions';
 
 @ApiTags('user')
 @Controller('user')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
+  @AnySession()
   @Post('create')
   @ApiOperation({ summary: 'Crear perfil de estudiante' })
   @UseGuards(AuthGuard)
@@ -59,12 +60,13 @@ export class UserController {
   @Get('allActive')
   @ApiOperation({ summary: 'Obtener todos los usuarios activos' })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('members.list')
   @HttpCode(HttpStatus.OK)
   async getActiveUsers(@Institution() institution: { uid: string }) {
     return this.userService.getActiveUsers(institution.uid);
   }
 
+  @AnySession()
   @Get('me')
   @ApiOperation({ summary: 'Obtener usuario actual' })
   @UseGuards(AuthGuard)
@@ -73,6 +75,7 @@ export class UserController {
     return this.userService.getMe(user.uid);
   }
 
+  @Public()
   @Get('author/:uid')
   @ApiOperation({ summary: 'Obtener información del usuario como autor' })
   @HttpCode(HttpStatus.OK)
@@ -86,6 +89,7 @@ export class UserController {
   // que se muestra de un artista. Con sesión, el perfil completo solo lo ven
   // la propia persona y su director; los demás reciben lo público (AB#264).
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.11.
+  @AnySession()
   @Get(':uid')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Obtener usuario por UID' })
@@ -94,6 +98,7 @@ export class UserController {
     return this.userService.getUser(uid, requesterUid);
   }
 
+  @AnySession()
   @Put('update')
   @ApiOperation({ summary: 'Actualizar usuario actual' })
   @UseGuards(AuthGuard)
@@ -113,6 +118,7 @@ export class UserController {
   // estado de su membresía, y para eso siguen `:uid/deactivate` y
   // `:uid/reactivate`. Ver obsidian/Modulos/Users.md § Permisos.
 
+  @AnySession()
   @Patch('photo')
   @ApiOperation({ summary: 'Actualizar foto del usuario actual' })
   @UseGuards(AuthGuard)
@@ -124,6 +130,7 @@ export class UserController {
     return this.userService.updateOwnUserPhoto(user.uid, body);
   }
 
+  @AnySession()
   @Patch('deactivate')
   @ApiOperation({ summary: 'Desactivar usuario actual' })
   @UseGuards(AuthGuard)
@@ -135,7 +142,7 @@ export class UserController {
   @Patch(':uid/deactivate')
   @ApiOperation({ summary: 'Desactivar usuario por UID (rector/coordinador de su institución)' })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('members.deactivate')
   @HttpCode(HttpStatus.OK)
   async deactivateUser(
     @Param('uid') uid: string,
@@ -147,7 +154,7 @@ export class UserController {
   @Patch(':uid/reactivate')
   @ApiOperation({ summary: 'Reactivar usuario (rector/coordinador de su institución)' })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('members.deactivate')
   @HttpCode(HttpStatus.OK)
   async reactivateUser(
     @Param('uid') uid: string,

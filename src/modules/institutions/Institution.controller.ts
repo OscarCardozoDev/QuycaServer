@@ -7,13 +7,13 @@ import { InstitutionService } from './Institution.service';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import type { ActiveInstitution, AuthenticatedRequest } from 'src/interface/jwtPayload';
 import {
   CreateInstitutionDto, UpdateInstitutionDto,
   CreateInvitationDto, RespondInvitationDto, ChangePlanDto,
 } from './Institution.dto';
+import { AnySession, Public, RequirePermission } from 'src/permissions/permissions';
 
 @ApiTags('institutions')
 @Controller()
@@ -24,12 +24,14 @@ export class InstitutionController {
   // vez en la vida. Contado por AccountThrottlerGuard vía `body.email`
   // (CreateInstitutionDto usa ese nombre, no `mail`).
   @Throttle({ default: { limit: 3, ttl: 3_600_000 } })
+  @Public()
   @Post('institutions')
   @ApiOperation({ summary: 'Registrar nueva institución (público)' })
   async create(@Body() dto: CreateInstitutionDto) {
     return this.institutionService.createInstitution(dto);
   }
 
+  @AnySession()
   @Get('institutions/:slug')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Obtener institución por slug' })
@@ -39,7 +41,7 @@ export class InstitutionController {
 
   @Patch('institutions/:id')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('institution.edit')
   @ApiOperation({ summary: 'Actualizar datos de institución' })
   async update(
     @Param('id') _id: string,
@@ -49,6 +51,7 @@ export class InstitutionController {
     return this.institutionService.update(institution.uid, dto);
   }
 
+  @AnySession()
   @Delete('institutions/:id/membership')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Salir de una institución (el propio usuario)' })
@@ -61,7 +64,7 @@ export class InstitutionController {
 
   @Patch('institutions/:id/plan')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector')
+  @RequirePermission('institution.plan')
   @ApiOperation({ summary: 'Elegir o cambiar el plan de la institución' })
   async changePlan(
     @Param('id') id: string,
@@ -82,7 +85,7 @@ export class InstitutionController {
   @Throttle({ default: { limit: 30, ttl: 3_600_000 } })
   @Post('institutions/:id/invitations')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('members.invite')
   @ApiOperation({ summary: 'Enviar invitación a profesor o estudiante' })
   async createInvitation(
     @Param('id') _id: string,
@@ -98,7 +101,7 @@ export class InstitutionController {
 
   @Get('institutions/:id/invitations')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('members.invitations.view')
   @ApiOperation({ summary: 'Listar invitaciones de la institución' })
   async getInvitations(
     @Param('id') _id: string,
@@ -122,6 +125,7 @@ export class InstitutionController {
    * ⚠️ Va declarada ANTES que 'invitations/:token': Nest resuelve las rutas en
    * orden de declaración y 'mine' matchearía como token si se invierte.
    */
+  @AnySession()
   @Get('invitations/mine')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Listar las invitaciones vigentes del usuario autenticado' })
@@ -129,6 +133,7 @@ export class InstitutionController {
     return this.institutionService.getMyInvitations(req.user.uid);
   }
 
+  @AnySession()
   @Get('invitations/:token')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Obtener detalles de invitación por token' })
@@ -136,6 +141,7 @@ export class InstitutionController {
     return this.institutionService.getInvitationByToken(token);
   }
 
+  @AnySession()
   @Post('invitations/:token/respond')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Aceptar o rechazar invitación' })

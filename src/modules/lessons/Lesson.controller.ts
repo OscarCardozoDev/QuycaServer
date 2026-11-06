@@ -6,7 +6,6 @@ import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { CrossTenantGuard } from 'src/tenant/cross-tenant.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Roles } from 'src/decorators/roles.decorator';
 import { AllowCrossTenant } from 'src/decorators/cross-tenant.decorator';
 import { CurrentUser } from 'src/decorators/currentUser';
@@ -18,6 +17,7 @@ import {
   LessonParamsDto, AdminChapterParamsDto, CreateLessonDto, UpdateLessonDto,
   ListLessonsDto, InstitutionQueueDto, GlobalQueueDto, ReviewLessonDto,
 } from './Lesson.dto';
+import { AnyMember, AnySession, RequirePermission } from 'src/permissions/permissions';
 
 @ApiTags('lessons')
 @Controller('lessons')
@@ -26,7 +26,7 @@ export class LessonController {
 
   @Post('create')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('lessons.create')
   @ApiOperation({ summary: 'Crear una lección (nace en DRAFT)' })
   create(
     @Body() body: CreateLessonDto,
@@ -43,6 +43,7 @@ export class LessonController {
     });
   }
 
+  @AnyMember()
   @Get('mine')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({ summary: 'Lecciones del docente autenticado, en todo estado' })
@@ -52,12 +53,13 @@ export class LessonController {
 
   @Get('get')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('lessons.review')
   @ApiOperation({ summary: 'Todas las lecciones de la institución activa' })
   getForInstitution(@Query() query: InstitutionQueueDto) {
     return this.lessonService.getForInstitution(query.status);
   }
 
+  @AnyMember()
   @Get('available')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({ summary: 'Lecciones aprobadas, filtradas por categoría' })
@@ -76,6 +78,7 @@ export class LessonController {
   // Declarada antes que cualquier @Get(':algo') de dos segmentos: hoy el
   // único detalle es `get/:uid`, pero si alguien agrega un @Get(':uid') de un
   // segmento después, capturaría /lessons/catalog.
+  @AnySession()
   @Get('catalog')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Oferta global de Quyca' })
@@ -154,6 +157,7 @@ export class LessonController {
     });
   }
 
+  @AnyMember()
   @Get('get/:uid')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({ summary: 'Detalle de una lección' })
@@ -168,6 +172,7 @@ export class LessonController {
   // Sin @RequireContextRole a propósito: `institutional` tiene que poder
   // editar LA SUYA, y un guard de rol no ve el :uid de la ruta. El chequeo
   // vive en assertCanEditLesson. Mismo criterio que PUT /groups/update/:uid.
+  @AnyMember()
   @Put('update/:uid')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({ summary: 'Actualizar una lección' })
@@ -190,6 +195,7 @@ export class LessonController {
     });
   }
 
+  @AnyMember()
   @Delete('delete/:uid')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({ summary: 'Desactivar una lección' })
@@ -202,6 +208,7 @@ export class LessonController {
     return { success: true };
   }
 
+  @AnyMember()
   @Post(':uid/submit')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({ summary: 'Enviar la lección a revisión de la institución' })
@@ -215,7 +222,7 @@ export class LessonController {
 
   @Patch(':uid/review')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('lessons.review')
   @ApiOperation({ summary: 'Aprobar o rechazar la lección (nivel institución)' })
   review(
     @Param() params: LessonParamsDto,
@@ -232,7 +239,7 @@ export class LessonController {
 
   @Post(':uid/submit-global')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('lessons.review')
   @ApiOperation({ summary: 'Postular la lección a la oferta global' })
   submitGlobal(@Param() params: LessonParamsDto) {
     return this.lessonService.submitGlobal(params.uid);
@@ -240,7 +247,7 @@ export class LessonController {
 
   @Post(':uid/unpublish')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('lessons.review')
   @ApiOperation({ summary: 'Retirar la lección del catálogo global' })
   unpublish(@Param() params: LessonParamsDto) {
     return this.lessonService.unpublish(params.uid);

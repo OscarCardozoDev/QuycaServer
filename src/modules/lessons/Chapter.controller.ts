@@ -11,6 +11,7 @@ import { ChapterService } from './Chapter.service';
 import {
   ChapterParamsDto, CreateChapterDto, UpdateChapterDto, ReorderChaptersDto,
 } from './Chapter.dto';
+import { AnyMember } from 'src/permissions/permissions';
 
 @ApiTags('lessons')
 @UseGuards(AuthGuard, TenantGuard)
@@ -21,6 +22,7 @@ export class ChapterController {
     private readonly chapterService: ChapterService,
   ) {}
 
+  @AnyMember()
   @Get()
   @ApiOperation({ summary: 'Capítulos de una lección, ordenados' })
   list(
@@ -31,6 +33,7 @@ export class ChapterController {
     return this.lessonService.readChapters(lessonId, uid, req.contextRole || '');
   }
 
+  @AnyMember()
   @Post()
   @ApiOperation({ summary: 'Agregar un capítulo al final' })
   create(
@@ -42,6 +45,7 @@ export class ChapterController {
     return this.chapterService.create(lessonId, body, uid, req.contextRole || '');
   }
 
+  @AnyMember()
   @Patch('reorder')
   @ApiOperation({ summary: 'Reordenar los capítulos' })
   async reorder(
@@ -54,6 +58,7 @@ export class ChapterController {
     return { success: true };
   }
 
+  @AnyMember()
   @Get(':uid')
   @ApiOperation({ summary: 'Un capítulo con su navegación anterior/siguiente' })
   read(
@@ -69,6 +74,7 @@ export class ChapterController {
     );
   }
 
+  @AnyMember()
   @Post(':uid/complete')
   @ApiOperation({ summary: 'Marcar el capítulo como completado' })
   complete(
@@ -84,6 +90,7 @@ export class ChapterController {
     );
   }
 
+  @AnyMember()
   @Put(':uid')
   @ApiOperation({ summary: 'Actualizar un capítulo' })
   update(
@@ -101,6 +108,7 @@ export class ChapterController {
     );
   }
 
+  @AnyMember()
   @Delete(':uid')
   @ApiOperation({ summary: 'Desactivar un capítulo y recompactar la secuencia' })
   async remove(

@@ -4,7 +4,6 @@ import { CategoriesService } from './Categories.service';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Roles } from 'src/decorators/roles.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import { AllowCrossTenant } from 'src/decorators/cross-tenant.decorator';
@@ -14,12 +13,14 @@ import {
   CreateCategoryDto, UpdateCategoryDto,
   CreateContentRequestDto, ReviewContentRequestDto,
 } from './Categories.dto';
+import { AnyMember, Public, RequirePermission } from 'src/permissions/permissions';
 
 @ApiTags('categories')
 @Controller()
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
+  @Public()
   @Get('categories')
   @ApiOperation({ summary: 'Listar categorías activas (público)' })
   getActiveCategories() {
@@ -44,7 +45,7 @@ export class CategoriesController {
 
   @Post('content-requests')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('content.request')
   @ApiOperation({ summary: 'Solicitar nueva categoría o estilo' })
   createRequest(
     @Body() dto: CreateContentRequestDto,
@@ -68,6 +69,7 @@ export class CategoriesController {
     return this.categoriesService.getAllContentRequests();
   }
 
+  @AnyMember()
   @Get('content-requests/mine')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({ summary: 'Listar solicitudes de la institución activa' })

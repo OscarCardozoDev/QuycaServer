@@ -19,7 +19,6 @@ import { ApiTags, ApiOperation, ApiConsumes } from '@nestjs/swagger';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import { CurrentUser } from 'src/decorators/currentUser';
 import type { ActiveInstitution } from 'src/interface/jwtPayload';
@@ -39,15 +38,7 @@ import {
   ProductParamsDto,
   SetVideoDto,
 } from './Product.dto';
-
-// Mismos cuatro roles que `POST /products/create` y `PUT /products/update/:uid`:
-// los que producen obra.
-const PRODUCT_AUTHOR_ROLES = [
-  'student',
-  'institutional',
-  'self-taught',
-  'independent',
-] as const;
+import { AnyMember, Public, RequirePermission } from 'src/permissions/permissions';
 
 const VIDEO_UPLOAD_OPTIONS = buildUploadOptions({
   root: VIDEO_ROOT,
@@ -70,7 +61,7 @@ export class ProductController {
   // el artista que se registra solo --la persona para la que existe Quyca-- no
   // podía subir obra. Quien aprende produce.
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.13.
-  @RequireContextRole('student', 'institutional', 'self-taught', 'independent')
+  @RequirePermission('products.author')
   @ApiOperation({ summary: 'Crear una obra' })
   async create(
     @Body() body: CreateProductDto,
@@ -98,7 +89,7 @@ export class ProductController {
   // releaseType) que `create` no puede exigir de una sola vez.
   @Post(':uid/submit')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...PRODUCT_AUTHOR_ROLES)
+  @RequirePermission('products.author')
   @ApiOperation({ summary: 'Enviar la obra a revisión: DRAFT → PENDING' })
   async submit(
     @Param() params: ProductParamsDto,
@@ -110,12 +101,14 @@ export class ProductController {
   // ─── READ ─────────────────────────────────────────────────────────────────
   // Público: alimenta la galería sin sesión. Se resuelve en Task 13.
 
+  @Public()
   @Get('getAll')
   @ApiOperation({ summary: 'Obtener todos los productos paginadas' })
   async getAll(@Query() query: GetProductsDto) {
     return this.productsService.getAll(query);
   }
 
+  @Public()
   @Get('getGalleryHome')
   @ApiOperation({ summary: 'Obtener obras para galería home' })
   async getGalleryHome(@Query() query: GetProductsDto) {
@@ -131,6 +124,7 @@ export class ProductController {
   // sirven la galería y el portafolio del autor.
   // Ver obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
 
+  @AnyMember()
   @Get('group/:uid')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({
@@ -146,6 +140,7 @@ export class ProductController {
   // No lleva ':uid' en el path, así que no hay riesgo de que una ruta con
   // parámetro la capture primero — pero va declarada antes de 'getAuthor/:uid'
   // y 'get/:uid' de todas formas, por si alguna migra a un prefijo compartido.
+  @AnyMember()
   @Get('mine')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({ summary: 'Mis obras, en todos los estados' })
@@ -160,6 +155,7 @@ export class ProductController {
   // Cualquier estado, con `feedback`: es como se corrige una obra rechazada
   // tras el veredicto del docente (`UpdatePicture.tsx`). Autoría en el
   // `where` del service, no acá: 404 y no 403.
+  @AnyMember()
   @Get('mine/:uid')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({ summary: 'Mi obra por ID, en cualquier estado' })
@@ -174,7 +170,7 @@ export class ProductController {
   // aprobarla. `mine/:uid` no le sirve: filtra por autoría y le da 404.
   @Get('review/:uid')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole('institutional', 'rector', 'coordinator')
+  @RequirePermission('products.review')
   @ApiOperation({
     summary: 'Obra por ID para revisarla, en cualquier estado salvo DRAFT',
   })
@@ -182,6 +178,7 @@ export class ProductController {
     return this.productsService.getByIdForReview(params.uid);
   }
 
+  @Public()
   @Get('getAuthor/:uid')
   @ApiOperation({ summary: 'Obtener obras por autor' })
   async getAllByAuthor(
@@ -194,6 +191,7 @@ export class ProductController {
   // Fase 6, tarea 6.3 — antes era `{ uid }` a secas, sin `@UseGuards` y con
   // `include` (fila completa: `feedback`, `status` incluidos). Ver
   // `Product.service.ts#getByIdPublic`.
+  @Public()
   @Get('get/:uid')
   @ApiOperation({ summary: 'Obtener obra APPROVED por ID (pública)' })
   async getById(@Param() params: ProductParamsDto) {
@@ -210,7 +208,7 @@ export class ProductController {
   // mostraba /review-art y recibían 403 al aprobar. La institución tiene que
   // poder auditar las obras que se suben bajo su nombre.
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.1.
-  @RequireContextRole('institutional', 'rector', 'coordinator')
+  @RequirePermission('products.review')
   @ApiOperation({ summary: 'Aprobar varias obras seleccionadas a la vez' })
   approveManyProducts(@Body() dto: ApproveManyDto, @CurrentUser('uid') uid: string) {
     return this.productsService.approveMany(dto.productIds, uid);
@@ -222,7 +220,7 @@ export class ProductController {
   // mostraba /review-art y recibían 403 al aprobar. La institución tiene que
   // poder auditar las obras que se suben bajo su nombre.
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.1.
-  @RequireContextRole('institutional', 'rector', 'coordinator')
+  @RequirePermission('products.review')
   @ApiOperation({ summary: 'Aprobar o negar una obra individual' })
   updateProductStatus(
     @Param('uid', new ParseUUIDPipe()) uid: string,
@@ -244,7 +242,7 @@ export class ProductController {
   // el artista que se registra solo --la persona para la que existe Quyca-- no
   // podía subir obra. Quien aprende produce.
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.13.
-  @RequireContextRole('student', 'institutional', 'self-taught', 'independent')
+  @RequirePermission('products.author')
   @ApiOperation({ summary: 'Actualizar una obra' })
   async update(
     @Param() params: ProductParamsDto,
@@ -277,7 +275,7 @@ export class ProductController {
 
   @Put(':uid/video')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...PRODUCT_AUTHOR_ROLES)
+  @RequirePermission('products.author')
   @UseInterceptors(FileInterceptor('video', VIDEO_UPLOAD_OPTIONS))
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiOperation({
@@ -307,7 +305,7 @@ export class ProductController {
 
   @Delete(':uid/video')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...PRODUCT_AUTHOR_ROLES)
+  @RequirePermission('products.author')
   @ApiOperation({ summary: 'Borrar el video de la obra' })
   async deleteVideo(
     @Param() params: ProductParamsDto,
@@ -323,7 +321,7 @@ export class ProductController {
 
   @Delete(':uid')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...PRODUCT_AUTHOR_ROLES)
+  @RequirePermission('products.author')
   @ApiOperation({ summary: 'Borrar un borrador (DRAFT) propio' })
   async remove(
     @Param() params: ProductParamsDto,

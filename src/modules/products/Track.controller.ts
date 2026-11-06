@@ -17,7 +17,6 @@ import { ApiTags, ApiOperation, ApiConsumes } from '@nestjs/swagger';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import { CurrentUser } from 'src/decorators/currentUser';
 import type { ActiveInstitution } from 'src/interface/jwtPayload';
@@ -40,15 +39,7 @@ import {
 // cambia de forma porque el video baje a la pista. Solo el archivo propio
 // se declara distinto (multipart, `video`), igual que en Product.controller.ts.
 import { SetVideoDto } from './Product.dto';
-
-// Mismos cuatro roles que `POST /products/create` y `PUT /products/update/:uid`:
-// los que producen obra. Ver Product.controller.ts.
-const TRACK_ROLES = [
-  'student',
-  'institutional',
-  'self-taught',
-  'independent',
-] as const;
+import { Public, RequirePermission } from 'src/permissions/permissions';
 
 const TRACK_UPLOAD_OPTIONS = buildUploadOptions({
   root: AUDIO_ROOT,
@@ -82,6 +73,7 @@ export class TrackController {
   // envuelve en `runWithoutTenant()` y filtra `product.status === 'APPROVED'`
   // en el `where`. Declarada antes de `tracks/:uid/authors` y compañía por
   // prolijidad; no hay riesgo de colisión: `Track` no tiene un GET por `:uid`.
+  @Public()
   @Get('tracks/public')
   @ApiOperation({
     summary: 'Biblioteca musical pública: pistas de lanzamientos aprobados',
@@ -92,7 +84,7 @@ export class TrackController {
 
   @Post('products/:uid/tracks')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...TRACK_ROLES)
+  @RequirePermission('products.author')
   @UseInterceptors(FileInterceptor('audio', TRACK_UPLOAD_OPTIONS))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
@@ -124,7 +116,7 @@ export class TrackController {
 
   @Patch('tracks/:uid')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...TRACK_ROLES)
+  @RequirePermission('products.author')
   @UseInterceptors(FileInterceptor('audio', TRACK_UPLOAD_OPTIONS))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
@@ -156,7 +148,7 @@ export class TrackController {
 
   @Delete('tracks/:uid')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...TRACK_ROLES)
+  @RequirePermission('products.author')
   @ApiOperation({
     summary: 'Borrar una pista: archivo del disco y renumerar 1..N',
   })
@@ -170,7 +162,7 @@ export class TrackController {
 
   @Put('tracks/:uid/authors')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...TRACK_ROLES)
+  @RequirePermission('products.author')
   @ApiOperation({
     summary: 'Reemplazar la lista completa de autores de una pista',
   })
@@ -190,7 +182,7 @@ export class TrackController {
 
   @Put('products/:uid/tracks/reorder')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...TRACK_ROLES)
+  @RequirePermission('products.author')
   @ApiOperation({ summary: 'Reordenar las pistas del lanzamiento' })
   async reorder(
     @Param('uid') productId: string,
@@ -211,7 +203,7 @@ export class TrackController {
 
   @Put('tracks/:uid/video')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...TRACK_ROLES)
+  @RequirePermission('products.author')
   @UseInterceptors(FileInterceptor('video', TRACK_VIDEO_UPLOAD_OPTIONS))
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiOperation({
@@ -241,7 +233,7 @@ export class TrackController {
 
   @Delete('tracks/:uid/video')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  @RequireContextRole(...TRACK_ROLES)
+  @RequirePermission('products.author')
   @ApiOperation({ summary: 'Borrar el video de la pista' })
   async deleteVideo(
     @Param('uid') trackId: string,

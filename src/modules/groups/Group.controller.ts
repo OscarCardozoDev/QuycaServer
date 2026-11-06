@@ -29,10 +29,10 @@ import {
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { FeatureGuard } from 'src/guards/feature.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { RequireFeature } from 'src/decorators/feature.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import type { ActiveInstitution, AuthenticatedRequest } from 'src/interface/jwtPayload';
+import { AnyMember, RequirePermission } from 'src/permissions/permissions';
 
 @ApiTags('groups')
 @UseGuards(AuthGuard, TenantGuard)
@@ -42,7 +42,7 @@ export class GroupController {
 
   @Post('create')
   @UseGuards(ContextRoleGuard, FeatureGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('groups.manage')
   @RequireFeature('groups_create')
   @ApiOperation({ summary: 'Crear grupo' })
   async create(
@@ -56,12 +56,14 @@ export class GroupController {
     });
   }
 
+  @AnyMember()
   @Get('get')
   @ApiOperation({ summary: 'Obtener todos los grupos' })
   async getAll(@Query() query: GetGroupsDto) {
     return this.groupService.getAll(query);
   }
 
+  @AnyMember()
   @Get('mine')
   @ApiOperation({ summary: 'Grupos del usuario autenticado' })
   async getMine(
@@ -71,6 +73,7 @@ export class GroupController {
     return this.groupService.getMyGroups(uid, institution.uid);
   }
 
+  @AnyMember()
   @Get('get/:uid')
   @ApiOperation({ summary: 'Obtener grupo por UID' })
   async getById(
@@ -81,6 +84,7 @@ export class GroupController {
     return this.groupService.getById(params.uid, uid, req.contextRole || '');
   }
 
+  @AnyMember()
   @Put('update/:uid')
   @ApiOperation({ summary: 'Actualizar grupo' })
   async update(
@@ -106,7 +110,7 @@ export class GroupController {
 
   @Delete('delete/:uid')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('groups.manage')
   @ApiOperation({ summary: 'Eliminar grupo' })
   async delete(@Param() params: GroupParamsDto) {
     await this.groupService.deleteGroup(params.uid);
@@ -115,7 +119,7 @@ export class GroupController {
 
   @Patch('change-profesor/:uid')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('groups.manage')
   @ApiOperation({ summary: 'Cambiar el profesor asignado al grupo' })
   async changeProfesor(
     @Param() params: GroupParamsDto,
@@ -129,6 +133,7 @@ export class GroupController {
     });
   }
 
+  @AnyMember()
   @Post('student/add')
   @ApiOperation({ summary: 'Agregar estudiante a grupo(s)' })
   async addStudent(
@@ -158,6 +163,7 @@ export class GroupController {
   // decide es `assertCanViewGroup`, el segundo eje de aislamiento --gestión, o
   // miembro del grupo-- y responde 404, no 403.
 
+  @AnyMember()
   @Get(':groupId/stats')
   @ApiOperation({ summary: 'Ficha y contadores del grupo, para el panel de control' })
   async getStats(
@@ -168,6 +174,7 @@ export class GroupController {
     return this.groupService.getGroupStats(groupId, uid, req.contextRole || '');
   }
 
+  @AnyMember()
   @Get(':groupId/members')
   @ApiOperation({ summary: 'Estudiantes del grupo, paginados' })
   async getMembers(
@@ -184,6 +191,7 @@ export class GroupController {
     );
   }
 
+  @AnyMember()
   @Get('student/get/:groupId')
   @ApiOperation({ summary: 'Obtener estudiantes de un grupo' })
   async getAllStudents(
@@ -194,6 +202,7 @@ export class GroupController {
     return this.groupService.getAllStudentsByGroup(groupId, uid, req.contextRole || '');
   }
 
+  @AnyMember()
   @Delete('student/delete/:groupId')
   @ApiOperation({ summary: 'Eliminar un estudiante del grupo' })
   async deleteStudent(
@@ -213,13 +222,14 @@ export class GroupController {
 
   @Delete('student/deleteAll/:groupId')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator')
+  @RequirePermission('groups.manage')
   @ApiOperation({ summary: 'Eliminar todos los estudiantes del grupo' })
   async deleteAllStudents(@Param('groupId') groupId: string) {
     await this.groupService.deleteStudentsByGroup(groupId);
     return { success: true };
   }
 
+  @AnyMember()
   @Put('student/update/:groupId')
   @ApiOperation({ summary: 'Actualizar lista de estudiantes del grupo' })
   async updateStudents(

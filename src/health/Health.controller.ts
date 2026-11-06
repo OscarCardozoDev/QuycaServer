@@ -10,6 +10,7 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { RedisService } from 'src/redis/redis.service';
+import { Public } from 'src/permissions/permissions';
 
 // Corto a proposito: si Redis acepta la conexion pero no responde, el
 // `curl --retry` del deploy no se puede quedar colgado esperando. 1.5s alcanza
@@ -54,6 +55,7 @@ export class HealthController {
     private readonly redisService: RedisService,
   ) {}
 
+  @Public()
   @Get()
   @HttpCode(HttpStatus.OK)
   async check() {

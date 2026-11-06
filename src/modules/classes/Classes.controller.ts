@@ -15,7 +15,6 @@ import { ClassesService } from './Classes.service';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
-import { RequireContextRole } from 'src/decorators/context-role.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import type {
   ActiveInstitution,
@@ -34,6 +33,7 @@ import {
   RescheduleClassDto,
   CancelRangeDto,
 } from './Classes.dto';
+import { AnyMember, RequirePermission } from 'src/permissions/permissions';
 
 /** Contexto del guard (nunca del DTO): quién, con qué rol y en qué zona. */
 const actorOf = (
@@ -55,7 +55,7 @@ export class ClassesController {
   // Fixed-prefix routes first
   @Post('create')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({ summary: 'Crear clase manual' })
   async create(
     @Body() body: CreateClassDto,
@@ -83,7 +83,7 @@ export class ClassesController {
   // La membresía la sigue verificando el servicio (usersGroups), así que el rol
   // no es lo único que separa a una persona de la clase de otro grupo.
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.5.
-  @RequireContextRole('student', 'self-taught', 'independent')
+  @RequirePermission('classes.attend')
   @ApiOperation({ summary: 'Registrar asistencia del estudiante autenticado' })
   async attend(
     @CurrentUser('uid') userId: string,
@@ -99,6 +99,7 @@ export class ClassesController {
   }
 
   // Cualquier miembro: lo que ve se acota por rol en el service.
+  @AnyMember()
   @Get('calendar')
   @ApiOperation({
     summary: 'Grupos visibles del usuario y sus clases en un rango de fechas',
@@ -118,7 +119,7 @@ export class ClassesController {
 
   @Get('attendance-summary')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional', 'independent')
+  @RequirePermission('attendance.summary')
   @ApiOperation({ summary: 'Resumen de asistencia por grupo (semestre)' })
   async getAttendanceSummary(
     @CurrentUser('uid') uid: string,
@@ -132,7 +133,7 @@ export class ClassesController {
 
   @Post('cancel-range')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({
     summary:
       'Cancelar las clases de un grupo en un rango; salta las que tienen asistencia',
@@ -151,7 +152,7 @@ export class ClassesController {
 
   @Get('group/:groupId')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({ summary: 'Clases del grupo con su resumen de asistencia' })
   async getByGroup(
     @Param() params: GroupParamDto,
@@ -166,6 +167,7 @@ export class ClassesController {
   }
 
   // Cualquier miembro del grupo (Home del estudiante): no gestiona nada.
+  @AnyMember()
   @Get('current/:groupId')
   @ApiOperation({ summary: '¿Hay clase activa ahora para el grupo?' })
   async getCurrent(
@@ -183,7 +185,7 @@ export class ClassesController {
   // Parameterized routes after: `:uid` va DESPUÉS de todas las rutas fijas.
   @Get(':uid')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({ summary: 'Detalle de la clase con su lista de asistencia' })
   async getDetail(
     @Param() params: ClassParamsDto,
@@ -199,7 +201,7 @@ export class ClassesController {
 
   @Patch(':uid/topic')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({ summary: 'Actualizar temática y/o reseña de la clase' })
   async updateTopic(
     @Param() params: ClassParamsDto,
@@ -218,7 +220,7 @@ export class ClassesController {
 
   @Patch(':uid/cancel')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({ summary: 'Cancelar una clase (no pasada) con motivo' })
   async cancel(
     @Param() params: ClassParamsDto,
@@ -236,7 +238,7 @@ export class ClassesController {
 
   @Patch(':uid/restore')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({ summary: 'Restaurar una clase cancelada' })
   async restore(
     @Param() params: ClassParamsDto,
@@ -252,7 +254,7 @@ export class ClassesController {
 
   @Patch(':uid/reschedule')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({ summary: 'Mover la clase a otra fecha/hora' })
   async reschedule(
     @Param() params: ClassParamsDto,
@@ -272,7 +274,7 @@ export class ClassesController {
 
   @Delete(':uid/attendance/:attendanceUid')
   @UseGuards(ContextRoleGuard)
-  @RequireContextRole('rector', 'coordinator', 'institutional')
+  @RequirePermission('classes.manage')
   @ApiOperation({
     summary:
       'Quitar un registro de asistencia (hasta 3 días después de la clase)',

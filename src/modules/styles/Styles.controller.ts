@@ -15,6 +15,7 @@ import { StylesService } from './Styles.service';
 import { CreateStyleDto, UpdateStyleDto } from './Styles.dto';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { Roles } from 'src/decorators/roles.decorator';
+import { Public } from 'src/permissions/permissions';
 
 /**
  * El catálogo de estilos es de la plataforma, no de una institución: `Styles`
@@ -35,6 +36,7 @@ import { Roles } from 'src/decorators/roles.decorator';
 export class StylesController {
   constructor(private readonly stylesService: StylesService) {}
 
+  @Public()
   @Get('all')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Catálogo completo de estilos (público)' })
@@ -42,6 +44,7 @@ export class StylesController {
     return this.stylesService.getAll();
   }
 
+  @Public()
   @Get('all/:categoryId')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Estilos de una categoría (público)' })
@@ -54,6 +57,7 @@ export class StylesController {
     return this.stylesService.getAllByCategory(categoryId);
   }
 
+  @Public()
   @Get('get/:uid')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Obtener estilo por UID (público)' })

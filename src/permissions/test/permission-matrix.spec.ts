@@ -26,6 +26,7 @@ import { RolesController } from 'src/modules/roles/Roles.controller';
 import { ScheduleController } from 'src/modules/schedule/Schedule.controller';
 import { StylesController } from 'src/modules/styles/Styles.controller';
 import { UserController } from 'src/modules/user/User.controller';
+import { ACCESS_KEY, PERMISSION_KEY } from 'src/permissions/permissions';
 
 /**
  * Matriz congelada de quién puede llamar a cada ruta (F2.0 de
@@ -50,12 +51,24 @@ const names = (guards: unknown[] = []) => guards.map((g) => (g as { name: string
 const join = (...parts: (string | undefined)[]) =>
   '/' + parts.flatMap((p) => (p ?? '').split('/')).filter(Boolean).join('/');
 
+interface Route {
+  guards: string[];
+  contextRoles: string[];
+  userTypes: string[];
+  crossTenant: boolean;
+  feature: string | null;
+}
+
+/** Lo que el spec de denegar por defecto revisa, fuera del snapshot. */
+const access: Record<string, { permission?: string; access?: string }> = {};
+
 function routes() {
-  const rows: Record<string, Record<string, unknown>> = {};
+  const rows: Record<string, Route> = {};
   for (const ctrl of CONTROLLERS) {
     const base = meta<string>(PATH_METADATA, ctrl);
     const classGuards = names(meta(GUARDS_METADATA, ctrl));
     const classRoles = meta<string[]>(CONTEXT_ROLE_KEY, ctrl);
+    const classPermission = meta<string>(PERMISSION_KEY, ctrl);
     for (const key of Object.getOwnPropertyNames(ctrl.prototype)) {
       const handler = ctrl.prototype[key];
       const method = meta<RequestMethod>(METHOD_METADATA, handler);
@@ -67,6 +80,10 @@ function routes() {
         userTypes: meta<string[]>(ROLES_KEY, handler) ?? [],
         crossTenant: meta<boolean>(CROSS_TENANT_KEY, handler) ?? false,
         feature: meta<string>(FEATURE_KEY, handler) ?? null,
+      };
+      access[route] = {
+        permission: meta<string>(PERMISSION_KEY, handler) ?? classPermission,
+        access: meta<string>(ACCESS_KEY, handler),
       };
     }
   }
@@ -84,5 +101,24 @@ describe('matriz de permisos por ruta (F2.0)', () => {
     const files = (readdirSync(pathJoin(__dirname, '../..'), { recursive: true }) as string[])
       .filter((f) => f.endsWith('.controller.ts') && !f.includes('test'));
     expect(files).toHaveLength(CONTROLLERS.length);
+  });
+
+  // Denegar por defecto (obsidian/Decisiones/Permisos.md): toda ruta declara
+  // quién la usa, y lo que declara tiene que coincidir con sus guards.
+  it('ninguna ruta queda sin declarar quién la usa', () => {
+    const rows = routes();
+    const problems = Object.entries(rows).flatMap(([route, r]) => {
+      const { permission, access: kind } = access[route];
+      const has = (g: string) => r.guards.includes(g);
+      if (permission) {
+        return has('ContextRoleGuard') && has('TenantGuard') ? [] : [`${route}: permiso sin ContextRoleGuard o TenantGuard`];
+      }
+      if (r.userTypes.length) return []; // @Roles('super_admin'): pasa a permisos de plataforma en F2.4
+      if (kind === 'public') return has('AuthGuard') ? [`${route}: @Public con AuthGuard`] : [];
+      if (kind === 'session') return has('AuthGuard') && !has('TenantGuard') ? [] : [`${route}: @AnySession con guards que no coinciden`];
+      if (kind === 'member') return has('TenantGuard') ? [] : [`${route}: @AnyMember sin TenantGuard`];
+      return [`${route}: sin @RequirePermission, @Public, @AnySession ni @AnyMember`];
+    });
+    expect(problems).toEqual([]);
   });
 });
