@@ -1,0 +1,1863 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`] = `
+{
+  "DELETE /book-reviews/:uid": {
+    "contextRoles": [
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /classes/:uid/attendance/:attendanceUid": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /events/:uid/groups/:groupId": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /events/:uid/invite/:groupId": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /events/:uid/photos/:photoId": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /groups/delete/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /groups/student/delete/:groupId": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /groups/student/deleteAll/:groupId": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /institutions/:id/membership": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /lessons/:lessonId/chapters/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /lessons/delete/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /products/:uid": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /products/:uid/video": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /schedule/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /styles/delete/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "DELETE /tracks/:uid": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "DELETE /tracks/:uid/video": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /auth/without-profile": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "GET /book-reviews": {
+    "contextRoles": [
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /book-reviews/:uid": {
+    "contextRoles": [
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /books": {
+    "contextRoles": [
+      "coordinator",
+      "independent",
+      "institutional",
+      "rector",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /categories": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /classes/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /classes/attendance-summary": {
+    "contextRoles": [
+      "coordinator",
+      "independent",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /classes/calendar": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /classes/current/:groupId": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /classes/group/:groupId": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /content-requests": {
+    "contextRoles": [],
+    "crossTenant": true,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "CrossTenantGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "GET /content-requests/mine": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /events/author/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /events/available-products/:groupId": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /events/calendar": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /events/get/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /events/getAll": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /events/getByGroup/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /events/group/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /events/home": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /events/invitations/pending": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /events/manage/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /events/past": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /events/upcoming": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /groups/:groupId/members": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /groups/:groupId/stats": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /groups/get": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /groups/get/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /groups/mine": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /groups/student/get/:groupId": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /health": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /institutions/:id/invitations": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /institutions/:slug": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /invitations/:token": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /invitations/mine": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /lessons/:lessonId/chapters": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /lessons/:lessonId/chapters/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /lessons/admin": {
+    "contextRoles": [],
+    "crossTenant": true,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "CrossTenantGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "GET /lessons/admin/:uid": {
+    "contextRoles": [],
+    "crossTenant": true,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "CrossTenantGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "GET /lessons/admin/:uid/chapters": {
+    "contextRoles": [],
+    "crossTenant": true,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "CrossTenantGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "GET /lessons/admin/:uid/chapters/:chapterId": {
+    "contextRoles": [],
+    "crossTenant": true,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "CrossTenantGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "GET /lessons/available": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /lessons/catalog": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /lessons/get": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /lessons/get/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /lessons/mine": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /photos/get/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /products/get/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /products/getAll": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /products/getAuthor/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /products/getGalleryHome": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /products/group/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /products/mine": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /products/mine/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /products/review/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /roles": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /schedule/group/:groupId": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /styles/all": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /styles/all/:categoryId": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /styles/get/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /subscription-plans": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /tracks/public": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /user/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /user/allActive": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "GET /user/author/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "GET /user/me": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /books/:uid": {
+    "contextRoles": [
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /books/:uid/identity": {
+    "contextRoles": [
+      "coordinator",
+      "independent",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /categories/:id": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "PATCH /classes/:uid/cancel": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /classes/:uid/reschedule": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /classes/:uid/restore": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /classes/:uid/topic": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /content-requests/:id/review": {
+    "contextRoles": [],
+    "crossTenant": true,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "CrossTenantGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "PATCH /events/deactivate/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /events/invitations/:uid/respond": {
+    "contextRoles": [
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /events/status/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /groups/change-profesor/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /institutions/:id": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /institutions/:id/plan": {
+    "contextRoles": [
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /lessons/:lessonId/chapters/reorder": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /lessons/:uid/review": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /lessons/admin/:uid/review": {
+    "contextRoles": [],
+    "crossTenant": true,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "CrossTenantGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "PATCH /products/status/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /tracks/:uid": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /user/:uid/deactivate": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /user/:uid/reactivate": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /user/deactivate": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "PATCH /user/photo": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /auth/forgot-password": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "POST /auth/login": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "POST /auth/logout": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "POST /auth/refresh": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "POST /auth/register": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "POST /auth/reset-password": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "POST /auth/send-code": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /auth/verify-code": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /book-reviews": {
+    "contextRoles": [
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /books": {
+    "contextRoles": [
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /categories": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "POST /classes/attend": {
+    "contextRoles": [
+      "independent",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /classes/cancel-range": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /classes/create": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /content-requests": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /events/:uid/invite": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /events/:uid/photos": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /events/create": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /groups/create": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": "groups_create",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /groups/student/add": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /institutions": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "userTypes": [],
+  },
+  "POST /institutions/:id/invitations": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /invitations/:token/respond": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /lessons/:lessonId/chapters": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /lessons/:lessonId/chapters/:uid/complete": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /lessons/:uid/submit": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /lessons/:uid/submit-global": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /lessons/:uid/unpublish": {
+    "contextRoles": [
+      "coordinator",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /lessons/create": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /photos/create": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /products/:uid/submit": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /products/:uid/tracks": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /products/create": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /schedule/create": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "POST /styles/create": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "POST /user/create": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /book-reviews/:uid": {
+    "contextRoles": [
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /events/:uid/products": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /events/update/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /groups/student/update/:groupId": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /groups/update/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /lessons/:lessonId/chapters/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /lessons/update/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /products/:uid/tracks/reorder": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /products/:uid/video": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /products/approveMany": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /products/update/:uid": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /schedule/:uid": {
+    "contextRoles": [
+      "coordinator",
+      "institutional",
+      "rector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /styles/update/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [
+      "super_admin",
+    ],
+  },
+  "PUT /tracks/:uid/authors": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /tracks/:uid/video": {
+    "contextRoles": [
+      "independent",
+      "institutional",
+      "self-taught",
+      "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "userTypes": [],
+  },
+  "PUT /user/update": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "userTypes": [],
+  },
+}
+`;

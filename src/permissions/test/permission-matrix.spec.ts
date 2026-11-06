@@ -1,0 +1,88 @@
+import 'reflect-metadata';
+import { readdirSync } from 'fs';
+import { join as pathJoin } from 'path';
+import { RequestMethod } from '@nestjs/common';
+import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { CONTEXT_ROLE_KEY } from 'src/decorators/context-role.decorator';
+import { CROSS_TENANT_KEY } from 'src/decorators/cross-tenant.decorator';
+import { FEATURE_KEY } from 'src/decorators/feature.decorator';
+import { ROLES_KEY } from 'src/decorators/roles.decorator';
+import { HealthController } from 'src/health/Health.controller';
+import { AuthController } from 'src/modules/auth/Auth.controller';
+import { BookController } from 'src/modules/book-reviews/Book.controller';
+import { BookReviewController } from 'src/modules/book-reviews/BookReview.controller';
+import { CategoriesController } from 'src/modules/categories/Categories.controller';
+import { ClassesController } from 'src/modules/classes/Classes.controller';
+import { EventController } from 'src/modules/events/Event.controller';
+import { GroupController } from 'src/modules/groups/Group.controller';
+import { InstitutionController } from 'src/modules/institutions/Institution.controller';
+import { PlansController } from 'src/modules/institutions/Plans.controller';
+import { ChapterController } from 'src/modules/lessons/Chapter.controller';
+import { LessonController } from 'src/modules/lessons/Lesson.controller';
+import { PhotosController } from 'src/modules/photos/Photos.controller';
+import { ProductController } from 'src/modules/products/Product.controller';
+import { TrackController } from 'src/modules/products/Track.controller';
+import { RolesController } from 'src/modules/roles/Roles.controller';
+import { ScheduleController } from 'src/modules/schedule/Schedule.controller';
+import { StylesController } from 'src/modules/styles/Styles.controller';
+import { UserController } from 'src/modules/user/User.controller';
+
+/**
+ * Matriz congelada de quién puede llamar a cada ruta (F2.0 de
+ * obsidian/Raw/Planes/2026-11-06-roles-y-permisos.md).
+ *
+ * Lee los metadatos que dejan los decoradores —guards, `@RequireContextRole`,
+ * `@Roles`, `@AllowCrossTenant`, `@RequireFeature`— y los compara contra el
+ * snapshot. El refactor a permisos de F2.1 tiene que reproducirla exacta; un
+ * cambio de permiso a propósito (F2.3, F2.4) se ve como diff del snapshot y se
+ * acepta con `jest -u`. Las comparaciones de rol dentro de los servicios no
+ * aparecen acá: las cubre el catálogo de Decisiones/Permisos.md.
+ */
+const CONTROLLERS = [
+  HealthController, AuthController, BookController, BookReviewController, CategoriesController,
+  ClassesController, EventController, GroupController, InstitutionController, PlansController,
+  ChapterController, LessonController, PhotosController, ProductController, TrackController,
+  RolesController, ScheduleController, StylesController, UserController,
+];
+
+const meta = <T>(key: string, target: object): T | undefined => Reflect.getMetadata(key, target);
+const names = (guards: unknown[] = []) => guards.map((g) => (g as { name: string }).name);
+const join = (...parts: (string | undefined)[]) =>
+  '/' + parts.flatMap((p) => (p ?? '').split('/')).filter(Boolean).join('/');
+
+function routes() {
+  const rows: Record<string, Record<string, unknown>> = {};
+  for (const ctrl of CONTROLLERS) {
+    const base = meta<string>(PATH_METADATA, ctrl);
+    const classGuards = names(meta(GUARDS_METADATA, ctrl));
+    const classRoles = meta<string[]>(CONTEXT_ROLE_KEY, ctrl);
+    for (const key of Object.getOwnPropertyNames(ctrl.prototype)) {
+      const handler = ctrl.prototype[key];
+      const method = meta<RequestMethod>(METHOD_METADATA, handler);
+      if (key === 'constructor' || method === undefined) continue;
+      const route = `${RequestMethod[method]} ${join(base, meta<string>(PATH_METADATA, handler))}`;
+      rows[route] = {
+        guards: [...classGuards, ...names(meta(GUARDS_METADATA, handler))],
+        contextRoles: [...(meta<string[]>(CONTEXT_ROLE_KEY, handler) ?? classRoles ?? [])].sort(),
+        userTypes: meta<string[]>(ROLES_KEY, handler) ?? [],
+        crossTenant: meta<boolean>(CROSS_TENANT_KEY, handler) ?? false,
+        feature: meta<string>(FEATURE_KEY, handler) ?? null,
+      };
+    }
+  }
+  return Object.fromEntries(Object.entries(rows).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+describe('matriz de permisos por ruta (F2.0)', () => {
+  it('coincide con la matriz congelada', () => {
+    expect(routes()).toMatchSnapshot();
+  });
+
+  it('cubre todos los controladores', () => {
+    // Un controlador nuevo que no se suma a CONTROLLERS dejaría sus rutas fuera
+    // de la matriz en silencio.
+    const files = (readdirSync(pathJoin(__dirname, '../..'), { recursive: true }) as string[])
+      .filter((f) => f.endsWith('.controller.ts') && !f.includes('test'));
+    expect(files).toHaveLength(CONTROLLERS.length);
+  });
+});
