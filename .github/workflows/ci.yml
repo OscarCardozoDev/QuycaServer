@@ -87,6 +87,13 @@ jobs:
       - name: Sembrar datos estáticos
         run: bun run prisma:seed:static
 
+      # La cuenta admin@gmail.com de las colecciones de Newman. Vive aparte del
+      # seed estático porque ese se corre en producción (AB#549).
+      - name: Sembrar la cuenta de desarrollo
+        run: bun run prisma:seed:dev
+        env:
+          NODE_ENV: test
+
       - run: bun run test
 
   # La imagen de producción es lo único que la VM ejecuta, y era lo único que el

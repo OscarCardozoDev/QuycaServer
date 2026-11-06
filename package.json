@@ -18,6 +18,7 @@
     "test": "node node_modules/jest/bin/jest.js",
     "test:api": "newman run ./postman/collections/server-api/collection.json --environment ./postman/environments/testing.env.json --reporters cli,htmlextra --reporter-htmlextra-export ./reports/api-test-report.html",
     "prisma:seed:static": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register env/seed.static.ts",
+    "prisma:seed:dev": "ts-node -r tsconfig-paths/register env/seed.dev.ts",
     "prisma:migrate:data": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register env/migrate.category-to-groupcategory.ts",
     "prisma:migrate:data:audio-track": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register scripts/migrate.audio-to-track.ts",
     "prisma:migrate:data:issold": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register scripts/migrate.issold-to-metadata.ts"
