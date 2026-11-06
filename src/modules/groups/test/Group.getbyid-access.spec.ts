@@ -82,4 +82,13 @@ describe('GroupService.getById — el detalle del grupo también es cerrado', ()
       service.getById('g-fantasma', PROF_MUSICA, 'institutional'),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
+
+  // La bandera que lee la pantalla del grupo: el frontend no deduce el dueño.
+  it('canEdit: el director y el docente a cargo sí; un estudiante del grupo no', async () => {
+    prisma.usersGroups.findUnique.mockResolvedValue({ uid: 'ug-1' });
+
+    await expect(service.getById(ARTES_GROUP, RECTOR, 'rector')).resolves.toMatchObject({ canEdit: true });
+    await expect(service.getById(ARTES_GROUP, 'u-prof-artes', 'institutional')).resolves.toMatchObject({ canEdit: true });
+    await expect(service.getById(ARTES_GROUP, ESTUDIANTE, 'student')).resolves.toMatchObject({ canEdit: false });
+  });
 });

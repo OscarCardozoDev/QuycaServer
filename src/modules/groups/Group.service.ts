@@ -93,7 +93,14 @@ export class GroupService {
     if (!membership) throw new NotFoundException('Group not found');
   }
 
-  /** Modificar: gestión, o el profesor a cargo. */
+  /**
+   * Modificar: gestión, o el profesor a cargo. Única regla: la usan el assert
+   * y la bandera `canEdit` que recibe el frontend (obsidian/Decisiones/Permisos.md).
+   */
+  private canEditGroup(profesorId: string | null, uid: string, contextRole: string): boolean {
+    return can(contextRole, 'groups.manage') || profesorId === uid;
+  }
+
   private async assertCanEditGroup(groupId: string, uid: string, contextRole: string) {
     if (can(contextRole, 'groups.manage')) return;
 
@@ -103,7 +110,7 @@ export class GroupService {
     });
 
     if (!group) throw new NotFoundException('Group not found');
-    if (group.profesorId !== uid) {
+    if (!this.canEditGroup(group.profesorId, uid, contextRole)) {
       throw new ForbiddenException('Solo el profesor a cargo puede editar este grupo');
     }
   }
@@ -242,7 +249,7 @@ export class GroupService {
 
     await this.assertCanViewGroup(groupId, uid, contextRole);
 
-    return group;
+    return { ...group, canEdit: this.canEditGroup(group.profesorId, uid, contextRole) };
   }
 
   /* =========================
