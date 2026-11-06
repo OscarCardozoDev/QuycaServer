@@ -26,11 +26,13 @@ import {
   ForgotPasswordDto,
   ResetPasswordDto,
   AuthSessionResponseDto,
+  PermissionsResponseDto,
 } from './Auth.dto';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import type { AuthenticatedRequest } from 'src/interface/jwtPayload';
 import { Roles } from 'src/decorators/roles.decorator';
-import { AnySession, Public } from 'src/permissions/permissions';
+import { AnyMember, AnySession, Public, permissionsOf } from 'src/permissions/permissions';
+import { TenantGuard } from 'src/tenant/tenant.guard';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -250,6 +252,18 @@ export class AuthController {
   ) {
     await this.authService.verifyEmailCode(req.user.uid, dto.code);
     return { message: 'Código verificado' };
+  }
+
+  // Los permisos del rol en la institución activa (header X-Institution-Slug).
+  // El backend sigue validando cada petición: esto solo le dice al frontend
+  // qué mostrar (AB#61).
+  @AnyMember()
+  @Get('permissions')
+  @UseGuards(AuthGuard, TenantGuard)
+  @ApiOperation({ summary: 'Permisos del usuario en la institución activa' })
+  @ApiResponse({ status: 200, type: PermissionsResponseDto })
+  getPermissions(@Req() req: AuthenticatedRequest): PermissionsResponseDto {
+    return { permissions: permissionsOf(req.contextRole) };
   }
 
   @Get('without-profile')

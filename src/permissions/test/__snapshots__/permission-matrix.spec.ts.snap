@@ -233,6 +233,16 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "userTypes": [],
   },
+  "GET /auth/permissions": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "userTypes": [],
+  },
   "GET /auth/without-profile": {
     "contextRoles": [],
     "crossTenant": false,

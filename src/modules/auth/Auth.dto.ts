@@ -9,6 +9,17 @@ import {
 } from 'class-validator';
 import { MAX_EMAIL, MAX_PASSWORD } from 'src/common/validation';
 import { ONBOARDING_STEPS, OnboardingStep } from './onboarding-steps';
+import { PERMISSIONS, Permission } from 'src/permissions/permissions';
+
+/**
+ * Lo que el usuario puede hacer en la institución activa, ya calculado. El
+ * frontend decide con esto qué mostrar; nunca recibe el mapa ni compara roles.
+ * Ver obsidian/Decisiones/Permisos.md.
+ */
+export class PermissionsResponseDto {
+  @ApiProperty({ enum: Object.keys(PERMISSIONS), isArray: true, example: ['groups.manage', 'members.invite'] })
+  permissions: Permission[];
+}
 
 /**
  * Respuesta de /auth/login y /auth/register. Las dos devuelven lo mismo porque
