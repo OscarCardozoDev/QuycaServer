@@ -23,7 +23,7 @@ export interface OnboardingState {
   isEmailVerified: boolean;
   hasProfile: boolean;
   hasPendingInvitation: boolean;
-  /** Tiene alguna membresía activa con contextRole 'rector'. */
+  /** Tiene alguna membresía activa con el permiso `institution.plan`. */
   isRector: boolean;
   /** Rector cuya institución todavía no decidió plan (planChosenAt null). */
   institutionNeedsPlan: boolean;

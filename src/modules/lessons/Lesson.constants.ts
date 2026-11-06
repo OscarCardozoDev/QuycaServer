@@ -1,8 +1,5 @@
 import { LessonStatus } from 'src/generated/prisma/client';
 
-/** Roles que pueden gestionar cualquier lección de su institución. */
-export const MANAGE_ROLES = ['rector', 'coordinator'];
-
 /**
  * Estados en los que el autor todavía puede editar su propia lección.
  *

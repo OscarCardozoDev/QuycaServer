@@ -19,6 +19,7 @@ import {
   ChangeProfesorUseCase,
 } from './Group.interface';
 import { GetGroupsDto } from './Group.dto';
+import { can } from 'src/permissions/permissions';
 
 /**
  * Slug de la institución donde viven los artistas independientes.
@@ -79,7 +80,7 @@ export class GroupService {
 
   /** Ver el interior: gestión, o miembro del grupo. */
   private async assertCanViewGroup(groupId: string, uid: string, contextRole: string) {
-    if (contextRole === 'rector' || contextRole === 'coordinator') return;
+    if (can(contextRole, 'groups.manage')) return;
 
     // UsersGroups es tabla puente sin institutionId y no pasa por la
     // extensión. Acá alcanza porque el groupId ya se validó contra Groups —
@@ -94,7 +95,7 @@ export class GroupService {
 
   /** Modificar: gestión, o el profesor a cargo. */
   private async assertCanEditGroup(groupId: string, uid: string, contextRole: string) {
-    if (contextRole === 'rector' || contextRole === 'coordinator') return;
+    if (can(contextRole, 'groups.manage')) return;
 
     const group = await this.prisma.groups.findUnique({
       where: { uid: groupId },

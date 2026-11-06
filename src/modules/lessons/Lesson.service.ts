@@ -6,7 +6,8 @@ import {
   type UpdateLessonUseCase,
   type ReviewLessonUseCase,
 } from './Lesson.interface';
-import { MANAGE_ROLES, AUTHOR_EDITABLE_STATUSES } from './Lesson.constants';
+import { AUTHOR_EDITABLE_STATUSES } from './Lesson.constants';
+import { can } from 'src/permissions/permissions';
 
 /** Lo que toda lectura de lección trae consigo. */
 const LESSON_INCLUDE = {
@@ -114,7 +115,7 @@ export class LessonService {
     contextRole: string,
   ) {
     if (lesson.authorId === userId) return;
-    if (MANAGE_ROLES.includes(contextRole)) return;
+    if (can(contextRole, 'lessons.review')) return;
     if (lesson.institutionStatus === 'APPROVED') return;
 
     throw new NotFoundException('La lección no existe o no está disponible');
@@ -139,7 +140,7 @@ export class LessonService {
     const lesson = await this.findInTenant(uid);
     if (!lesson) throw new NotFoundException('La lección no existe');
 
-    if (MANAGE_ROLES.includes(contextRole)) return lesson;
+    if (can(contextRole, 'lessons.review')) return lesson;
     if (lesson.authorId === userId) return lesson;
 
     throw new NotFoundException('La lección no existe');

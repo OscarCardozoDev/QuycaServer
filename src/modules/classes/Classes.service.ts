@@ -34,6 +34,7 @@ import type {
   CancelRangeResult,
   RemoveAttendanceUseCase,
 } from './Classes.interface';
+import { can } from 'src/permissions/permissions';
 
 const CALENDAR_GROUP_SELECT = {
   uid: true,
@@ -127,12 +128,12 @@ export class ClassesService {
     private readonly configService: ConfigService,
   ) {}
 
-  /** rector/coordinator ven todos los grupos; el resto, los que dicta o donde es miembro. */
+  /** Con `groups.manage` se ven todos los grupos; el resto, los que dicta o donde es miembro. */
   private visibleGroupsWhere(
     uid: string,
     contextRole: string,
   ): Prisma.GroupsWhereInput {
-    if (contextRole === 'rector' || contextRole === 'coordinator') {
+    if (can(contextRole, 'groups.manage')) {
       return { isActive: true };
     }
     return {
@@ -182,7 +183,7 @@ export class ClassesService {
   }: AttendanceSummaryQuery): Promise<AttendanceSummaryRow[]> {
     const groups = await this.prisma.groups.findMany({
       where:
-        contextRole === 'rector' || contextRole === 'coordinator'
+        can(contextRole, 'groups.manage')
           ? { isActive: true }
           : { isActive: true, profesorId: uid },
       select: { uid: true, name: true },
@@ -245,7 +246,7 @@ export class ClassesService {
       },
     });
     if (!group) throw new NotFoundException('Group not found');
-    const isAdmin = contextRole === 'rector' || contextRole === 'coordinator';
+    const isAdmin = can(contextRole, 'groups.manage');
     if (!isAdmin && group.profesorId !== uid) {
       throw new ForbiddenException('You do not manage this group');
     }

@@ -27,6 +27,7 @@ import {
   USER_WITH_MEMBERSHIP_SELECT,
 } from './User.interface';
 import { UpdateUserDto } from './User.dto';
+import { rolesWith } from 'src/permissions/permissions';
 
 @Injectable()
 export class UserService {
@@ -94,7 +95,7 @@ export class UserService {
       where: {
         userId: directorUid,
         isActive: true,
-        contextRole: { in: ['rector', 'coordinator'] },
+        contextRole: { in: rolesWith('members.list') },
         institution: { userInstitutions: { some: { userId: memberUid, isActive: true } } },
       },
       select: { uid: true },

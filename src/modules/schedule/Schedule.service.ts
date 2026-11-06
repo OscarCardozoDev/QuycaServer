@@ -13,6 +13,7 @@ import type {
   RemoveScheduleUseCase,
   ScheduleGroupQuery,
 } from './Schedule.interface';
+import { can } from 'src/permissions/permissions';
 
 @Injectable()
 export class ScheduleService {
@@ -38,7 +39,7 @@ export class ScheduleService {
       select: { profesorId: true },
     });
     if (!group) throw new NotFoundException('Group not found');
-    const isAdmin = contextRole === 'rector' || contextRole === 'coordinator';
+    const isAdmin = can(contextRole, 'groups.manage');
     if (!isAdmin && group.profesorId !== uid) {
       throw new ForbiddenException('You do not manage this group');
     }

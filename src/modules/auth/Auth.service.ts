@@ -19,6 +19,7 @@ import { resolveOnboardingSteps, OnboardingStep } from './onboarding-steps';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
 import { hashText } from 'src/utils/crypto.util';
 import { randomInt } from 'crypto';
+import { can } from 'src/permissions/permissions';
 
 /** Intentos fallidos por código antes de anularlo (AB#83). */
 export const MAX_CODE_ATTEMPTS = 5;
@@ -88,7 +89,8 @@ export class AuthService {
       select: { contextRole: true, institution: { select: { planChosenAt: true } } },
     });
 
-    const rectorMembership = memberships.find((m) => m.contextRole === 'rector');
+    // El paso `choose-plan` es de quien puede elegir el plan.
+    const planMembership = memberships.find((m) => can(m.contextRole, 'institution.plan'));
 
     const pendingInvitation =
       await this.prismaService.institutionInvitation.findFirst({
@@ -118,8 +120,8 @@ export class AuthService {
       isEmailVerified: Boolean(credential?.isEmailVerified),
       hasProfile: Boolean(userProfile),
       hasPendingInvitation: Boolean(pendingInvitation),
-      isRector: Boolean(rectorMembership),
-      institutionNeedsPlan: rectorMembership?.institution.planChosenAt == null,
+      isRector: Boolean(planMembership),
+      institutionNeedsPlan: planMembership?.institution.planChosenAt == null,
       hasPlatformGroup: Boolean(platformGroup),
     });
   }

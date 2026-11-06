@@ -32,7 +32,7 @@ import { FeatureGuard } from 'src/guards/feature.guard';
 import { RequireFeature } from 'src/decorators/feature.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import type { ActiveInstitution, AuthenticatedRequest } from 'src/interface/jwtPayload';
-import { AnyMember, RequirePermission } from 'src/permissions/permissions';
+import { AnyMember, RequirePermission, can } from 'src/permissions/permissions';
 
 @ApiTags('groups')
 @UseGuards(AuthGuard, TenantGuard)
@@ -143,7 +143,7 @@ export class GroupController {
     @Req() req: AuthenticatedRequest,
   ) {
     const targetUserId = body.userId ?? uid;
-    if (targetUserId !== uid && !['rector', 'coordinator', 'institutional'].includes(req.contextRole || '')) {
+    if (targetUserId !== uid && !can(req.contextRole, 'groups.edit')) {
       throw new ForbiddenException('Solo un rector, coordinador o profesor puede agregar a otra persona a un grupo');
     }
     return this.groupService.addStudentToGroups({
