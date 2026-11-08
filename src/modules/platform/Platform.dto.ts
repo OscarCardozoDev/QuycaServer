@@ -6,6 +6,7 @@ import {
   type PlatformPermission,
   type PlatformRole,
 } from 'src/permissions/permissions';
+import { NormalizeEmail } from 'src/common/validation';
 
 export class PlatformPermissionsResponseDto {
   @ApiProperty({
@@ -44,6 +45,7 @@ export class AssignPlanDto {
 
 export class GrantPlatformRoleDto {
   @ApiProperty({ example: 'curadora@quyca.art' })
+  @NormalizeEmail()
   @IsEmail()
   mail: string;
 

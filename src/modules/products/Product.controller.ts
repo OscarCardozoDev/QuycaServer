@@ -134,7 +134,7 @@ export class ProductController {
     summary: 'Obras del grupo, acotadas a la institución activa',
   })
   async getGroupPrivate(
-    @Param('uid') groupId: string,
+    @Param('uid', ParseUUIDPipe) groupId: string,
     @Query() query: GetProductsDto,
   ) {
     return this.productsService.getAllByGroupPrivate(groupId, query);
@@ -185,7 +185,7 @@ export class ProductController {
   @Get('getAuthor/:uid')
   @ApiOperation({ summary: 'Obtener obras por autor' })
   async getAllByAuthor(
-    @Param('uid') authorId: string,
+    @Param('uid', ParseUUIDPipe) authorId: string,
     @Query() query: GetProductsDto,
   ) {
     return this.productsService.getAllByAuthor(authorId, query);

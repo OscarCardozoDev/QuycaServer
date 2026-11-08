@@ -9,6 +9,7 @@ import {
   HttpCode,
   HttpStatus,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { PlatformPermissionGuard } from 'src/permissions/platform-permission.guard';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
@@ -61,7 +62,7 @@ export class StylesController {
   @Get('get/:uid')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Obtener estilo por UID (público)' })
-  async getById(@Param('uid') uid: string) {
+  async getById(@Param('uid', ParseUUIDPipe) uid: string) {
     return this.stylesService.get(uid);
   }
 
@@ -79,7 +80,10 @@ export class StylesController {
   @RequirePlatformPermission('platform.catalog')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Actualizar estilo (solo super_admin)' })
-  async updateStyle(@Param('uid') uid: string, @Body() body: UpdateStyleDto) {
+  async updateStyle(
+    @Param('uid', ParseUUIDPipe) uid: string,
+    @Body() body: UpdateStyleDto,
+  ) {
     return this.stylesService.update(uid, body);
   }
 
@@ -88,7 +92,7 @@ export class StylesController {
   @RequirePlatformPermission('platform.catalog')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Eliminar estilo (solo super_admin)' })
-  async deleteStyle(@Param('uid') uid: string) {
+  async deleteStyle(@Param('uid', ParseUUIDPipe) uid: string) {
     return this.stylesService.delete(uid);
   }
 }

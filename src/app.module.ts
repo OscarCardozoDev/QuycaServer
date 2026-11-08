@@ -4,7 +4,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { SqlInjectionGuard } from 'src/guards/sql.guard';
-import { PrismaNotFoundFilter } from 'src/common/prisma-not-found.filter';
+import { PrismaExceptionFilter } from 'src/common/prisma-exception.filter';
 import { AccountThrottlerGuard } from 'src/guards/throttler.guard';
 import { TenantMiddleware } from 'src/tenant/tenant.middleware';
 import { AuthModule } from 'src/modules/auth/Auth.module';
@@ -90,7 +90,7 @@ import configurationApp from 'config/configuration-app';
     // primero que el costoso (escanear body/query/params con regex).
     { provide: APP_GUARD, useClass: AccountThrottlerGuard },
     { provide: APP_GUARD, useClass: SqlInjectionGuard },
-    { provide: APP_FILTER, useClass: PrismaNotFoundFilter },
+    { provide: APP_FILTER, useClass: PrismaExceptionFilter },
   ],
 })
 export class AppModule implements NestModule {

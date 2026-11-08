@@ -7,7 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { MAX_EMAIL, MAX_PASSWORD } from 'src/common/validation';
+import { MAX_EMAIL, MAX_PASSWORD, NormalizeEmail } from 'src/common/validation';
 import { ONBOARDING_STEPS, OnboardingStep } from './onboarding-steps';
 import { PERMISSIONS, Permission } from 'src/permissions/permissions';
 
@@ -17,7 +17,11 @@ import { PERMISSIONS, Permission } from 'src/permissions/permissions';
  * Ver obsidian/Decisiones/Permisos.md.
  */
 export class PermissionsResponseDto {
-  @ApiProperty({ enum: Object.keys(PERMISSIONS), isArray: true, example: ['groups.manage', 'members.invite'] })
+  @ApiProperty({
+    enum: Object.keys(PERMISSIONS),
+    isArray: true,
+    example: ['groups.manage', 'members.invite'],
+  })
   permissions: Permission[];
 }
 
@@ -46,6 +50,7 @@ export class AuthSessionResponseDto {
 
 export class LoginDto {
   @ApiProperty({ example: 'artista@gmail.com' })
+  @NormalizeEmail()
   @IsEmail()
   @MaxLength(MAX_EMAIL)
   mail: string;
@@ -64,13 +69,14 @@ export class RegisterDto {
   // @usantoto.edu.co dejaba fuera a toda institucion que no sea la USTA y a
   // los artistas independientes, que son la mitad del modelo de registro.
   @ApiProperty({ example: 'artista@gmail.com' })
+  @NormalizeEmail()
   @IsEmail()
   @MaxLength(MAX_EMAIL)
   mail: string;
 
   @ApiProperty({ example: 'password123' })
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
   // bcryptjs trunca en 72 bytes EN SILENCIO: sin este tope, una contrasena de
   // 80 caracteres funciona con los primeros 72 y el usuario nunca se entera.
   @MaxLength(MAX_PASSWORD)
@@ -87,6 +93,7 @@ export class VerifyCodeDto {
 
 export class ForgotPasswordDto {
   @ApiProperty({ example: 'artista@gmail.com' })
+  @NormalizeEmail()
   @IsEmail()
   @MaxLength(MAX_EMAIL)
   mail: string;
@@ -94,6 +101,7 @@ export class ForgotPasswordDto {
 
 export class ResetPasswordDto {
   @ApiProperty({ example: 'artista@gmail.com' })
+  @NormalizeEmail()
   @IsEmail()
   @MaxLength(MAX_EMAIL)
   mail: string;
@@ -106,7 +114,7 @@ export class ResetPasswordDto {
 
   @ApiProperty({ example: 'NuevaContraseña@123' })
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
   @MaxLength(MAX_PASSWORD)
   newPassword: string;
 }

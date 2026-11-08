@@ -10,6 +10,7 @@ import {
   Put,
   Patch,
   Param,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CurrentUser } from 'src/decorators/currentUser';
@@ -24,7 +25,11 @@ import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { Institution } from 'src/decorators/institution.decorator';
-import { AnySession, Public, RequirePermission } from 'src/permissions/permissions';
+import {
+  AnySession,
+  Public,
+  RequirePermission,
+} from 'src/permissions/permissions';
 
 @ApiTags('user')
 @Controller('user')
@@ -91,7 +96,7 @@ export class UserController {
   @Get('author/:uid')
   @ApiOperation({ summary: 'Obtener información del usuario como autor' })
   @HttpCode(HttpStatus.OK)
-  async getInfoAuthor(@Param('uid') uid: string) {
+  async getInfoAuthor(@Param('uid', ParseUUIDPipe) uid: string) {
     return this.userService.getInfoAuthor(uid);
   }
 
@@ -106,7 +111,10 @@ export class UserController {
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Obtener usuario por UID' })
   @HttpCode(HttpStatus.OK)
-  async getUser(@Param('uid') uid: string, @CurrentUser('uid') requesterUid: string) {
+  async getUser(
+    @Param('uid', ParseUUIDPipe) uid: string,
+    @CurrentUser('uid') requesterUid: string,
+  ) {
     return this.userService.getUser(uid, requesterUid);
   }
 
@@ -152,12 +160,14 @@ export class UserController {
   }
 
   @Patch(':uid/deactivate')
-  @ApiOperation({ summary: 'Desactivar usuario por UID (director de su institución)' })
+  @ApiOperation({
+    summary: 'Desactivar usuario por UID (director de su institución)',
+  })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('members.deactivate')
   @HttpCode(HttpStatus.OK)
   async deactivateUser(
-    @Param('uid') uid: string,
+    @Param('uid', ParseUUIDPipe) uid: string,
     @Institution() institution: { uid: string },
   ) {
     return this.userService.deactivateUserAsAdmin(uid, institution.uid);
@@ -169,7 +179,7 @@ export class UserController {
   @RequirePermission('members.deactivate')
   @HttpCode(HttpStatus.OK)
   async reactivateUser(
-    @Param('uid') uid: string,
+    @Param('uid', ParseUUIDPipe) uid: string,
     @Institution() institution: { uid: string },
   ) {
     return this.userService.reactivateUserAsAdmin(uid, institution.uid);

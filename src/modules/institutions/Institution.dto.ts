@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsBoolean,
   IsTimeZone,
+  IsNotEmpty,
 } from 'class-validator';
 import {
   NOMBRE_PERSONA,
@@ -16,6 +17,8 @@ import {
   SLUG_MSG,
   MAX_EMAIL,
   MAX_PASSWORD,
+  NormalizeEmail,
+  Trim,
 } from 'src/common/validation';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -51,7 +54,7 @@ export class CreateInstitutionDto {
   @MaxLength(64)
   timezone: string;
 
-  @ApiProperty() @IsEmail() @MaxLength(MAX_EMAIL) email: string;
+  @ApiProperty() @NormalizeEmail() @IsEmail() @MaxLength(MAX_EMAIL) email: string;
   @ApiProperty()
   @IsString()
   @MinLength(8)
@@ -62,7 +65,9 @@ export class CreateInstitutionDto {
 export class UpdateInstitutionDto {
   @ApiProperty({ required: false })
   @IsOptional()
+  @Trim()
   @IsString()
+  @IsNotEmpty({ message: 'El nombre no puede quedar vacío' })
   @MaxLength(100)
   name?: string;
 }
@@ -78,7 +83,7 @@ export class UpdateInstitutionDto {
  * mandarlo devuelve 400 en lugar de ignorarse en silencio.
  */
 export class CreateInvitationDto {
-  @ApiProperty() @IsEmail() @MaxLength(MAX_EMAIL) toEmail: string;
+  @ApiProperty() @NormalizeEmail() @IsEmail() @MaxLength(MAX_EMAIL) toEmail: string;
   @ApiProperty({ enum: ['institutional', 'student'] })
   @IsIn(['institutional', 'student'])
   targetRole: 'institutional' | 'student';

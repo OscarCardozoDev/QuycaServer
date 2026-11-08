@@ -1,3 +1,5 @@
+import { Transform } from 'class-transformer';
+
 /**
  * Las reglas de validación que usan MÁS DE UN DTO.
  *
@@ -104,3 +106,19 @@ export const MAX_PASSWORD = 72;
 
 /** Largo de `Credentials.mail` en el esquema. */
 export const MAX_EMAIL = 100;
+
+/**
+ * Correo en minúsculas y sin espacios antes de validar y de tocar la base: con
+ * mayúsculas, `Ana@x.com` y `ana@x.com` eran dos cuentas (AB#173). Va en todo
+ * DTO con un correo; los guardados ya se normalizaron en una migración.
+ */
+export const NormalizeEmail = () =>
+  Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  );
+
+/** Recorta espacios: un texto de solo espacios queda vacío y lo frena `@IsNotEmpty`. */
+export const Trim = () =>
+  Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  );
