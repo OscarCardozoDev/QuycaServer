@@ -28,11 +28,11 @@ export class PlatformPermissionGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const permission = this.reflector.getAllAndOverride<PlatformPermission>(
+    const permissions = this.reflector.getAllAndOverride<PlatformPermission[]>(
       PLATFORM_PERMISSION_KEY,
       [context.getHandler(), context.getClass()],
     );
-    if (!permission) return true;
+    if (!permissions?.length) return true;
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     // UserInstitution es bootstrap: el filtro de institución va explícito.
@@ -44,7 +44,8 @@ export class PlatformPermissionGuard implements CanActivate {
       },
       select: { contextRole: true },
     });
-    const roles = PLATFORM_PERMISSIONS[permission] as readonly string[];
+    // Cualquiera de los permisos alcanza.
+    const roles = permissions.flatMap((p) => PLATFORM_PERMISSIONS[p] as readonly string[]);
     if (!membership || !roles.includes(membership.contextRole)) {
       throw new ForbiddenException(
         'No tenés permiso para esta acción de la plataforma',

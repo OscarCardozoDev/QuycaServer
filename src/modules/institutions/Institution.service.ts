@@ -455,9 +455,9 @@ export class InstitutionService {
    * Institution es modelo bootstrap: no pasa por la extensión, el where va
    * explícito. El institutionId lo resuelve el TenantGuard desde el header.
    *
-   * Hoy asigna el plan directamente, sin cobrar. Cuando exista pasarela, este
-   * método pasa a abrir un checkout y el plan cambia recién con el webhook.
-   * Ver obsidian/Tareas/Ideas Futuras.md § Pasarela de pago.
+   * Solo los planes gratuitos: no hay pasarela, y un plan pago activado sin
+   * cobrar es peor que no tenerlo (AB#219). Un plan pago lo asigna el
+   * Superadministrador con `assignPlan`, después de cobrarlo por fuera.
    */
   async changePlan(
     institutionId: string,
@@ -475,12 +475,32 @@ export class InstitutionService {
       where: { slug: planSlug },
     });
     if (!plan) throw new NotFoundException(`Plan "${planSlug}" not found`);
+    if (Number(plan.priceUsd ?? 0) > 0) {
+      throw new HttpException(
+        `El plan ${plan.name} es pago y todavía no se puede contratar desde acá. Escribinos para activarlo.`,
+        HttpStatus.PAYMENT_REQUIRED,
+      );
+    }
 
     await this.prismaService.institution.update({
       where: { uid: institutionId },
       data: { subscriptionPlanId: plan.uid, planChosenAt: new Date() },
     });
 
+    return { uid: institutionId };
+  }
+
+  /**
+   * El Superadministrador asigna cualquier plan, pago incluido, una vez
+   * cobrado por fuera. La institución deja el período de prueba (AB#219).
+   */
+  async assignPlan(institutionId: string, planSlug: string): Promise<{ uid: string }> {
+    const plan = await this.prismaService.subscriptionPlan.findUnique({ where: { slug: planSlug } });
+    if (!plan) throw new NotFoundException(`Plan "${planSlug}" not found`);
+    await this.prismaService.institution.update({
+      where: { uid: institutionId },
+      data: { subscriptionPlanId: plan.uid, planChosenAt: new Date(), status: 'ACTIVE' },
+    });
     return { uid: institutionId };
   }
 

@@ -39,6 +39,8 @@ import {
   SetVideoDto,
 } from './Product.dto';
 import { AnyMember, Public, RequirePermission } from 'src/permissions/permissions';
+import { FeatureGuard } from 'src/guards/feature.guard';
+import { RequireFeature } from 'src/decorators/feature.decorator';
 
 const VIDEO_UPLOAD_OPTIONS = buildUploadOptions({
   root: VIDEO_ROOT,
@@ -88,8 +90,9 @@ export class ProductController {
   // invariantes (foto principal, pista si la categoría acepta AUDIO,
   // releaseType) que `create` no puede exigir de una sola vez.
   @Post(':uid/submit')
-  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard, FeatureGuard)
   @RequirePermission('products.author')
+  @RequireFeature('products_submit')
   @ApiOperation({ summary: 'Enviar la obra a revisión: DRAFT → PENDING' })
   async submit(
     @Param() params: ProductParamsDto,

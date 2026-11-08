@@ -27,6 +27,7 @@ import { StylesController } from 'src/modules/styles/Styles.controller';
 import { UserController } from 'src/modules/user/User.controller';
 import { PlatformController } from 'src/modules/platform/Platform.controller';
 import { ACCESS_KEY, PERMISSION_KEY, PLATFORM_PERMISSION_KEY } from 'src/permissions/permissions';
+import { FEATURE_LABELS, UNGATED_FEATURES } from 'src/modules/institutions/plan-features';
 
 /**
  * Matriz congelada de quién puede llamar a cada ruta (F2.0 de
@@ -77,7 +78,7 @@ function routes() {
       rows[route] = {
         guards: [...classGuards, ...names(meta(GUARDS_METADATA, handler))],
         contextRoles: [...(meta<string[]>(CONTEXT_ROLE_KEY, handler) ?? classRoles ?? [])].sort(),
-        platformPermission: meta<string>(PLATFORM_PERMISSION_KEY, handler) ?? null,
+        platformPermission: (meta<string[]>(PLATFORM_PERMISSION_KEY, handler) ?? []).join(' | ') || null,
         crossTenant: meta<boolean>(CROSS_TENANT_KEY, handler) ?? false,
         feature: meta<string>(FEATURE_KEY, handler) ?? null,
       };
@@ -101,6 +102,23 @@ describe('matriz de permisos por ruta (F2.0)', () => {
     const files = (readdirSync(pathJoin(__dirname, '../..'), { recursive: true }) as string[])
       .filter((f) => f.endsWith('.controller.ts') && !f.includes('test'));
     expect(files).toHaveLength(CONTROLLERS.length);
+  });
+
+  // Cada función del plan se exige en algún endpoint o declara por qué no
+  // (AB#221). Una función nueva sin ninguna de las dos es una promesa
+  // comercial que nadie cumple.
+  it('toda función del plan tiene su @RequireFeature o su porqué', () => {
+    const gated = new Set(Object.values(routes()).map((r) => r.feature).filter(Boolean));
+    const missing = Object.keys(FEATURE_LABELS).filter((f) => !gated.has(f) && !(f in UNGATED_FEATURES));
+    const both = Object.keys(UNGATED_FEATURES).filter((f) => gated.has(f));
+    expect({ missing, both }).toEqual({ missing: [], both: [] });
+  });
+
+  it('toda ruta con @RequireFeature corre FeatureGuard', () => {
+    const problems = Object.entries(routes())
+      .filter(([, r]) => r.feature && !r.guards.includes('FeatureGuard'))
+      .map(([route]) => route);
+    expect(problems).toEqual([]);
   });
 
   // Denegar por defecto (obsidian/Decisiones/Permisos.md): toda ruta declara

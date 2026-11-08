@@ -14,6 +14,8 @@ import {
   CreateContentRequestDto, ReviewContentRequestDto,
 } from './Categories.dto';
 import { AnyMember, Public, RequirePermission, RequirePlatformPermission } from 'src/permissions/permissions';
+import { FeatureGuard } from 'src/guards/feature.guard';
+import { RequireFeature } from 'src/decorators/feature.decorator';
 
 @ApiTags('categories')
 @Controller()
@@ -44,8 +46,9 @@ export class CategoriesController {
   }
 
   @Post('content-requests')
-  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard, FeatureGuard)
   @RequirePermission('content.request')
+  @RequireFeature('content_requests')
   @ApiOperation({ summary: 'Solicitar nueva categoría o estilo' })
   createRequest(
     @Body() dto: CreateContentRequestDto,

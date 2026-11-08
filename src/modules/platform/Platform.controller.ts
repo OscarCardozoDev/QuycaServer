@@ -21,7 +21,9 @@ import {
   RequirePlatformPermission,
 } from 'src/permissions/permissions';
 import { PlatformService } from './Platform.service';
+import { InstitutionService } from 'src/modules/institutions/Institution.service';
 import {
+  AssignPlanDto,
   GrantPlatformRoleDto,
   ListInstitutionsQueryDto,
   PlatformPermissionsResponseDto,
@@ -32,7 +34,10 @@ import {
 @ApiTags('platform')
 @Controller('platform')
 export class PlatformController {
-  constructor(private readonly platformService: PlatformService) {}
+  constructor(
+    private readonly platformService: PlatformService,
+    private readonly institutionService: InstitutionService,
+  ) {}
 
   // No depende de la institución activa: el equipo trabaja sobre la
   // plataforma entera. El frontend lo pide una vez por sesión.
@@ -49,8 +54,8 @@ export class PlatformController {
 
   @Get('institutions')
   @UseGuards(AuthGuard, PlatformPermissionGuard)
-  @RequirePlatformPermission('platform.institutions.review')
-  @ApiOperation({ summary: 'Instituciones para revisar (Gestor cultural)' })
+  @RequirePlatformPermission('platform.institutions.review', 'platform.plans')
+  @ApiOperation({ summary: 'Instituciones para revisar o asignarles plan' })
   listInstitutions(@Query() query: ListInstitutionsQueryDto) {
     return this.platformService.listInstitutions(query.reviewStatus);
   }
@@ -66,6 +71,17 @@ export class PlatformController {
     @Body() dto: ReviewInstitutionDto,
   ) {
     return this.platformService.reviewInstitution(uid, dto.reviewStatus);
+  }
+
+  @Patch('institutions/:uid/plan')
+  @UseGuards(AuthGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.plans')
+  @ApiOperation({ summary: 'Asignar un plan, pago incluido (Superadministrador)' })
+  assignPlan(
+    @Param('uid', new ParseUUIDPipe()) uid: string,
+    @Body() dto: AssignPlanDto,
+  ) {
+    return this.institutionService.assignPlan(uid, dto.planSlug);
   }
 
   @Get('team')

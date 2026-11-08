@@ -49,11 +49,11 @@ describe('FeatureGuard', () => {
       expect(guardFor('groups_create').canActivate(as(platform, 'quyca_manager'))).toBe(true);
     });
 
-    it('el autodidacta de la plataforma sigue con su plan', () => {
-      expect(() => guardFor('groups_create').canActivate(as(platform, 'self-taught'))).toThrow();
+    it('el autodidacta de la plataforma tampoco: la plataforma no es cliente (AB#221)', () => {
+      expect(guardFor('products_submit').canActivate(as(platform, 'self-taught'))).toBe(true);
     });
 
-    it('un rol del equipo en otra institución no salta el plan', () => {
+    it('fuera de quyca-platform manda el plan, sea cual sea el rol', () => {
       const other = { ...plan('Empírico', []), slug: 'otra' };
       expect(() => guardFor('groups_create').canActivate(as(other, 'quyca_manager'))).toThrow();
     });

@@ -57,7 +57,7 @@ describe('InstitutionService — plan', () => {
   });
 
   describe('changePlan', () => {
-    it('sella planChosenAt y cambia el plan', async () => {
+    it('sella planChosenAt y cambia a un plan gratuito', async () => {
       prisma.subscriptionPlan.findUnique.mockResolvedValue({ uid: 'plan-academia' });
 
       await service.changePlan('inst-1', 'academia');
@@ -81,6 +81,26 @@ describe('InstitutionService — plan', () => {
       prisma.subscriptionPlan.findUnique.mockResolvedValue(null);
 
       await expect(service.changePlan('inst-1', 'inexistente')).rejects.toThrow(NotFoundException);
+    });
+
+    it('un plan pago responde 402 y no cambia nada (AB#219)', async () => {
+      prisma.subscriptionPlan.findUnique.mockResolvedValue({ uid: 'plan-academia', name: 'Academia', priceUsd: '49.00' });
+
+      await expect(service.changePlan('inst-1', 'academia')).rejects.toMatchObject({ status: 402 });
+      expect(prisma.institution.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('assignPlan (Superadministrador)', () => {
+    it('asigna un plan pago y saca a la institución del período de prueba', async () => {
+      prisma.subscriptionPlan.findUnique.mockResolvedValue({ uid: 'plan-academia', priceUsd: '49.00' });
+
+      await service.assignPlan('inst-1', 'academia');
+
+      expect(prisma.institution.update).toHaveBeenCalledWith({
+        where: { uid: 'inst-1' },
+        data: { subscriptionPlanId: 'plan-academia', planChosenAt: expect.any(Date), status: 'ACTIVE' },
+      });
     });
   });
 });

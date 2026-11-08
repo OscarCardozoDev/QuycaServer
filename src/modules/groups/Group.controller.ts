@@ -170,6 +170,8 @@ export class GroupController {
 
   @AnyMember()
   @Get(':groupId/stats')
+  @UseGuards(FeatureGuard)
+  @RequireFeature('analytics')
   @ApiOperation({ summary: 'Ficha y contadores del grupo, para el panel de control' })
   async getStats(
     @Param('groupId') groupId: string,

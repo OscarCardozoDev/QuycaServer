@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsOptional } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, Matches } from 'class-validator';
 import {
   PLATFORM_PERMISSIONS,
   PLATFORM_ROLES,
@@ -33,6 +33,13 @@ export class ReviewInstitutionDto {
   @ApiProperty({ enum: ['APPROVED', 'SUSPENDED'] })
   @IsIn(['APPROVED', 'SUSPENDED'])
   reviewStatus: 'APPROVED' | 'SUSPENDED';
+}
+
+export class AssignPlanDto {
+  @ApiProperty({ example: 'academia' })
+  @IsString()
+  @Matches(/^[a-z0-9-]+$/)
+  planSlug: string;
 }
 
 export class GrantPlatformRoleDto {

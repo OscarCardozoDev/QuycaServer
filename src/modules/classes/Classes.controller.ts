@@ -34,6 +34,8 @@ import {
   CancelRangeDto,
 } from './Classes.dto';
 import { AnyMember, RequirePermission } from 'src/permissions/permissions';
+import { FeatureGuard } from 'src/guards/feature.guard';
+import { RequireFeature } from 'src/decorators/feature.decorator';
 
 /** Contexto del guard (nunca del DTO): quién, con qué rol y en qué zona. */
 const actorOf = (
@@ -75,7 +77,8 @@ export class ClassesController {
   }
 
   @Post('attend')
-  @UseGuards(ContextRoleGuard)
+  @UseGuards(ContextRoleGuard, FeatureGuard)
+  @RequireFeature('classes_attend')
   // `self-taught` e `independent` se agregaron el 2026-08-25: los dos se suman
   // a un grupo por su cuenta desde /explore-groups, así que también asisten a
   // sus clases. `institutional` queda afuera a propósito: el docente toma la
@@ -118,8 +121,9 @@ export class ClassesController {
   }
 
   @Get('attendance-summary')
-  @UseGuards(ContextRoleGuard)
+  @UseGuards(ContextRoleGuard, FeatureGuard)
   @RequirePermission('attendance.summary')
+  @RequireFeature('analytics')
   @ApiOperation({ summary: 'Resumen de asistencia por grupo (semestre)' })
   async getAttendanceSummary(
     @CurrentUser('uid') uid: string,

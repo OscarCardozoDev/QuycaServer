@@ -34,6 +34,8 @@ import {
   InvitationParamsDto,
 } from './Event.dto';
 import { AnyMember, Public, RequirePermission } from 'src/permissions/permissions';
+import { FeatureGuard } from 'src/guards/feature.guard';
+import { RequireFeature } from 'src/decorators/feature.decorator';
 
 @ApiTags('events')
 @Controller('events')
@@ -44,8 +46,9 @@ export class EventController {
 
   @Post('create')
   @ApiOperation({ summary: 'Crear un evento' })
-  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard, FeatureGuard)
   @RequirePermission('events.propose')
+  @RequireFeature('events_create')
   async create(
     @Body() body: CreateEventDto,
     @Institution()

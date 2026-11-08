@@ -90,6 +90,8 @@ export const PLATFORM_PERMISSIONS = {
   'platform.lessons.review': ['quyca_curator'],
   'platform.content.review': ['quyca_curator'],
   'platform.institutions.review': ['quyca_manager'],
+  // Asignar un plan pago, cobrado por fuera mientras no haya pasarela (AB#219).
+  'platform.plans': ['quyca_admin'],
   'platform.catalog': ['quyca_admin'],
   'platform.accounts': ['quyca_admin'],
   'platform.team': ['quyca_admin'],
@@ -141,8 +143,9 @@ export const RequirePermission = (permission: Permission) =>
  *     lo revisa el servicio.
  */
 /** Exige un permiso del equipo de Quyca. Va con `PlatformPermissionGuard`. */
-export const RequirePlatformPermission = (permission: PlatformPermission) =>
-  SetMetadata(PLATFORM_PERMISSION_KEY, permission);
+export const RequirePlatformPermission = (
+  ...permissions: [PlatformPermission, ...PlatformPermission[]]
+) => SetMetadata(PLATFORM_PERMISSION_KEY, permissions);
 
 export const Public = () => SetMetadata(ACCESS_KEY, 'public');
 export const AnySession = () => SetMetadata(ACCESS_KEY, 'session');

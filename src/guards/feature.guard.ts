@@ -10,7 +10,6 @@ import { FEATURE_KEY } from 'src/decorators/feature.decorator';
 import { FEATURE_LABELS } from 'src/modules/institutions/plan-features';
 import type { AuthenticatedRequest } from 'src/interface/jwtPayload';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
-import { PLATFORM_ROLES } from 'src/permissions/permissions';
 
 /**
  * Corta cuando el plan de la institución no incluye la feature del endpoint.
@@ -50,13 +49,10 @@ export class FeatureGuard implements CanActivate {
     //
     // Se compara `trialEndsAt` a propósito: un TRIAL vencido que nadie pasó a
     // ACTIVE no puede seguir dando acceso gratis para siempre.
-    // El plan es facturación y el equipo de Quyca no es cliente: dentro de
-    // quyca-platform sus roles no pasan por el plan. Autodidactas e
-    // independientes de la plataforma siguen con el suyo (AB#62).
-    if (
-      institution?.slug === PLATFORM_SLUG &&
-      (PLATFORM_ROLES as readonly string[]).includes(req.contextRole ?? '')
-    ) {
+    // El plan es facturación de las instituciones cliente. quyca-platform no
+    // es cliente: ni su equipo ni sus autodidactas pasan por el plan, y lo
+    // que cada uno puede hacer ahí lo deciden sus permisos (AB#62, AB#221).
+    if (institution?.slug === PLATFORM_SLUG) {
       return true;
     }
 

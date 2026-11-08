@@ -19,7 +19,7 @@ describe('PlatformPermissionGuard (AB#62)', () => {
   });
 
   it('busca el rol en quyca-platform, no en la institución activa', async () => {
-    reflector.getAllAndOverride.mockReturnValue('platform.lessons.review');
+    reflector.getAllAndOverride.mockReturnValue(['platform.lessons.review']);
     prisma.userInstitution.findFirst.mockResolvedValue({
       contextRole: 'quyca_curator',
     });
@@ -33,12 +33,18 @@ describe('PlatformPermissionGuard (AB#62)', () => {
     });
   });
 
+  it('con varios permisos alcanza cualquiera', async () => {
+    reflector.getAllAndOverride.mockReturnValue(['platform.institutions.review', 'platform.plans']);
+    prisma.userInstitution.findFirst.mockResolvedValue({ contextRole: 'quyca_admin' });
+    await expect(guard.canActivate(ctx)).resolves.toBe(true);
+  });
+
   it.each([
     ['otro rol del equipo', { contextRole: 'quyca_admin' }],
     ['un director', { contextRole: 'director' }],
     ['sin membresía en la plataforma', null],
   ])('rechaza a %s', async (_, membership) => {
-    reflector.getAllAndOverride.mockReturnValue('platform.lessons.review');
+    reflector.getAllAndOverride.mockReturnValue(['platform.lessons.review']);
     prisma.userInstitution.findFirst.mockResolvedValue(membership);
     await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
   });

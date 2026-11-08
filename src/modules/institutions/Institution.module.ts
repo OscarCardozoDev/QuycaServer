@@ -21,5 +21,6 @@ import { ContextRoleGuard } from 'src/guards/context-role.guard';
   ],
   controllers: [InstitutionController, PlansController],
   providers: [InstitutionService, TenantGuard, ContextRoleGuard],
+  exports: [InstitutionService],
 })
 export class InstitutionModule {}
