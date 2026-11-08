@@ -14,7 +14,7 @@ describe('AuthService.getCredentialByEmail — estado de onboarding', () => {
           uid: 'u1', password: 'hash', mail: 'a@b.com', isEmailVerified: true,
         }),
       },
-      users: { findUnique: jest.fn().mockResolvedValue({ userTypeId: 'ut1' }) },
+      users: { findUnique: jest.fn().mockResolvedValue({ userTypeId: 'ut1', telNumber: '3001234567', gender: 'F' }) },
       usersGroups: { findFirst: jest.fn().mockResolvedValue(null) },
       userInstitution: { findMany: jest.fn().mockResolvedValue([]) },
       institutionInvitation: { findFirst: jest.fn().mockResolvedValue(null) },

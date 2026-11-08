@@ -79,7 +79,7 @@ export class AuthService {
 
     const userProfile = await this.prismaService.users.findUnique({
       where: { uid },
-      select: { uid: true },
+      select: { uid: true, telNumber: true, gender: true },
     });
 
     // UserInstitution e Institution son modelos bootstrap: no pasan por la
@@ -119,6 +119,7 @@ export class AuthService {
     return resolveOnboardingSteps({
       isEmailVerified: Boolean(credential?.isEmailVerified),
       hasProfile: Boolean(userProfile),
+      profileIncomplete: Boolean(userProfile) && (!userProfile?.telNumber || !userProfile?.gender),
       hasPendingInvitation: Boolean(pendingInvitation),
       isRector: Boolean(planMembership),
       institutionNeedsPlan: planMembership?.institution.planChosenAt == null,

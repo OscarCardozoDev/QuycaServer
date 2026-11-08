@@ -209,8 +209,8 @@ export type UsersGroupByOutputType = {
   lastName: string
   username: string
   description: string | null
-  gender: string
-  telNumber: string
+  gender: string | null
+  telNumber: string | null
   isActive: boolean
   userTypeId: string
   photoId: string | null
@@ -248,8 +248,8 @@ export type UsersWhereInput = {
   lastName?: Prisma.StringFilter<"Users"> | string
   username?: Prisma.StringFilter<"Users"> | string
   description?: Prisma.StringNullableFilter<"Users"> | string | null
-  gender?: Prisma.StringFilter<"Users"> | string
-  telNumber?: Prisma.StringFilter<"Users"> | string
+  gender?: Prisma.StringNullableFilter<"Users"> | string | null
+  telNumber?: Prisma.StringNullableFilter<"Users"> | string | null
   isActive?: Prisma.BoolFilter<"Users"> | boolean
   userTypeId?: Prisma.UuidFilter<"Users"> | string
   photoId?: Prisma.UuidNullableFilter<"Users"> | string | null
@@ -281,8 +281,8 @@ export type UsersOrderByWithRelationInput = {
   lastName?: Prisma.SortOrder
   username?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
-  gender?: Prisma.SortOrder
-  telNumber?: Prisma.SortOrder
+  gender?: Prisma.SortOrderInput | Prisma.SortOrder
+  telNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   userTypeId?: Prisma.SortOrder
   photoId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -318,8 +318,8 @@ export type UsersWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Users"> | string
   lastName?: Prisma.StringFilter<"Users"> | string
   description?: Prisma.StringNullableFilter<"Users"> | string | null
-  gender?: Prisma.StringFilter<"Users"> | string
-  telNumber?: Prisma.StringFilter<"Users"> | string
+  gender?: Prisma.StringNullableFilter<"Users"> | string | null
+  telNumber?: Prisma.StringNullableFilter<"Users"> | string | null
   isActive?: Prisma.BoolFilter<"Users"> | boolean
   userTypeId?: Prisma.UuidFilter<"Users"> | string
   roleId?: Prisma.UuidNullableFilter<"Users"> | string | null
@@ -350,8 +350,8 @@ export type UsersOrderByWithAggregationInput = {
   lastName?: Prisma.SortOrder
   username?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
-  gender?: Prisma.SortOrder
-  telNumber?: Prisma.SortOrder
+  gender?: Prisma.SortOrderInput | Prisma.SortOrder
+  telNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   userTypeId?: Prisma.SortOrder
   photoId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -374,8 +374,8 @@ export type UsersScalarWhereWithAggregatesInput = {
   lastName?: Prisma.StringWithAggregatesFilter<"Users"> | string
   username?: Prisma.StringWithAggregatesFilter<"Users"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Users"> | string | null
-  gender?: Prisma.StringWithAggregatesFilter<"Users"> | string
-  telNumber?: Prisma.StringWithAggregatesFilter<"Users"> | string
+  gender?: Prisma.StringNullableWithAggregatesFilter<"Users"> | string | null
+  telNumber?: Prisma.StringNullableWithAggregatesFilter<"Users"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Users"> | boolean
   userTypeId?: Prisma.UuidWithAggregatesFilter<"Users"> | string
   photoId?: Prisma.UuidNullableWithAggregatesFilter<"Users"> | string | null
@@ -392,8 +392,8 @@ export type UsersCreateInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -422,8 +422,8 @@ export type UsersUncheckedCreateInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -452,8 +452,8 @@ export type UsersUpdateInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -482,8 +482,8 @@ export type UsersUncheckedUpdateInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -512,8 +512,8 @@ export type UsersCreateManyInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -530,8 +530,8 @@ export type UsersUpdateManyMutationInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -545,8 +545,8 @@ export type UsersUncheckedUpdateManyInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -937,8 +937,8 @@ export type UsersCreateWithoutUserTypeInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -966,8 +966,8 @@ export type UsersUncheckedCreateWithoutUserTypeInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   photoId?: string | null
   roleId?: string | null
@@ -1024,8 +1024,8 @@ export type UsersScalarWhereInput = {
   lastName?: Prisma.StringFilter<"Users"> | string
   username?: Prisma.StringFilter<"Users"> | string
   description?: Prisma.StringNullableFilter<"Users"> | string | null
-  gender?: Prisma.StringFilter<"Users"> | string
-  telNumber?: Prisma.StringFilter<"Users"> | string
+  gender?: Prisma.StringNullableFilter<"Users"> | string | null
+  telNumber?: Prisma.StringNullableFilter<"Users"> | string | null
   isActive?: Prisma.BoolFilter<"Users"> | boolean
   userTypeId?: Prisma.UuidFilter<"Users"> | string
   photoId?: Prisma.UuidNullableFilter<"Users"> | string | null
@@ -1042,8 +1042,8 @@ export type UsersCreateWithoutRoleInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1071,8 +1071,8 @@ export type UsersUncheckedCreateWithoutRoleInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -1126,8 +1126,8 @@ export type UsersCreateWithoutManagedGroupsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1155,8 +1155,8 @@ export type UsersUncheckedCreateWithoutManagedGroupsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -1200,8 +1200,8 @@ export type UsersUpdateWithoutManagedGroupsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1229,8 +1229,8 @@ export type UsersUncheckedUpdateWithoutManagedGroupsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1258,8 +1258,8 @@ export type UsersCreateWithoutGroupsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1287,8 +1287,8 @@ export type UsersUncheckedCreateWithoutGroupsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -1332,8 +1332,8 @@ export type UsersUpdateWithoutGroupsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1361,8 +1361,8 @@ export type UsersUncheckedUpdateWithoutGroupsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1390,8 +1390,8 @@ export type UsersCreateWithoutTrackAuthorsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1419,8 +1419,8 @@ export type UsersUncheckedCreateWithoutTrackAuthorsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -1464,8 +1464,8 @@ export type UsersUpdateWithoutTrackAuthorsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1493,8 +1493,8 @@ export type UsersUncheckedUpdateWithoutTrackAuthorsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1522,8 +1522,8 @@ export type UsersCreateWithoutPhotoInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1551,8 +1551,8 @@ export type UsersUncheckedCreateWithoutPhotoInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   roleId?: string | null
@@ -1596,8 +1596,8 @@ export type UsersUpdateWithoutPhotoInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1625,8 +1625,8 @@ export type UsersUncheckedUpdateWithoutPhotoInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1654,8 +1654,8 @@ export type UsersCreateWithoutCreatedEventsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1683,8 +1683,8 @@ export type UsersUncheckedCreateWithoutCreatedEventsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -1728,8 +1728,8 @@ export type UsersUpdateWithoutCreatedEventsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1757,8 +1757,8 @@ export type UsersUncheckedUpdateWithoutCreatedEventsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1786,8 +1786,8 @@ export type UsersCreateWithoutProductsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1815,8 +1815,8 @@ export type UsersUncheckedCreateWithoutProductsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -1860,8 +1860,8 @@ export type UsersUpdateWithoutProductsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1889,8 +1889,8 @@ export type UsersUncheckedUpdateWithoutProductsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1918,8 +1918,8 @@ export type UsersCreateWithoutCancelledClassesInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1947,8 +1947,8 @@ export type UsersUncheckedCreateWithoutCancelledClassesInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -1992,8 +1992,8 @@ export type UsersUpdateWithoutCancelledClassesInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2021,8 +2021,8 @@ export type UsersUncheckedUpdateWithoutCancelledClassesInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2050,8 +2050,8 @@ export type UsersCreateWithoutAttendanceInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -2079,8 +2079,8 @@ export type UsersUncheckedCreateWithoutAttendanceInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -2124,8 +2124,8 @@ export type UsersUpdateWithoutAttendanceInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2153,8 +2153,8 @@ export type UsersUncheckedUpdateWithoutAttendanceInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2182,8 +2182,8 @@ export type UsersCreateWithoutUserInstitutionsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -2211,8 +2211,8 @@ export type UsersUncheckedCreateWithoutUserInstitutionsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -2256,8 +2256,8 @@ export type UsersUpdateWithoutUserInstitutionsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2285,8 +2285,8 @@ export type UsersUncheckedUpdateWithoutUserInstitutionsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2314,8 +2314,8 @@ export type UsersCreateWithoutInstitutionInvitationsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -2343,8 +2343,8 @@ export type UsersUncheckedCreateWithoutInstitutionInvitationsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -2388,8 +2388,8 @@ export type UsersUpdateWithoutInstitutionInvitationsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2417,8 +2417,8 @@ export type UsersUncheckedUpdateWithoutInstitutionInvitationsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2446,8 +2446,8 @@ export type UsersCreateWithoutLessonsAuthoredInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -2475,8 +2475,8 @@ export type UsersUncheckedCreateWithoutLessonsAuthoredInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -2520,8 +2520,8 @@ export type UsersUpdateWithoutLessonsAuthoredInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2549,8 +2549,8 @@ export type UsersUncheckedUpdateWithoutLessonsAuthoredInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2578,8 +2578,8 @@ export type UsersCreateWithoutLessonProgressInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -2607,8 +2607,8 @@ export type UsersUncheckedCreateWithoutLessonProgressInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -2652,8 +2652,8 @@ export type UsersUpdateWithoutLessonProgressInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2681,8 +2681,8 @@ export type UsersUncheckedUpdateWithoutLessonProgressInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2710,8 +2710,8 @@ export type UsersCreateWithoutBookReviewsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -2739,8 +2739,8 @@ export type UsersUncheckedCreateWithoutBookReviewsInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -2784,8 +2784,8 @@ export type UsersUpdateWithoutBookReviewsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2813,8 +2813,8 @@ export type UsersUncheckedUpdateWithoutBookReviewsInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2842,8 +2842,8 @@ export type UsersCreateManyUserTypeInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   photoId?: string | null
   roleId?: string | null
@@ -2859,8 +2859,8 @@ export type UsersUpdateWithoutUserTypeInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2888,8 +2888,8 @@ export type UsersUncheckedUpdateWithoutUserTypeInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2917,8 +2917,8 @@ export type UsersUncheckedUpdateManyWithoutUserTypeInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2934,8 +2934,8 @@ export type UsersCreateManyRoleInput = {
   lastName: string
   username: string
   description?: string | null
-  gender: string
-  telNumber: string
+  gender?: string | null
+  telNumber?: string | null
   isActive?: boolean
   userTypeId: string
   photoId?: string | null
@@ -2951,8 +2951,8 @@ export type UsersUpdateWithoutRoleInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2980,8 +2980,8 @@ export type UsersUncheckedUpdateWithoutRoleInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3009,8 +3009,8 @@ export type UsersUncheckedUpdateManyWithoutRoleInput = {
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.StringFieldUpdateOperationsInput | string
-  telNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3299,8 +3299,11 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     lastName: string
     username: string
     description: string | null
-    gender: string
-    telNumber: string
+    /**
+     * Null hasta que la persona lo cargue: el alta de una institución no lo pide (AB#218).
+     */
+    gender: string | null
+    telNumber: string | null
     isActive: boolean
     userTypeId: string
     photoId: string | null

@@ -12,6 +12,7 @@
 export const ONBOARDING_STEPS = [
   'verify-email',
   'create-profile',
+  'complete-profile',
   'choose-platform-group',
   'choose-plan',
   'accept-invitation',
@@ -22,6 +23,8 @@ export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 export interface OnboardingState {
   isEmailVerified: boolean;
   hasProfile: boolean;
+  /** El perfil existe pero le falta teléfono o género (el director recién registrado, AB#218). */
+  profileIncomplete: boolean;
   hasPendingInvitation: boolean;
   /** Tiene alguna membresía activa con el permiso `institution.plan`. */
   isRector: boolean;
@@ -38,6 +41,7 @@ export function resolveOnboardingSteps(
 
   if (!state.isEmailVerified) steps.push('verify-email');
   if (!state.hasProfile) steps.push('create-profile');
+  else if (state.profileIncomplete) steps.push('complete-profile');
 
   // La invitación gana: un profesor invitado no debe ser empujado a elegir
   // una disciplina artística de plataforma para poder llegar a su invitación.

@@ -3,6 +3,7 @@ import { resolveOnboardingSteps, OnboardingState } from '../onboarding-steps';
 const base: OnboardingState = {
   isEmailVerified: true,
   hasProfile: true,
+  profileIncomplete: false,
   hasPendingInvitation: false,
   isRector: false,
   institutionNeedsPlan: false,
@@ -10,6 +11,16 @@ const base: OnboardingState = {
 };
 
 describe('resolveOnboardingSteps', () => {
+  it('director recién registrado: completar teléfono y género antes del plan (AB#218)', () => {
+    expect(
+      resolveOnboardingSteps({ ...base, profileIncomplete: true, isRector: true, institutionNeedsPlan: true }),
+    ).toEqual(['complete-profile', 'choose-plan']);
+  });
+
+  it('sin perfil no pide completarlo: lo crea', () => {
+    expect(resolveOnboardingSteps({ ...base, hasProfile: false, profileIncomplete: true })).toEqual(['create-profile']);
+  });
+
   it('artista nuevo: verificar, perfil y grupo de plataforma', () => {
     expect(
       resolveOnboardingSteps({

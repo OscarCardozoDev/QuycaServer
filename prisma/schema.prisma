@@ -133,8 +133,9 @@ model Users {
   username       String    @db.VarChar(30) @unique
   description    String?   @db.VarChar(500)
 
-  gender         String    @db.VarChar(3)
-  telNumber      String    @db.VarChar(12)
+  /// Null hasta que la persona lo cargue: el alta de una institución no lo pide (AB#218).
+  gender         String?   @db.VarChar(3)
+  telNumber      String?   @db.VarChar(12)
 
   isActive       Boolean   @default(true)
 

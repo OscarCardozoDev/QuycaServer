@@ -81,8 +81,6 @@ export class InstitutionService {
           name: data.representativeName,
           lastName: data.representativeLastName,
           username: data.slug,
-          gender: 'N/A',
-          telNumber: '0000000000',
           userTypeId: institutionTypeId!,
         },
       });
