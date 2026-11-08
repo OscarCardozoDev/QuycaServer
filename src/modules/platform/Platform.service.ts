@@ -27,6 +27,7 @@ const INSTITUTION_SELECT = {
   type: true,
   reviewStatus: true,
   createdAt: true,
+  subscriptionPlan: { select: { slug: true, name: true } },
   userInstitutions: {
     where: { contextRole: DIRECTOR_ROLE, isActive: true },
     select: { user: { select: { uid: true, name: true, lastName: true } } },
