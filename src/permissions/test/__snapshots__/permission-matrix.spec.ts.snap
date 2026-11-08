@@ -939,6 +939,19 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /user/members": {
+    "contextRoles": [
+      "director",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "PATCH /books/:uid": {
     "contextRoles": [
       "self-taught",

@@ -66,6 +66,18 @@ export class UserController {
     return this.userService.getActiveUsers(institution.uid);
   }
 
+  // Activos e inactivos, con el estado de la membresía: la pantalla del
+  // director reactiva desde acá (AB#268). `allActive` sigue para elegir
+  // personas (docente de un grupo, alumnos), donde un inactivo no sirve.
+  @Get('members')
+  @ApiOperation({ summary: 'Miembros de la institución, activos e inactivos' })
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('members.list')
+  @HttpCode(HttpStatus.OK)
+  async getMembers(@Institution() institution: { uid: string }) {
+    return this.userService.getMembers(institution.uid);
+  }
+
   @AnySession()
   @Get('me')
   @ApiOperation({ summary: 'Obtener usuario actual' })

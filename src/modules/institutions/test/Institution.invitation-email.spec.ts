@@ -30,7 +30,10 @@ describe('InstitutionService — correo de invitación', () => {
     prisma = {
       institutionInvitation: {
         create: jest.fn().mockResolvedValue({ uid: 'inv-1', token: 'tok-abc' }),
+        findFirst: jest.fn().mockResolvedValue(null),
       },
+      credentials: { findUnique: jest.fn().mockResolvedValue(null) },
+      userInstitution: { findFirst: jest.fn().mockResolvedValue(null) },
       institution: {
         findUnique: jest.fn().mockResolvedValue({ name: 'Universidad Santo Tomás' }),
       },

@@ -19,6 +19,7 @@ import {
   CreateStudentUseCase,
   UserRow,
   UserWithMembership,
+  UserWithMembershipStatus,
   UserUidResult,
   AuthorInfo,
   USER_SELECT,
@@ -27,7 +28,7 @@ import {
   USER_WITH_MEMBERSHIP_SELECT,
 } from './User.interface';
 import { UpdateUserDto } from './User.dto';
-import { rolesWith } from 'src/permissions/permissions';
+import { DIRECTOR_ROLE, rolesWith } from 'src/permissions/permissions';
 
 @Injectable()
 export class UserService {
@@ -67,6 +68,27 @@ export class UserService {
           select: { contextRole: true, joinedAt: true },
         },
       },
+    });
+  }
+
+  /**
+   * Todos los miembros de la institución, activos e inactivos, con el estado de
+   * su membresía: la pantalla del director necesita ver a quién desactivó para
+   * poder reactivarlo (AB#268). Quien salió por su cuenta (`leftAt`) no aparece:
+   * vuelve con una invitación. Una cuenta desactivada por su dueño tampoco.
+   */
+  async getMembers(institutionId: string): Promise<UserWithMembershipStatus[]> {
+    const membership = { institutionId, leftAt: null };
+    return this.prismaService.users.findMany({
+      where: { isActive: true, userInstitutions: { some: membership } },
+      select: {
+        ...USER_WITH_MEMBERSHIP_SELECT,
+        userInstitutions: {
+          where: membership,
+          select: { contextRole: true, joinedAt: true, isActive: true },
+        },
+      },
+      orderBy: [{ name: 'asc' }, { lastName: 'asc' }],
     });
   }
 
@@ -141,8 +163,9 @@ export class UserService {
    */
   async getInfoAuthor(uid: string): Promise<AuthorInfo> {
     const user = await runWithoutTenant(() =>
+      // Una cuenta desactivada por su dueño desaparece del sitio público (AB#277).
       this.prismaService.users.findUnique({
-        where: { uid },
+        where: { uid, isActive: true },
         select: {
           uid: true,
           name: true,
@@ -408,11 +431,31 @@ export class UserService {
     institutionId: string,
   ): Promise<UserUidResult> {
     await this.assertMemberOfInstitution(uid, institutionId);
+    await this.assertNotLastDirector(uid, institutionId);
     await this.prismaService.userInstitution.update({
       where: { userId_institutionId: { userId: uid, institutionId } },
       data: { isActive: false },
     });
     return { uid };
+  }
+
+  /**
+   * Sin director activo nadie puede invitar, cambiar el plan ni reactivar a
+   * nadie: la institución queda huérfana. Misma regla que salir de la
+   * institución (AB#276).
+   */
+  private async assertNotLastDirector(uid: string, institutionId: string) {
+    const target = await this.prismaService.userInstitution.findUnique({
+      where: { userId_institutionId: { userId: uid, institutionId } },
+      select: { contextRole: true },
+    });
+    if (target?.contextRole !== DIRECTOR_ROLE) return;
+    const others = await this.prismaService.userInstitution.count({
+      where: { institutionId, contextRole: DIRECTOR_ROLE, isActive: true, userId: { not: uid } },
+    });
+    if (others === 0) {
+      throw new ConflictException('Es el único director: nombrá a otro antes de desactivarlo');
+    }
   }
 
   // ─── reactivateUser: administrative only — no self-service route exists ──

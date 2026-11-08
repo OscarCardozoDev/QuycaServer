@@ -1,6 +1,6 @@
 import {
   Injectable, Inject, NotFoundException, ConflictException, BadRequestException,
-  ForbiddenException,
+  ForbiddenException, HttpException, HttpStatus,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
@@ -144,6 +144,7 @@ export class InstitutionService {
   async createInvitation(
     data: CreateInvitationUseCase,
   ): Promise<{ uid: string; token: string; emailSent: boolean }> {
+    await this.assertCanInvite(data.institutionId, data.toEmail);
     const token = randomBytes(32).toString('hex');
     // La expiración se calcula acá y solo acá: no depende de nada que mande el
     // cliente. Ver INVITATION_EXPIRY_DAYS.
@@ -169,6 +170,30 @@ export class InstitutionService {
     });
 
     return { ...invitation, emailSent };
+  }
+
+  /**
+   * Una invitación sobra si la persona ya es miembro activo o si ya tiene una
+   * pendiente y vigente: la segunda duplicaba el correo y el registro (AB#222).
+   * `Credentials` e `InstitutionInvitation` son bootstrap: el filtro va explícito.
+   */
+  private async assertCanInvite(institutionId: string, toEmail: string) {
+    const credential = await this.prismaService.credentials.findUnique({
+      where: { mail: toEmail },
+      select: { uid: true },
+    });
+    if (credential) {
+      const member = await this.prismaService.userInstitution.findFirst({
+        where: { userId: credential.uid, institutionId, isActive: true },
+        select: { uid: true },
+      });
+      if (member) throw new ConflictException('Esa persona ya es miembro activo de la institución');
+    }
+    const pending = await this.prismaService.institutionInvitation.findFirst({
+      where: { institutionId, toEmail, status: 'PENDING', expiresAt: { gt: new Date() } },
+      select: { uid: true },
+    });
+    if (pending) throw new ConflictException('Ya hay una invitación pendiente para ese correo');
   }
 
   /**
@@ -341,19 +366,21 @@ export class InstitutionService {
       return { status: 'REJECTED' };
     }
 
-    const alreadyMember = await this.prismaService.userInstitution.findUnique({
-      where: {
-        userId_institutionId: { userId: data.userId, institutionId: invitation.institutionId },
-      },
+    const key = { userId: data.userId, institutionId: invitation.institutionId };
+    const current = await this.prismaService.userInstitution.findUnique({
+      where: { userId_institutionId: key },
+      select: { isActive: true },
     });
 
-    if (!alreadyMember) {
-      await this.prismaService.userInstitution.create({
-        data: {
-          userId: data.userId,
-          institutionId: invitation.institutionId,
-          contextRole: invitation.targetRole,
-        },
+    // Quien ya es miembro activo no cambia de rol por aceptar. Quien no lo es
+    // —nuevo, desactivado o que salió— entra con el rol de la invitación
+    // (AB#225), siempre que el plan tenga lugar (AB#220).
+    if (!current?.isActive) {
+      await this.assertPlanHasRoomForMember(invitation.institutionId);
+      await this.prismaService.userInstitution.upsert({
+        where: { userId_institutionId: key },
+        create: { ...key, contextRole: invitation.targetRole },
+        update: { contextRole: invitation.targetRole, isActive: true, leftAt: null, joinedAt: new Date() },
       });
     }
 
@@ -363,6 +390,30 @@ export class InstitutionService {
     });
 
     return { status: 'ACCEPTED' };
+  }
+
+  /**
+   * El tope de usuarios del plan, como `maxGroups` para los grupos: 402 y el
+   * mensaje nombra el plan. Cuentan las membresías activas; las invitaciones
+   * pendientes no ocupan lugar.
+   */
+  private async assertPlanHasRoomForMember(institutionId: string) {
+    const institution = await this.prismaService.institution.findUnique({
+      where: { uid: institutionId },
+      select: { subscriptionPlan: { select: { name: true, maxUsers: true } } },
+    });
+    const plan = institution?.subscriptionPlan;
+    if (!plan || plan.maxUsers === null) return;
+    const current = await this.prismaService.userInstitution.count({
+      where: { institutionId, isActive: true },
+    });
+    if (current >= plan.maxUsers) {
+      throw new HttpException(
+        `El plan ${plan.name} permite ${plan.maxUsers} usuarios y la institución ya tiene ${current}. ` +
+          'Pedile al director que suba de plan.',
+        HttpStatus.PAYMENT_REQUIRED,
+      );
+    }
   }
 
   /**

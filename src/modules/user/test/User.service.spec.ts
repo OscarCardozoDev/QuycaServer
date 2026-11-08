@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { UserService } from '../User.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { PhotosService } from 'src/modules/photos/Photos.service';
@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 
 const mockPrisma = {
   users: { findUnique: jest.fn(), update: jest.fn() },
-  userInstitution: { findFirst: jest.fn(), update: jest.fn() },
+  userInstitution: { findFirst: jest.fn(), findUnique: jest.fn(), update: jest.fn(), count: jest.fn() },
 };
 
 const mockPhotos = {
@@ -140,6 +140,23 @@ describe('UserService — institution-scoped admin actions', () => {
         data: { isActive: false },
       });
       expect(mockPrisma.users.update).not.toHaveBeenCalled();
+    });
+
+    it('al único director activo responde 409 y no lo desactiva (AB#276)', async () => {
+      mockPrisma.userInstitution.findFirst.mockResolvedValue({ uid: 'ui1' });
+      mockPrisma.userInstitution.findUnique.mockResolvedValue({ contextRole: 'director' });
+      mockPrisma.userInstitution.count.mockResolvedValue(0);
+
+      await expect(service.deactivateUserAsAdmin('u1', 'inst-active')).rejects.toThrow(ConflictException);
+      expect(mockPrisma.userInstitution.update).not.toHaveBeenCalled();
+    });
+
+    it('a un director con otro director activo sí lo desactiva', async () => {
+      mockPrisma.userInstitution.findFirst.mockResolvedValue({ uid: 'ui1' });
+      mockPrisma.userInstitution.findUnique.mockResolvedValue({ contextRole: 'director' });
+      mockPrisma.userInstitution.count.mockResolvedValue(1);
+
+      await expect(service.deactivateUserAsAdmin('u1', 'inst-active')).resolves.toEqual({ uid: 'u1' });
     });
   });
 

@@ -70,6 +70,16 @@ export type UserWithMembership = Prisma.UsersGetPayload<{
   select: typeof USER_WITH_MEMBERSHIP_SELECT;
 }>;
 
+/** Un miembro con el estado de su membresía (`GET /user/members`, AB#268). */
+export const USER_WITH_MEMBERSHIP_STATUS_SELECT = {
+  ...USER_SELECT,
+  userInstitutions: { select: { contextRole: true, joinedAt: true, isActive: true } },
+} as const;
+
+export type UserWithMembershipStatus = Prisma.UsersGetPayload<{
+  select: typeof USER_WITH_MEMBERSHIP_STATUS_SELECT;
+}>;
+
 /**
  * Lo que devuelven las escrituras.
  *

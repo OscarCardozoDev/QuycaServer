@@ -17,7 +17,7 @@ describe('InstitutionService', () => {
       institution: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
       credentials: { create: jest.fn(), findUnique: jest.fn() },
       users: { create: jest.fn() },
-      userInstitution: { create: jest.fn(), findUnique: jest.fn() },
+      userInstitution: { create: jest.fn(), findUnique: jest.fn(), upsert: jest.fn(), count: jest.fn() },
       groupCategory: { findMany: jest.fn().mockResolvedValue([]) },
       institutionInvitation: {
         create: jest.fn(), findMany: jest.fn(),
@@ -92,25 +92,70 @@ describe('InstitutionService', () => {
       })).rejects.toThrow(NotFoundException);
     });
 
-    it('creates UserInstitution on ACCEPT', async () => {
-      const futureDate = new Date(Date.now() + 86400000);
+    const pending = () => {
       prisma.institutionInvitation.findUnique.mockResolvedValue({
         uid: 'inv-uid', institutionId: 'inst-uid', toEmail: 'a@b.com',
-        targetRole: 'student', status: 'PENDING', expiresAt: futureDate,
+        targetRole: 'student', status: 'PENDING', expiresAt: new Date(Date.now() + 86400000),
       });
       prisma.credentials.findUnique.mockResolvedValue({ mail: 'a@b.com' });
-      prisma.userInstitution.findUnique.mockResolvedValue(null);
-      prisma.userInstitution.create.mockResolvedValue({});
       prisma.institutionInvitation.update.mockResolvedValue({});
+    };
+    const accept = () => service.respondToInvitation({ token: 'valid-token', userId: 'user-uid', accept: true });
 
-      const result = await service.respondToInvitation({
-        token: 'valid-token', userId: 'user-uid', accept: true,
+    it('creates UserInstitution on ACCEPT', async () => {
+      pending();
+      prisma.userInstitution.findUnique.mockResolvedValue(null);
+
+      expect(await accept()).toEqual({ status: 'ACCEPTED' });
+      expect(prisma.userInstitution.upsert.mock.calls[0][0].create).toMatchObject({ contextRole: 'student' });
+    });
+
+    it('quien salió vuelve activo, con el rol nuevo y sin leftAt (AB#225)', async () => {
+      pending();
+      prisma.userInstitution.findUnique.mockResolvedValue({ isActive: false });
+
+      await accept();
+      expect(prisma.userInstitution.upsert.mock.calls[0][0].update).toMatchObject({
+        contextRole: 'student', isActive: true, leftAt: null,
       });
+    });
 
-      expect(result).toEqual({ status: 'ACCEPTED' });
-      expect(prisma.userInstitution.create).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining({ contextRole: 'student' }) })
-      );
+    it('un miembro activo no cambia de rol por aceptar', async () => {
+      pending();
+      prisma.userInstitution.findUnique.mockResolvedValue({ isActive: true });
+
+      expect(await accept()).toEqual({ status: 'ACCEPTED' });
+      expect(prisma.userInstitution.upsert).not.toHaveBeenCalled();
+    });
+
+    it('con el plan lleno responde 402 y no crea la membresía (AB#220)', async () => {
+      pending();
+      prisma.userInstitution.findUnique.mockResolvedValue(null);
+      prisma.institution.findUnique.mockResolvedValue({ subscriptionPlan: { name: 'Independiente', maxUsers: 50 } });
+      prisma.userInstitution.count.mockResolvedValue(50);
+
+      await expect(accept()).rejects.toMatchObject({ status: 402 });
+      expect(prisma.userInstitution.upsert).not.toHaveBeenCalled();
+      expect(prisma.institutionInvitation.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('createInvitation (AB#222)', () => {
+    const invite = () =>
+      service.createInvitation({ institutionId: 'inst-uid', toEmail: 'a@b.com', targetRole: 'student' } as never);
+
+    it('a un miembro activo responde 409', async () => {
+      prisma.credentials.findUnique.mockResolvedValue({ uid: 'user-uid' });
+      prisma.userInstitution.findFirst = jest.fn().mockResolvedValue({ uid: 'm1' });
+      await expect(invite()).rejects.toThrow(ConflictException);
+      expect(prisma.institutionInvitation.create).not.toHaveBeenCalled();
+    });
+
+    it('con una invitación pendiente y vigente responde 409', async () => {
+      prisma.credentials.findUnique.mockResolvedValue(null);
+      prisma.institutionInvitation.findFirst = jest.fn().mockResolvedValue({ uid: 'inv-old' });
+      await expect(invite()).rejects.toThrow(ConflictException);
+      expect(prisma.institutionInvitation.create).not.toHaveBeenCalled();
     });
   });
 });

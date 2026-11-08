@@ -896,8 +896,9 @@ export class ProductService {
     return runWithoutTenant(() =>
       this.prisma.products.findMany({
         where: {
+          // Una cuenta desactivada por su dueño no muestra obras (AB#277).
           authors: {
-            some: { userId: authorId },
+            some: { userId: authorId, user: { isActive: true } },
           },
           status: 'APPROVED',
           isActive: true,

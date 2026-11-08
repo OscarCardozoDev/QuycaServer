@@ -24,7 +24,9 @@ describe('InstitutionService — invitaciones', () => {
       institutionInvitation: {
         create: jest.fn().mockResolvedValue({ uid: 'inv-1', token: 'tok' }),
         findMany: jest.fn().mockResolvedValue([]),
+        findFirst: jest.fn().mockResolvedValue(null),
       },
+      userInstitution: { findFirst: jest.fn().mockResolvedValue(null) },
     };
 
     const module = await Test.createTestingModule({
