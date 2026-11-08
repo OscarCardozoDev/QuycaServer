@@ -69,7 +69,7 @@ describe('UserService.createStudentUseCase', () => {
         name: 'Juan', lastName: 'Pérez', username: 'juanp',
         gender: 'M', telNumber: '3001234567',
         roleData: {},
-        roleId: 'attacker-supplied-rector-uid',
+        roleId: 'attacker-supplied-director-uid',
       },
     } as any);
 

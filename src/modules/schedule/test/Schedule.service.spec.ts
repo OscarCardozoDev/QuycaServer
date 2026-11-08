@@ -6,7 +6,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 // Helpers
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
-const ACTOR = { uid: 'prof-1', contextRole: 'rector', timezone: 'America/Bogota' };
+const ACTOR = { uid: 'prof-1', contextRole: 'director', timezone: 'America/Bogota' };
 
 function buildTxMock(capturedDates: Date[]) {
   return {
@@ -350,13 +350,13 @@ describe('ScheduleService - owner guard', () => {
     expect(mockPrisma.$transaction).not.toHaveBeenCalled();
   });
 
-  it('el rector pasa aunque no dicte el grupo', async () => {
+  it('el director pasa aunque no dicte el grupo', async () => {
     mockPrisma.$transaction.mockResolvedValue({ success: true });
     await expect(
       service.remove({
         scheduleId: 's-1',
         uid: 'r-1',
-        contextRole: 'rector',
+        contextRole: 'director',
         timezone: 'UTC',
       }),
     ).resolves.toEqual({ success: true });
@@ -380,7 +380,7 @@ describe('ScheduleService - owner guard', () => {
       service.remove({
         scheduleId: 'x',
         uid: 'r-1',
-        contextRole: 'rector',
+        contextRole: 'director',
         timezone: 'UTC',
       }),
     ).rejects.toThrow(NotFoundException);
@@ -394,7 +394,7 @@ describe('ScheduleService - update/remove sin duplicar', () => {
   let service: ScheduleService;
   const BOGOTA = {
     uid: 'r-1',
-    contextRole: 'rector',
+    contextRole: 'director',
     timezone: 'America/Bogota',
   };
 

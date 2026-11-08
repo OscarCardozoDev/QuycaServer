@@ -16,8 +16,8 @@ import type { AuthenticatedRequest } from 'src/interface/jwtPayload';
  * **Responde 402, no 403.** La diferencia no es cosmética: un 403 significa
  * "vos no podés", y el cliente lo traduce a un problema de rol. Acá el rol
  * está bien —de hecho `ContextRoleGuard` ya pasó— y lo que falta es plan. Con
- * 403 un rector de una institución en plan Empírico veía "solo el rector puede
- * crear grupos" mientras era el rector: el mensaje mandaba a revisar los
+ * 403 un director de una institución en plan Empírico veía "solo el director puede
+ * crear grupos" mientras era el director: el mensaje mandaba a revisar los
  * permisos, que estaban perfectos. 402 es además lo que ya devuelven los topes
  * de plan en `Group.service` (`maxGroups`, grupos gratuitos de plataforma), así
  * que todo lo que es "tu plan no da" habla con un solo código.
@@ -42,7 +42,7 @@ export class FeatureGuard implements CanActivate {
     //
     // `POST /institutions` crea toda institución en `empirico` —el plan del
     // artista suelto, "solo vitrina: ni crea ni gestiona"— y con 30 días de
-    // TRIAL. Sin esta rama, esos 30 días son una prueba de nada: el rector no
+    // TRIAL. Sin esta rama, esos 30 días son una prueba de nada: el director no
     // puede crear ni un grupo, que es lo primero que hace una institución.
     // Ver obsidian/errors/multitenant/2026-08-24-el-trial-que-no-probaba-nada.md
     //

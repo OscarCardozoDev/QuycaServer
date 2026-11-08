@@ -80,7 +80,7 @@ export class InstitutionController {
     return this.institutionService.changePlan(institution.uid, dto.planSlug ?? null);
   }
 
-  // 30 cada hora: autenticado, el rector invita en tanda (ej. toda una
+  // 30 cada hora: autenticado, el director invita en tanda (ej. toda una
   // clase al arrancar el semestre).
   @Throttle({ default: { limit: 30, ttl: 3_600_000 } })
   @Post('institutions/:id/invitations')

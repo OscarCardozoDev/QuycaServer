@@ -9,7 +9,7 @@ const ARTES_GROUP = 'g-artes';
 const PROF_ARTES = 'u-prof-artes';
 const PROF_MUSICA = 'u-prof-musica';
 const ESTUDIANTE = 'u-estudiante';
-const RECTOR = 'u-rector';
+const RECTOR = 'u-director';
 
 describe('GroupService — un grupo es cerrado dentro de su institución', () => {
   let service: GroupService;
@@ -39,8 +39,8 @@ describe('GroupService — un grupo es cerrado dentro de su institución', () =>
   });
 
   describe('ver el interior', () => {
-    it('el rector ve cualquier grupo de su institución sin consultar membresía', async () => {
-      await service.getAllStudentsByGroup(ARTES_GROUP, RECTOR, 'rector');
+    it('el director ve cualquier grupo de su institución sin consultar membresía', async () => {
+      await service.getAllStudentsByGroup(ARTES_GROUP, RECTOR, 'director');
 
       expect(prisma.usersGroups.findUnique).not.toHaveBeenCalled();
     });
@@ -89,13 +89,13 @@ describe('GroupService — un grupo es cerrado dentro de su institución', () =>
       ).rejects.toThrow(ForbiddenException);
     });
 
-    it('el coordinador edita sin ser el profesor a cargo', async () => {
+    it('el director edita sin ser el profesor a cargo', async () => {
       await expect(
         service.updateGroupUseCase({
           groupId: ARTES_GROUP,
           institutionId: INST,
           uid: 'u-coord',
-          contextRole: 'coordinator',
+          contextRole: 'director',
           data: { name: 'Artes y Fotografía' },
         }),
       ).resolves.toEqual({ uid: ARTES_GROUP });

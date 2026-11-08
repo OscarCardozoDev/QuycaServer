@@ -91,7 +91,7 @@ export class RespondInvitationDto {
 export class ChangePlanDto {
   /**
    * `null` = "seguir con el gratuito": no cambia de plan, solo registra que
-   * el rector ya decidió, para que el onboarding no vuelva a preguntar.
+   * el director ya decidió, para que el onboarding no vuelva a preguntar.
    */
   @ApiProperty({ required: false, nullable: true, example: 'academia' })
   @IsOptional()

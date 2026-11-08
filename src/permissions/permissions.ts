@@ -5,42 +5,48 @@ import { CONTEXT_ROLE_KEY } from 'src/decorators/context-role.decorator';
  * El único mapa de permisos de Quyca: qué `contextRole` puede qué.
  * Catálogo y porqués: obsidian/Decisiones/Permisos.md.
  *
- * Los roles son los de HOY. `director` (AB#60) y el equipo de Quyca (AB#62)
- * cambian este archivo, no los controladores. La matriz congelada
+ * `director` reemplazó a `rector` y `coordinator` (AB#60). El equipo de Quyca
+ * (AB#62) cambia este archivo, no los controladores. La matriz congelada
  * (test/permission-matrix.spec.ts) muestra cada cambio como diff.
  *
  * El frontend nunca lee este mapa: recibe la lista ya calculada para su rol
  * activo en `GET /auth/permissions`.
  */
 export const PERMISSIONS = {
-  'institution.edit': ['rector', 'coordinator'],
-  'institution.plan': ['rector'],
-  'members.invite': ['rector', 'coordinator', 'institutional'],
-  'members.invitations.view': ['rector', 'coordinator'],
-  'members.list': ['rector', 'coordinator'],
-  'members.deactivate': ['rector', 'coordinator'],
-  'content.request': ['rector', 'coordinator'],
-  'groups.manage': ['rector', 'coordinator'],
-  'groups.edit': ['rector', 'coordinator', 'institutional'],
+  'institution.edit': ['director'],
+  'institution.plan': ['director'],
+  'members.invite': ['director', 'institutional'],
+  'members.invitations.view': ['director'],
+  'members.list': ['director'],
+  'members.deactivate': ['director'],
+  'content.request': ['director'],
+  'groups.manage': ['director'],
+  'groups.edit': ['director', 'institutional'],
   // Unirse uno mismo a un grupo: solo en quyca-platform (el independiente vive
   // ahí hasta tener su tenant). En una institución, al estudiante lo agregan.
   'groups.join': ['self-taught', 'independent'],
-  'classes.manage': ['rector', 'coordinator', 'institutional'],
+  'classes.manage': ['director', 'institutional'],
   'classes.attend': ['student', 'self-taught', 'independent'],
-  'attendance.summary': ['rector', 'coordinator', 'institutional', 'independent'],
+  'attendance.summary': ['director', 'institutional', 'independent'],
   'products.author': ['student', 'institutional', 'self-taught', 'independent'],
-  'products.review': ['institutional', 'rector', 'coordinator'],
-  'events.propose': ['institutional', 'rector', 'coordinator'],
-  'events.review': ['rector', 'coordinator'],
+  'products.review': ['institutional', 'director'],
+  'events.propose': ['institutional', 'director'],
+  'events.review': ['director'],
   'events.respond': ['institutional'],
-  'lessons.create': ['rector', 'coordinator', 'institutional'],
-  'lessons.review': ['rector', 'coordinator'],
+  'lessons.create': ['director', 'institutional'],
+  'lessons.review': ['director'],
   'reviews.write': ['student', 'self-taught'],
-  'books.read': ['student', 'self-taught', 'rector', 'coordinator', 'institutional', 'independent'],
-  'books.fix': ['rector', 'coordinator', 'institutional', 'independent'],
+  'books.read': ['student', 'self-taught', 'director', 'institutional', 'independent'],
+  'books.fix': ['director', 'institutional', 'independent'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
+
+/**
+ * El rol administrativo de una institución. No es un permiso: es el rol que
+ * se asigna al registrar la institución y el que no puede quedar vacante.
+ */
+export const DIRECTOR_ROLE = 'director';
 
 /** ¿El rol de la institución activa tiene el permiso? */
 export function can(contextRole: string | null | undefined, permission: Permission): boolean {

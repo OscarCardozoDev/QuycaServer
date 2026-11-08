@@ -62,10 +62,10 @@ describe('UserService.updateOwnUserPhoto', () => {
   });
 });
 
-// Task 11 fix round 2: the *AsAdmin methods must not let a rector/coordinator of one
+// Task 11 fix round 2: the *AsAdmin methods must not let a director of one
 // institution act on a user who isn't an active member of their own institution. See
 // task-11-report.md, Finding A, for the exploit chain this closes (self-register an
-// institution → become its rector → reach any user platform-wide).
+// institution → become its director → reach any user platform-wide).
 //
 // Fix round 3: institutionId used to be an optional parameter on shared methods, which
 // meant a future call site could omit it and silently skip the check — caller discipline,

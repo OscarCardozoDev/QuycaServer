@@ -58,10 +58,10 @@ export const SLUG_MSG =
 /**
  * Los valores de `Users.gender`. La columna es `VarChar(3)`.
  *
- * `N/A` NO es relleno: lo escribe el servidor al crear el rector en
+ * `N/A` NO es relleno: lo escribe el servidor al crear el director en
  * `Institution.service.ts:81`, porque el alta de una institución no le pregunta
  * el género a su representante. Con 'M','F','O' solamente, este `@IsIn`
- * rechazaba a 5 de los 7 usuarios de la base de desarrollo — todos los rectores
+ * rechazaba a 5 de los 7 usuarios de la base de desarrollo — todos los directores
  * — la primera vez que tocaran su perfil.
  *
  * Lo encontró la consulta de revisión de datos de la Fase 3 del plan, corrida

@@ -71,7 +71,7 @@ describe('InstitutionService', () => {
       const result = await service.createInstitution({
         name: 'Test Uni', slug: 'test-uni', type: 'EDUCATIONAL',
         timezone: 'UTC', representativeName: 'John', representativeLastName: 'Doe',
-        email: 'rector@test.edu', password: 'Pass@1234!',
+        email: 'director@test.edu', password: 'Pass@1234!',
       });
 
       expect(result).toEqual({ uid: 'inst-uid' });
@@ -79,7 +79,7 @@ describe('InstitutionService', () => {
         expect.objectContaining({ data: expect.objectContaining({ slug: 'test-uni', type: 'EDUCATIONAL', timezone: 'UTC' }) })
       );
       expect(prisma.userInstitution.create).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining({ contextRole: 'rector' }) })
+        expect.objectContaining({ data: expect.objectContaining({ contextRole: 'director' }) })
       );
     });
   });

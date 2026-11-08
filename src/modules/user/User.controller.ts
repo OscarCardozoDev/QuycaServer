@@ -110,7 +110,7 @@ export class UserController {
     return this.userService.updateOwnUser(user.uid, body);
   }
 
-  // `PUT /user/:uid` y `PATCH /user/:uid/photo` (rector/coordinador editando a
+  // `PUT /user/:uid` y `PATCH /user/:uid/photo` (director editando a
   // otro) se eliminaron el 2026-08-24: el nombre, la foto, el usuario y la nota
   // son identidad de la persona, no datos administrativos de la institución.
   // Los edita su dueño desde /dashboard/profile y nadie más — tampoco un
@@ -140,7 +140,7 @@ export class UserController {
   }
 
   @Patch(':uid/deactivate')
-  @ApiOperation({ summary: 'Desactivar usuario por UID (rector/coordinador de su institución)' })
+  @ApiOperation({ summary: 'Desactivar usuario por UID (director de su institución)' })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('members.deactivate')
   @HttpCode(HttpStatus.OK)
@@ -152,7 +152,7 @@ export class UserController {
   }
 
   @Patch(':uid/reactivate')
-  @ApiOperation({ summary: 'Reactivar usuario (rector/coordinador de su institución)' })
+  @ApiOperation({ summary: 'Reactivar usuario (director de su institución)' })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('members.deactivate')
   @HttpCode(HttpStatus.OK)

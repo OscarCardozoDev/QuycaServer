@@ -24,7 +24,7 @@ export class ScheduleService {
 
   /* =========================
    * GUARD DE DUEÑO (mismo criterio que ClassesService)
-   * rector/coordinator: cualquier grupo del tenant. institutional: solo si
+   * director: cualquier grupo del tenant. institutional: solo si
    * dicta el grupo. `groups.findUnique` es scoped: un grupo de otro tenant
    * vuelve null → 404. Cubre además el FK guard de `groupId` (lo manda el
    * cliente y la extensión no filtra relaciones anidadas).

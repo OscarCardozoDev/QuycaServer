@@ -5,7 +5,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 const LESSON = 'l-guitarra';
 const AUTOR = 'u-autor';
-const RECTOR = 'u-rector';
+const RECTOR = 'u-director';
 const OTRO = 'u-otro';
 
 function lessonRow(over: Record<string, unknown> = {}) {
@@ -51,13 +51,13 @@ describe('LessonService — los dos caminos de lectura', () => {
       expect(prisma.lessons.findFirst).not.toHaveBeenCalled();
     });
 
-    it('el rector lee cualquier estado', async () => {
+    it('el director lee cualquier estado', async () => {
       prisma.lessons.findUnique.mockResolvedValue(
         lessonRow({ institutionStatus: 'PENDING' }),
       );
 
       await expect(
-        service.getReadableLesson(LESSON, RECTOR, 'rector'),
+        service.getReadableLesson(LESSON, RECTOR, 'director'),
       ).resolves.toBeDefined();
     });
 
@@ -112,23 +112,23 @@ describe('LessonService — los dos caminos de lectura', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it('ni el rector de MI institución llega a una ajena sin publicar', async () => {
+    it('ni el director de MI institución llega a una ajena sin publicar', async () => {
       prisma.lessons.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.getReadableLesson(LESSON, RECTOR, 'rector'),
+        service.getReadableLesson(LESSON, RECTOR, 'director'),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 
   describe('assertCanEditLesson', () => {
-    it('el rector edita siempre', async () => {
+    it('el director edita siempre', async () => {
       prisma.lessons.findUnique.mockResolvedValue(
         lessonRow({ institutionStatus: 'APPROVED' }),
       );
 
       await expect(
-        service.assertCanEditLesson(LESSON, RECTOR, 'rector'),
+        service.assertCanEditLesson(LESSON, RECTOR, 'director'),
       ).resolves.toBeDefined();
     });
 
@@ -156,7 +156,7 @@ describe('LessonService — los dos caminos de lectura', () => {
     // no significaría nada. Lo que la protege ahora es `markForReview()`: el
     // autor corrige, y la lección vuelve sola a la cola. Cerrarle la puerta
     // acá dejaba a un docente sin poder arreglar una errata de su propia
-    // lección sin pedirle el favor al rector.
+    // lección sin pedirle el favor al director.
     it('el autor edita una aprobada — el reseteo lo hace markForReview', async () => {
       prisma.lessons.findUnique.mockResolvedValue(lessonRow());
 

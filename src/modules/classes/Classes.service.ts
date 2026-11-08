@@ -226,7 +226,7 @@ export class ClassesService {
 
   /* =========================
    * GUARD DE DUEÑO
-   * rector/coordinator gestionan cualquier grupo del tenant; `institutional`
+   * director gestionan cualquier grupo del tenant; `institutional`
    * solo el que dicta (`Groups.profesorId`). `groups.findUnique` es scoped:
    * un grupo de otro tenant vuelve null → 404, igual que uno inexistente.
    * También cubre el FK guard de `groupId` (el cliente lo manda).

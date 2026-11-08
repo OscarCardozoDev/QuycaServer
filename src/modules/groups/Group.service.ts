@@ -391,7 +391,7 @@ export class GroupService {
             // es lo que decide qué categoría de lecciones ve el usuario
             // (`GET /lessons/available?category=`). Sin este select el
             // frontend cacheaba `categorySlug: null` para todo el que no
-            // fuera rector, y el filtro no se podía armar: un alumno de
+            // fuera director, y el filtro no se podía armar: un alumno de
             // Música veía las lecciones de Artes. Mismo shape que devuelve
             // `getAllGroups`, para que el caché de grupos sea uno solo.
             groupCategory: {

@@ -21,7 +21,7 @@ describe('resolveOnboardingSteps', () => {
     ).toEqual(['verify-email', 'create-profile', 'choose-platform-group']);
   });
 
-  it('rector nuevo: verificar y elegir plan, sin crear perfil ni grupo', () => {
+  it('director nuevo: verificar y elegir plan, sin crear perfil ni grupo', () => {
     expect(
       resolveOnboardingSteps({
         ...base,
@@ -62,13 +62,13 @@ describe('resolveOnboardingSteps', () => {
     expect(resolveOnboardingSteps(base)).toEqual([]);
   });
 
-  it('rector que ya eligió plan: nada pendiente', () => {
+  it('director que ya eligió plan: nada pendiente', () => {
     expect(
       resolveOnboardingSteps({ ...base, isRector: true, institutionNeedsPlan: false }),
     ).toEqual([]);
   });
 
-  it('rector no recibe el paso de grupo de plataforma aunque no tenga ninguno', () => {
+  it('director no recibe el paso de grupo de plataforma aunque no tenga ninguno', () => {
     expect(
       resolveOnboardingSteps({ ...base, isRector: true, hasPlatformGroup: false }),
     ).toEqual([]);

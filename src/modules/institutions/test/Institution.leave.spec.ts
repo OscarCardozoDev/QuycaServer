@@ -78,25 +78,25 @@ describe('InstitutionService.leaveInstitution', () => {
     expect(prisma.userInstitution.update).not.toHaveBeenCalled();
   });
 
-  it('el único rector no puede irse y dejar la institución huérfana', async () => {
-    prisma.userInstitution.findUnique.mockResolvedValue(membership({ contextRole: 'rector' }));
+  it('el único director no puede irse y dejar la institución huérfana', async () => {
+    prisma.userInstitution.findUnique.mockResolvedValue(membership({ contextRole: 'director' }));
     prisma.userInstitution.count.mockResolvedValue(0);
 
     await expect(service.leaveInstitution('u1', 'inst-1')).rejects.toThrow(ConflictException);
     expect(prisma.userInstitution.update).not.toHaveBeenCalled();
   });
 
-  it('un rector con otro rector activo sí puede salir', async () => {
-    prisma.userInstitution.findUnique.mockResolvedValue(membership({ contextRole: 'rector' }));
+  it('un director con otro director activo sí puede salir', async () => {
+    prisma.userInstitution.findUnique.mockResolvedValue(membership({ contextRole: 'director' }));
     prisma.userInstitution.count.mockResolvedValue(1);
 
     await expect(service.leaveInstitution('u1', 'inst-1')).resolves.toEqual({ uid: 'inst-1' });
     // El conteo excluye al que se va: si se contara a sí mismo, siempre daría 1
-    // y el último rector podría dejar la institución sin nadie a cargo.
+    // y el último director podría dejar la institución sin nadie a cargo.
     expect(prisma.userInstitution.count).toHaveBeenCalledWith({
       where: {
         institutionId: 'inst-1',
-        contextRole: 'rector',
+        contextRole: 'director',
         isActive: true,
         userId: { not: 'u1' },
       },

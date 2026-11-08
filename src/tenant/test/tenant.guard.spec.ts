@@ -11,7 +11,7 @@ const mockInstitution = {
   subscriptionPlan: { features: ['groups_create'] },
 };
 
-const mockMembership = { contextRole: 'rector', isActive: true };
+const mockMembership = { contextRole: 'director', isActive: true };
 
 function makeContext(overrides: Partial<{ slug: string; uid: string }> = {}): ExecutionContext {
   const req = {
@@ -75,13 +75,13 @@ describe('TenantGuard', () => {
     const req = ctx.switchToHttp().getRequest() as any;
     expect(result).toBe(true);
     expect(req.institution).toEqual(mockInstitution);
-    expect(req.contextRole).toBe('rector');
+    expect(req.contextRole).toBe('director');
   });
 
   it('rechaza si la membresía está inactiva', async () => {
     prismaMock.institution.findUnique.mockResolvedValue(mockInstitution);
     prismaMock.userInstitution.findUnique.mockResolvedValue({
-      contextRole: 'rector',
+      contextRole: 'director',
       isActive: false,
     });
 

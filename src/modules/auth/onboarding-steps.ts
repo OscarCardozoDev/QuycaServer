@@ -5,7 +5,7 @@
  * conoce la forma del wizard. El frontend mapea cada uno a un componente.
  *
  * Reemplazan a los booleanos hasProfile/hasGroup/isEmailVerified, que ya eran
- * una lista de pasos disfrazada y encima incompleta — por eso el rector caía
+ * una lista de pasos disfrazada y encima incompleta — por eso el director caía
  * en "crear perfil" teniendo perfil. Ver
  * obsidian/Decisiones/Pasos-de-Onboarding-desde-el-Backend.md
  */
@@ -25,7 +25,7 @@ export interface OnboardingState {
   hasPendingInvitation: boolean;
   /** Tiene alguna membresía activa con el permiso `institution.plan`. */
   isRector: boolean;
-  /** Rector cuya institución todavía no decidió plan (planChosenAt null). */
+  /** Director cuya institución todavía no decidió plan (planChosenAt null). */
   institutionNeedsPlan: boolean;
   /** Ya pertenece a algún grupo de quyca-platform. */
   hasPlatformGroup: boolean;

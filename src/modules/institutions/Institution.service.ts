@@ -13,8 +13,9 @@ import {
 import { CreateInstitutionDto } from './Institution.dto';
 import { toPlanFeatures } from './plan-features';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
+import { DIRECTOR_ROLE } from 'src/permissions/permissions';
 
-/** Plan por defecto de toda institución nueva. El rector lo cambia después. */
+/** Plan por defecto de toda institución nueva. El director lo cambia después. */
 const DEFAULT_PLAN_SLUG = 'empirico';
 
 /**
@@ -34,7 +35,7 @@ export class InstitutionService {
 
   async createInstitution(data: CreateInstitutionDto): Promise<{ uid: string }> {
     // El plan ya no viene del caller: la institución nace en el gratuito y el
-    // rector elige después, una vez verificado el correo. Ver el spec de
+    // director elige después, una vez verificado el correo. Ver el spec de
     // onboarding multi-institución.
     const plan = await this.prismaService.subscriptionPlan.findUnique({
       where: { slug: DEFAULT_PLAN_SLUG },
@@ -90,7 +91,7 @@ export class InstitutionService {
         data: {
           userId: credential.uid,
           institutionId: institution.uid,
-          contextRole: 'rector',
+          contextRole: DIRECTOR_ROLE,
         },
       });
 
@@ -129,15 +130,15 @@ export class InstitutionService {
    * El correo NO es opcional ni decorativo: la invitación existe justamente
    * para alguien que todavía no tiene cuenta y por lo tanto no puede entrar a
    * ver "mis invitaciones". Sin el correo, la única forma de que le llegue el
-   * link es que el rector lo copie y lo mande por su cuenta.
+   * link es que el director lo copie y lo mande por su cuenta.
    *
    * FALLA BLANDA A PROPÓSITO: si Resend falla, la invitación YA está creada y
-   * el token ya es válido. Devolver 500 no la borraría — dejaría al rector
+   * el token ya es válido. Devolver 500 no la borraría — dejaría al director
    * creyendo que no pasó nada y reintentando, y cada reintento genera OTRA
    * fila PENDING con otro token para el mismo correo. La invitación seguiría
    * funcionando por el link que igual se devuelve, así que el error 500 no
    * protegería nada y sí ensuciaría la tabla. Por eso se loguea, se sigue, y
-   * la respuesta lleva `emailSent` para que la pantalla del rector pueda
+   * la respuesta lleva `emailSent` para que la pantalla del director pueda
    * decir "no se pudo enviar el correo, copiá el link" en lugar de mentir.
    */
   async createInvitation(
@@ -435,7 +436,7 @@ export class InstitutionService {
   /**
    * El usuario se va de una institución por decisión propia.
    *
-   * No es lo mismo que `deactivateUser`: ahí un rector da de baja a otro, acá
+   * No es lo mismo que `deactivateUser`: ahí un director da de baja a otro, acá
    * cada quien se da de baja a sí mismo. Por eso el endpoint no lleva
    * TenantGuard — se puede salir de una institución que no es la activa — y el
    * `userId` sale del JWT, nunca del body.
@@ -469,21 +470,21 @@ export class InstitutionService {
       );
     }
 
-    // Una institución sin rector queda huérfana: nadie puede invitar, cambiar
-    // el plan ni editar sus datos. El último rector tiene que traspasar el rol
-    // antes de irse.
-    if (membership.contextRole === 'rector') {
-      const otherRectors = await this.prismaService.userInstitution.count({
+    // Una institución sin director queda huérfana: nadie puede invitar, cambiar
+    // el plan ni editar sus datos. El último director tiene que traspasar el
+    // rol antes de irse.
+    if (membership.contextRole === DIRECTOR_ROLE) {
+      const otherDirectors = await this.prismaService.userInstitution.count({
         where: {
           institutionId,
-          contextRole: 'rector',
+          contextRole: DIRECTOR_ROLE,
           isActive: true,
           userId: { not: userId },
         },
       });
-      if (otherRectors === 0) {
+      if (otherDirectors === 0) {
         throw new ConflictException(
-          'Sos el único rector: nombrá a otro antes de salir de la institución',
+          'Sos el único director: nombrá a otro antes de salir de la institución',
         );
       }
     }

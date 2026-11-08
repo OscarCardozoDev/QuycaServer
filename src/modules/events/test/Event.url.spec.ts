@@ -7,7 +7,7 @@ import { CreateChapterDto } from '../../lessons/Chapter.dto';
  * Los campos de URL que escribe el usuario y que se renderizan en un `<a href>`.
  *
  * React escapa el CONTENIDO de un elemento, pero NO el valor de un `href`. Con
- * `@IsString()` pelado, un coordinador podia guardar
+ * `@IsString()` pelado, un director podia guardar
  * `javascript:fetch('/api/...', {credentials:'include'})` como `streamingUrl`:
  * el `SqlInjectionGuard` no ve nada raro —no es un patron SQL—, queda en la
  * base, y se ejecuta en el origen de Quyca al primer clic, tambien desde la

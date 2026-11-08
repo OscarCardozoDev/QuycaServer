@@ -18,9 +18,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "DELETE /classes/:uid/attendance/:attendanceUid": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -33,9 +32,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "DELETE /events/:uid/groups/:groupId": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -48,9 +46,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "DELETE /events/:uid/invite/:groupId": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -63,9 +60,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "DELETE /events/:uid/photos/:photoId": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -78,8 +74,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "DELETE /groups/delete/:uid": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -102,8 +97,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "DELETE /groups/student/deleteAll/:groupId": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -177,9 +171,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "DELETE /schedule/:uid": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -284,10 +277,9 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /books": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "independent",
       "institutional",
-      "rector",
       "self-taught",
       "student",
     ],
@@ -309,9 +301,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /classes/:uid": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -324,10 +315,9 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /classes/attendance-summary": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "independent",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -360,9 +350,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /classes/group/:groupId": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -404,9 +393,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /events/available-products/:groupId": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -436,8 +424,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /events/getAll": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -474,9 +461,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /events/invitations/pending": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -489,9 +475,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /events/manage/:uid": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -585,8 +570,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /institutions/:id/invitations": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -713,8 +697,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /lessons/get": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -812,9 +795,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /products/review/:uid": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -836,9 +818,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /schedule/group/:groupId": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -895,8 +876,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /user/allActive": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -939,10 +919,9 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /books/:uid/identity": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "independent",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -966,9 +945,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /classes/:uid/cancel": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -981,9 +959,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /classes/:uid/reschedule": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -996,9 +973,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /classes/:uid/restore": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1011,9 +987,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /classes/:uid/topic": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1038,8 +1013,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /events/deactivate/:uid": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1065,8 +1039,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /events/status/:uid": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1079,8 +1052,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /groups/change-profesor/:uid": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1093,8 +1065,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /institutions/:id": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1107,7 +1078,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /institutions/:id/plan": {
     "contextRoles": [
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1130,8 +1101,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /lessons/:uid/review": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1156,9 +1126,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /products/status/:uid": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1187,8 +1156,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /user/:uid/deactivate": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1201,8 +1169,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PATCH /user/:uid/reactivate": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1347,9 +1314,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /classes/cancel-range": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1362,9 +1328,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /classes/create": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1377,8 +1342,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /content-requests": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1391,9 +1355,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /events/:uid/invite": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1406,9 +1369,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /events/:uid/photos": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1421,9 +1383,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /events/create": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1436,8 +1397,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /groups/create": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": "groups_create",
@@ -1468,9 +1428,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /institutions/:id/invitations": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1522,8 +1481,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /lessons/:uid/submit-global": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1536,8 +1494,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /lessons/:uid/unpublish": {
     "contextRoles": [
-      "coordinator",
-      "rector",
+      "director",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1550,9 +1507,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /lessons/create": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1622,9 +1578,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "POST /schedule/create": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1671,9 +1626,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PUT /events/:uid/products": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1686,9 +1640,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PUT /events/update/:uid": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1773,9 +1726,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PUT /products/approveMany": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1804,9 +1756,8 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PUT /schedule/:uid": {
     "contextRoles": [
-      "coordinator",
+      "director",
       "institutional",
-      "rector",
     ],
     "crossTenant": false,
     "feature": null,

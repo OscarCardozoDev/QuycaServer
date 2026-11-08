@@ -113,7 +113,7 @@ describe('InstitutionService — correo de invitación', () => {
   });
 
   // La invitación ya está creada cuando se intenta el envío. Fallar el
-  // endpoint no la borraría: solo empujaría al rector a reintentar y a crear
+  // endpoint no la borraría: solo empujaría al director a reintentar y a crear
   // otra fila PENDING. Ver el comentario de createInvitation.
   describe('cuando Resend falla', () => {
     it('devuelve la invitación igual, con emailSent false', async () => {

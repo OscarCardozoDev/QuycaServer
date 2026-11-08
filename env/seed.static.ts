@@ -36,8 +36,7 @@ async function main() {
     { name: 'Autodidacta',             slug: 'self-taught' },
     { name: 'Docente institucional',   slug: 'institutional' },
     { name: 'Docente independiente',   slug: 'independent' },
-    { name: 'Rector',                  slug: 'rector' },
-    { name: 'Coordinador',             slug: 'coordinator' },
+    { name: 'Director',                slug: 'director' },
   ];
 
   for (const role of roles) {
@@ -193,7 +192,7 @@ async function main() {
         subscriptionPlanId: empiricoUid,
         // quyca-platform no es una institución cliente: su plan lo fija el
         // seed, no lo elige nadie. Sin este sello, `resolveOnboardingSteps`
-        // ve `planChosenAt == null` y traba a cualquier rector suyo en el paso
+        // ve `planChosenAt == null` y traba a cualquier director suyo en el paso
         // 'choose-plan'.
         planChosenAt: new Date(),
       },

@@ -80,7 +80,7 @@ describe('LessonService.createLesson', () => {
     prisma.groupCategory.findUnique.mockResolvedValue({ uid: CAT_ARTES });
 
     await service.createLesson({
-      title: 'Taller del rector',
+      title: 'Taller del director',
       categoryId: CAT_ARTES,
       authorId: AUTOR,
       institutionId: INSTITUCION,

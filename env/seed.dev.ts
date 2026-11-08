@@ -1,6 +1,6 @@
 /**
  * Seed SOLO de desarrollo y pruebas: la cuenta admin@gmail.com, tipo
- * `super_admin` y `rector` de quyca-platform, con una contraseña de prueba cuyo
+ * `super_admin` y `director` de quyca-platform, con una contraseña de prueba cuyo
  * hash está en el repo. Vivía en seed.static.ts, que se corre en producción
  * (AB#549). Se niega a correr fuera de `development` o `test`.
  *
@@ -79,15 +79,15 @@ async function main(prisma: PrismaClient) {
         institutionId: platform.uid,
       },
     },
-    update: { contextRole: 'rector', isActive: true },
+    update: { contextRole: 'director', isActive: true },
     create: {
       userId: adminCredential.uid,
       institutionId: platform.uid,
-      contextRole: 'rector',
+      contextRole: 'director',
       isActive: true,
     },
   });
-  console.log('  ✅ Admin con membresía "rector" en quyca-platform');
+  console.log('  ✅ Admin con membresía "director" en quyca-platform');
 
 }
 

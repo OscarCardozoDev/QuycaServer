@@ -48,8 +48,8 @@ describe('AccountThrottlerGuard.getTracker — cuenta por cuenta, no por IP', ()
 
   it('usa body.email cuando no hay mail (CreateInstitutionDto usa email, no mail)', async () => {
     await expect(
-      tracker(guard, { body: { email: 'rector@u.edu' }, ip: '1.1.1.1' }),
-    ).resolves.toBe('mail:rector@u.edu');
+      tracker(guard, { body: { email: 'director@u.edu' }, ip: '1.1.1.1' }),
+    ).resolves.toBe('mail:director@u.edu');
   });
 
   it('si vienen los dos, gana mail sobre email', async () => {

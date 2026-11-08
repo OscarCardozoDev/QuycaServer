@@ -82,7 +82,7 @@ describe('ProductService.assertStorageQuota', () => {
   });
 
   it('con la cuota ya superada (plan degradado) el mensaje no muestra MB negativos', () => {
-    // 100 MB de tope, 150 MB ya usados (ej. el rector bajó de plan) → 0 MB libres.
+    // 100 MB de tope, 150 MB ya usados (ej. el director bajó de plan) → 0 MB libres.
     try {
       service.assertStorageQuota(
         { institutionId: 'inst-1', usedBytes: BigInt(150 * MB), maxMb: 100 },

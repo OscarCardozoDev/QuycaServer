@@ -35,7 +35,7 @@ describe('contrato de roles del menú', () => {
       ['updateProductStatus', ProductController.prototype.updateProductStatus],
     ])('%s deja auditar a la institución, no al alumno', (_name, handler) => {
       const roles = rolesOf(handler);
-      expect(roles.sort()).toEqual(['coordinator', 'institutional', 'rector'].sort());
+      expect(roles.sort()).toEqual(['director', 'institutional'].sort());
       expect(roles).not.toContain('student');
       expect(roles).not.toContain('self-taught');
     });
@@ -68,7 +68,7 @@ describe('contrato de roles del menú', () => {
       const roles = rolesOf(BookController.prototype.updateIdentity);
 
       expect(roles.sort()).toEqual(
-        ['coordinator', 'independent', 'institutional', 'rector'].sort(),
+        ['director', 'independent', 'institutional'].sort(),
       );
       expect(roles).not.toContain('student');
       expect(roles).not.toContain('self-taught');
@@ -79,7 +79,7 @@ describe('contrato de roles del menú', () => {
       // para encontrar el libro que van a corregir. Sin esta ampliacion la
       // pantalla de correccion recibe 403 en su propia busqueda.
       expect(rolesOf(BookController.prototype.search).sort()).toEqual(
-        ['coordinator', 'independent', 'institutional', 'rector', 'self-taught', 'student'].sort(),
+        ['director', 'independent', 'institutional', 'self-taught', 'student'].sort(),
       );
     });
 
@@ -92,8 +92,8 @@ describe('contrato de roles del menú', () => {
 
     it('la biblioteca NO la administra la institución', () => {
       const roles = rolesOf(BookReviewController);
-      expect(roles).not.toContain('rector');
-      expect(roles).not.toContain('coordinator');
+      expect(roles).not.toContain('director');
+      expect(roles).not.toContain('director');
       expect(roles).not.toContain('institutional');
     });
   });
@@ -103,20 +103,20 @@ describe('contrato de roles del menú', () => {
       const roles = rolesOf(ClassesController.prototype.attend);
       expect(roles.sort()).toEqual(['independent', 'self-taught', 'student'].sort());
       expect(roles).not.toContain('institutional');
-      expect(roles).not.toContain('rector');
+      expect(roles).not.toContain('director');
     });
   });
 
   describe('eventos', () => {
     it('la cola de revisión es de la institución: el docente crea, no audita', () => {
       expect(rolesOf(EventController.prototype.getAll).sort()).toEqual(
-        ['coordinator', 'rector'].sort(),
+        ['director'].sort(),
       );
     });
 
     it('crear evento lo pueden los tres roles con institución', () => {
       expect(rolesOf(EventController.prototype.create).sort()).toEqual(
-        ['coordinator', 'institutional', 'rector'].sort(),
+        ['director', 'institutional'].sort(),
       );
     });
   });

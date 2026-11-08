@@ -43,11 +43,11 @@ describe('GroupController.addStudent', () => {
     expect(groupService.addStudentToGroups).not.toHaveBeenCalled();
   });
 
-  it('un rector sí puede agregar a otra persona', async () => {
+  it('un director sí puede agregar a otra persona', async () => {
     const uid = 'u1';
     const body = { userId: 'u2', groupIds: ['g1'] };
     const institution = { uid: 'inst-1' } as any;
-    const req = { contextRole: 'rector' } as any;
+    const req = { contextRole: 'director' } as any;
 
     await controller.addStudent(uid, body, institution, req);
 

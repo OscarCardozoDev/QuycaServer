@@ -69,7 +69,7 @@ describe('ClassesService', () => {
     const range = { from: '2026-10-05', to: '2026-10-11' };
     const GROUP = { uid: 'g1', name: 'Pintura', profesor: null, schedules: [] };
 
-    it.each(['rector', 'coordinator'])(
+    it.each(['director'])(
       '%s sees every active group (no membership filter)',
       async (contextRole) => {
         mockPrisma.groups.findMany.mockResolvedValue([GROUP]);
@@ -116,7 +116,7 @@ describe('ClassesService', () => {
       const result = await service.getCalendar({
         ...range,
         uid: 'u1',
-        contextRole: 'rector',
+        contextRole: 'director',
       });
 
       expect(result).toEqual({ groups: [GROUP], classes: [CLASS_TODAY] });
@@ -150,7 +150,7 @@ describe('ClassesService', () => {
       ['63 days', { from: '2026-10-01', to: '2026-12-02' }],
     ])('rejects %s with BadRequestException before any query', async (_n, r) => {
       await expect(
-        service.getCalendar({ ...r, uid: 'u1', contextRole: 'rector' }),
+        service.getCalendar({ ...r, uid: 'u1', contextRole: 'director' }),
       ).rejects.toThrow(BadRequestException);
       expect(mockPrisma.groups.findMany).not.toHaveBeenCalled();
     });
@@ -162,7 +162,7 @@ describe('ClassesService', () => {
           from: '2026-10-01',
           to: '2026-12-01',
           uid: 'u1',
-          contextRole: 'rector',
+          contextRole: 'director',
         }),
       ).resolves.toBeDefined();
       await expect(
@@ -170,7 +170,7 @@ describe('ClassesService', () => {
           from: '2026-10-05',
           to: '2026-10-05',
           uid: 'u1',
-          contextRole: 'rector',
+          contextRole: 'director',
         }),
       ).resolves.toBeDefined();
     });
@@ -187,7 +187,7 @@ describe('ClassesService', () => {
 
       const result = await service.getAttendanceSummary({
         uid: 'u1',
-        contextRole: 'rector',
+        contextRole: 'director',
       });
 
       expect(result).toEqual([
@@ -207,7 +207,7 @@ describe('ClassesService', () => {
       mockPrisma.usersGroups.count.mockResolvedValue(5);
       const noClasses = await service.getAttendanceSummary({
         uid: 'u1',
-        contextRole: 'rector',
+        contextRole: 'director',
       });
       expect(noClasses[0].rate).toBeNull();
 
@@ -215,12 +215,12 @@ describe('ClassesService', () => {
       mockPrisma.usersGroups.count.mockResolvedValue(0);
       const noStudents = await service.getAttendanceSummary({
         uid: 'u1',
-        contextRole: 'rector',
+        contextRole: 'director',
       });
       expect(noStudents[0].rate).toBeNull();
     });
 
-    it('a professor only gets groups they teach; rector gets all', async () => {
+    it('a professor only gets groups they teach; director gets all', async () => {
       mockPrisma.groups.findMany.mockResolvedValue([]);
 
       await service.getAttendanceSummary({ uid: 'prof-1', contextRole: 'institutional' });
@@ -229,7 +229,7 @@ describe('ClassesService', () => {
         profesorId: 'prof-1',
       });
 
-      await service.getAttendanceSummary({ uid: 'r1', contextRole: 'rector' });
+      await service.getAttendanceSummary({ uid: 'r1', contextRole: 'director' });
       expect(mockPrisma.groups.findMany.mock.calls[1][0].where).toEqual({
         isActive: true,
       });
@@ -243,7 +243,7 @@ describe('ClassesService', () => {
       mockPrisma.usersGroups.count.mockResolvedValue(0);
       mockPrisma.attendance.count.mockResolvedValue(0);
 
-      await service.getAttendanceSummary({ uid: 'u1', contextRole: 'rector' });
+      await service.getAttendanceSummary({ uid: 'u1', contextRole: 'director' });
 
       expect(mockPrisma.classes.count.mock.calls[0][0].where.date).toEqual({
         lt: new Date('2026-10-08T00:00:00.000Z'),
@@ -306,7 +306,7 @@ describe('ClassesService', () => {
       mockPrisma.usersGroups.count.mockResolvedValue(0);
       mockPrisma.attendance.count.mockResolvedValue(0);
 
-      await service.getAttendanceSummary({ uid: 'u1', contextRole: 'rector' });
+      await service.getAttendanceSummary({ uid: 'u1', contextRole: 'director' });
 
       expect(mockPrisma.classes.count.mock.calls[0][0].where).toMatchObject({
         cancelledAt: null,
@@ -322,7 +322,7 @@ describe('ClassesService', () => {
   describe('guard de dueño del grupo', () => {
     const OWNER = { uid: 'prof-1', contextRole: 'institutional', timezone: TZ };
     const STRANGER = { uid: 'prof-2', contextRole: 'institutional', timezone: TZ };
-    const RECTOR = { uid: 'rector-1', contextRole: 'rector', timezone: TZ };
+    const RECTOR = { uid: 'director-1', contextRole: 'director', timezone: TZ };
 
     beforeEach(() => {
       mockPrisma.groups.findUnique.mockResolvedValue({
@@ -379,7 +379,7 @@ describe('ClassesService', () => {
       expect(mockPrisma.attendance.delete).not.toHaveBeenCalled();
     });
 
-    it('el rector pasa en un grupo que no dicta', async () => {
+    it('el director pasa en un grupo que no dicta', async () => {
       mockPrisma.classes.findMany.mockResolvedValue([]);
       await expect(
         service.getByGroup({ groupId: 'group-1', ...RECTOR }),
@@ -393,13 +393,13 @@ describe('ClassesService', () => {
       ).resolves.toBeDefined();
     });
 
-    it('el coordinator pasa en cualquier grupo del tenant', async () => {
+    it('el director pasa en cualquier grupo del tenant', async () => {
       mockPrisma.classes.findMany.mockResolvedValue([]);
       await expect(
         service.getByGroup({
           groupId: 'group-1',
           uid: 'c-1',
-          contextRole: 'coordinator',
+          contextRole: 'director',
           timezone: TZ,
         }),
       ).resolves.toBeDefined();
@@ -431,7 +431,7 @@ describe('ClassesService', () => {
       ).rejects.toThrow(NotFoundException);
     });
 
-    it('el controller exige rector/coordinator/institutional en las rutas de gestión', () => {
+    it('el controller exige director/institutional en las rutas de gestión', () => {
       const guard = new ContextRoleGuard(new Reflector());
       const ctx = (handler: unknown, contextRole: string) =>
         ({
@@ -468,8 +468,8 @@ describe('ClassesService', () => {
       startTime: '10:00',
       endTime: '11:00',
       institutionId: 'inst-1',
-      uid: 'rector-1',
-      contextRole: 'rector',
+      uid: 'director-1',
+      contextRole: 'director',
       timezone: TZ,
     };
 
@@ -516,7 +516,7 @@ describe('ClassesService', () => {
       const res = await service.getByGroup({
         groupId: 'group-1',
         uid: 'r',
-        contextRole: 'rector',
+        contextRole: 'director',
         timezone: TZ,
       });
 
@@ -532,7 +532,7 @@ describe('ClassesService', () => {
   // ─── detalle y cierre de asistencia (3 días) ────────────────────────────────
 
   describe('getDetail / attendanceLocked', () => {
-    const RECTOR = { uid: 'r', contextRole: 'rector', timezone: TZ };
+    const RECTOR = { uid: 'r', contextRole: 'director', timezone: TZ };
     const detailRow = (date: string) => ({
       uid: 'c1',
       date: new Date(`${date}T00:00:00Z`),
@@ -616,7 +616,7 @@ describe('ClassesService', () => {
   // ─── cancelar / restaurar / reprogramar ─────────────────────────────────────
 
   describe('cancel / restore / reschedule', () => {
-    const RECTOR = { uid: 'r', contextRole: 'rector', timezone: TZ };
+    const RECTOR = { uid: 'r', contextRole: 'director', timezone: TZ };
     const NOW = '2026-10-12T15:00:00Z'; // lunes 12, 10:00 Bogotá
 
     const stubClass = (over: object) =>
@@ -740,7 +740,7 @@ describe('ClassesService', () => {
       to: '2026-10-21',
       reason: 'Receso',
       uid: 'r',
-      contextRole: 'rector',
+      contextRole: 'director',
       timezone: TZ,
     };
 

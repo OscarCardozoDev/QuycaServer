@@ -261,7 +261,7 @@ export class EventController {
   @Post(':uid/photos')
   @ApiOperation({
     summary:
-      'Agregar foto al evento (HERO/PROMO: coordinador/admin · MEMORY: participante)',
+      'Agregar foto al evento (HERO/PROMO: director · MEMORY: participante)',
   })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('events.propose')
@@ -286,7 +286,7 @@ export class EventController {
   // ─── INVITACIONES ─────────────────────────────────────────────────────────
 
   @Post(':uid/invite')
-  @ApiOperation({ summary: 'Enviar invitación a un grupo (coordinador/admin)' })
+  @ApiOperation({ summary: 'Enviar invitación a un grupo (director)' })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('events.propose')
   async sendInvitation(
@@ -315,7 +315,7 @@ export class EventController {
   @Delete(':uid/invite/:groupId')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @ApiOperation({
-    summary: 'Revocar invitación de un grupo (coordinador/admin)',
+    summary: 'Revocar invitación de un grupo (director)',
   })
   @RequirePermission('events.propose')
   async revokeInvitation(@Param() params: EventGroupParamsDto) {
@@ -325,7 +325,7 @@ export class EventController {
   @Delete(':uid/groups/:groupId')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @ApiOperation({
-    summary: 'Quitar un grupo del evento directamente (coordinador/admin)',
+    summary: 'Quitar un grupo del evento directamente (director)',
   })
   @RequirePermission('events.propose')
   async removeGroup(@Param() params: EventGroupParamsDto) {

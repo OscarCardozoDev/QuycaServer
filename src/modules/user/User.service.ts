@@ -89,8 +89,7 @@ export class UserService {
   /** ¿`directorUid` dirige alguna institución donde `memberUid` es miembro activo? */
   private async isDirectorOf(directorUid: string, memberUid: string): Promise<boolean> {
     // UserInstitution es bootstrap: no pasa por la extensión de tenant, así que
-    // el cruce entre instituciones va explícito acá. Los roles se unifican en
-    // `director` con AB#60.
+    // el cruce entre instituciones va explícito acá.
     const shared = await this.prismaService.userInstitution.findFirst({
       where: {
         userId: directorUid,
@@ -190,11 +189,11 @@ export class UserService {
 
     // The role is resolved server-side, never taken from the client. Self-
     // registration (this endpoint) can only ever produce a 'self-taught'
-    // member of quyca-platform — institution-affiliated roles (rector,
-    // coordinator, institutional, independent) only ever arrive through
+    // member of quyca-platform — institution-affiliated roles (director,
+    // institutional, independent) only ever arrive through
     // POST /institutions or an invitation, both of which set contextRole
     // themselves. Letting a caller pick any Roles row by uid (the previous
-    // behavior) let a plain registrant grant themselves 'rector' — see
+    // behavior) let a plain registrant grant themselves 'director' — see
     // Task 11 report, fix round 5.
     const role = await this.prismaService.roles.findUnique({
       where: { slug: 'self-taught' },
@@ -270,7 +269,7 @@ export class UserService {
     }
   }
 
-  // Guards the five endpoints where a caller (a rector/coordinator acting
+  // Guards the five endpoints where a caller (a director acting
   // with institution-level authority) supplies an arbitrary target uid.
   // Throws NotFoundException, not ForbiddenException: a caller must not be
   // able to distinguish "doesn't exist" from "exists in another

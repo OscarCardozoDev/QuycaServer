@@ -10,7 +10,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
  * Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.12.
  */
 const GRUPO = 'g-artes';
-const RECTOR = 'u-rector';
+const RECTOR = 'u-director';
 const ESTUDIANTE = 'u-estudiante';
 const AJENO = 'u-de-otro-grupo';
 const ID_USER = 'ut-user';
@@ -78,7 +78,7 @@ describe('GroupService — panel de control', () => {
 
   describe('getGroupStats', () => {
     it('arma la forma que la pantalla espera', async () => {
-      const stats = await service.getGroupStats(GRUPO, RECTOR, 'rector');
+      const stats = await service.getGroupStats(GRUPO, RECTOR, 'director');
 
       expect(stats).toEqual({
         uid: GRUPO,
@@ -103,7 +103,7 @@ describe('GroupService — panel de control', () => {
     // puede armar el formulario de alta por capacidades y vuelve a ramificar
     // por slug de categoría.
     it('pide mediaKinds y metadataSchema en el select de groupCategory', async () => {
-      await service.getGroupStats(GRUPO, RECTOR, 'rector');
+      await service.getGroupStats(GRUPO, RECTOR, 'director');
 
       const { select } = prisma.groups.findUnique.mock.calls[0][0];
       expect(select.groupCategory.select).toEqual(
@@ -114,7 +114,7 @@ describe('GroupService — panel de control', () => {
     it('un estado sin filas cuenta 0, no undefined', async () => {
       prisma.products.groupBy.mockResolvedValue([]);
 
-      const stats = await service.getGroupStats(GRUPO, RECTOR, 'rector');
+      const stats = await service.getGroupStats(GRUPO, RECTOR, 'director');
 
       expect(stats.products).toEqual({
         total: 0,
@@ -132,8 +132,8 @@ describe('GroupService — panel de control', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it('el rector entra sin que se consulte membresía', async () => {
-      await service.getGroupStats(GRUPO, RECTOR, 'rector');
+    it('el director entra sin que se consulte membresía', async () => {
+      await service.getGroupStats(GRUPO, RECTOR, 'director');
 
       expect(prisma.usersGroups.findUnique).not.toHaveBeenCalled();
     });
@@ -141,7 +141,7 @@ describe('GroupService — panel de control', () => {
 
   describe('getGroupMembers', () => {
     it('pagina y devuelve el nombre completo', async () => {
-      const result = await service.getGroupMembers(GRUPO, RECTOR, 'rector', {
+      const result = await service.getGroupMembers(GRUPO, RECTOR, 'director', {
         page: 2,
         limit: 10,
       });
@@ -158,7 +158,7 @@ describe('GroupService — panel de control', () => {
     });
 
     it('cuenta el total con el MISMO where que la página', async () => {
-      await service.getGroupMembers(GRUPO, RECTOR, 'rector');
+      await service.getGroupMembers(GRUPO, RECTOR, 'director');
 
       const listWhere = prisma.usersGroups.findMany.mock.calls[0][0].where;
       const countWhere = prisma.usersGroups.count.mock.calls[0][0].where;

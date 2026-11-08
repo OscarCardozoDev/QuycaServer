@@ -23,7 +23,7 @@ import { Public } from 'src/permissions/permissions';
  * `SCOPED_MODELS`.
  *
  * De ahí los guards: **leer es público** —la galería es una vitrina sin sesión—
- * y **escribir es solo `super_admin`**, igual que `GroupCategory`. Si un rector
+ * y **escribir es solo `super_admin`**, igual que `GroupCategory`. Si un director
  * pudiera editar, renombrar "Acuarela" se lo renombraría a todas las
  * instituciones a la vez.
  *

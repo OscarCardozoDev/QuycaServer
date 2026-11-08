@@ -22,7 +22,7 @@ export interface CreateEventUseCase {
     createdById: string;
     institutionId: string;
   };
-  // Grupos propios del coordinador (entran directo a GroupEvent, sin invitación)
+  // Grupos propios del director (entran directo a GroupEvent, sin invitación)
   groupIds: string[];
   productIds?: string[];
   coverPhoto?: {

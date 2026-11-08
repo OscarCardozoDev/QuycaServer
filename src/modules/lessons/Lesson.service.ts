@@ -129,7 +129,7 @@ export class LessonService {
    * revisión no significaría nada. El argumento era correcto pero la solución
    * estaba en el lugar equivocado — dejaba al docente sin poder corregir una
    * errata de su propia lección aprobada, que es el caso normal, y para
-   * conseguirlo tenía que pedirle el favor al rector.
+   * conseguirlo tenía que pedirle el favor al director.
    *
    * Lo que protege la revisión ahora es `markForReview()`: editar una lección
    * APPROVED la devuelve a la cola y la saca del catálogo. El contenido
@@ -282,7 +282,7 @@ export class LessonService {
   /**
    * `institutionId` NO se escribe: la extensión lo inyecta. La categoría se
    * hereda del grupo cuando hay grupo, porque el grupo es la procedencia; sin
-   * grupo hay que declararla, que es el caso del rector creando sin aula.
+   * grupo hay que declararla, que es el caso del director creando sin aula.
    */
   async createLesson(input: CreateLessonUseCase) {
     let categoryId = input.categoryId;

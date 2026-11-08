@@ -37,9 +37,9 @@ describe('AuthService.getCredentialByEmail — estado de onboarding', () => {
     expect(result?.nextSteps).toEqual(['choose-platform-group']);
   });
 
-  it('un rector con plan sin decidir recibe choose-plan', async () => {
+  it('un director con plan sin decidir recibe choose-plan', async () => {
     prisma.userInstitution.findMany.mockResolvedValue([
-      { contextRole: 'rector', institution: { planChosenAt: null } },
+      { contextRole: 'director', institution: { planChosenAt: null } },
     ]);
 
     const result = await service.getCredentialByEmail('a@b.com');

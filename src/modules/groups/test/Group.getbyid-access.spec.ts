@@ -7,7 +7,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 const ARTES_GROUP = 'g-artes';
 const PROF_MUSICA = 'u-prof-musica';
 const ESTUDIANTE = 'u-estudiante';
-const RECTOR = 'u-rector';
+const RECTOR = 'u-director';
 
 describe('GroupService.getById — el detalle del grupo también es cerrado', () => {
   let service: GroupService;
@@ -37,8 +37,8 @@ describe('GroupService.getById — el detalle del grupo también es cerrado', ()
     service = module.get(GroupService);
   });
 
-  it('el rector entra sin que se consulte membresía', async () => {
-    await service.getById(ARTES_GROUP, RECTOR, 'rector');
+  it('el director entra sin que se consulte membresía', async () => {
+    await service.getById(ARTES_GROUP, RECTOR, 'director');
 
     expect(prisma.usersGroups.findUnique).not.toHaveBeenCalled();
   });
@@ -47,7 +47,7 @@ describe('GroupService.getById — el detalle del grupo también es cerrado', ()
   // puede armar el formulario de alta por capacidades y vuelve a ramificar
   // por slug de categoría.
   it('pide mediaKinds y metadataSchema de la categoría en el include', async () => {
-    await service.getById(ARTES_GROUP, RECTOR, 'rector');
+    await service.getById(ARTES_GROUP, RECTOR, 'director');
 
     const { include } = prisma.groups.findUnique.mock.calls[0][0];
     expect(include.groupCategory.select).toEqual(
@@ -87,7 +87,7 @@ describe('GroupService.getById — el detalle del grupo también es cerrado', ()
   it('canEdit: el director y el docente a cargo sí; un estudiante del grupo no', async () => {
     prisma.usersGroups.findUnique.mockResolvedValue({ uid: 'ug-1' });
 
-    await expect(service.getById(ARTES_GROUP, RECTOR, 'rector')).resolves.toMatchObject({ canEdit: true });
+    await expect(service.getById(ARTES_GROUP, RECTOR, 'director')).resolves.toMatchObject({ canEdit: true });
     await expect(service.getById(ARTES_GROUP, 'u-prof-artes', 'institutional')).resolves.toMatchObject({ canEdit: true });
     await expect(service.getById(ARTES_GROUP, ESTUDIANTE, 'student')).resolves.toMatchObject({ canEdit: false });
   });

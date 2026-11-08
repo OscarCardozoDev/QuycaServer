@@ -11,7 +11,7 @@ export class RolesController {
 
   // Was public. It existed to populate the self-registration role dropdown,
   // which let a caller pick any of the six seeded roles (including
-  // rector/coordinator) as roleId on POST /user/create — see Task 11
+  // director) as roleId on POST /user/create — see Task 11
   // report, fix round 5. That dropdown is going away; this at least stops
   // an unauthenticated caller from enumerating role uids in the meantime.
   @AnySession()

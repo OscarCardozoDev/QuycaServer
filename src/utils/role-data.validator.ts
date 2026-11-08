@@ -35,8 +35,7 @@ const ROLE_SCHEMAS: Record<string, string[]> = {
   'self-taught': [],
   institutional: [],
   independent: [],
-  rector: [],
-  coordinator: [],
+  director: [],
 };
 
 export function validateRoleData(

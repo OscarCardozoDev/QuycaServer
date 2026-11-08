@@ -204,9 +204,8 @@ export class ProductController {
 
   @Put('approveMany')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  // `rector` y `coordinator` se agregaron el 2026-08-25: el sidebar ya les
-  // mostraba /review-art y recibían 403 al aprobar. La institución tiene que
-  // poder auditar las obras que se suben bajo su nombre.
+  // El director revisa obras: la institución tiene que poder auditar las que
+  // se suben bajo su nombre.
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.1.
   @RequirePermission('products.review')
   @ApiOperation({ summary: 'Aprobar varias obras seleccionadas a la vez' })
@@ -216,9 +215,8 @@ export class ProductController {
 
   @Patch('status/:uid')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  // `rector` y `coordinator` se agregaron el 2026-08-25: el sidebar ya les
-  // mostraba /review-art y recibían 403 al aprobar. La institución tiene que
-  // poder auditar las obras que se suben bajo su nombre.
+  // El director revisa obras: la institución tiene que poder auditar las que
+  // se suben bajo su nombre.
   // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.1.
   @RequirePermission('products.review')
   @ApiOperation({ summary: 'Aprobar o negar una obra individual' })

@@ -152,7 +152,7 @@ export class EventService {
         select: { uid: true },
       });
 
-      // 2️⃣ Vincular grupos del coordinador directamente (sin invitación)
+      // 2️⃣ Vincular grupos del director directamente (sin invitación)
       if (groupIds?.length) {
         await tx.groupEvent.createMany({
           data: groupIds.map((groupId) => ({
@@ -163,7 +163,7 @@ export class EventService {
         });
       }
 
-      // 3️⃣ Vincular obras (solo APPROVED del grupo del coordinador)
+      // 3️⃣ Vincular obras (solo APPROVED del grupo del director)
       if (productIds?.length) {
         await tx.eventProduct.createMany({
           data: productIds.map((productId) => ({

@@ -73,7 +73,7 @@ describe('GroupService — tenant & membership enforcement', () => {
       prisma.groups.findUnique.mockResolvedValue(null); // extension scoped it out
 
       await expect(
-        service.getAllStudentsByGroup('foreign-group', 'u-rector', 'rector'),
+        service.getAllStudentsByGroup('foreign-group', 'u-director', 'director'),
       ).rejects.toThrow(NotFoundException);
       expect(prisma.usersGroups.findMany).not.toHaveBeenCalled();
     });
@@ -82,9 +82,9 @@ describe('GroupService — tenant & membership enforcement', () => {
       prisma.groups.findUnique.mockResolvedValue({ uid: 'g1' });
       prisma.usersGroups.findMany.mockResolvedValue([]);
 
-      // rector: assertCanViewGroup vuelve enseguida sin tocar usersGroups.findUnique
+      // director: assertCanViewGroup vuelve enseguida sin tocar usersGroups.findUnique
       // (no está mockeado en esta suite — no es lo que se prueba acá).
-      await service.getAllStudentsByGroup('g1', 'u-rector', 'rector');
+      await service.getAllStudentsByGroup('g1', 'u-director', 'director');
 
       expect(prisma.usersGroups.findMany).toHaveBeenCalled();
     });
@@ -148,7 +148,7 @@ describe('GroupService — tenant & membership enforcement', () => {
           users: ['member-1', 'outsider'],
           institutionId,
           uid: 'u-coord',
-          contextRole: 'coordinator',
+          contextRole: 'director',
         }),
       ).rejects.toThrow(/outsider/);
       expect(prisma.usersGroups.deleteMany).not.toHaveBeenCalled();
@@ -302,7 +302,7 @@ describe('GroupService — tenant & membership enforcement', () => {
         groupId: 'g1',
         institutionId,
         uid: 'u-cualquiera',
-        contextRole: 'coordinator',
+        contextRole: 'director',
         data: { name: 'Nuevo nombre' },
       });
 

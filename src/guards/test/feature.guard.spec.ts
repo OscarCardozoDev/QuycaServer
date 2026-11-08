@@ -5,7 +5,7 @@ import { FeatureGuard } from '../feature.guard';
 /**
  * El caso que originó estos tests: una institución recién creada nace en el
  * plan Empírico, que no tiene `groups_create`. El guard cortaba con 403 y el
- * dashboard lo mostraba como "solo el rector puede crear grupos" — al rector.
+ * dashboard lo mostraba como "solo el director puede crear grupos" — al director.
  */
 describe('FeatureGuard', () => {
   const ctx = (institution: unknown) =>
