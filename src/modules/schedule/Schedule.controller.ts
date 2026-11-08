@@ -37,6 +37,7 @@ const actorOf = (
   uid,
   contextRole: req.contextRole || '',
   timezone: institution.timezone,
+  semesterEndDate: institution.semesterEndDate ?? null,
 });
 
 @ApiTags('schedule')

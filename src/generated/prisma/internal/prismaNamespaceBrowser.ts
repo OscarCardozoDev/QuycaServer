@@ -454,6 +454,7 @@ export const InstitutionScalarFieldEnum = {
   planChosenAt: 'planChosenAt',
   storageUsedBytes: 'storageUsedBytes',
   timezone: 'timezone',
+  semesterEndDate: 'semesterEndDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

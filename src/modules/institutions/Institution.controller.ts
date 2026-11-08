@@ -48,7 +48,10 @@ export class InstitutionController {
     @Body() dto: UpdateInstitutionDto,
     @Institution() institution: ActiveInstitution,
   ) {
-    return this.institutionService.update(institution.uid, dto);
+    return this.institutionService.update(institution.uid, {
+      name: dto.name,
+      semesterEndDate: dto.semesterEndDate ? new Date(dto.semesterEndDate) : undefined,
+    });
   }
 
   @AnySession()

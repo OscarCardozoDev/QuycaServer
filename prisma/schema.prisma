@@ -701,6 +701,8 @@ model Institution {
   /// las clases de la institución. Sin default a propósito: la declara quien
   /// la crea. Ver obsidian/Raw/Planes/2026-10-12-ventana-de-clases.md.
   timezone           String                  @db.VarChar(64)
+  /// Último día de clases que generan los horarios. Null = SEMESTER_END_DATE (AB#544).
+  semesterEndDate    DateTime?               @db.Date
 
   subscriptionPlan  SubscriptionPlan       @relation(fields: [subscriptionPlanId], references: [uid])
   userInstitutions  UserInstitution[]

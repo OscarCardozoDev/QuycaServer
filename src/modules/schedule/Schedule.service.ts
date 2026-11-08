@@ -60,7 +60,9 @@ export class ScheduleService {
     return schedule;
   }
 
-  private getSemesterEndDate(tz: string): Date {
+  /** El de la institución si lo fijó; si no, `SEMESTER_END_DATE`; si no, el 15 de diciembre. */
+  private getSemesterEndDate(tz: string, institutionEnd: Date | null): Date {
+    if (institutionEnd) return institutionEnd;
     const raw = this.config.get<string>('config.semesterEndDate');
     if (raw) return new Date(raw);
     const year = todayIn(tz).slice(0, 4);
@@ -68,8 +70,8 @@ export class ScheduleService {
   }
 
   /** Fechas (medianoche UTC) desde hoy en `tz` hasta el fin de semestre, cada 7 días. */
-  private generateSessionDates(dayOfWeek: number, tz: string): Date[] {
-    const semesterEnd = this.getSemesterEndDate(tz);
+  private generateSessionDates(dayOfWeek: number, tz: string, institutionEnd: Date | null): Date[] {
+    const semesterEnd = this.getSemesterEndDate(tz, institutionEnd);
     const dates: Date[] = [];
 
     const current = keyToDate(todayIn(tz));
@@ -96,7 +98,7 @@ export class ScheduleService {
         select: { uid: true },
       });
 
-      const dates = this.generateSessionDates(dayOfWeek, data.timezone);
+      const dates = this.generateSessionDates(dayOfWeek, data.timezone, data.semesterEndDate);
 
       if (dates.length > 0) {
         await tx.classes.createMany({
@@ -152,6 +154,7 @@ export class ScheduleService {
     uid,
     contextRole,
     timezone,
+    semesterEndDate,
   }: UpdateScheduleUseCase) {
     await this.assertCanManageSchedule(scheduleId, uid, contextRole);
 
@@ -191,7 +194,7 @@ export class ScheduleService {
         if (c.rescheduledFrom) taken.add(dateKey(c.rescheduledFrom));
       }
 
-      const missing = this.generateSessionDates(dayOfWeek, timezone).filter(
+      const missing = this.generateSessionDates(dayOfWeek, timezone, semesterEndDate).filter(
         (d) => !taken.has(dateKey(d)),
       );
 

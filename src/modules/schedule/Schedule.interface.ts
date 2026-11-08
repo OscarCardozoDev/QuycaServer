@@ -3,6 +3,8 @@ export interface ScheduleActor {
   uid: string;
   contextRole: string;
   timezone: string;
+  /** Fin de semestre de la institución; null = el de `SEMESTER_END_DATE`. */
+  semesterEndDate: Date | null;
 }
 
 export interface CreateScheduleUseCase extends ScheduleActor {

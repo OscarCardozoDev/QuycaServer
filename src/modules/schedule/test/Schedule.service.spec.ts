@@ -6,7 +6,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 // Helpers
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
-const ACTOR = { uid: 'prof-1', contextRole: 'director', timezone: 'America/Bogota' };
+const ACTOR = { uid: 'prof-1', contextRole: 'director', timezone: 'America/Bogota', semesterEndDate: null };
 
 function buildTxMock(capturedDates: Date[]) {
   return {
@@ -292,9 +292,34 @@ describe('ScheduleService - timezone', () => {
       institutionId: 'inst-1',
       ...ACTOR,
       timezone: 'Asia/Tokyo',
+      semesterEndDate: null,
     });
 
     expect(dates[0].toISOString()).toBe('2026-10-13T00:00:00.000Z');
+  });
+
+  it('el fin de semestre de la institución manda sobre SEMESTER_END_DATE (AB#544)', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-10-12T15:00:00Z')); // lunes
+    mockConfig.get.mockReturnValue('2026-12-15');
+    const dates: Date[] = [];
+    mockPrisma.$transaction.mockImplementation(
+      (fn: (tx: ReturnType<typeof buildTxMock>) => Promise<unknown>) =>
+        fn(buildTxMock(dates)),
+    );
+
+    await service.create({
+      groupId: 'g-1',
+      dayOfWeek: 1,
+      startTime: '10:00',
+      endTime: '11:00',
+      institutionId: 'inst-1',
+      ...ACTOR,
+      timezone: 'UTC',
+      semesterEndDate: new Date('2026-10-26T00:00:00Z'),
+    });
+
+    expect(dates.map((d) => d.toISOString().slice(0, 10))).toEqual(['2026-10-12', '2026-10-19', '2026-10-26']);
   });
 });
 
@@ -306,6 +331,7 @@ describe('ScheduleService - owner guard', () => {
     uid: 'other-prof',
     contextRole: 'institutional',
     timezone: 'UTC',
+    semesterEndDate: null,
   };
 
   beforeEach(async () => {
@@ -358,6 +384,7 @@ describe('ScheduleService - owner guard', () => {
         uid: 'r-1',
         contextRole: 'director',
         timezone: 'UTC',
+        semesterEndDate: null,
       }),
     ).resolves.toEqual({ success: true });
   });
@@ -370,6 +397,7 @@ describe('ScheduleService - owner guard', () => {
         uid: 'prof-1',
         contextRole: 'institutional',
         timezone: 'UTC',
+        semesterEndDate: null,
       }),
     ).resolves.toEqual({ success: true });
   });
@@ -382,6 +410,7 @@ describe('ScheduleService - owner guard', () => {
         uid: 'r-1',
         contextRole: 'director',
         timezone: 'UTC',
+        semesterEndDate: null,
       }),
     ).rejects.toThrow(NotFoundException);
     expect(mockPrisma.$transaction).not.toHaveBeenCalled();
@@ -396,6 +425,7 @@ describe('ScheduleService - update/remove sin duplicar', () => {
     uid: 'r-1',
     contextRole: 'director',
     timezone: 'America/Bogota',
+    semesterEndDate: null,
   };
 
   const buildTx = (

@@ -9,6 +9,7 @@ import {
   IsBoolean,
   IsTimeZone,
   IsNotEmpty,
+  IsDateString,
 } from 'class-validator';
 import {
   NOMBRE_PERSONA,
@@ -70,6 +71,12 @@ export class UpdateInstitutionDto {
   @IsNotEmpty({ message: 'El nombre no puede quedar vacío' })
   @MaxLength(100)
   name?: string;
+
+  /** Último día de clases que generan los horarios (AB#544). */
+  @ApiProperty({ required: false, example: '2026-12-11' })
+  @IsOptional()
+  @IsDateString({ strict: true }, { message: 'Fecha en formato AAAA-MM-DD' })
+  semesterEndDate?: string;
 }
 
 /**
