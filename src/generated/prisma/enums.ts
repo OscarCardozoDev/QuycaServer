@@ -76,6 +76,15 @@ export const InstitutionStatus = {
 export type InstitutionStatus = (typeof InstitutionStatus)[keyof typeof InstitutionStatus]
 
 
+export const InstitutionReviewStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  SUSPENDED: 'SUSPENDED'
+} as const
+
+export type InstitutionReviewStatus = (typeof InstitutionReviewStatus)[keyof typeof InstitutionReviewStatus]
+
+
 export const ContentRequestType = {
   CATEGORY: 'CATEGORY',
   STYLE: 'STYLE'

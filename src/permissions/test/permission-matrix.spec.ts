@@ -6,7 +6,6 @@ import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/
 import { CONTEXT_ROLE_KEY } from 'src/decorators/context-role.decorator';
 import { CROSS_TENANT_KEY } from 'src/decorators/cross-tenant.decorator';
 import { FEATURE_KEY } from 'src/decorators/feature.decorator';
-import { ROLES_KEY } from 'src/decorators/roles.decorator';
 import { HealthController } from 'src/health/Health.controller';
 import { AuthController } from 'src/modules/auth/Auth.controller';
 import { BookController } from 'src/modules/book-reviews/Book.controller';
@@ -26,7 +25,8 @@ import { RolesController } from 'src/modules/roles/Roles.controller';
 import { ScheduleController } from 'src/modules/schedule/Schedule.controller';
 import { StylesController } from 'src/modules/styles/Styles.controller';
 import { UserController } from 'src/modules/user/User.controller';
-import { ACCESS_KEY, PERMISSION_KEY } from 'src/permissions/permissions';
+import { PlatformController } from 'src/modules/platform/Platform.controller';
+import { ACCESS_KEY, PERMISSION_KEY, PLATFORM_PERMISSION_KEY } from 'src/permissions/permissions';
 
 /**
  * Matriz congelada de quién puede llamar a cada ruta (F2.0 de
@@ -43,7 +43,7 @@ const CONTROLLERS = [
   HealthController, AuthController, BookController, BookReviewController, CategoriesController,
   ClassesController, EventController, GroupController, InstitutionController, PlansController,
   ChapterController, LessonController, PhotosController, ProductController, TrackController,
-  RolesController, ScheduleController, StylesController, UserController,
+  RolesController, ScheduleController, StylesController, UserController, PlatformController,
 ];
 
 const meta = <T>(key: string, target: object): T | undefined => Reflect.getMetadata(key, target);
@@ -54,7 +54,7 @@ const join = (...parts: (string | undefined)[]) =>
 interface Route {
   guards: string[];
   contextRoles: string[];
-  userTypes: string[];
+  platformPermission: string | null;
   crossTenant: boolean;
   feature: string | null;
 }
@@ -77,7 +77,7 @@ function routes() {
       rows[route] = {
         guards: [...classGuards, ...names(meta(GUARDS_METADATA, handler))],
         contextRoles: [...(meta<string[]>(CONTEXT_ROLE_KEY, handler) ?? classRoles ?? [])].sort(),
-        userTypes: meta<string[]>(ROLES_KEY, handler) ?? [],
+        platformPermission: meta<string>(PLATFORM_PERMISSION_KEY, handler) ?? null,
         crossTenant: meta<boolean>(CROSS_TENANT_KEY, handler) ?? false,
         feature: meta<string>(FEATURE_KEY, handler) ?? null,
       };
@@ -113,7 +113,9 @@ describe('matriz de permisos por ruta (F2.0)', () => {
       if (permission) {
         return has('ContextRoleGuard') && has('TenantGuard') ? [] : [`${route}: permiso sin ContextRoleGuard o TenantGuard`];
       }
-      if (r.userTypes.length) return []; // @Roles('super_admin'): pasa a permisos de plataforma en F2.4
+      if (r.platformPermission) {
+        return has('AuthGuard') && has('PlatformPermissionGuard') ? [] : [`${route}: permiso de plataforma sin AuthGuard o PlatformPermissionGuard`];
+      }
       if (kind === 'public') return has('AuthGuard') ? [`${route}: @Public con AuthGuard`] : [];
       if (kind === 'session') return has('AuthGuard') && !has('TenantGuard') ? [] : [`${route}: @AnySession con guards que no coinciden`];
       if (kind === 'member') return has('TenantGuard') ? [] : [`${route}: @AnyMember sin TenantGuard`];

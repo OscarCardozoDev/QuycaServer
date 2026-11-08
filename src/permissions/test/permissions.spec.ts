@@ -35,6 +35,6 @@ describe('mapa de permisos', () => {
     class C { m() {} }
     RequirePermission('groups.manage')(C.prototype, 'm', Object.getOwnPropertyDescriptor(C.prototype, 'm')!);
     expect(Reflect.getMetadata(PERMISSION_KEY, C.prototype.m)).toBe('groups.manage');
-    expect(Reflect.getMetadata(CONTEXT_ROLE_KEY, C.prototype.m)).toEqual(['director']);
+    expect(Reflect.getMetadata(CONTEXT_ROLE_KEY, C.prototype.m)).toEqual(['director', 'quyca_manager']);
   });
 });

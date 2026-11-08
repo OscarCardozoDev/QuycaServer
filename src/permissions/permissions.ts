@@ -20,7 +20,8 @@ export const PERMISSIONS = {
   'members.list': ['director'],
   'members.deactivate': ['director'],
   'content.request': ['director'],
-  'groups.manage': ['director'],
+  // En quyca-platform, el Gestor cultural crea los grupos de la plataforma.
+  'groups.manage': ['director', 'quyca_manager'],
   'groups.edit': ['director', 'institutional'],
   // Unirse uno mismo a un grupo: solo en quyca-platform (el independiente vive
   // ahí hasta tener su tenant). En una institución, al estudiante lo agregan.
@@ -29,14 +30,21 @@ export const PERMISSIONS = {
   'classes.attend': ['student', 'self-taught', 'independent'],
   'attendance.summary': ['director', 'institutional', 'independent'],
   'products.author': ['student', 'institutional', 'self-taught', 'independent'],
-  'products.review': ['institutional', 'director'],
+  // En quyca-platform, el Curador revisa las obras de los autodidactas.
+  'products.review': ['institutional', 'director', 'quyca_curator'],
   'events.propose': ['institutional', 'director'],
-  'events.review': ['director'],
+  'events.review': ['director', 'quyca_manager'],
   'events.respond': ['institutional'],
   'lessons.create': ['director', 'institutional'],
   'lessons.review': ['director'],
   'reviews.write': ['student', 'self-taught'],
-  'books.read': ['student', 'self-taught', 'director', 'institutional', 'independent'],
+  'books.read': [
+    'student',
+    'self-taught',
+    'director',
+    'institutional',
+    'independent',
+  ],
   'books.fix': ['director', 'institutional', 'independent'],
 } as const satisfies Record<string, readonly string[]>;
 
@@ -49,8 +57,14 @@ export type Permission = keyof typeof PERMISSIONS;
 export const DIRECTOR_ROLE = 'director';
 
 /** ¿El rol de la institución activa tiene el permiso? */
-export function can(contextRole: string | null | undefined, permission: Permission): boolean {
-  return !!contextRole && (PERMISSIONS[permission] as readonly string[]).includes(contextRole);
+export function can(
+  contextRole: string | null | undefined,
+  permission: Permission,
+): boolean {
+  return (
+    !!contextRole &&
+    (PERMISSIONS[permission] as readonly string[]).includes(contextRole)
+  );
 }
 
 /** Los roles que tienen el permiso, para filtros de base de datos. */
@@ -59,11 +73,50 @@ export function rolesWith(permission: Permission): string[] {
 }
 
 /** Los permisos de un rol. Es lo que devuelve `GET /auth/permissions`. */
-export function permissionsOf(contextRole: string | null | undefined): Permission[] {
-  return (Object.keys(PERMISSIONS) as Permission[]).filter((p) => can(contextRole, p));
+export function permissionsOf(
+  contextRole: string | null | undefined,
+): Permission[] {
+  return (Object.keys(PERMISSIONS) as Permission[]).filter((p) =>
+    can(contextRole, p),
+  );
+}
+
+/**
+ * Permisos del equipo de Quyca (AB#62). Se resuelven contra la membresía en
+ * `quyca-platform`, no contra la institución activa: las rutas que los piden
+ * son de plataforma (catálogos, colas globales) y casi todas cross-tenant.
+ */
+export const PLATFORM_PERMISSIONS = {
+  'platform.lessons.review': ['quyca_curator'],
+  'platform.content.review': ['quyca_curator'],
+  'platform.institutions.review': ['quyca_manager'],
+  'platform.catalog': ['quyca_admin'],
+  'platform.accounts': ['quyca_admin'],
+  'platform.team': ['quyca_admin'],
+} as const satisfies Record<string, readonly string[]>;
+
+export type PlatformPermission = keyof typeof PLATFORM_PERMISSIONS;
+
+/** Los roles que el Superadministrador asigna en la pantalla del equipo. */
+export const PLATFORM_ROLES = [
+  'quyca_curator',
+  'quyca_manager',
+  'quyca_admin',
+] as const;
+export type PlatformRole = (typeof PLATFORM_ROLES)[number];
+
+export function platformPermissionsOf(
+  platformRole: string | null | undefined,
+): PlatformPermission[] {
+  return (Object.keys(PLATFORM_PERMISSIONS) as PlatformPermission[]).filter(
+    (p) =>
+      !!platformRole &&
+      (PLATFORM_PERMISSIONS[p] as readonly string[]).includes(platformRole),
+  );
 }
 
 export const PERMISSION_KEY = 'permission';
+export const PLATFORM_PERMISSION_KEY = 'platformPermission';
 export const ACCESS_KEY = 'access';
 
 /**
@@ -87,6 +140,10 @@ export const RequirePermission = (permission: Permission) =>
  *   - `AnyMember`: cualquier miembro de la institución activa; si hay dueño,
  *     lo revisa el servicio.
  */
+/** Exige un permiso del equipo de Quyca. Va con `PlatformPermissionGuard`. */
+export const RequirePlatformPermission = (permission: PlatformPermission) =>
+  SetMetadata(PLATFORM_PERMISSION_KEY, permission);
+
 export const Public = () => SetMetadata(ACCESS_KEY, 'public');
 export const AnySession = () => SetMetadata(ACCESS_KEY, 'session');
 export const AnyMember = () => SetMetadata(ACCESS_KEY, 'member');

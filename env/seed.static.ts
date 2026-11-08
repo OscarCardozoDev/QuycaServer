@@ -37,6 +37,10 @@ async function main() {
     { name: 'Docente institucional',   slug: 'institutional' },
     { name: 'Docente independiente',   slug: 'independent' },
     { name: 'Director',                slug: 'director' },
+    // Equipo de Quyca: contextRole en quyca-platform (AB#62).
+    { name: 'Curador',                 slug: 'quyca_curator' },
+    { name: 'Gestor cultural',         slug: 'quyca_manager' },
+    { name: 'Superadministrador',      slug: 'quyca_admin' },
   ];
 
   for (const role of roles) {
@@ -189,6 +193,7 @@ async function main() {
         type: 'EDUCATIONAL',
         timezone: 'UTC', // plataforma: no dicta clases, la zona no se usa
         status: 'ACTIVE',
+        reviewStatus: 'APPROVED',
         subscriptionPlanId: empiricoUid,
         // quyca-platform no es una institución cliente: su plan lo fija el
         // seed, no lo elige nadie. Sin este sello, `resolveOnboardingSteps`

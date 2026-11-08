@@ -3410,6 +3410,7 @@ export const InstitutionScalarFieldEnum = {
   slug: 'slug',
   type: 'type',
   status: 'status',
+  reviewStatus: 'reviewStatus',
   subscriptionPlanId: 'subscriptionPlanId',
   trialEndsAt: 'trialEndsAt',
   subscriptionEndsAt: 'subscriptionEndsAt',
@@ -3826,6 +3827,20 @@ export type EnumInstitutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'InstitutionStatus[]'
  */
 export type ListEnumInstitutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InstitutionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'InstitutionReviewStatus'
+ */
+export type EnumInstitutionReviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InstitutionReviewStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'InstitutionReviewStatus[]'
+ */
+export type ListEnumInstitutionReviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InstitutionReviewStatus[]'>
     
 
 

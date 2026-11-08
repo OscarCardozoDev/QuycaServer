@@ -4,9 +4,8 @@ import { AuthGuard } from 'src/guards/jwt.guard';
 describe('AuthGuard: cuenta desactivada (AB#267)', () => {
   const jwt = { verifyAsync: jest.fn().mockResolvedValue({ uid: 'u1', userTypeId: null }) };
   const config = { get: jest.fn().mockReturnValue('secreto') };
-  const reflector = { getAllAndOverride: jest.fn().mockReturnValue(undefined) };
   const prisma = { users: { findUnique: jest.fn() } };
-  const guard = new AuthGuard(jwt as any, config as any, reflector as any, prisma as any);
+  const guard = new AuthGuard(jwt as any, config as any, prisma as any);
 
   const ctx = {
     switchToHttp: () => ({ getRequest: () => ({ cookies: { access_token: 't' } }) }),

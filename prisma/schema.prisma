@@ -61,6 +61,14 @@ enum InstitutionStatus {
   SUSPENDED
 }
 
+// Revisión del Gestor cultural (AB#62). Aparte de `status`, que es la
+// facturación: un cambio de pago nunca reactiva una institución suspendida.
+enum InstitutionReviewStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+
 enum ContentRequestType {
   CATEGORY
   STYLE
@@ -656,6 +664,7 @@ model Institution {
   slug               String            @db.VarChar(50) @unique
   type               InstitutionType   @default(EDUCATIONAL)
   status             InstitutionStatus @default(TRIAL)
+  reviewStatus       InstitutionReviewStatus @default(PENDING)
   subscriptionPlanId String            @db.Uuid
   trialEndsAt        DateTime?
   subscriptionEndsAt DateTime?

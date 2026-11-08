@@ -40,6 +40,7 @@ export type InstitutionMinAggregateOutputType = {
   slug: string | null
   type: $Enums.InstitutionType | null
   status: $Enums.InstitutionStatus | null
+  reviewStatus: $Enums.InstitutionReviewStatus | null
   subscriptionPlanId: string | null
   trialEndsAt: Date | null
   subscriptionEndsAt: Date | null
@@ -56,6 +57,7 @@ export type InstitutionMaxAggregateOutputType = {
   slug: string | null
   type: $Enums.InstitutionType | null
   status: $Enums.InstitutionStatus | null
+  reviewStatus: $Enums.InstitutionReviewStatus | null
   subscriptionPlanId: string | null
   trialEndsAt: Date | null
   subscriptionEndsAt: Date | null
@@ -72,6 +74,7 @@ export type InstitutionCountAggregateOutputType = {
   slug: number
   type: number
   status: number
+  reviewStatus: number
   subscriptionPlanId: number
   trialEndsAt: number
   subscriptionEndsAt: number
@@ -98,6 +101,7 @@ export type InstitutionMinAggregateInputType = {
   slug?: true
   type?: true
   status?: true
+  reviewStatus?: true
   subscriptionPlanId?: true
   trialEndsAt?: true
   subscriptionEndsAt?: true
@@ -114,6 +118,7 @@ export type InstitutionMaxAggregateInputType = {
   slug?: true
   type?: true
   status?: true
+  reviewStatus?: true
   subscriptionPlanId?: true
   trialEndsAt?: true
   subscriptionEndsAt?: true
@@ -130,6 +135,7 @@ export type InstitutionCountAggregateInputType = {
   slug?: true
   type?: true
   status?: true
+  reviewStatus?: true
   subscriptionPlanId?: true
   trialEndsAt?: true
   subscriptionEndsAt?: true
@@ -233,6 +239,7 @@ export type InstitutionGroupByOutputType = {
   slug: string
   type: $Enums.InstitutionType
   status: $Enums.InstitutionStatus
+  reviewStatus: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt: Date | null
   subscriptionEndsAt: Date | null
@@ -272,6 +279,7 @@ export type InstitutionWhereInput = {
   slug?: Prisma.StringFilter<"Institution"> | string
   type?: Prisma.EnumInstitutionTypeFilter<"Institution"> | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFilter<"Institution"> | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFilter<"Institution"> | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.UuidFilter<"Institution"> | string
   trialEndsAt?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   subscriptionEndsAt?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
@@ -303,6 +311,7 @@ export type InstitutionOrderByWithRelationInput = {
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewStatus?: Prisma.SortOrder
   subscriptionPlanId?: Prisma.SortOrder
   trialEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   subscriptionEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -337,6 +346,7 @@ export type InstitutionWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Institution"> | string
   type?: Prisma.EnumInstitutionTypeFilter<"Institution"> | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFilter<"Institution"> | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFilter<"Institution"> | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.UuidFilter<"Institution"> | string
   trialEndsAt?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   subscriptionEndsAt?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
@@ -368,6 +378,7 @@ export type InstitutionOrderByWithAggregationInput = {
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewStatus?: Prisma.SortOrder
   subscriptionPlanId?: Prisma.SortOrder
   trialEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   subscriptionEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -392,6 +403,7 @@ export type InstitutionScalarWhereWithAggregatesInput = {
   slug?: Prisma.StringWithAggregatesFilter<"Institution"> | string
   type?: Prisma.EnumInstitutionTypeWithAggregatesFilter<"Institution"> | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusWithAggregatesFilter<"Institution"> | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusWithAggregatesFilter<"Institution"> | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.UuidWithAggregatesFilter<"Institution"> | string
   trialEndsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Institution"> | Date | string | null
   subscriptionEndsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Institution"> | Date | string | null
@@ -408,6 +420,7 @@ export type InstitutionCreateInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -438,6 +451,7 @@ export type InstitutionUncheckedCreateInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -468,6 +482,7 @@ export type InstitutionUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -498,6 +513,7 @@ export type InstitutionUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -528,6 +544,7 @@ export type InstitutionCreateManyInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -544,6 +561,7 @@ export type InstitutionUpdateManyMutationInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -559,6 +577,7 @@ export type InstitutionUncheckedUpdateManyInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -590,6 +609,7 @@ export type InstitutionCountOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewStatus?: Prisma.SortOrder
   subscriptionPlanId?: Prisma.SortOrder
   trialEndsAt?: Prisma.SortOrder
   subscriptionEndsAt?: Prisma.SortOrder
@@ -610,6 +630,7 @@ export type InstitutionMaxOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewStatus?: Prisma.SortOrder
   subscriptionPlanId?: Prisma.SortOrder
   trialEndsAt?: Prisma.SortOrder
   subscriptionEndsAt?: Prisma.SortOrder
@@ -626,6 +647,7 @@ export type InstitutionMinOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  reviewStatus?: Prisma.SortOrder
   subscriptionPlanId?: Prisma.SortOrder
   trialEndsAt?: Prisma.SortOrder
   subscriptionEndsAt?: Prisma.SortOrder
@@ -788,6 +810,10 @@ export type EnumInstitutionStatusFieldUpdateOperationsInput = {
   set?: $Enums.InstitutionStatus
 }
 
+export type EnumInstitutionReviewStatusFieldUpdateOperationsInput = {
+  set?: $Enums.InstitutionReviewStatus
+}
+
 export type BigIntFieldUpdateOperationsInput = {
   set?: bigint | number
   increment?: bigint | number
@@ -900,6 +926,7 @@ export type InstitutionCreateWithoutGroupsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -929,6 +956,7 @@ export type InstitutionUncheckedCreateWithoutGroupsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -974,6 +1002,7 @@ export type InstitutionUpdateWithoutGroupsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1003,6 +1032,7 @@ export type InstitutionUncheckedUpdateWithoutGroupsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1032,6 +1062,7 @@ export type InstitutionCreateWithoutProductsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -1061,6 +1092,7 @@ export type InstitutionUncheckedCreateWithoutProductsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -1106,6 +1138,7 @@ export type InstitutionUpdateWithoutProductsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1135,6 +1168,7 @@ export type InstitutionUncheckedUpdateWithoutProductsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1164,6 +1198,7 @@ export type InstitutionCreateWithoutTracksInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -1193,6 +1228,7 @@ export type InstitutionUncheckedCreateWithoutTracksInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -1238,6 +1274,7 @@ export type InstitutionUpdateWithoutTracksInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1267,6 +1304,7 @@ export type InstitutionUncheckedUpdateWithoutTracksInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1296,6 +1334,7 @@ export type InstitutionCreateWithoutEventsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -1325,6 +1364,7 @@ export type InstitutionUncheckedCreateWithoutEventsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -1370,6 +1410,7 @@ export type InstitutionUpdateWithoutEventsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1399,6 +1440,7 @@ export type InstitutionUncheckedUpdateWithoutEventsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1428,6 +1470,7 @@ export type InstitutionCreateWithoutSchedulesInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -1457,6 +1500,7 @@ export type InstitutionUncheckedCreateWithoutSchedulesInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -1502,6 +1546,7 @@ export type InstitutionUpdateWithoutSchedulesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1531,6 +1576,7 @@ export type InstitutionUncheckedUpdateWithoutSchedulesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1560,6 +1606,7 @@ export type InstitutionCreateWithoutClassesInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -1589,6 +1636,7 @@ export type InstitutionUncheckedCreateWithoutClassesInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -1634,6 +1682,7 @@ export type InstitutionUpdateWithoutClassesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1663,6 +1712,7 @@ export type InstitutionUncheckedUpdateWithoutClassesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1692,6 +1742,7 @@ export type InstitutionCreateWithoutAttendancesInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -1721,6 +1772,7 @@ export type InstitutionUncheckedCreateWithoutAttendancesInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -1766,6 +1818,7 @@ export type InstitutionUpdateWithoutAttendancesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1795,6 +1848,7 @@ export type InstitutionUncheckedUpdateWithoutAttendancesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1824,6 +1878,7 @@ export type InstitutionCreateWithoutSubscriptionPlanInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -1853,6 +1908,7 @@ export type InstitutionUncheckedCreateWithoutSubscriptionPlanInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -1911,6 +1967,7 @@ export type InstitutionScalarWhereInput = {
   slug?: Prisma.StringFilter<"Institution"> | string
   type?: Prisma.EnumInstitutionTypeFilter<"Institution"> | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFilter<"Institution"> | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFilter<"Institution"> | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.UuidFilter<"Institution"> | string
   trialEndsAt?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   subscriptionEndsAt?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
@@ -1927,6 +1984,7 @@ export type InstitutionCreateWithoutUserInstitutionsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -1956,6 +2014,7 @@ export type InstitutionUncheckedCreateWithoutUserInstitutionsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -2001,6 +2060,7 @@ export type InstitutionUpdateWithoutUserInstitutionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2030,6 +2090,7 @@ export type InstitutionUncheckedUpdateWithoutUserInstitutionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2059,6 +2120,7 @@ export type InstitutionCreateWithoutInvitationsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -2088,6 +2150,7 @@ export type InstitutionUncheckedCreateWithoutInvitationsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -2133,6 +2196,7 @@ export type InstitutionUpdateWithoutInvitationsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2162,6 +2226,7 @@ export type InstitutionUncheckedUpdateWithoutInvitationsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2191,6 +2256,7 @@ export type InstitutionCreateWithoutContentRequestsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -2220,6 +2286,7 @@ export type InstitutionUncheckedCreateWithoutContentRequestsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -2265,6 +2332,7 @@ export type InstitutionUpdateWithoutContentRequestsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2294,6 +2362,7 @@ export type InstitutionUncheckedUpdateWithoutContentRequestsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2323,6 +2392,7 @@ export type InstitutionCreateWithoutLessonsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -2352,6 +2422,7 @@ export type InstitutionUncheckedCreateWithoutLessonsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -2397,6 +2468,7 @@ export type InstitutionUpdateWithoutLessonsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2426,6 +2498,7 @@ export type InstitutionUncheckedUpdateWithoutLessonsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2455,6 +2528,7 @@ export type InstitutionCreateWithoutChaptersInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -2484,6 +2558,7 @@ export type InstitutionUncheckedCreateWithoutChaptersInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -2529,6 +2604,7 @@ export type InstitutionUpdateWithoutChaptersInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2558,6 +2634,7 @@ export type InstitutionUncheckedUpdateWithoutChaptersInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2587,6 +2664,7 @@ export type InstitutionCreateWithoutBooksInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -2616,6 +2694,7 @@ export type InstitutionUncheckedCreateWithoutBooksInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -2661,6 +2740,7 @@ export type InstitutionUpdateWithoutBooksInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2690,6 +2770,7 @@ export type InstitutionUncheckedUpdateWithoutBooksInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2719,6 +2800,7 @@ export type InstitutionCreateWithoutBookReviewsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -2748,6 +2830,7 @@ export type InstitutionUncheckedCreateWithoutBookReviewsInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   subscriptionPlanId: string
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
@@ -2793,6 +2876,7 @@ export type InstitutionUpdateWithoutBookReviewsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2822,6 +2906,7 @@ export type InstitutionUncheckedUpdateWithoutBookReviewsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2851,6 +2936,7 @@ export type InstitutionCreateManySubscriptionPlanInput = {
   slug: string
   type?: $Enums.InstitutionType
   status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
   trialEndsAt?: Date | string | null
   subscriptionEndsAt?: Date | string | null
   planChosenAt?: Date | string | null
@@ -2866,6 +2952,7 @@ export type InstitutionUpdateWithoutSubscriptionPlanInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2895,6 +2982,7 @@ export type InstitutionUncheckedUpdateWithoutSubscriptionPlanInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2924,6 +3012,7 @@ export type InstitutionUncheckedUpdateManyWithoutSubscriptionPlanInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
   status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
   trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3087,6 +3176,7 @@ export type InstitutionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   slug?: boolean
   type?: boolean
   status?: boolean
+  reviewStatus?: boolean
   subscriptionPlanId?: boolean
   trialEndsAt?: boolean
   subscriptionEndsAt?: boolean
@@ -3119,6 +3209,7 @@ export type InstitutionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   slug?: boolean
   type?: boolean
   status?: boolean
+  reviewStatus?: boolean
   subscriptionPlanId?: boolean
   trialEndsAt?: boolean
   subscriptionEndsAt?: boolean
@@ -3136,6 +3227,7 @@ export type InstitutionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   slug?: boolean
   type?: boolean
   status?: boolean
+  reviewStatus?: boolean
   subscriptionPlanId?: boolean
   trialEndsAt?: boolean
   subscriptionEndsAt?: boolean
@@ -3153,6 +3245,7 @@ export type InstitutionSelectScalar = {
   slug?: boolean
   type?: boolean
   status?: boolean
+  reviewStatus?: boolean
   subscriptionPlanId?: boolean
   trialEndsAt?: boolean
   subscriptionEndsAt?: boolean
@@ -3163,7 +3256,7 @@ export type InstitutionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type InstitutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "slug" | "type" | "status" | "subscriptionPlanId" | "trialEndsAt" | "subscriptionEndsAt" | "planChosenAt" | "storageUsedBytes" | "timezone" | "createdAt" | "updatedAt", ExtArgs["result"]["institution"]>
+export type InstitutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "slug" | "type" | "status" | "reviewStatus" | "subscriptionPlanId" | "trialEndsAt" | "subscriptionEndsAt" | "planChosenAt" | "storageUsedBytes" | "timezone" | "createdAt" | "updatedAt", ExtArgs["result"]["institution"]>
 export type InstitutionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subscriptionPlan?: boolean | Prisma.SubscriptionPlanDefaultArgs<ExtArgs>
   userInstitutions?: boolean | Prisma.Institution$userInstitutionsArgs<ExtArgs>
@@ -3214,6 +3307,7 @@ export type $InstitutionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     slug: string
     type: $Enums.InstitutionType
     status: $Enums.InstitutionStatus
+    reviewStatus: $Enums.InstitutionReviewStatus
     subscriptionPlanId: string
     trialEndsAt: Date | null
     subscriptionEndsAt: Date | null
@@ -3698,6 +3792,7 @@ export interface InstitutionFieldRefs {
   readonly slug: Prisma.FieldRef<"Institution", 'String'>
   readonly type: Prisma.FieldRef<"Institution", 'InstitutionType'>
   readonly status: Prisma.FieldRef<"Institution", 'InstitutionStatus'>
+  readonly reviewStatus: Prisma.FieldRef<"Institution", 'InstitutionReviewStatus'>
   readonly subscriptionPlanId: Prisma.FieldRef<"Institution", 'String'>
   readonly trialEndsAt: Prisma.FieldRef<"Institution", 'DateTime'>
   readonly subscriptionEndsAt: Prisma.FieldRef<"Institution", 'DateTime'>

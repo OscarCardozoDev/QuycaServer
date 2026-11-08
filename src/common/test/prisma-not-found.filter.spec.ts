@@ -4,13 +4,18 @@ import { Prisma } from 'src/generated/prisma/client';
 import { PrismaNotFoundFilter } from 'src/common/prisma-not-found.filter';
 
 const err = (code: string) =>
-  new Prisma.PrismaClientKnownRequestError('x', { code, clientVersion: 'test' });
+  new Prisma.PrismaClientKnownRequestError('x', {
+    code,
+    clientVersion: 'test',
+  });
 
 describe('PrismaNotFoundFilter', () => {
   const host = {} as ArgumentsHost;
   let parent: jest.SpyInstance;
   beforeEach(() => {
-    parent = jest.spyOn(BaseExceptionFilter.prototype, 'catch').mockImplementation(() => undefined);
+    parent = jest
+      .spyOn(BaseExceptionFilter.prototype, 'catch')
+      .mockImplementation(() => undefined);
   });
   afterEach(() => parent.mockRestore());
 

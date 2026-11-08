@@ -10,12 +10,12 @@ import {
   HttpStatus,
   UseGuards,
 } from '@nestjs/common';
+import { PlatformPermissionGuard } from 'src/permissions/platform-permission.guard';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { StylesService } from './Styles.service';
 import { CreateStyleDto, UpdateStyleDto } from './Styles.dto';
 import { AuthGuard } from 'src/guards/jwt.guard';
-import { Roles } from 'src/decorators/roles.decorator';
-import { Public } from 'src/permissions/permissions';
+import { Public, RequirePlatformPermission } from 'src/permissions/permissions';
 
 /**
  * El catálogo de estilos es de la plataforma, no de una institución: `Styles`
@@ -66,8 +66,8 @@ export class StylesController {
   }
 
   @Post('create')
-  @UseGuards(AuthGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.catalog')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Crear estilo (solo super_admin)' })
   async createStyle(@Body() body: CreateStyleDto) {
@@ -75,8 +75,8 @@ export class StylesController {
   }
 
   @Put('update/:uid')
-  @UseGuards(AuthGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.catalog')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Actualizar estilo (solo super_admin)' })
   async updateStyle(@Param('uid') uid: string, @Body() body: UpdateStyleDto) {
@@ -84,8 +84,8 @@ export class StylesController {
   }
 
   @Delete('delete/:uid')
-  @UseGuards(AuthGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.catalog')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Eliminar estilo (solo super_admin)' })
   async deleteStyle(@Param('uid') uid: string) {

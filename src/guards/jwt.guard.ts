@@ -5,24 +5,20 @@ import {
   UnauthorizedException,
   InternalServerErrorException,
   Inject,
-  ForbiddenException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { Reflector } from '@nestjs/core';
 import { PrismaService } from 'src/prisma/prisma.service';
 import type {
   AuthenticatedRequest,
   JwtPayload,
 } from 'src/interface/jwtPayload';
-import { ROLES_KEY, RoleName } from 'src/decorators/roles.decorator';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-    private readonly reflector: Reflector,
     @Inject(PrismaService) private readonly prisma: PrismaService,
   ) {}
 
@@ -63,32 +59,9 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException('La cuenta está desactivada');
     }
 
-    // 2️⃣ Verificar roles si el endpoint los requiere
-    const requiredRoles = this.reflector.getAllAndOverride<RoleName[]>(
-      ROLES_KEY,
-      [context.getHandler(), context.getClass()],
-    );
-
-    if (!requiredRoles || requiredRoles.length === 0) {
-      return true;
-    }
-
-    if (!payload.userTypeId) {
-      throw new UnauthorizedException('User has no role assigned');
-    }
-
-    const hasRole = requiredRoles.some(
-      (role) =>
-        this.configService.get<string>(`config.roles.${role}`) ===
-        payload.userTypeId,
-    );
-
-    if (!hasRole) {
-      throw new ForbiddenException(
-        'No tienes permisos para realizar esta acción',
-      );
-    }
-
+    // Autorizar no es trabajo de este guard: el rol de la institución lo
+    // revisa `ContextRoleGuard` y el del equipo de Quyca,
+    // `PlatformPermissionGuard`. El `userType` no da permisos (AB#62).
     return true;
   }
 

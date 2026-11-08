@@ -501,6 +501,13 @@ export type EnumInstitutionStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumInstitutionStatusFilter<$PrismaModel> | $Enums.InstitutionStatus
 }
 
+export type EnumInstitutionReviewStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.InstitutionReviewStatus | Prisma.EnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InstitutionReviewStatus[] | Prisma.ListEnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InstitutionReviewStatus[] | Prisma.ListEnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInstitutionReviewStatusFilter<$PrismaModel> | $Enums.InstitutionReviewStatus
+}
+
 export type BigIntFilter<$PrismaModel = never> = {
   equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
   in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel>
@@ -530,6 +537,16 @@ export type EnumInstitutionStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumInstitutionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumInstitutionStatusFilter<$PrismaModel>
+}
+
+export type EnumInstitutionReviewStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InstitutionReviewStatus | Prisma.EnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InstitutionReviewStatus[] | Prisma.ListEnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InstitutionReviewStatus[] | Prisma.ListEnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInstitutionReviewStatusWithAggregatesFilter<$PrismaModel> | $Enums.InstitutionReviewStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInstitutionReviewStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInstitutionReviewStatusFilter<$PrismaModel>
 }
 
 export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
@@ -1075,6 +1092,13 @@ export type NestedEnumInstitutionStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumInstitutionStatusFilter<$PrismaModel> | $Enums.InstitutionStatus
 }
 
+export type NestedEnumInstitutionReviewStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.InstitutionReviewStatus | Prisma.EnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InstitutionReviewStatus[] | Prisma.ListEnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InstitutionReviewStatus[] | Prisma.ListEnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInstitutionReviewStatusFilter<$PrismaModel> | $Enums.InstitutionReviewStatus
+}
+
 export type NestedBigIntFilter<$PrismaModel = never> = {
   equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
   in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel>
@@ -1104,6 +1128,16 @@ export type NestedEnumInstitutionStatusWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumInstitutionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumInstitutionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumInstitutionReviewStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InstitutionReviewStatus | Prisma.EnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InstitutionReviewStatus[] | Prisma.ListEnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InstitutionReviewStatus[] | Prisma.ListEnumInstitutionReviewStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInstitutionReviewStatusWithAggregatesFilter<$PrismaModel> | $Enums.InstitutionReviewStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInstitutionReviewStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInstitutionReviewStatusFilter<$PrismaModel>
 }
 
 export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {

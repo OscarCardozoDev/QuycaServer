@@ -8,6 +8,7 @@ const mockInstitution = {
   uid: 'inst-uid',
   slug: 'test-uni',
   status: 'ACTIVE',
+  reviewStatus: 'APPROVED',
   subscriptionPlan: { features: ['groups_create'] },
 };
 
@@ -57,7 +58,7 @@ describe('TenantGuard', () => {
   });
 
   it('throws ForbiddenException when institution is suspended', async () => {
-    prismaMock.institution.findUnique.mockResolvedValue({ ...mockInstitution, status: 'SUSPENDED' });
+    prismaMock.institution.findUnique.mockResolvedValue({ ...mockInstitution, reviewStatus: 'SUSPENDED' });
     await expect(guard.canActivate(makeContext())).rejects.toThrow(ForbiddenException);
   });
 

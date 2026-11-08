@@ -35,7 +35,8 @@ describe('contrato de roles del menú', () => {
       ['updateProductStatus', ProductController.prototype.updateProductStatus],
     ])('%s deja auditar a la institución, no al alumno', (_name, handler) => {
       const roles = rolesOf(handler);
-      expect(roles.sort()).toEqual(['director', 'institutional'].sort());
+      // `quyca_curator`: en quyca-platform revisa las obras de los autodidactas (AB#62).
+      expect(roles.sort()).toEqual(['director', 'institutional', 'quyca_curator'].sort());
       expect(roles).not.toContain('student');
       expect(roles).not.toContain('self-taught');
     });
@@ -109,8 +110,9 @@ describe('contrato de roles del menú', () => {
 
   describe('eventos', () => {
     it('la cola de revisión es de la institución: el docente crea, no audita', () => {
+      // `quyca_manager`: los eventos de quyca-platform los revisa el Gestor cultural (AB#62).
       expect(rolesOf(EventController.prototype.getAll).sort()).toEqual(
-        ['director'].sort(),
+        ['director', 'quyca_manager'].sort(),
       );
     });
 

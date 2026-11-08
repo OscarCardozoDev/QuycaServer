@@ -447,6 +447,7 @@ export const InstitutionScalarFieldEnum = {
   slug: 'slug',
   type: 'type',
   status: 'status',
+  reviewStatus: 'reviewStatus',
   subscriptionPlanId: 'subscriptionPlanId',
   trialEndsAt: 'trialEndsAt',
   subscriptionEndsAt: 'subscriptionEndsAt',

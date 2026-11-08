@@ -36,6 +36,29 @@ describe('FeatureGuard', () => {
     subscriptionPlan: { name, features },
   });
 
+  describe('quyca-platform (AB#62)', () => {
+    const platform = { ...plan('Empírico', []), slug: 'quyca-platform' };
+    const as = (institution: unknown, contextRole: string) =>
+      ({
+        switchToHttp: () => ({ getRequest: () => ({ institution, contextRole }) }),
+        getHandler: () => undefined,
+        getClass: () => undefined,
+      }) as any;
+
+    it('el equipo de Quyca no pasa por el plan', () => {
+      expect(guardFor('groups_create').canActivate(as(platform, 'quyca_manager'))).toBe(true);
+    });
+
+    it('el autodidacta de la plataforma sigue con su plan', () => {
+      expect(() => guardFor('groups_create').canActivate(as(platform, 'self-taught'))).toThrow();
+    });
+
+    it('un rol del equipo en otra institución no salta el plan', () => {
+      const other = { ...plan('Empírico', []), slug: 'otra' };
+      expect(() => guardFor('groups_create').canActivate(as(other, 'quyca_manager'))).toThrow();
+    });
+  });
+
   it('deja pasar cuando el plan incluye la feature', () => {
     const guard = guardFor('groups_create');
     expect(guard.canActivate(ctx(plan('Academia', ['groups_create'])))).toBe(true);

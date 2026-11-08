@@ -1,12 +1,12 @@
 import {
   Controller, Get, Post, Put, Patch, Delete, Body, Param, Query, UseGuards, Req,
 } from '@nestjs/common';
+import { PlatformPermissionGuard } from 'src/permissions/platform-permission.guard';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { CrossTenantGuard } from 'src/tenant/cross-tenant.guard';
-import { Roles } from 'src/decorators/roles.decorator';
 import { AllowCrossTenant } from 'src/decorators/cross-tenant.decorator';
 import { CurrentUser } from 'src/decorators/currentUser';
 import { Institution } from 'src/decorators/institution.decorator';
@@ -17,7 +17,7 @@ import {
   LessonParamsDto, AdminChapterParamsDto, CreateLessonDto, UpdateLessonDto,
   ListLessonsDto, InstitutionQueueDto, GlobalQueueDto, ReviewLessonDto,
 } from './Lesson.dto';
-import { AnyMember, AnySession, RequirePermission } from 'src/permissions/permissions';
+import { AnyMember, AnySession, RequirePermission, RequirePlatformPermission } from 'src/permissions/permissions';
 
 @ApiTags('lessons')
 @Controller('lessons')
@@ -87,8 +87,8 @@ export class LessonController {
   }
 
   @Get('admin')
-  @UseGuards(AuthGuard, CrossTenantGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, CrossTenantGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.lessons.review')
   @AllowCrossTenant()
   @ApiOperation({ summary: 'Cola de revisión global (SUPER_ADMIN)' })
   adminQueue(@Query() query: GlobalQueueDto) {
@@ -107,8 +107,8 @@ export class LessonController {
   // 'admin' no quede capturado como un :uid.
 
   @Get('admin/:uid')
-  @UseGuards(AuthGuard, CrossTenantGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, CrossTenantGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.lessons.review')
   @AllowCrossTenant()
   @ApiOperation({ summary: 'Detalle de una lección de la cola global (SUPER_ADMIN)' })
   adminLesson(@Param() params: LessonParamsDto) {
@@ -116,8 +116,8 @@ export class LessonController {
   }
 
   @Get('admin/:uid/chapters')
-  @UseGuards(AuthGuard, CrossTenantGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, CrossTenantGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.lessons.review')
   @AllowCrossTenant()
   @ApiOperation({ summary: 'Capítulos de una lección de la cola global (SUPER_ADMIN)' })
   adminChapters(
@@ -128,8 +128,8 @@ export class LessonController {
   }
 
   @Get('admin/:uid/chapters/:chapterId')
-  @UseGuards(AuthGuard, CrossTenantGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, CrossTenantGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.lessons.review')
   @AllowCrossTenant()
   @ApiOperation({ summary: 'Un capítulo de la cola global, con navegación (SUPER_ADMIN)' })
   adminChapter(
@@ -140,8 +140,8 @@ export class LessonController {
   }
 
   @Patch('admin/:uid/review')
-  @UseGuards(AuthGuard, CrossTenantGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, CrossTenantGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.lessons.review')
   @AllowCrossTenant()
   @ApiOperation({ summary: 'Aprobar o rechazar en la oferta global (SUPER_ADMIN)' })
   reviewGlobal(

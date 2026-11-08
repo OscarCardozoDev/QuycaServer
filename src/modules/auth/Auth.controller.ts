@@ -11,6 +11,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { PlatformPermissionGuard } from 'src/permissions/platform-permission.guard';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
@@ -30,8 +31,7 @@ import {
 } from './Auth.dto';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import type { AuthenticatedRequest } from 'src/interface/jwtPayload';
-import { Roles } from 'src/decorators/roles.decorator';
-import { AnyMember, AnySession, Public, permissionsOf } from 'src/permissions/permissions';
+import { AnyMember, AnySession, Public, permissionsOf, RequirePlatformPermission } from 'src/permissions/permissions';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 
 @ApiTags('auth')
@@ -270,8 +270,8 @@ export class AuthController {
   @ApiOperation({
     summary: 'Obtener credenciales sin perfil de usuario (admin)',
   })
-  @UseGuards(AuthGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.accounts')
   @HttpCode(HttpStatus.OK)
   async getWithoutProfile() {
     return this.authService.getCredentialsWithoutProfile();

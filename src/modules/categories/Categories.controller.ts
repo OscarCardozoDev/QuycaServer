@@ -1,10 +1,10 @@
 import { Controller, Get, Post, Patch, Body, Param, UseGuards, Req } from '@nestjs/common';
+import { PlatformPermissionGuard } from 'src/permissions/platform-permission.guard';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CategoriesService } from './Categories.service';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
-import { Roles } from 'src/decorators/roles.decorator';
 import { Institution } from 'src/decorators/institution.decorator';
 import { AllowCrossTenant } from 'src/decorators/cross-tenant.decorator';
 import { CrossTenantGuard } from 'src/tenant/cross-tenant.guard';
@@ -13,7 +13,7 @@ import {
   CreateCategoryDto, UpdateCategoryDto,
   CreateContentRequestDto, ReviewContentRequestDto,
 } from './Categories.dto';
-import { AnyMember, Public, RequirePermission } from 'src/permissions/permissions';
+import { AnyMember, Public, RequirePermission, RequirePlatformPermission } from 'src/permissions/permissions';
 
 @ApiTags('categories')
 @Controller()
@@ -28,16 +28,16 @@ export class CategoriesController {
   }
 
   @Post('categories')
-  @UseGuards(AuthGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.catalog')
   @ApiOperation({ summary: 'Crear categoría global (SUPER_ADMIN)' })
   createCategory(@Body() dto: CreateCategoryDto) {
     return this.categoriesService.createCategory(dto);
   }
 
   @Patch('categories/:id')
-  @UseGuards(AuthGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.catalog')
   @ApiOperation({ summary: 'Actualizar categoría global (SUPER_ADMIN)' })
   updateCategory(@Param('id') id: string, @Body() dto: UpdateCategoryDto) {
     return this.categoriesService.updateCategory(id, dto);
@@ -61,8 +61,8 @@ export class CategoriesController {
   }
 
   @Get('content-requests')
-  @UseGuards(AuthGuard, CrossTenantGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, CrossTenantGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.content.review')
   @AllowCrossTenant()
   @ApiOperation({ summary: 'Listar todas las solicitudes (SUPER_ADMIN)' })
   getAllRequests() {
@@ -78,8 +78,8 @@ export class CategoriesController {
   }
 
   @Patch('content-requests/:id/review')
-  @UseGuards(AuthGuard, CrossTenantGuard)
-  @Roles('super_admin')
+  @UseGuards(AuthGuard, CrossTenantGuard, PlatformPermissionGuard)
+  @RequirePlatformPermission('platform.content.review')
   @AllowCrossTenant()
   @ApiOperation({ summary: 'Aprobar o rechazar solicitud (SUPER_ADMIN)' })
   reviewRequest(
