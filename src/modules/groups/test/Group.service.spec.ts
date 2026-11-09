@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { GroupService } from '../Group.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
@@ -30,7 +30,11 @@ describe('GroupService — tenant & membership enforcement', () => {
         delete: jest.fn(),
       },
       users: { findUnique: jest.fn() },
-      userInstitution: { findMany: jest.fn() },
+      // findFirst: el rol docente del profesor a cargo (AB#542). Por defecto lo es.
+      userInstitution: {
+        findMany: jest.fn(),
+        findFirst: jest.fn().mockResolvedValue({ userId: 'prof' }),
+      },
       // No es la plataforma en estos casos: el límite de Task 2 no debe
       // activarse ni afectar estas suites de membership.
       institution: { findUnique: jest.fn().mockResolvedValue(null) },
@@ -137,6 +141,22 @@ describe('GroupService — tenant & membership enforcement', () => {
     });
   });
 
+  describe('addStudentToGroups — agregar a otra persona (AB#543)', () => {
+    it('un docente no agrega estudiantes al grupo de otro docente', async () => {
+      prisma.groups.findMany.mockResolvedValue([{ uid: 'g1', profesorId: 'otro-docente' }]);
+
+      await expect(
+        service.addStudentToGroups({
+          userId: 'u1',
+          groupIds: ['g1'],
+          institutionId,
+          addedBy: { uid: 'doc', contextRole: 'institutional' },
+        }),
+      ).rejects.toThrow(ForbiddenException);
+      expect(prisma.usersGroups.create).not.toHaveBeenCalled();
+    });
+  });
+
   describe('updateStudentsByGroup (membership guard, array case)', () => {
     it('throws ForbiddenException naming the offending uid and never mutates usersGroups', async () => {
       prisma.groups.findUnique.mockResolvedValue({ uid: 'g1' });
@@ -220,6 +240,46 @@ describe('GroupService — tenant & membership enforcement', () => {
         expect.objectContaining({ data: { userId: 'newProf', groupId: 'g1' } }),
       );
       expect(result.profesor).toEqual({ uid: 'newProf', name: 'New' });
+    });
+  });
+
+  describe('el docente a cargo tiene que ser docente (AB#542)', () => {
+    it('crear un grupo con un estudiante a cargo responde 400 y no abre la transacción', async () => {
+      prisma.userInstitution.findMany.mockResolvedValue([{ userId: 'student-1' }]);
+      prisma.userInstitution.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.createGroupUseCase({
+          name: 'Grupo A',
+          categoryId: 'cat-1',
+          institutionId,
+          profesorId: 'student-1',
+          maxGroups: null,
+        }),
+      ).rejects.toThrow(BadRequestException);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(prisma.userInstitution.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            userId: 'student-1',
+            institutionId,
+            isActive: true,
+            contextRole: { in: ['institutional'] },
+          },
+        }),
+      );
+    });
+
+    it('cambiar el docente a alguien que no es docente responde 400 sin tocar el grupo', async () => {
+      prisma.groups.findUnique.mockResolvedValue({ uid: 'g1', profesorId: 'oldProf' });
+      prisma.users.findUnique.mockResolvedValue({ uid: 'newProf', name: 'New' });
+      prisma.userInstitution.findMany.mockResolvedValue([{ userId: 'newProf' }]);
+      prisma.userInstitution.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.changeProfesor({ groupId: 'g1', newProfesorId: 'newProf', institutionId }),
+      ).rejects.toThrow(BadRequestException);
+      expect(prisma.groups.update).not.toHaveBeenCalled();
     });
   });
 

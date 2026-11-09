@@ -155,6 +155,9 @@ export class GroupController {
       userId: targetUserId,
       groupIds: body.groupIds,
       institutionId: institution.uid,
+      ...(targetUserId !== uid && {
+        addedBy: { uid, contextRole: req.contextRole || '' },
+      }),
     });
   }
 

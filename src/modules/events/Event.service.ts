@@ -22,6 +22,8 @@ import {
 } from './Event.interface';
 import { GetEventsDto } from './Event.dto';
 import type { Prisma } from 'src/generated/prisma/client';
+import type { ActorContext } from 'src/interface/jwtPayload';
+import { can } from 'src/permissions/permissions';
 
 const CALENDAR_EVENT_SELECT = {
   uid: true,
@@ -122,6 +124,7 @@ export class EventService {
           groupId: { in: groupIds ?? [] },
           status: 'APPROVED',
           isActive: true,
+          hiddenAt: null,
         },
         select: { uid: true },
       });
@@ -439,6 +442,11 @@ export class EventService {
             },
           },
           products: {
+            // Una obra oculta o dada de baja por moderación (AB#64) no se
+            // muestra en el evento publicado.
+            ...(scope === 'public' && {
+              where: { product: { isActive: true, hiddenAt: null } },
+            }),
             select: {
               product: {
                 select: {
@@ -538,7 +546,13 @@ export class EventService {
           isActive: true,
           status: { in: [EventStatus.APPROVED, EventStatus.COMPLETED] },
           products: {
-            some: { product: { authors: { some: { userId: authorId } } } },
+            some: {
+              product: {
+                authors: { some: { userId: authorId } },
+                isActive: true,
+                hiddenAt: null,
+              },
+            },
           },
         },
         orderBy: { startDate: 'desc' },
@@ -552,7 +566,13 @@ export class EventService {
           locationUrl: true,
           // Solo las obras DEL AUTOR, no todas las del evento.
           products: {
-            where: { product: { authors: { some: { userId: authorId } } } },
+            where: {
+              product: {
+                authors: { some: { userId: authorId } },
+                isActive: true,
+                hiddenAt: null,
+              },
+            },
             select: { product: { select: { uid: true, name: true } } },
           },
         },
@@ -611,7 +631,7 @@ export class EventService {
    */
   async getAvailableProducts(groupId: string) {
     return this.prisma.products.findMany({
-      where: { groupId, status: 'APPROVED', isActive: true },
+      where: { groupId, status: 'APPROVED', isActive: true, hiddenAt: null },
       select: {
         uid: true,
         name: true,
@@ -637,13 +657,28 @@ export class EventService {
    * UPDATE
    * ========================= */
 
-  async updateEventUseCase(data: UpdateEventUseCase) {
-    const { eventId, data: updateData } = data;
-
-    const event = await this.prisma.events.findUnique({
-      where: { uid: eventId },
+  /**
+   * Editar un evento (AB#546): solo su creador o quien revisa eventos (el
+   * director). Antes cualquier docente editaba el evento de otro. Afuera es
+   * 404, igual que un evento de otra institución.
+   */
+  async assertCanEditEvent(eventId: string, actor: ActorContext) {
+    const event = await this.prisma.events.findFirst({
+      where: {
+        uid: eventId,
+        ...(!can(actor.contextRole, 'events.review') && {
+          createdById: actor.uid,
+        }),
+      },
     });
     if (!event) throw new NotFoundException('Event not found');
+    return event;
+  }
+
+  async updateEventUseCase(data: UpdateEventUseCase, actor: ActorContext) {
+    const { eventId, data: updateData } = data;
+
+    const event = await this.assertCanEditEvent(eventId, actor);
 
     if (event.status === EventStatus.CANCELLED) {
       throw new BadRequestException('A cancelled event cannot be edited');
@@ -688,11 +723,30 @@ export class EventService {
    */
   async updateEventProducts(
     data: UpdateEventProductsUseCase,
+    actor: ActorContext,
   ): Promise<{ uid: string }> {
     const { eventId, productIds, requestingGroupId } = data;
 
-    const event = await this.prisma.events.findUnique({
-      where: { uid: eventId },
+    // Además del creador y el director, el docente a cargo de un grupo que
+    // participa del evento cambia las obras de SU grupo: es como responde a
+    // una invitación aceptada. Cualquier otro: 404 (AB#546).
+    const event = await this.prisma.events.findFirst({
+      where: {
+        uid: eventId,
+        ...(!can(actor.contextRole, 'events.review') && {
+          OR: [
+            { createdById: actor.uid },
+            {
+              groups: {
+                some: {
+                  groupId: requestingGroupId,
+                  group: { profesorId: actor.uid },
+                },
+              },
+            },
+          ],
+        }),
+      },
     });
     if (!event) throw new NotFoundException('Event not found');
 
@@ -710,6 +764,7 @@ export class EventService {
           groupId: requestingGroupId,
           status: 'APPROVED',
           isActive: true,
+          hiddenAt: null,
         },
         select: { uid: true },
       });
@@ -760,14 +815,10 @@ export class EventService {
    * FOTOS DEL EVENTO
    * ========================= */
 
-  async addPhoto(data: AddEventPhotoUseCase) {
+  async addPhoto(data: AddEventPhotoUseCase, actor: ActorContext) {
     const { eventId, images } = data;
 
-    const event = await this.prisma.events.findUnique({
-      where: { uid: eventId },
-      select: { name: true },
-    });
-    if (!event) throw new NotFoundException('Event not found');
+    const event = await this.assertCanEditEvent(eventId, actor);
 
     /**
      * FASE 1️⃣ — Crear imágenes (fuera de transacción)
@@ -832,14 +883,10 @@ export class EventService {
     });
   }
 
-  async removePhoto(eventId: string, photoId: string) {
+  async removePhoto(eventId: string, photoId: string, actor: ActorContext) {
     // EventPhoto no tiene institutionId propio: se valida el evento primero
     // (scoped) para no permitir borrar la foto de un evento de otra institución.
-    const event = await this.prisma.events.findUnique({
-      where: { uid: eventId },
-      select: { uid: true },
-    });
-    if (!event) throw new NotFoundException('Event not found');
+    await this.assertCanEditEvent(eventId, actor);
 
     const eventPhoto = await this.prisma.eventPhoto.findFirst({
       where: { eventId, photoId },
@@ -859,11 +906,8 @@ export class EventService {
    * INVITACIONES
    * ========================= */
 
-  async sendInvitation(eventId: string, groupId: string) {
-    const event = await this.prisma.events.findUnique({
-      where: { uid: eventId },
-    });
-    if (!event) throw new NotFoundException('Event not found');
+  async sendInvitation(eventId: string, groupId: string, actor: ActorContext) {
+    const event = await this.assertCanEditEvent(eventId, actor);
 
     if (event.status === EventStatus.CANCELLED) {
       throw new BadRequestException(
@@ -991,15 +1035,12 @@ export class EventService {
   async removeGroupFromEvent(
     eventId: string,
     groupId: string,
+    actor: ActorContext,
   ): Promise<{ removed: boolean }> {
     // GroupEvent no tiene institutionId propio: se valida el evento primero
     // (scoped) para que un eventId de otra institución no pueda usarse para
     // desvincular un grupo o reabrir ese evento a PENDING.
-    const event = await this.prisma.events.findUnique({
-      where: { uid: eventId },
-      select: { uid: true },
-    });
-    if (!event) throw new NotFoundException('Event not found');
+    await this.assertCanEditEvent(eventId, actor);
 
     const groupEvent = await this.prisma.groupEvent.findFirst({
       where: { eventId, groupId },
@@ -1025,15 +1066,12 @@ export class EventService {
   async revokeInvitation(
     eventId: string,
     groupId: string,
+    actor: ActorContext,
   ): Promise<{ revoked: boolean }> {
     // EventInvitation no tiene institutionId propio: se valida el evento primero
     // (scoped) para que un eventId de otra institución no pueda usarse para
     // revocar una invitación / desvincular un grupo ajenos.
-    const event = await this.prisma.events.findUnique({
-      where: { uid: eventId },
-      select: { uid: true },
-    });
-    if (!event) throw new NotFoundException('Event not found');
+    await this.assertCanEditEvent(eventId, actor);
 
     const invitation = await this.prisma.eventInvitation.findFirst({
       where: { eventId, groupId },

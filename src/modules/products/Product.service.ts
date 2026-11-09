@@ -35,6 +35,8 @@ import { buildFileName } from 'src/utils/mediaSignature';
 import { promises as fs } from 'fs';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
 import { validateMetadataAgainstSchema } from './Product.metadata.validator';
+import { can } from 'src/permissions/permissions';
+import type { ActorContext } from 'src/interface/jwtPayload';
 
 /** Best-effort: un archivo que ya no está no es un error al limpiar. Mismo
  *  helper que ya usa `Track.service.ts`. */
@@ -171,6 +173,19 @@ export class ProductService {
    * `include` de lectura de `Products`: `getAll`, `getGalleryHome`, `getById`,
    * `getAllByGroupPrivate`, `getAllByAuthor` y `getMine`.
    */
+  /**
+   * Alcance de la revisión (AB#63): el docente revisa solo las obras de los
+   * grupos a su cargo, la misma regla de `canEditGroup`. Con
+   * `products.review.all` (el Curador) no hay recorte.
+   */
+  private static reviewScope(
+    reviewer: ActorContext,
+  ): Prisma.ProductsWhereInput {
+    return can(reviewer.contextRole, 'products.review.all')
+      ? {}
+      : { group: { profesorId: reviewer.uid } };
+  }
+
   private static readonly TRACK_INCLUDE = {
     where: { isActive: true },
     orderBy: { trackNo: 'asc' as const },
@@ -497,7 +512,11 @@ export class ProductService {
    * (una imagen que falla a mitad de subida deja una obra rota en la cola)
    * es de `artes`, no de música.
    * ========================= */
-  async submitProductUseCase(productId: string, userId: string) {
+  async submitProductUseCase(
+    productId: string,
+    userId: string,
+    contextRole: string,
+  ) {
     // Autoría en el where, no en un if posterior — 404, no 403.
     const product = await this.prisma.products.findFirst({
       where: { uid: productId, authors: { some: { userId } } },
@@ -538,9 +557,14 @@ export class ProductService {
       );
     }
 
+    // La obra del docente se publica sin revisión (AB#63).
+    const status = can(contextRole, 'products.publish')
+      ? ProductStatus.APPROVED
+      : ProductStatus.PENDING;
+
     return this.prisma.products.update({
       where: { uid: productId },
-      data: { status: ProductStatus.PENDING, feedback: null },
+      data: { status, feedback: null },
       select: { uid: true, status: true },
     });
   }
@@ -571,6 +595,7 @@ export class ProductService {
         where: {
           isActive: true,
           status: 'APPROVED',
+          hiddenAt: null,
           ...(styleId ? { styles: { some: { styleId } } } : {}),
         },
         orderBy: { createdAt: 'desc' },
@@ -634,6 +659,7 @@ export class ProductService {
         where: {
           isActive: true,
           status: 'APPROVED',
+          hiddenAt: null,
           ...(styleId ? { styles: { some: { styleId } } } : {}),
           // Filtro por disciplina, para las vitrinas por categoria (`/music`).
           // Con spread condicional por la misma disciplina que el estilo: un
@@ -743,7 +769,7 @@ export class ProductService {
   async getByIdPublic(uid: string) {
     const product = await runWithoutTenant(() =>
       this.prisma.products.findFirst({
-        where: { uid, status: 'APPROVED', isActive: true },
+        where: { uid, status: 'APPROVED', isActive: true, hiddenAt: null },
         select: ProductService.PRODUCT_PUBLIC_SELECT,
       }),
     );
@@ -816,9 +842,13 @@ export class ProductService {
    * el rol lo exige el controller y la institución la inyecta la extensión.
    * Un DRAFT no se revisa todavía: 404, igual que en el listado del grupo.
    */
-  async getByIdForReview(uid: string) {
+  async getByIdForReview(uid: string, reviewer: ActorContext) {
     const product = await this.prisma.products.findFirst({
-      where: { uid, status: { not: 'DRAFT' } },
+      where: {
+        uid,
+        status: { not: 'DRAFT' },
+        ...ProductService.reviewScope(reviewer),
+      },
       include: ProductService.PRODUCT_PRIVATE_INCLUDE,
     });
 
@@ -842,7 +872,11 @@ export class ProductService {
    * devuelve vacío. La pública existe para la galería, que no tiene tenant
    * resuelto — ver el spec 2026-08-12-pantalla-del-grupo-design § 5.
    */
-  async getAllByGroupPrivate(groupId: string, options: GetProductsDto = {}) {
+  async getAllByGroupPrivate(
+    groupId: string,
+    viewer: ActorContext,
+    options: GetProductsDto = {},
+  ) {
     const { page = 1, limit = 10 } = options;
 
     return this.prisma.products.findMany({
@@ -851,7 +885,23 @@ export class ProductService {
       // propio autor lo ve, en `GET /products/mine`. Excluido explícito
       // (`not: 'DRAFT'`), no "solo PENDING/APPROVED/REJECTED" a mano: así
       // un estado nuevo el día de mañana entra por default, no se olvida.
-      where: { groupId, status: { not: 'DRAFT' } },
+      // La cola de `ReviewArtWorks` y la ficha del grupo. Pendientes y
+      // rechazadas (con el feedback del docente) solo las ve quien revisa ese
+      // grupo o modera la institución; el resto, lo publicado (AB#63).
+      where: {
+        groupId,
+        status: { not: 'DRAFT' },
+        // Una obra dada de baja por moderación ya no es del grupo; su autor
+        // la sigue viendo en `GET /products/mine`.
+        isActive: true,
+        ...(!can(viewer.contextRole, 'products.review.all') &&
+          !can(viewer.contextRole, 'products.moderate') && {
+            OR: [
+              { group: { profesorId: viewer.uid } },
+              { status: 'APPROVED', isActive: true, hiddenAt: null },
+            ],
+          }),
+      },
       skip: (page - 1) * limit,
       take: limit,
       orderBy: { createdAt: 'desc' },
@@ -902,6 +952,7 @@ export class ProductService {
           },
           status: 'APPROVED',
           isActive: true,
+          hiddenAt: null,
           group: { isActive: true },
         },
         skip: (page - 1) * limit,
@@ -1232,18 +1283,24 @@ export class ProductService {
    * estudiante todavía no había enviado (AB#545).
    */
   async updateStatus(data: UpdateStatusUseCase) {
+    const scope = ProductService.reviewScope({
+      uid: data.reviewerUid,
+      contextRole: data.contextRole,
+    });
     const { count } = await this.prisma.products.updateMany({
       where: {
         uid: data.uid,
         status: ProductStatus.PENDING,
         authors: { none: { userId: data.reviewerUid } },
+        ...scope,
       },
       data: { status: data.status, feedback: data.feedback ?? null },
     });
 
     if (count === 0) {
-      const exists = await this.prisma.products.findUnique({
-        where: { uid: data.uid },
+      // Fuera de los grupos del docente es 404, igual que de otra institución.
+      const exists = await this.prisma.products.findFirst({
+        where: { uid: data.uid, ...scope },
         select: { uid: true },
       });
       if (!exists) throw new NotFoundException('Product not found');
@@ -1255,15 +1312,46 @@ export class ProductService {
     return this.prisma.products.findUnique({ where: { uid: data.uid } });
   }
 
-  async approveMany(productIds: string[], reviewerUid: string) {
+  async approveMany(productIds: string[], reviewer: ActorContext) {
     return this.prisma.products.updateMany({
       where: {
         uid: { in: productIds },
         status: 'PENDING',
-        authors: { none: { userId: reviewerUid } },
+        authors: { none: { userId: reviewer.uid } },
+        ...ProductService.reviewScope(reviewer),
       },
-      data: { status: 'APPROVED' },
+      data: { status: ProductStatus.APPROVED },
     });
+  }
+
+  /* =========================
+   * MODERACIÓN (AB#64) — el director oculta o da de baja una obra publicada
+   * de su institución; el Curador, las de la plataforma. Ocultar no toca el
+   * estado de revisión: mostrarla de nuevo no obliga a recordar de dónde
+   * venía. Dar de baja es `isActive: false`, que respetan todos los filtros
+   * públicos; el autor no pierde sus archivos.
+   * ========================= */
+  async setVisibility(uid: string, hidden: boolean, moderatorUid: string) {
+    const { count } = await this.prisma.products.updateMany({
+      where: { uid, status: ProductStatus.APPROVED, isActive: true },
+      data: hidden
+        ? { hiddenAt: new Date(), hiddenBy: moderatorUid }
+        : { hiddenAt: null, hiddenBy: null },
+    });
+    if (count === 0) throw new NotFoundException('Product not found');
+    return this.prisma.products.findUnique({
+      where: { uid },
+      select: { uid: true, status: true, hiddenAt: true },
+    });
+  }
+
+  async moderateRemove(uid: string) {
+    const { count } = await this.prisma.products.updateMany({
+      where: { uid, status: ProductStatus.APPROVED, isActive: true },
+      data: { isActive: false },
+    });
+    if (count === 0) throw new NotFoundException('Product not found');
+    return { uid };
   }
 
   /* =========================

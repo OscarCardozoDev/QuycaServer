@@ -70,7 +70,7 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
 
     expect(whereDe(prisma.track.findMany)).toEqual({
       isActive: true,
-      product: { status: 'APPROVED', isActive: true },
+      product: { status: 'APPROVED', isActive: true, hiddenAt: null },
     });
   });
 
@@ -90,6 +90,7 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
       product: {
         status: 'APPROVED',
         isActive: true,
+        hiddenAt: null,
         releaseType: ReleaseType.ALBUM,
       },
     });
@@ -114,7 +115,7 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
 
       expect(whereDe(prisma.track.findMany)).toEqual({
         isActive: true,
-        product: { status: 'APPROVED', isActive: true, releaseType },
+        product: { status: 'APPROVED', isActive: true, hiddenAt: null, releaseType },
       });
     },
   );
@@ -141,7 +142,7 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
 
     expect(whereDe(prisma.track.findMany)).toEqual({
       isActive: true,
-      product: { status: 'APPROVED', isActive: true },
+      product: { status: 'APPROVED', isActive: true, hiddenAt: null },
     });
   });
 
@@ -150,7 +151,7 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
 
     expect(whereDe(prisma.track.findMany)).toEqual({
       isActive: true,
-      product: { status: 'APPROVED', isActive: true },
+      product: { status: 'APPROVED', isActive: true, hiddenAt: null },
       AND: [{ title: { contains: 'Intro', mode: 'insensitive' } }],
     });
   });
@@ -204,6 +205,7 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
       product: {
         status: 'APPROVED',
         isActive: true,
+        hiddenAt: null,
         institution: { name: { contains: 'Usta', mode: 'insensitive' } },
       },
     });
@@ -214,7 +216,7 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
 
     expect(whereDe(prisma.track.findMany)).toEqual({
       isActive: true,
-      product: { status: 'APPROVED', isActive: true },
+      product: { status: 'APPROVED', isActive: true, hiddenAt: null },
       AND: [{ authors: { some: { userId: 'uid-autor-1' } } }],
     });
   });
@@ -257,6 +259,7 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
       product: {
         status: 'APPROVED',
         isActive: true,
+        hiddenAt: null,
         releaseType: ReleaseType.EP,
         institution: { name: { contains: 'Usta', mode: 'insensitive' } },
       },
@@ -300,6 +303,7 @@ describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () =
       product: {
         status: 'APPROVED',
         isActive: true,
+        hiddenAt: null,
         name: { contains: 'Luciano', mode: 'insensitive' },
       },
     });

@@ -53,7 +53,7 @@ describe('EventService — eventos en los que participó un autor', () => {
           isActive: true,
           status: { in: [EventStatus.APPROVED, EventStatus.COMPLETED] },
           products: {
-            some: { product: { authors: { some: { userId: AUTHOR } } } },
+            some: { product: { authors: { some: { userId: AUTHOR } }, isActive: true, hiddenAt: null } },
           },
         }),
       }),
@@ -91,7 +91,7 @@ describe('EventService — eventos en los que participó un autor', () => {
       expect.objectContaining({
         select: expect.objectContaining({
           products: {
-            where: { product: { authors: { some: { userId: AUTHOR } } } },
+            where: { product: { authors: { some: { userId: AUTHOR } }, isActive: true, hiddenAt: null } },
             select: { product: { select: { uid: true, name: true } } },
           },
         }),

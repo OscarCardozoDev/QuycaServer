@@ -267,6 +267,9 @@ model Products {
   status       ProductStatus @default(PENDING)
   feedback     String?       @db.VarChar(300)
   isActive     Boolean       @default(true)
+  /// Moderación (AB#64): oculta de lo público sin tocar el estado de revisión.
+  hiddenAt     DateTime?
+  hiddenBy     String?       @db.Uuid
 
   price        Decimal?      @db.Decimal(10,2)
   madeAt       DateTime

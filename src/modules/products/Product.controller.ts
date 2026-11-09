@@ -13,6 +13,7 @@ import {
   UploadedFile,
   NotFoundException,
   ParseUUIDPipe,
+  Req,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiOperation, ApiConsumes } from '@nestjs/swagger';
@@ -21,7 +22,10 @@ import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { Institution } from 'src/decorators/institution.decorator';
 import { CurrentUser } from 'src/decorators/currentUser';
-import type { ActiveInstitution } from 'src/interface/jwtPayload';
+import type {
+  ActiveInstitution,
+  AuthenticatedRequest,
+} from 'src/interface/jwtPayload';
 import {
   buildUploadOptions,
   VIDEO_MIME_EXTENSIONS,
@@ -37,6 +41,7 @@ import {
   GetProductsDto,
   ProductParamsDto,
   SetVideoDto,
+  SetProductVisibilityDto,
 } from './Product.dto';
 import { AnyMember, Public, RequirePermission } from 'src/permissions/permissions';
 import { FeatureGuard } from 'src/guards/feature.guard';
@@ -93,12 +98,20 @@ export class ProductController {
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard, FeatureGuard)
   @RequirePermission('products.author')
   @RequireFeature('products_submit')
-  @ApiOperation({ summary: 'Enviar la obra a revisión: DRAFT → PENDING' })
+  @ApiOperation({
+    summary:
+      'Enviar la obra: DRAFT → PENDING, o APPROVED si el rol publica sin revisión',
+  })
   async submit(
     @Param() params: ProductParamsDto,
     @CurrentUser('uid') userId: string,
+    @Req() req: AuthenticatedRequest,
   ) {
-    return this.productsService.submitProductUseCase(params.uid, userId);
+    return this.productsService.submitProductUseCase(
+      params.uid,
+      userId,
+      req.contextRole || '',
+    );
   }
 
   // ─── READ ─────────────────────────────────────────────────────────────────
@@ -136,8 +149,14 @@ export class ProductController {
   async getGroupPrivate(
     @Param('uid', ParseUUIDPipe) groupId: string,
     @Query() query: GetProductsDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
   ) {
-    return this.productsService.getAllByGroupPrivate(groupId, query);
+    return this.productsService.getAllByGroupPrivate(
+      groupId,
+      { uid, contextRole: req.contextRole || '' },
+      query,
+    );
   }
 
   // No lleva ':uid' en el path, así que no hay riesgo de que una ruta con
@@ -177,8 +196,15 @@ export class ProductController {
   @ApiOperation({
     summary: 'Obra por ID para revisarla, en cualquier estado salvo DRAFT',
   })
-  async getForReview(@Param() params: ProductParamsDto) {
-    return this.productsService.getByIdForReview(params.uid);
+  async getForReview(
+    @Param() params: ProductParamsDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.productsService.getByIdForReview(params.uid, {
+      uid,
+      contextRole: req.contextRole || '',
+    });
   }
 
   @Public()
@@ -205,35 +231,62 @@ export class ProductController {
 
   // ─── UPDATE ───────────────────────────────────────────────────────────────
 
+  // El docente revisa las obras de sus grupos; el director no aprueba, modera
+  // lo publicado (AB#63, AB#64).
   @Put('approveMany')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  // El director revisa obras: la institución tiene que poder auditar las que
-  // se suben bajo su nombre.
-  // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.1.
   @RequirePermission('products.review')
   @ApiOperation({ summary: 'Aprobar varias obras seleccionadas a la vez' })
-  approveManyProducts(@Body() dto: ApproveManyDto, @CurrentUser('uid') uid: string) {
-    return this.productsService.approveMany(dto.productIds, uid);
+  approveManyProducts(
+    @Body() dto: ApproveManyDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.productsService.approveMany(dto.productIds, {
+      uid,
+      contextRole: req.contextRole || '',
+    });
   }
 
   @Patch('status/:uid')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
-  // El director revisa obras: la institución tiene que poder auditar las que
-  // se suben bajo su nombre.
-  // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.1.
   @RequirePermission('products.review')
   @ApiOperation({ summary: 'Aprobar o negar una obra individual' })
   updateProductStatus(
     @Param('uid', new ParseUUIDPipe()) uid: string,
     @Body() dto: UpdateProductStatusDto,
     @CurrentUser('uid') reviewerUid: string,
+    @Req() req: AuthenticatedRequest,
   ) {
     return this.productsService.updateStatus({
       uid,
       status: dto.status,
       feedback: dto.feedback,
       reviewerUid,
+      contextRole: req.contextRole || '',
     });
+  }
+
+  // ─── MODERACIÓN (AB#64) ───────────────────────────────────────────────────
+
+  @Patch(':uid/visibility')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('products.moderate')
+  @ApiOperation({ summary: 'Ocultar o mostrar una obra publicada' })
+  setVisibility(
+    @Param() params: ProductParamsDto,
+    @Body() dto: SetProductVisibilityDto,
+    @CurrentUser('uid') uid: string,
+  ) {
+    return this.productsService.setVisibility(params.uid, dto.hidden, uid);
+  }
+
+  @Delete(':uid/moderate')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('products.moderate')
+  @ApiOperation({ summary: 'Dar de baja una obra publicada (baja lógica)' })
+  moderateRemove(@Param() params: ProductParamsDto) {
+    return this.productsService.moderateRemove(params.uid);
   }
 
   @Put('update/:uid')

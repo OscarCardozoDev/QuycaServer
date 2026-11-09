@@ -55,6 +55,8 @@ describe('GroupController.addStudent', () => {
       userId: 'u2',
       groupIds: ['g1'],
       institutionId: 'inst-1',
+      // El servicio revisa que pueda editar cada grupo (AB#543).
+      addedBy: { uid: 'u1', contextRole: 'director' },
     });
   });
 });

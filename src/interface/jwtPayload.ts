@@ -19,6 +19,12 @@ export interface JwtPayload {
  */
 export type ActiveInstitution = Institution & { subscriptionPlan: SubscriptionPlan };
 
+/** Quien actúa: uid del JWT y el rol que dejó el guard en la institución activa. */
+export interface ActorContext {
+  uid: string;
+  contextRole: string;
+}
+
 export interface AuthenticatedRequest extends Request {
   user: JwtPayload;
   institutionSlug?: string | null;

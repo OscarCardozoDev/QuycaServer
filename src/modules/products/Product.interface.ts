@@ -75,6 +75,8 @@ export interface UpdateStatusUseCase {
   feedback?: string;
   /** Quien revisa, del JWT: no puede revisar una obra propia. */
   reviewerUid: string;
+  /** Rol del revisor en la institución activa: fija el alcance de la cola. */
+  contextRole: string;
 }
 
 /**

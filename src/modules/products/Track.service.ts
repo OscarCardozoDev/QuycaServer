@@ -135,7 +135,7 @@ export class TrackService {
    * una pista con el contexto de su lanzamiento — portada, releaseType,
    * nombre del producto, autores de LA PISTA (no los del producto).
    *
-   * El filtro `product: { status: 'APPROVED', isActive: true }` va en el
+   * El filtro `product: { status: 'APPROVED', isActive: true, hiddenAt: null }` va en el
    * `where`, nunca aplicado después en memoria: sin esto es
    * obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
    * otra vez, ahora publicando audio y letra de obra sin aprobar.
@@ -163,6 +163,7 @@ export class TrackService {
     const productWhere: Prisma.ProductsWhereInput = {
       status: 'APPROVED',
       isActive: true,
+      hiddenAt: null,
       ...(releaseType ? { releaseType } : {}),
       ...(q && effectiveSearchBy === TrackSearchBy.INSTITUCION
         ? { institution: { name: { contains: q, mode: 'insensitive' } } }

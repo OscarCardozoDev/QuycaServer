@@ -165,6 +165,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "DELETE /products/:uid/moderate": {
+    "contextRoles": [
+      "director",
+      "quyca_curator",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "DELETE /products/:uid/video": {
     "contextRoles": [
       "independent",
@@ -832,7 +846,6 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "GET /products/review/:uid": {
     "contextRoles": [
-      "director",
       "institutional",
       "quyca_curator",
     ],
@@ -1195,9 +1208,22 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": "platform.institutions.review",
   },
-  "PATCH /products/status/:uid": {
+  "PATCH /products/:uid/visibility": {
     "contextRoles": [
       "director",
+      "quyca_curator",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "PATCH /products/status/:uid": {
+    "contextRoles": [
       "institutional",
       "quyca_curator",
     ],
@@ -1811,7 +1837,6 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   },
   "PUT /products/approveMany": {
     "contextRoles": [
-      "director",
       "institutional",
       "quyca_curator",
     ],

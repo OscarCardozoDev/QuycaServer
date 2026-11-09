@@ -46,7 +46,7 @@ describe('ProductService — lecturas públicas', () => {
     await service.getGalleryHome();
 
     const where = whereDe(prismaMock.products.findMany);
-    expect(where).toEqual({ isActive: true, status: 'APPROVED' });
+    expect(where).toEqual({ isActive: true, status: 'APPROVED', hiddenAt: null });
     expect(where.styles).toBeUndefined();
   });
 
@@ -58,6 +58,7 @@ describe('ProductService — lecturas públicas', () => {
     expect(whereDe(prismaMock.products.findMany)).toEqual({
       isActive: true,
       status: 'APPROVED',
+      hiddenAt: null,
       styles: { some: { styleId: 'style-1' } },
     });
   });
@@ -68,6 +69,7 @@ describe('ProductService — lecturas públicas', () => {
     expect(whereDe(prismaMock.products.findMany)).toEqual({
       isActive: true,
       status: 'APPROVED',
+      hiddenAt: null,
     });
   });
 
@@ -99,6 +101,7 @@ describe('ProductService — lecturas públicas', () => {
       expect(whereDe(prismaMock.products.findMany)).toEqual({
         isActive: true,
         status: 'APPROVED',
+        hiddenAt: null,
         group: { groupCategory: { slug: 'musica' } },
       });
     });
@@ -112,6 +115,7 @@ describe('ProductService — lecturas públicas', () => {
       expect(whereDe(prismaMock.products.findMany)).toEqual({
         isActive: true,
         status: 'APPROVED',
+        hiddenAt: null,
         styles: { some: { styleId: 'style-1' } },
         group: { groupCategory: { slug: 'musica' } },
       });
@@ -134,6 +138,7 @@ describe('ProductService — lecturas públicas', () => {
       expect(whereDe(prismaMock.products.findMany)).toMatchObject({
         isActive: true,
         status: 'APPROVED',
+        hiddenAt: null,
       });
     });
 

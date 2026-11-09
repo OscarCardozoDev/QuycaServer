@@ -23,6 +23,8 @@ export const PERMISSIONS = {
   // En quyca-platform, el Gestor cultural crea los grupos de la plataforma.
   'groups.manage': ['director', 'quyca_manager'],
   'groups.edit': ['director', 'institutional'],
+  // Quedar a cargo de un grupo (`Groups.profesorId`, AB#542).
+  'groups.teach': ['institutional'],
   // Unirse uno mismo a un grupo: solo en quyca-platform (el independiente vive
   // ahí hasta tener su tenant). En una institución, al estudiante lo agregan.
   'groups.join': ['self-taught', 'independent'],
@@ -30,8 +32,16 @@ export const PERMISSIONS = {
   'classes.attend': ['student', 'self-taught', 'independent'],
   'attendance.summary': ['director', 'institutional', 'independent'],
   'products.author': ['student', 'institutional', 'self-taught', 'independent'],
-  // En quyca-platform, el Curador revisa las obras de los autodidactas.
-  'products.review': ['institutional', 'director', 'quyca_curator'],
+  // El docente aprueba las obras de los grupos a su cargo (AB#63); el
+  // director no aprueba, modera lo publicado. En quyca-platform, el Curador
+  // revisa las obras de los autodidactas.
+  'products.review': ['institutional', 'quyca_curator'],
+  // Revisar sin el alcance de "mis grupos": la cola entera de la institución.
+  'products.review.all': ['quyca_curator'],
+  // La obra se publica al enviarla, sin revisión.
+  'products.publish': ['institutional'],
+  // Ocultar o dar de baja una obra publicada (AB#64).
+  'products.moderate': ['director', 'quyca_curator'],
   'events.propose': ['institutional', 'director'],
   'events.review': ['director', 'quyca_manager'],
   'events.respond': ['institutional'],

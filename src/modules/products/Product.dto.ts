@@ -238,6 +238,17 @@ export class UpdateProductStatusDto {
   feedback: string;
 }
 
+// ─── Moderación (AB#64) ──────────────────────────────────────────────────────
+
+export class SetProductVisibilityDto {
+  @ApiProperty({
+    example: true,
+    description: 'true oculta la obra de lo público',
+  })
+  @IsBoolean()
+  hidden: boolean;
+}
+
 // ─── Aprobar VARIAS obras a la vez ───────────────────────────────────────────
 // No necesita status: siempre es APPROVED.
 // El frontend manda solo los UIDs seleccionados.

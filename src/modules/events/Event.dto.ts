@@ -174,11 +174,6 @@ export class CreateEventDto {
   @MaxLength(500)
   streamingUrl?: string;
 
-  // UID del usuario que crea el evento (director)
-  @ApiProperty({ example: 'aa35ee0c-f81a-4739-aa4c-af4cdfa820d3' })
-  @IsString()
-  createdById: string;
-
   // Grupos propios del director que participan (entran directo, sin invitación)
   @ApiProperty({ type: [String], example: ['uuid-grupo-1'] })
   @IsArray()

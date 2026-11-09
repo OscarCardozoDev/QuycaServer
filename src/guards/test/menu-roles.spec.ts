@@ -33,10 +33,11 @@ describe('contrato de roles del menú', () => {
     it.each([
       ['approveManyProducts', ProductController.prototype.approveManyProducts],
       ['updateProductStatus', ProductController.prototype.updateProductStatus],
-    ])('%s deja auditar a la institución, no al alumno', (_name, handler) => {
+    ])('%s lo hace el docente, no el alumno ni el director (AB#63)', (_name, handler) => {
       const roles = rolesOf(handler);
       // `quyca_curator`: en quyca-platform revisa las obras de los autodidactas (AB#62).
-      expect(roles.sort()).toEqual(['director', 'institutional', 'quyca_curator'].sort());
+      // El director no aprueba: modera lo publicado (`products.moderate`).
+      expect(roles.sort()).toEqual(['institutional', 'quyca_curator'].sort());
       expect(roles).not.toContain('student');
       expect(roles).not.toContain('self-taught');
     });

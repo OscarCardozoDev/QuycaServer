@@ -41,6 +41,8 @@ export type ProductsMinAggregateOutputType = {
   status: $Enums.ProductStatus | null
   feedback: string | null
   isActive: boolean | null
+  hiddenAt: Date | null
+  hiddenBy: string | null
   price: runtime.Decimal | null
   madeAt: Date | null
   videoUrl: string | null
@@ -58,6 +60,8 @@ export type ProductsMaxAggregateOutputType = {
   status: $Enums.ProductStatus | null
   feedback: string | null
   isActive: boolean | null
+  hiddenAt: Date | null
+  hiddenBy: string | null
   price: runtime.Decimal | null
   madeAt: Date | null
   videoUrl: string | null
@@ -75,6 +79,8 @@ export type ProductsCountAggregateOutputType = {
   status: number
   feedback: number
   isActive: number
+  hiddenAt: number
+  hiddenBy: number
   price: number
   madeAt: number
   videoUrl: number
@@ -103,6 +109,8 @@ export type ProductsMinAggregateInputType = {
   status?: true
   feedback?: true
   isActive?: true
+  hiddenAt?: true
+  hiddenBy?: true
   price?: true
   madeAt?: true
   videoUrl?: true
@@ -120,6 +128,8 @@ export type ProductsMaxAggregateInputType = {
   status?: true
   feedback?: true
   isActive?: true
+  hiddenAt?: true
+  hiddenBy?: true
   price?: true
   madeAt?: true
   videoUrl?: true
@@ -137,6 +147,8 @@ export type ProductsCountAggregateInputType = {
   status?: true
   feedback?: true
   isActive?: true
+  hiddenAt?: true
+  hiddenBy?: true
   price?: true
   madeAt?: true
   videoUrl?: true
@@ -242,6 +254,8 @@ export type ProductsGroupByOutputType = {
   status: $Enums.ProductStatus
   feedback: string | null
   isActive: boolean
+  hiddenAt: Date | null
+  hiddenBy: string | null
   price: runtime.Decimal | null
   madeAt: Date
   videoUrl: string | null
@@ -283,6 +297,8 @@ export type ProductsWhereInput = {
   status?: Prisma.EnumProductStatusFilter<"Products"> | $Enums.ProductStatus
   feedback?: Prisma.StringNullableFilter<"Products"> | string | null
   isActive?: Prisma.BoolFilter<"Products"> | boolean
+  hiddenAt?: Prisma.DateTimeNullableFilter<"Products"> | Date | string | null
+  hiddenBy?: Prisma.UuidNullableFilter<"Products"> | string | null
   price?: Prisma.DecimalNullableFilter<"Products"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFilter<"Products"> | Date | string
   videoUrl?: Prisma.StringNullableFilter<"Products"> | string | null
@@ -308,6 +324,8 @@ export type ProductsOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   feedback?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenBy?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrderInput | Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -336,6 +354,8 @@ export type ProductsWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumProductStatusFilter<"Products"> | $Enums.ProductStatus
   feedback?: Prisma.StringNullableFilter<"Products"> | string | null
   isActive?: Prisma.BoolFilter<"Products"> | boolean
+  hiddenAt?: Prisma.DateTimeNullableFilter<"Products"> | Date | string | null
+  hiddenBy?: Prisma.UuidNullableFilter<"Products"> | string | null
   price?: Prisma.DecimalNullableFilter<"Products"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFilter<"Products"> | Date | string
   videoUrl?: Prisma.StringNullableFilter<"Products"> | string | null
@@ -361,6 +381,8 @@ export type ProductsOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   feedback?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  hiddenBy?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrderInput | Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -387,6 +409,8 @@ export type ProductsScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumProductStatusWithAggregatesFilter<"Products"> | $Enums.ProductStatus
   feedback?: Prisma.StringNullableWithAggregatesFilter<"Products"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Products"> | boolean
+  hiddenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Products"> | Date | string | null
+  hiddenBy?: Prisma.UuidNullableWithAggregatesFilter<"Products"> | string | null
   price?: Prisma.DecimalNullableWithAggregatesFilter<"Products"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeWithAggregatesFilter<"Products"> | Date | string
   videoUrl?: Prisma.StringNullableWithAggregatesFilter<"Products"> | string | null
@@ -405,6 +429,8 @@ export type ProductsCreateInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -428,6 +454,8 @@ export type ProductsUncheckedCreateInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -451,6 +479,8 @@ export type ProductsUpdateInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -474,6 +504,8 @@ export type ProductsUncheckedUpdateInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -497,6 +529,8 @@ export type ProductsCreateManyInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -515,6 +549,8 @@ export type ProductsUpdateManyMutationInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -531,6 +567,8 @@ export type ProductsUncheckedUpdateManyInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -559,6 +597,8 @@ export type ProductsCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   feedback?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
+  hiddenBy?: Prisma.SortOrder
   price?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
@@ -581,6 +621,8 @@ export type ProductsMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   feedback?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
+  hiddenBy?: Prisma.SortOrder
   price?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
@@ -598,6 +640,8 @@ export type ProductsMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   feedback?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
+  hiddenBy?: Prisma.SortOrder
   price?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
@@ -794,6 +838,8 @@ export type ProductsCreateWithoutGroupInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -816,6 +862,8 @@ export type ProductsUncheckedCreateWithoutGroupInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -867,6 +915,8 @@ export type ProductsScalarWhereInput = {
   status?: Prisma.EnumProductStatusFilter<"Products"> | $Enums.ProductStatus
   feedback?: Prisma.StringNullableFilter<"Products"> | string | null
   isActive?: Prisma.BoolFilter<"Products"> | boolean
+  hiddenAt?: Prisma.DateTimeNullableFilter<"Products"> | Date | string | null
+  hiddenBy?: Prisma.UuidNullableFilter<"Products"> | string | null
   price?: Prisma.DecimalNullableFilter<"Products"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFilter<"Products"> | Date | string
   videoUrl?: Prisma.StringNullableFilter<"Products"> | string | null
@@ -885,6 +935,8 @@ export type ProductsCreateWithoutTracksInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -907,6 +959,8 @@ export type ProductsUncheckedCreateWithoutTracksInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -945,6 +999,8 @@ export type ProductsUpdateWithoutTracksInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -967,6 +1023,8 @@ export type ProductsUncheckedUpdateWithoutTracksInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -989,6 +1047,8 @@ export type ProductsCreateWithoutStylesInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1011,6 +1071,8 @@ export type ProductsUncheckedCreateWithoutStylesInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1049,6 +1111,8 @@ export type ProductsUpdateWithoutStylesInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1071,6 +1135,8 @@ export type ProductsUncheckedUpdateWithoutStylesInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1093,6 +1159,8 @@ export type ProductsCreateWithoutPhotosInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1115,6 +1183,8 @@ export type ProductsUncheckedCreateWithoutPhotosInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1153,6 +1223,8 @@ export type ProductsUpdateWithoutPhotosInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1175,6 +1247,8 @@ export type ProductsUncheckedUpdateWithoutPhotosInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1197,6 +1271,8 @@ export type ProductsCreateWithoutEventsInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1219,6 +1295,8 @@ export type ProductsUncheckedCreateWithoutEventsInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1257,6 +1335,8 @@ export type ProductsUpdateWithoutEventsInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1279,6 +1359,8 @@ export type ProductsUncheckedUpdateWithoutEventsInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1301,6 +1383,8 @@ export type ProductsCreateWithoutAuthorsInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1323,6 +1407,8 @@ export type ProductsUncheckedCreateWithoutAuthorsInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1361,6 +1447,8 @@ export type ProductsUpdateWithoutAuthorsInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1383,6 +1471,8 @@ export type ProductsUncheckedUpdateWithoutAuthorsInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1405,6 +1495,8 @@ export type ProductsCreateWithoutInstitutionInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1427,6 +1519,8 @@ export type ProductsUncheckedCreateWithoutInstitutionInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1475,6 +1569,8 @@ export type ProductsCreateManyGroupInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1492,6 +1588,8 @@ export type ProductsUpdateWithoutGroupInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1514,6 +1612,8 @@ export type ProductsUncheckedUpdateWithoutGroupInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1536,6 +1636,8 @@ export type ProductsUncheckedUpdateManyWithoutGroupInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1553,6 +1655,8 @@ export type ProductsCreateManyInstitutionInput = {
   status?: $Enums.ProductStatus
   feedback?: string | null
   isActive?: boolean
+  hiddenAt?: Date | string | null
+  hiddenBy?: string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1570,6 +1674,8 @@ export type ProductsUpdateWithoutInstitutionInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1592,6 +1698,8 @@ export type ProductsUncheckedUpdateWithoutInstitutionInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1614,6 +1722,8 @@ export type ProductsUncheckedUpdateManyWithoutInstitutionInput = {
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1698,6 +1808,8 @@ export type ProductsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   status?: boolean
   feedback?: boolean
   isActive?: boolean
+  hiddenAt?: boolean
+  hiddenBy?: boolean
   price?: boolean
   madeAt?: boolean
   videoUrl?: boolean
@@ -1724,6 +1836,8 @@ export type ProductsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   status?: boolean
   feedback?: boolean
   isActive?: boolean
+  hiddenAt?: boolean
+  hiddenBy?: boolean
   price?: boolean
   madeAt?: boolean
   videoUrl?: boolean
@@ -1744,6 +1858,8 @@ export type ProductsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   status?: boolean
   feedback?: boolean
   isActive?: boolean
+  hiddenAt?: boolean
+  hiddenBy?: boolean
   price?: boolean
   madeAt?: boolean
   videoUrl?: boolean
@@ -1764,6 +1880,8 @@ export type ProductsSelectScalar = {
   status?: boolean
   feedback?: boolean
   isActive?: boolean
+  hiddenAt?: boolean
+  hiddenBy?: boolean
   price?: boolean
   madeAt?: boolean
   videoUrl?: boolean
@@ -1775,7 +1893,7 @@ export type ProductsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProductsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "description" | "status" | "feedback" | "isActive" | "price" | "madeAt" | "videoUrl" | "metadata" | "releaseType" | "groupId" | "institutionId" | "createdAt" | "updatedAt", ExtArgs["result"]["products"]>
+export type ProductsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "description" | "status" | "feedback" | "isActive" | "hiddenAt" | "hiddenBy" | "price" | "madeAt" | "videoUrl" | "metadata" | "releaseType" | "groupId" | "institutionId" | "createdAt" | "updatedAt", ExtArgs["result"]["products"]>
 export type ProductsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
@@ -1813,6 +1931,11 @@ export type $ProductsPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     status: $Enums.ProductStatus
     feedback: string | null
     isActive: boolean
+    /**
+     * Moderación (AB#64): oculta de lo público sin tocar el estado de revisión.
+     */
+    hiddenAt: Date | null
+    hiddenBy: string | null
     price: runtime.Decimal | null
     madeAt: Date
     /**
@@ -2264,6 +2387,8 @@ export interface ProductsFieldRefs {
   readonly status: Prisma.FieldRef<"Products", 'ProductStatus'>
   readonly feedback: Prisma.FieldRef<"Products", 'String'>
   readonly isActive: Prisma.FieldRef<"Products", 'Boolean'>
+  readonly hiddenAt: Prisma.FieldRef<"Products", 'DateTime'>
+  readonly hiddenBy: Prisma.FieldRef<"Products", 'String'>
   readonly price: Prisma.FieldRef<"Products", 'Decimal'>
   readonly madeAt: Prisma.FieldRef<"Products", 'DateTime'>
   readonly videoUrl: Prisma.FieldRef<"Products", 'String'>

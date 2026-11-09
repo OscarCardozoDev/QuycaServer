@@ -53,7 +53,7 @@ describe('ProductService — partición de GET /products/get/:uid', () => {
 
       expect(prismaMock.products.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { uid: 'p-1', status: 'APPROVED', isActive: true },
+          where: { uid: 'p-1', status: 'APPROVED', isActive: true, hiddenAt: null },
         }),
       );
     });

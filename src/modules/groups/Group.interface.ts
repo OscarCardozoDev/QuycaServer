@@ -42,6 +42,8 @@ export interface AddStudentToGroupsUseCase {
   userId: string;
   groupIds: string[];
   institutionId: string;
+  /** Quien agrega a otra persona: tiene que poder editar cada grupo (AB#543). */
+  addedBy?: { uid: string; contextRole: string };
 }
 
 export interface AddStudentToGroupUseCase {

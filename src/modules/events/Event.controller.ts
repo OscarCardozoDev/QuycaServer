@@ -10,13 +10,25 @@ import {
   Query,
   ParseUUIDPipe,
   UseGuards,
+  Req,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { Institution } from 'src/decorators/institution.decorator';
-import type { ActiveInstitution } from 'src/interface/jwtPayload';
+import type {
+  ActiveInstitution,
+  ActorContext,
+  AuthenticatedRequest,
+} from 'src/interface/jwtPayload';
+import { CurrentUser } from 'src/decorators/currentUser';
+
+/** Quien actúa, para las reglas de dueño del servicio (AB#546). */
+const actorOf = (req: AuthenticatedRequest): ActorContext => ({
+  uid: req.user.uid,
+  contextRole: req.contextRole || '',
+});
 import { EventService } from './Event.service';
 import {
   CreateEventDto,
@@ -53,6 +65,7 @@ export class EventController {
     @Body() body: CreateEventDto,
     @Institution()
     institution: ActiveInstitution,
+    @CurrentUser('uid') uid: string,
   ) {
     return this.eventService.createEventUseCase({
       event: {
@@ -64,7 +77,8 @@ export class EventController {
         locationUrl: body.locationUrl,
         isVirtual: body.isVirtual,
         streamingUrl: body.streamingUrl,
-        createdById: body.createdById,
+        // Del JWT: con el body cualquiera se hacía pasar por creador (AB#546).
+        createdById: uid,
         institutionId: institution.uid,
       },
       groupIds: body.groupIds,
@@ -201,20 +215,27 @@ export class EventController {
   })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('events.propose')
-  async update(@Param() params: EventParamsDto, @Body() body: UpdateEventDto) {
-    return this.eventService.updateEventUseCase({
-      eventId: params.uid,
-      data: {
-        name: body.name,
-        description: body.description,
-        eventType: body.eventType,
-        startDate: body.startDate ? new Date(body.startDate) : undefined,
-        endDate: body.endDate ? new Date(body.endDate) : undefined,
-        locationUrl: body.locationUrl,
-        isVirtual: body.isVirtual,
-        streamingUrl: body.streamingUrl,
+  async update(
+    @Param() params: EventParamsDto,
+    @Body() body: UpdateEventDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.eventService.updateEventUseCase(
+      {
+        eventId: params.uid,
+        data: {
+          name: body.name,
+          description: body.description,
+          eventType: body.eventType,
+          startDate: body.startDate ? new Date(body.startDate) : undefined,
+          endDate: body.endDate ? new Date(body.endDate) : undefined,
+          locationUrl: body.locationUrl,
+          isVirtual: body.isVirtual,
+          streamingUrl: body.streamingUrl,
+        },
       },
-    });
+      actorOf(req),
+    );
   }
 
   @Patch('status/:uid')
@@ -251,12 +272,16 @@ export class EventController {
   async updateProducts(
     @Param() params: EventParamsDto,
     @Body() body: UpdateEventProductsDto,
+    @Req() req: AuthenticatedRequest,
   ) {
-    return this.eventService.updateEventProducts({
-      eventId: params.uid,
-      productIds: body.productIds,
-      requestingGroupId: body.groupId,
-    });
+    return this.eventService.updateEventProducts(
+      {
+        eventId: params.uid,
+        productIds: body.productIds,
+        requestingGroupId: body.groupId,
+      },
+      actorOf(req),
+    );
   }
 
   // ─── FOTOS DEL EVENTO ─────────────────────────────────────────────────────
@@ -271,19 +296,27 @@ export class EventController {
   async addPhoto(
     @Param() params: EventParamsDto,
     @Body() body: AddEventPhotoDto,
+    @Req() req: AuthenticatedRequest,
   ) {
-    return this.eventService.addPhoto({
-      eventId: params.uid,
-      images: body.images,
-    });
+    return this.eventService.addPhoto(
+      { eventId: params.uid, images: body.images },
+      actorOf(req),
+    );
   }
 
   @Delete(':uid/photos/:photoId')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @ApiOperation({ summary: 'Eliminar una foto del evento' })
   @RequirePermission('events.propose')
-  async removePhoto(@Param() params: EventPhotoParamsDto) {
-    return this.eventService.removePhoto(params.uid, params.photoId);
+  async removePhoto(
+    @Param() params: EventPhotoParamsDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.eventService.removePhoto(
+      params.uid,
+      params.photoId,
+      actorOf(req),
+    );
   }
 
   // ─── INVITACIONES ─────────────────────────────────────────────────────────
@@ -295,8 +328,13 @@ export class EventController {
   async sendInvitation(
     @Param() params: EventParamsDto,
     @Body() body: SendInvitationDto,
+    @Req() req: AuthenticatedRequest,
   ) {
-    return this.eventService.sendInvitation(params.uid, body.groupId);
+    return this.eventService.sendInvitation(
+      params.uid,
+      body.groupId,
+      actorOf(req),
+    );
   }
 
   @Patch('invitations/:uid/respond')
@@ -321,8 +359,15 @@ export class EventController {
     summary: 'Revocar invitación de un grupo (director)',
   })
   @RequirePermission('events.propose')
-  async revokeInvitation(@Param() params: EventGroupParamsDto) {
-    return this.eventService.revokeInvitation(params.uid, params.groupId);
+  async revokeInvitation(
+    @Param() params: EventGroupParamsDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.eventService.revokeInvitation(
+      params.uid,
+      params.groupId,
+      actorOf(req),
+    );
   }
 
   @Delete(':uid/groups/:groupId')
@@ -331,7 +376,14 @@ export class EventController {
     summary: 'Quitar un grupo del evento directamente (director)',
   })
   @RequirePermission('events.propose')
-  async removeGroup(@Param() params: EventGroupParamsDto) {
-    return this.eventService.removeGroupFromEvent(params.uid, params.groupId);
+  async removeGroup(
+    @Param() params: EventGroupParamsDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.eventService.removeGroupFromEvent(
+      params.uid,
+      params.groupId,
+      actorOf(req),
+    );
   }
 }

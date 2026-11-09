@@ -68,12 +68,12 @@ describe('ProductService.submitProductUseCase', () => {
     prisma.products.findFirst.mockResolvedValue(null);
 
     await expect(
-      service.submitProductUseCase(PRODUCT, 'otro-usuario'),
+      service.submitProductUseCase(PRODUCT, 'otro-usuario', 'student'),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('la autoría se verifica en el where, no en un if posterior', async () => {
-    await service.submitProductUseCase(PRODUCT, AUTOR);
+    await service.submitProductUseCase(PRODUCT, AUTOR, 'student');
 
     expect(prisma.products.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -89,7 +89,7 @@ describe('ProductService.submitProductUseCase', () => {
     });
 
     await expect(
-      service.submitProductUseCase(PRODUCT, AUTOR),
+      service.submitProductUseCase(PRODUCT, AUTOR, 'student'),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(prisma.products.update).not.toHaveBeenCalled();
   });
@@ -101,7 +101,7 @@ describe('ProductService.submitProductUseCase', () => {
       tracks: [],
     });
 
-    await expect(service.submitProductUseCase(PRODUCT, AUTOR)).rejects.toThrow(
+    await expect(service.submitProductUseCase(PRODUCT, AUTOR, 'student')).rejects.toThrow(
       'al menos una pista de audio',
     );
   });
@@ -112,7 +112,7 @@ describe('ProductService.submitProductUseCase', () => {
       releaseType: null,
     });
 
-    await expect(service.submitProductUseCase(PRODUCT, AUTOR)).rejects.toThrow(
+    await expect(service.submitProductUseCase(PRODUCT, AUTOR, 'student')).rejects.toThrow(
       'tipo de lanzamiento',
     );
   });
@@ -123,7 +123,7 @@ describe('ProductService.submitProductUseCase', () => {
       photos: [],
     });
 
-    await expect(service.submitProductUseCase(PRODUCT, AUTOR)).rejects.toThrow(
+    await expect(service.submitProductUseCase(PRODUCT, AUTOR, 'student')).rejects.toThrow(
       'una foto principal',
     );
   });
@@ -136,7 +136,7 @@ describe('ProductService.submitProductUseCase', () => {
       releaseType: null,
     });
 
-    await expect(service.submitProductUseCase(PRODUCT, AUTOR)).rejects.toThrow(
+    await expect(service.submitProductUseCase(PRODUCT, AUTOR, 'student')).rejects.toThrow(
       'una foto principal, al menos una pista de audio, el tipo de lanzamiento',
     );
   });
@@ -158,7 +158,7 @@ describe('ProductService.submitProductUseCase', () => {
       tracks: [],
     });
 
-    await expect(service.submitProductUseCase(PRODUCT, AUTOR)).resolves.toEqual(
+    await expect(service.submitProductUseCase(PRODUCT, AUTOR, 'student')).resolves.toEqual(
       {
         uid: PRODUCT,
         status: 'PENDING',
@@ -166,8 +166,16 @@ describe('ProductService.submitProductUseCase', () => {
     );
   });
 
+  it('la obra del docente se publica sin revisión: DRAFT → APPROVED (AB#63)', async () => {
+    await service.submitProductUseCase(PRODUCT, AUTOR, 'institutional');
+
+    expect(prisma.products.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { status: 'APPROVED', feedback: null } }),
+    );
+  });
+
   it('con todos los invariantes cumplidos: DRAFT → PENDING, feedback en null', async () => {
-    await service.submitProductUseCase(PRODUCT, AUTOR);
+    await service.submitProductUseCase(PRODUCT, AUTOR, 'student');
 
     expect(prisma.products.update).toHaveBeenCalledWith({
       where: { uid: PRODUCT },

@@ -1,13 +1,15 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { EventService } from '../Event.service';
 
+const DIRECTOR = { uid: 'dir', contextRole: 'director' };
+
 describe('EventService.sendInvitation', () => {
   let service: EventService;
   let prismaMock: any;
 
   beforeEach(() => {
     prismaMock = {
-      events: { findUnique: jest.fn() },
+      events: { findFirst: jest.fn() },
       groups: { findUnique: jest.fn() },
       groupEvent: { findFirst: jest.fn() },
       eventInvitation: { upsert: jest.fn() },
@@ -16,7 +18,7 @@ describe('EventService.sendInvitation', () => {
   });
 
   it('rechaza invitar un grupo de otra institución', async () => {
-    prismaMock.events.findUnique.mockResolvedValue({
+    prismaMock.events.findFirst.mockResolvedValue({
       uid: 'e1',
       status: 'APPROVED',
       institutionId: 'inst-a',
@@ -26,26 +28,26 @@ describe('EventService.sendInvitation', () => {
       institutionId: 'inst-b',
     });
 
-    await expect(service.sendInvitation('e1', 'g1')).rejects.toThrow(
+    await expect(service.sendInvitation('e1', 'g1', DIRECTOR)).rejects.toThrow(
       ForbiddenException,
     );
   });
 
   it('rechaza si el grupo no existe', async () => {
-    prismaMock.events.findUnique.mockResolvedValue({
+    prismaMock.events.findFirst.mockResolvedValue({
       uid: 'e1',
       status: 'APPROVED',
       institutionId: 'inst-a',
     });
     prismaMock.groups.findUnique.mockResolvedValue(null);
 
-    await expect(service.sendInvitation('e1', 'g1')).rejects.toThrow(
+    await expect(service.sendInvitation('e1', 'g1', DIRECTOR)).rejects.toThrow(
       NotFoundException,
     );
   });
 
   it('acepta un grupo de la misma institución', async () => {
-    prismaMock.events.findUnique.mockResolvedValue({
+    prismaMock.events.findFirst.mockResolvedValue({
       uid: 'e1',
       status: 'APPROVED',
       institutionId: 'inst-a',
@@ -57,7 +59,7 @@ describe('EventService.sendInvitation', () => {
     prismaMock.groupEvent.findFirst.mockResolvedValue(null);
     prismaMock.eventInvitation.upsert.mockResolvedValue({ uid: 'inv1' });
 
-    await expect(service.sendInvitation('e1', 'g1')).resolves.toEqual({
+    await expect(service.sendInvitation('e1', 'g1', DIRECTOR)).resolves.toEqual({
       uid: 'inv1',
     });
   });

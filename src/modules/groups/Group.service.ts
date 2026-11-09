@@ -3,6 +3,7 @@ import {
   Inject,
   NotFoundException,
   ConflictException,
+  BadRequestException,
   ForbiddenException,
   HttpException,
   HttpStatus,
@@ -19,7 +20,7 @@ import {
   ChangeProfesorUseCase,
 } from './Group.interface';
 import { GetGroupsDto } from './Group.dto';
-import { can } from 'src/permissions/permissions';
+import { can, rolesWith } from 'src/permissions/permissions';
 
 /**
  * Slug de la institución donde viven los artistas independientes.
@@ -65,6 +66,28 @@ export class GroupService {
     if (invalid.length) {
       throw new ForbiddenException(
         `User(s) not an active member of this institution: ${invalid.join(', ')}`,
+      );
+    }
+  }
+
+  /**
+   * El docente a cargo tiene que tener un rol que enseñe (`groups.teach`) en
+   * esta institución, no solo ser miembro: antes se podía poner a un
+   * estudiante a cargo de un grupo (AB#542).
+   */
+  private async assertCanTeach(profesorId: string, institutionId: string) {
+    const teacher = await this.prisma.userInstitution.findFirst({
+      where: {
+        userId: profesorId,
+        institutionId,
+        isActive: true,
+        contextRole: { in: rolesWith('groups.teach') },
+      },
+      select: { userId: true },
+    });
+    if (!teacher) {
+      throw new BadRequestException(
+        'La persona a cargo del grupo tiene que ser docente de la institución',
       );
     }
   }
@@ -149,6 +172,7 @@ export class GroupService {
 
     const idsToValidate = [...(profesorId ? [profesorId] : []), ...(users ?? [])];
     await this.assertActiveMembers(idsToValidate, institutionId);
+    if (profesorId) await this.assertCanTeach(profesorId, institutionId);
 
     return this.prisma.$transaction(async (tx) => {
       // 1️⃣ Crear grupo
@@ -317,6 +341,7 @@ export class GroupService {
     // 3️⃣ Verificar que el nuevo profesor sea miembro activo de esta
     // institución — el chequeo que realmente cierra el límite de tenant
     await this.assertActiveMembers([newProfesorId], institutionId);
+    await this.assertCanTeach(newProfesorId, institutionId);
 
     return this.prisma.$transaction(async (tx) => {
       const oldProfesorId = group.profesorId;
@@ -441,18 +466,29 @@ export class GroupService {
    * ========================= */
 
   async addStudentToGroups(data: AddStudentToGroupsUseCase) {
-    const { userId, groupIds, institutionId } = data;
+    const { userId, groupIds, institutionId, addedBy } = data;
 
     // Validar que existan los grupos (ya scoped automáticamente al tenant activo)
     const groups = await this.prisma.groups.findMany({
       where: { uid: { in: groupIds } },
-      select: { uid: true },
+      select: { uid: true, profesorId: true },
     });
 
     if (groups.length !== groupIds.length) {
       const foundIds = groups.map((g) => g.uid);
       const missing = groupIds.filter((id) => !foundIds.includes(id));
       throw new NotFoundException(`Groups not found: ${missing.join(', ')}`);
+    }
+
+    // Agregar a otra persona: el director o el docente a cargo de CADA grupo.
+    // Antes bastaba `groups.edit`, y un docente llenaba el grupo de otro (AB#543).
+    if (
+      addedBy &&
+      groups.some(
+        (g) => !this.canEditGroup(g.profesorId, addedBy.uid, addedBy.contextRole),
+      )
+    ) {
+      throw new ForbiddenException('Solo el profesor a cargo puede editar este grupo');
     }
 
     // Validar que exista el usuario
