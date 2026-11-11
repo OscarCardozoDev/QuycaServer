@@ -186,8 +186,8 @@ export class EventController {
     summary: 'Ver invitaciones pendientes del profesor autenticado',
   })
   @RequirePermission('events.propose')
-  async getPendingInvitations(@Query('profesorId') profesorId: string) {
-    return this.eventService.getPendingInvitations(profesorId);
+  async getPendingInvitations(@CurrentUser('uid') uid: string) {
+    return this.eventService.getPendingInvitations(uid);
   }
 
   // Solo eventos publicados: antes entregaba sin sesión los pendientes y
