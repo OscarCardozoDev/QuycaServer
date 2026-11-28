@@ -1,7 +1,8 @@
 /**
  * Seed SOLO de desarrollo y pruebas: la cuenta admin@gmail.com, tipo
- * `super_admin` y `quyca_admin` de quyca-platform, con una contraseña de prueba cuyo
- * hash está en el repo. Vivía en seed.static.ts, que se corre en producción
+ * `super_admin` y `quyca_admin` de quyca-platform, más curador@gmail.com
+ * (`quyca_curator`) y gestor@gmail.com (`quyca_manager`), todas con la misma
+ * contraseña de prueba cuyo hash está en el repo. Vivía en seed.static.ts, que se corre en producción
  * (AB#549). Se niega a correr fuera de `development` o `test`.
  *
  * `Credentials` y `Users` son tablas separadas que comparten el MISMO uid: el
@@ -89,6 +90,67 @@ async function main(prisma: PrismaClient) {
   });
   console.log('  ✅ Admin con membresía "quyca_admin" en quyca-platform');
 
+  // El resto del equipo de Quyca, para probar sus inicios y sus permisos sin
+  // pasar por el registro: en desarrollo el código de verificación no llega.
+  // Misma contraseña de prueba que el admin.
+  for (const member of TEAM_MEMBERS) {
+    await seedTeamMember(prisma, platform.uid, ADMIN_PASSWORD_HASH, member);
+  }
+}
+
+/** Mismo uid fijo que el tipo `user` de seed.static.ts. */
+const USER_TYPE_ID = '00000000-0000-4000-8000-000000000004';
+
+interface TeamMember {
+  mail: string;
+  name: string;
+  lastName: string;
+  username: string;
+  /** Slug de `Roles` en minúscula: es el `contextRole` de quyca-platform. */
+  contextRole: 'quyca_curator' | 'quyca_manager';
+}
+
+const TEAM_MEMBERS: TeamMember[] = [
+  { mail: 'curador@gmail.com', name: 'Curador', lastName: 'Quyca', username: 'curador', contextRole: 'quyca_curator' },
+  { mail: 'gestor@gmail.com', name: 'Gestor', lastName: 'Quyca', username: 'gestor', contextRole: 'quyca_manager' },
+];
+
+async function seedTeamMember(
+  prisma: PrismaClient,
+  platformUid: string,
+  passwordHash: string,
+  member: TeamMember,
+) {
+  const credential = await prisma.credentials.upsert({
+    where: { mail: member.mail },
+    update: { password: passwordHash, isEmailVerified: true },
+    create: { mail: member.mail, password: passwordHash, isEmailVerified: true },
+    select: { uid: true },
+  });
+
+  await prisma.users.upsert({
+    where: { uid: credential.uid },
+    update: { isActive: true },
+    create: {
+      uid: credential.uid,
+      name: member.name,
+      lastName: member.lastName,
+      username: member.username,
+      userTypeId: USER_TYPE_ID,
+    },
+  });
+
+  await prisma.userInstitution.upsert({
+    where: { userId_institutionId: { userId: credential.uid, institutionId: platformUid } },
+    update: { contextRole: member.contextRole, isActive: true },
+    create: {
+      userId: credential.uid,
+      institutionId: platformUid,
+      contextRole: member.contextRole,
+      isActive: true,
+    },
+  });
+  console.log(`  ✅ "${member.mail}" con membresía "${member.contextRole}" en quyca-platform`);
 }
 
 if (require.main === module) {
