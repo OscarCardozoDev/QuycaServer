@@ -29,7 +29,7 @@ describe('LessonService — la oferta global', () => {
   });
 
   it('el catálogo filtra por isPublic dentro del where', async () => {
-    await service.getGlobalCatalog();
+    await service.getGlobalCatalog('u-1');
 
     expect(prisma.lessons.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -41,7 +41,7 @@ describe('LessonService — la oferta global', () => {
   it('el catálogo acepta filtro por slug de categoría', async () => {
     prisma.groupCategory.findUnique.mockResolvedValue({ uid: 'c-musica' });
 
-    await service.getGlobalCatalog('musica');
+    await service.getGlobalCatalog('u-1', 'musica');
 
     expect(prisma.lessons.findMany).toHaveBeenCalledWith(
       expect.objectContaining({

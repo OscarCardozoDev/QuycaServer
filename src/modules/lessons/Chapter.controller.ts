@@ -9,7 +9,7 @@ import type { AuthenticatedRequest } from 'src/interface/jwtPayload';
 import { LessonService } from './Lesson.service';
 import { ChapterService } from './Chapter.service';
 import {
-  ChapterParamsDto, CreateChapterDto, UpdateChapterDto, ReorderChaptersDto,
+  ChapterParamsDto, ChapterCheckParamsDto, CreateChapterDto, UpdateChapterDto, ReorderChaptersDto,
 } from './Chapter.dto';
 import { AnyMember } from 'src/permissions/permissions';
 
@@ -85,6 +85,40 @@ export class ChapterController {
     return this.chapterService.complete(
       params.lessonId,
       params.uid,
+      uid,
+      req.contextRole || '',
+    );
+  }
+
+  @AnyMember()
+  @Put(':uid/checks/:blockId')
+  @ApiOperation({ summary: 'Marcar una casilla de la lista de práctica' })
+  check(
+    @Param() params: ChapterCheckParamsDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.chapterService.check(
+      params.lessonId,
+      params.uid,
+      params.blockId,
+      uid,
+      req.contextRole || '',
+    );
+  }
+
+  @AnyMember()
+  @Delete(':uid/checks/:blockId')
+  @ApiOperation({ summary: 'Desmarcar una casilla de la lista de práctica' })
+  uncheck(
+    @Param() params: ChapterCheckParamsDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.chapterService.uncheck(
+      params.lessonId,
+      params.uid,
+      params.blockId,
       uid,
       req.contextRole || '',
     );

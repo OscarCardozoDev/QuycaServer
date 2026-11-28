@@ -22,6 +22,7 @@ import { CategoriesModule } from 'src/modules/categories/Categories.module';
 import { LessonModule } from 'src/modules/lessons/Lesson.module';
 import { BookReviewModule } from 'src/modules/book-reviews/BookReview.module';
 import { PlatformModule } from 'src/modules/platform/Platform.module';
+import { NotificationsModule } from 'src/modules/notifications/notifications.module';
 import { HealthController } from 'src/health/Health.controller';
 import { RedisModule } from 'src/redis/redis.module';
 import { join } from 'path';
@@ -80,6 +81,7 @@ import configurationApp from 'config/configuration-app';
     LessonModule,
     BookReviewModule,
     PlatformModule,
+    NotificationsModule,
   ],
   // Sin modulo propio: es un solo controller sin service. PrismaModule es
   // @Global(), asi que el token PrismaService ya esta disponible aca.

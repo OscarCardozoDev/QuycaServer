@@ -67,6 +67,12 @@ export class SqlInjectionGuard implements CanActivate {
     // colores reales se escriben `#RRGGBB`, que pasa limpio — pero queda cubierto
     // igual y mejor que quede dicho a que aparezca de sorpresa.
     'metadata',
+    // Texto de una idea de lector (hasta 255 caracteres): prosa libre. La Fase 0
+    // midió que el guard bloquea texto legítimo: un `--` al final, inglés como
+    // "select ... create ...", `0x1A2B`. No debilita nada real: Prisma
+    // parametriza toda consulta, la columna es VarChar(255) y el DTO tiene
+    // @MaxLength. `linkUrl` y `anchorBlockId` SÍ pasan por el guard.
+    'ideatext',
   ]);
 
   // Detecta si un string parece ser base64 (data URL o base64 puro)

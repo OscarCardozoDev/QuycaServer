@@ -84,6 +84,17 @@ describe('InstitutionService', () => {
     });
   });
 
+  describe('getInvitationByToken', () => {
+    it('filtra por el correo de la sesión y responde 404 si la invitación es de otro', async () => {
+      prisma.credentials.findUnique.mockResolvedValue({ mail: 'otro@b.com' });
+      prisma.institutionInvitation.findFirst = jest.fn().mockResolvedValue(null);
+      await expect(service.getInvitationByToken('tok', 'user-uid')).rejects.toThrow(NotFoundException);
+      expect(prisma.institutionInvitation.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { token: 'tok', toEmail: 'otro@b.com' } }),
+      );
+    });
+  });
+
   describe('respondToInvitation', () => {
     it('throws NotFoundException when token not found', async () => {
       prisma.institutionInvitation.findUnique.mockResolvedValue(null);

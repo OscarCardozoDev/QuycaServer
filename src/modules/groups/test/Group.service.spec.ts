@@ -56,7 +56,7 @@ describe('GroupService — tenant & membership enforcement', () => {
     it('throws NotFoundException for a groupId outside the active tenant and never calls usersGroups.deleteMany', async () => {
       prisma.groups.findUnique.mockResolvedValue(null); // extension scoped it out
 
-      await expect(service.deleteStudentsByGroup('foreign-group')).rejects.toThrow(
+      await expect(service.deleteStudentsByGroup('foreign-group', 'dir')).rejects.toThrow(
         NotFoundException,
       );
       expect(prisma.usersGroups.deleteMany).not.toHaveBeenCalled();
@@ -64,9 +64,10 @@ describe('GroupService — tenant & membership enforcement', () => {
 
     it('deletes when the group belongs to the active tenant', async () => {
       prisma.groups.findUnique.mockResolvedValue({ uid: 'g1' });
+      prisma.usersGroups.findMany.mockResolvedValue([{ userId: 'a' }, { userId: 'b' }]);
       prisma.usersGroups.deleteMany.mockResolvedValue({ count: 2 });
 
-      await service.deleteStudentsByGroup('g1');
+      await service.deleteStudentsByGroup('g1', 'dir');
 
       expect(prisma.usersGroups.deleteMany).toHaveBeenCalledWith({ where: { groupId: 'g1' } });
     });
@@ -184,7 +185,7 @@ describe('GroupService — tenant & membership enforcement', () => {
       prisma.userInstitution.findMany.mockResolvedValue([]); // no row whatsoever
 
       await expect(
-        service.changeProfesor({ groupId: 'g1', newProfesorId: 'newProf', institutionId }),
+        service.changeProfesor({ groupId: 'g1', newProfesorId: 'newProf', institutionId, actorId: 'dir' }),
       ).rejects.toThrow(ForbiddenException);
       expect(prisma.groups.update).not.toHaveBeenCalled();
     });
@@ -213,7 +214,7 @@ describe('GroupService — tenant & membership enforcement', () => {
       );
 
       await expect(
-        service.changeProfesor({ groupId: 'g1', newProfesorId: 'newProf', institutionId }),
+        service.changeProfesor({ groupId: 'g1', newProfesorId: 'newProf', institutionId, actorId: 'dir' }),
       ).rejects.toThrow(ForbiddenException);
       expect(prisma.groups.update).not.toHaveBeenCalled();
     });
@@ -230,6 +231,7 @@ describe('GroupService — tenant & membership enforcement', () => {
         groupId: 'g1',
         newProfesorId: 'newProf',
         institutionId,
+        actorId: 'dir',
       });
 
       expect(prisma.groups.update).toHaveBeenCalledWith({
@@ -277,7 +279,7 @@ describe('GroupService — tenant & membership enforcement', () => {
       prisma.userInstitution.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.changeProfesor({ groupId: 'g1', newProfesorId: 'newProf', institutionId }),
+        service.changeProfesor({ groupId: 'g1', newProfesorId: 'newProf', institutionId, actorId: 'dir' }),
       ).rejects.toThrow(BadRequestException);
       expect(prisma.groups.update).not.toHaveBeenCalled();
     });

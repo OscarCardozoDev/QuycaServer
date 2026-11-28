@@ -21,6 +21,7 @@ import {
 } from './Group.interface';
 import { GetGroupsDto } from './Group.dto';
 import { can, rolesWith } from 'src/permissions/permissions';
+import { domainEvents } from 'src/events/domain-events';
 
 /**
  * Slug de la institución donde viven los artistas independientes.
@@ -343,8 +344,8 @@ export class GroupService {
     await this.assertActiveMembers([newProfesorId], institutionId);
     await this.assertCanTeach(newProfesorId, institutionId);
 
-    return this.prisma.$transaction(async (tx) => {
-      const oldProfesorId = group.profesorId;
+    const oldProfesorId = group.profesorId;
+    const result = await this.prisma.$transaction(async (tx) => {
 
       // 4️⃣ Actualizar el profesor del grupo
       await tx.groups.update({
@@ -385,6 +386,15 @@ export class GroupService {
         profesor: newProfesor,
       };
     });
+    if (oldProfesorId !== newProfesorId) {
+      domainEvents.emit('group.teacher_changed', {
+        groupId,
+        newProfesorId,
+        oldProfesorId,
+        actorId: data.actorId,
+      });
+    }
+    return result;
   }
 
   /* =========================
@@ -541,6 +551,16 @@ export class GroupService {
       .filter((r): r is PromiseFulfilledResult<any> => r.status === 'fulfilled')
       .map((r) => r.value);
 
+    const joined = created.map((c: { groupId: string }) => c.groupId);
+    if (joined.length) {
+      // Lo agregó otra persona: se le avisa a él. Se unió solo: al docente.
+      if (addedBy) {
+        domainEvents.emit('group.member_added', { userId, groupIds: joined, actorId: addedBy.uid });
+      } else {
+        domainEvents.emit('group.member_joined', { userId, groupIds: joined, actorId: userId });
+      }
+    }
+
     const failed = results
       .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
       .map((r, index) => ({
@@ -596,7 +616,7 @@ export class GroupService {
   /* =========================
    * DELETE ALL STUDENTS BY GROUP
    * ========================= */
-  async deleteStudentsByGroup(groupId: string) {
+  async deleteStudentsByGroup(groupId: string, actorId: string) {
     const group = await this.prisma.groups.findUnique({
       where: { uid: groupId },
     });
@@ -605,9 +625,19 @@ export class GroupService {
       throw new NotFoundException('Group not found');
     }
 
-    return this.prisma.usersGroups.deleteMany({
+    // Se leen antes de borrar: después la fila puente ya no está.
+    const members = await this.prisma.usersGroups.findMany({
+      where: { groupId },
+      select: { userId: true },
+    });
+    const result = await this.prisma.usersGroups.deleteMany({
       where: { groupId },
     });
+    const userIds = members.map((m) => m.userId).filter((u) => u !== group.profesorId);
+    if (userIds.length) {
+      domainEvents.emit('group.member_removed', { userIds, groupId, actorId });
+    }
+    return result;
   }
 
   /* =========================
@@ -626,7 +656,7 @@ export class GroupService {
 
     await this.assertCanEditGroup(groupId, uid, contextRole);
 
-    return this.prisma.$transaction(async (tx) => {
+    await this.prisma.$transaction(async (tx) => {
       await tx.usersGroups.delete({
         where: {
           userId_groupId: {
@@ -636,6 +666,7 @@ export class GroupService {
         },
       });
     });
+    domainEvents.emit('group.member_removed', { userIds: [userId], groupId, actorId: uid });
   }
 
   /* =========================

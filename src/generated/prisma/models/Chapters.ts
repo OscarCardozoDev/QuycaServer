@@ -260,6 +260,8 @@ export type ChaptersWhereInput = {
   institution?: Prisma.XOR<Prisma.InstitutionScalarRelationFilter, Prisma.InstitutionWhereInput>
   photos?: Prisma.ChapterPhotoListRelationFilter
   progress?: Prisma.LessonProgressListRelationFilter
+  checklistMarks?: Prisma.LessonChecklistMarkListRelationFilter
+  ideas?: Prisma.LessonIdeaListRelationFilter
 }
 
 export type ChaptersOrderByWithRelationInput = {
@@ -277,6 +279,8 @@ export type ChaptersOrderByWithRelationInput = {
   institution?: Prisma.InstitutionOrderByWithRelationInput
   photos?: Prisma.ChapterPhotoOrderByRelationAggregateInput
   progress?: Prisma.LessonProgressOrderByRelationAggregateInput
+  checklistMarks?: Prisma.LessonChecklistMarkOrderByRelationAggregateInput
+  ideas?: Prisma.LessonIdeaOrderByRelationAggregateInput
 }
 
 export type ChaptersWhereUniqueInput = Prisma.AtLeast<{
@@ -297,6 +301,8 @@ export type ChaptersWhereUniqueInput = Prisma.AtLeast<{
   institution?: Prisma.XOR<Prisma.InstitutionScalarRelationFilter, Prisma.InstitutionWhereInput>
   photos?: Prisma.ChapterPhotoListRelationFilter
   progress?: Prisma.LessonProgressListRelationFilter
+  checklistMarks?: Prisma.LessonChecklistMarkListRelationFilter
+  ideas?: Prisma.LessonIdeaListRelationFilter
 }, "uid">
 
 export type ChaptersOrderByWithAggregationInput = {
@@ -346,6 +352,8 @@ export type ChaptersCreateInput = {
   institution: Prisma.InstitutionCreateNestedOneWithoutChaptersInput
   photos?: Prisma.ChapterPhotoCreateNestedManyWithoutChapterInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutChapterInput
 }
 
 export type ChaptersUncheckedCreateInput = {
@@ -361,6 +369,8 @@ export type ChaptersUncheckedCreateInput = {
   updatedAt?: Date | string
   photos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutChapterInput
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutChapterInput
 }
 
 export type ChaptersUpdateInput = {
@@ -376,6 +386,8 @@ export type ChaptersUpdateInput = {
   institution?: Prisma.InstitutionUpdateOneRequiredWithoutChaptersNestedInput
   photos?: Prisma.ChapterPhotoUpdateManyWithoutChapterNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutChapterNestedInput
 }
 
 export type ChaptersUncheckedUpdateInput = {
@@ -391,6 +403,8 @@ export type ChaptersUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   photos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutChapterNestedInput
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutChapterNestedInput
 }
 
 export type ChaptersCreateManyInput = {
@@ -604,6 +618,34 @@ export type ChaptersUpdateOneRequiredWithoutProgressNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ChaptersUpdateToOneWithWhereWithoutProgressInput, Prisma.ChaptersUpdateWithoutProgressInput>, Prisma.ChaptersUncheckedUpdateWithoutProgressInput>
 }
 
+export type ChaptersCreateNestedOneWithoutChecklistMarksInput = {
+  create?: Prisma.XOR<Prisma.ChaptersCreateWithoutChecklistMarksInput, Prisma.ChaptersUncheckedCreateWithoutChecklistMarksInput>
+  connectOrCreate?: Prisma.ChaptersCreateOrConnectWithoutChecklistMarksInput
+  connect?: Prisma.ChaptersWhereUniqueInput
+}
+
+export type ChaptersUpdateOneRequiredWithoutChecklistMarksNestedInput = {
+  create?: Prisma.XOR<Prisma.ChaptersCreateWithoutChecklistMarksInput, Prisma.ChaptersUncheckedCreateWithoutChecklistMarksInput>
+  connectOrCreate?: Prisma.ChaptersCreateOrConnectWithoutChecklistMarksInput
+  upsert?: Prisma.ChaptersUpsertWithoutChecklistMarksInput
+  connect?: Prisma.ChaptersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ChaptersUpdateToOneWithWhereWithoutChecklistMarksInput, Prisma.ChaptersUpdateWithoutChecklistMarksInput>, Prisma.ChaptersUncheckedUpdateWithoutChecklistMarksInput>
+}
+
+export type ChaptersCreateNestedOneWithoutIdeasInput = {
+  create?: Prisma.XOR<Prisma.ChaptersCreateWithoutIdeasInput, Prisma.ChaptersUncheckedCreateWithoutIdeasInput>
+  connectOrCreate?: Prisma.ChaptersCreateOrConnectWithoutIdeasInput
+  connect?: Prisma.ChaptersWhereUniqueInput
+}
+
+export type ChaptersUpdateOneRequiredWithoutIdeasNestedInput = {
+  create?: Prisma.XOR<Prisma.ChaptersCreateWithoutIdeasInput, Prisma.ChaptersUncheckedCreateWithoutIdeasInput>
+  connectOrCreate?: Prisma.ChaptersCreateOrConnectWithoutIdeasInput
+  upsert?: Prisma.ChaptersUpsertWithoutIdeasInput
+  connect?: Prisma.ChaptersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ChaptersUpdateToOneWithWhereWithoutIdeasInput, Prisma.ChaptersUpdateWithoutIdeasInput>, Prisma.ChaptersUncheckedUpdateWithoutIdeasInput>
+}
+
 export type ChaptersCreateWithoutInstitutionInput = {
   uid?: string
   sequence: number
@@ -616,6 +658,8 @@ export type ChaptersCreateWithoutInstitutionInput = {
   lesson: Prisma.LessonsCreateNestedOneWithoutChaptersInput
   photos?: Prisma.ChapterPhotoCreateNestedManyWithoutChapterInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutChapterInput
 }
 
 export type ChaptersUncheckedCreateWithoutInstitutionInput = {
@@ -630,6 +674,8 @@ export type ChaptersUncheckedCreateWithoutInstitutionInput = {
   updatedAt?: Date | string
   photos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutChapterInput
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutChapterInput
 }
 
 export type ChaptersCreateOrConnectWithoutInstitutionInput = {
@@ -686,6 +732,8 @@ export type ChaptersCreateWithoutLessonInput = {
   institution: Prisma.InstitutionCreateNestedOneWithoutChaptersInput
   photos?: Prisma.ChapterPhotoCreateNestedManyWithoutChapterInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutChapterInput
 }
 
 export type ChaptersUncheckedCreateWithoutLessonInput = {
@@ -700,6 +748,8 @@ export type ChaptersUncheckedCreateWithoutLessonInput = {
   updatedAt?: Date | string
   photos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutChapterInput
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutChapterInput
 }
 
 export type ChaptersCreateOrConnectWithoutLessonInput = {
@@ -740,6 +790,8 @@ export type ChaptersCreateWithoutPhotosInput = {
   lesson: Prisma.LessonsCreateNestedOneWithoutChaptersInput
   institution: Prisma.InstitutionCreateNestedOneWithoutChaptersInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutChapterInput
 }
 
 export type ChaptersUncheckedCreateWithoutPhotosInput = {
@@ -754,6 +806,8 @@ export type ChaptersUncheckedCreateWithoutPhotosInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutChapterInput
 }
 
 export type ChaptersCreateOrConnectWithoutPhotosInput = {
@@ -784,6 +838,8 @@ export type ChaptersUpdateWithoutPhotosInput = {
   lesson?: Prisma.LessonsUpdateOneRequiredWithoutChaptersNestedInput
   institution?: Prisma.InstitutionUpdateOneRequiredWithoutChaptersNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutChapterNestedInput
 }
 
 export type ChaptersUncheckedUpdateWithoutPhotosInput = {
@@ -798,6 +854,8 @@ export type ChaptersUncheckedUpdateWithoutPhotosInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutChapterNestedInput
 }
 
 export type ChaptersCreateWithoutProgressInput = {
@@ -812,6 +870,8 @@ export type ChaptersCreateWithoutProgressInput = {
   lesson: Prisma.LessonsCreateNestedOneWithoutChaptersInput
   institution: Prisma.InstitutionCreateNestedOneWithoutChaptersInput
   photos?: Prisma.ChapterPhotoCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutChapterInput
 }
 
 export type ChaptersUncheckedCreateWithoutProgressInput = {
@@ -826,6 +886,8 @@ export type ChaptersUncheckedCreateWithoutProgressInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   photos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutChapterInput
 }
 
 export type ChaptersCreateOrConnectWithoutProgressInput = {
@@ -856,6 +918,8 @@ export type ChaptersUpdateWithoutProgressInput = {
   lesson?: Prisma.LessonsUpdateOneRequiredWithoutChaptersNestedInput
   institution?: Prisma.InstitutionUpdateOneRequiredWithoutChaptersNestedInput
   photos?: Prisma.ChapterPhotoUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutChapterNestedInput
 }
 
 export type ChaptersUncheckedUpdateWithoutProgressInput = {
@@ -870,6 +934,168 @@ export type ChaptersUncheckedUpdateWithoutProgressInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   photos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutChapterNestedInput
+}
+
+export type ChaptersCreateWithoutChecklistMarksInput = {
+  uid?: string
+  sequence: number
+  title: string
+  contentMd: string
+  videoUrl?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lesson: Prisma.LessonsCreateNestedOneWithoutChaptersInput
+  institution: Prisma.InstitutionCreateNestedOneWithoutChaptersInput
+  photos?: Prisma.ChapterPhotoCreateNestedManyWithoutChapterInput
+  progress?: Prisma.LessonProgressCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutChapterInput
+}
+
+export type ChaptersUncheckedCreateWithoutChecklistMarksInput = {
+  uid?: string
+  lessonId: string
+  sequence: number
+  title: string
+  contentMd: string
+  videoUrl?: string | null
+  isActive?: boolean
+  institutionId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  photos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutChapterInput
+  progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutChapterInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutChapterInput
+}
+
+export type ChaptersCreateOrConnectWithoutChecklistMarksInput = {
+  where: Prisma.ChaptersWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChaptersCreateWithoutChecklistMarksInput, Prisma.ChaptersUncheckedCreateWithoutChecklistMarksInput>
+}
+
+export type ChaptersUpsertWithoutChecklistMarksInput = {
+  update: Prisma.XOR<Prisma.ChaptersUpdateWithoutChecklistMarksInput, Prisma.ChaptersUncheckedUpdateWithoutChecklistMarksInput>
+  create: Prisma.XOR<Prisma.ChaptersCreateWithoutChecklistMarksInput, Prisma.ChaptersUncheckedCreateWithoutChecklistMarksInput>
+  where?: Prisma.ChaptersWhereInput
+}
+
+export type ChaptersUpdateToOneWithWhereWithoutChecklistMarksInput = {
+  where?: Prisma.ChaptersWhereInput
+  data: Prisma.XOR<Prisma.ChaptersUpdateWithoutChecklistMarksInput, Prisma.ChaptersUncheckedUpdateWithoutChecklistMarksInput>
+}
+
+export type ChaptersUpdateWithoutChecklistMarksInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  sequence?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  contentMd?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lesson?: Prisma.LessonsUpdateOneRequiredWithoutChaptersNestedInput
+  institution?: Prisma.InstitutionUpdateOneRequiredWithoutChaptersNestedInput
+  photos?: Prisma.ChapterPhotoUpdateManyWithoutChapterNestedInput
+  progress?: Prisma.LessonProgressUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutChapterNestedInput
+}
+
+export type ChaptersUncheckedUpdateWithoutChecklistMarksInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  lessonId?: Prisma.StringFieldUpdateOperationsInput | string
+  sequence?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  contentMd?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  photos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutChapterNestedInput
+  progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutChapterNestedInput
+}
+
+export type ChaptersCreateWithoutIdeasInput = {
+  uid?: string
+  sequence: number
+  title: string
+  contentMd: string
+  videoUrl?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lesson: Prisma.LessonsCreateNestedOneWithoutChaptersInput
+  institution: Prisma.InstitutionCreateNestedOneWithoutChaptersInput
+  photos?: Prisma.ChapterPhotoCreateNestedManyWithoutChapterInput
+  progress?: Prisma.LessonProgressCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutChapterInput
+}
+
+export type ChaptersUncheckedCreateWithoutIdeasInput = {
+  uid?: string
+  lessonId: string
+  sequence: number
+  title: string
+  contentMd: string
+  videoUrl?: string | null
+  isActive?: boolean
+  institutionId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  photos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutChapterInput
+  progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutChapterInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutChapterInput
+}
+
+export type ChaptersCreateOrConnectWithoutIdeasInput = {
+  where: Prisma.ChaptersWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChaptersCreateWithoutIdeasInput, Prisma.ChaptersUncheckedCreateWithoutIdeasInput>
+}
+
+export type ChaptersUpsertWithoutIdeasInput = {
+  update: Prisma.XOR<Prisma.ChaptersUpdateWithoutIdeasInput, Prisma.ChaptersUncheckedUpdateWithoutIdeasInput>
+  create: Prisma.XOR<Prisma.ChaptersCreateWithoutIdeasInput, Prisma.ChaptersUncheckedCreateWithoutIdeasInput>
+  where?: Prisma.ChaptersWhereInput
+}
+
+export type ChaptersUpdateToOneWithWhereWithoutIdeasInput = {
+  where?: Prisma.ChaptersWhereInput
+  data: Prisma.XOR<Prisma.ChaptersUpdateWithoutIdeasInput, Prisma.ChaptersUncheckedUpdateWithoutIdeasInput>
+}
+
+export type ChaptersUpdateWithoutIdeasInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  sequence?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  contentMd?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lesson?: Prisma.LessonsUpdateOneRequiredWithoutChaptersNestedInput
+  institution?: Prisma.InstitutionUpdateOneRequiredWithoutChaptersNestedInput
+  photos?: Prisma.ChapterPhotoUpdateManyWithoutChapterNestedInput
+  progress?: Prisma.LessonProgressUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutChapterNestedInput
+}
+
+export type ChaptersUncheckedUpdateWithoutIdeasInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  lessonId?: Prisma.StringFieldUpdateOperationsInput | string
+  sequence?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  contentMd?: Prisma.StringFieldUpdateOperationsInput | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  photos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutChapterNestedInput
+  progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutChapterNestedInput
 }
 
 export type ChaptersCreateManyInstitutionInput = {
@@ -896,6 +1122,8 @@ export type ChaptersUpdateWithoutInstitutionInput = {
   lesson?: Prisma.LessonsUpdateOneRequiredWithoutChaptersNestedInput
   photos?: Prisma.ChapterPhotoUpdateManyWithoutChapterNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutChapterNestedInput
 }
 
 export type ChaptersUncheckedUpdateWithoutInstitutionInput = {
@@ -910,6 +1138,8 @@ export type ChaptersUncheckedUpdateWithoutInstitutionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   photos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutChapterNestedInput
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutChapterNestedInput
 }
 
 export type ChaptersUncheckedUpdateManyWithoutInstitutionInput = {
@@ -948,6 +1178,8 @@ export type ChaptersUpdateWithoutLessonInput = {
   institution?: Prisma.InstitutionUpdateOneRequiredWithoutChaptersNestedInput
   photos?: Prisma.ChapterPhotoUpdateManyWithoutChapterNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutChapterNestedInput
 }
 
 export type ChaptersUncheckedUpdateWithoutLessonInput = {
@@ -962,6 +1194,8 @@ export type ChaptersUncheckedUpdateWithoutLessonInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   photos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutChapterNestedInput
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutChapterNestedInput
+  checklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutChapterNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutChapterNestedInput
 }
 
 export type ChaptersUncheckedUpdateManyWithoutLessonInput = {
@@ -984,11 +1218,15 @@ export type ChaptersUncheckedUpdateManyWithoutLessonInput = {
 export type ChaptersCountOutputType = {
   photos: number
   progress: number
+  checklistMarks: number
+  ideas: number
 }
 
 export type ChaptersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   photos?: boolean | ChaptersCountOutputTypeCountPhotosArgs
   progress?: boolean | ChaptersCountOutputTypeCountProgressArgs
+  checklistMarks?: boolean | ChaptersCountOutputTypeCountChecklistMarksArgs
+  ideas?: boolean | ChaptersCountOutputTypeCountIdeasArgs
 }
 
 /**
@@ -1015,6 +1253,20 @@ export type ChaptersCountOutputTypeCountProgressArgs<ExtArgs extends runtime.Typ
   where?: Prisma.LessonProgressWhereInput
 }
 
+/**
+ * ChaptersCountOutputType without action
+ */
+export type ChaptersCountOutputTypeCountChecklistMarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonChecklistMarkWhereInput
+}
+
+/**
+ * ChaptersCountOutputType without action
+ */
+export type ChaptersCountOutputTypeCountIdeasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonIdeaWhereInput
+}
+
 
 export type ChaptersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   uid?: boolean
@@ -1031,6 +1283,8 @@ export type ChaptersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
   photos?: boolean | Prisma.Chapters$photosArgs<ExtArgs>
   progress?: boolean | Prisma.Chapters$progressArgs<ExtArgs>
+  checklistMarks?: boolean | Prisma.Chapters$checklistMarksArgs<ExtArgs>
+  ideas?: boolean | Prisma.Chapters$ideasArgs<ExtArgs>
   _count?: boolean | Prisma.ChaptersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["chapters"]>
 
@@ -1083,6 +1337,8 @@ export type ChaptersInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
   photos?: boolean | Prisma.Chapters$photosArgs<ExtArgs>
   progress?: boolean | Prisma.Chapters$progressArgs<ExtArgs>
+  checklistMarks?: boolean | Prisma.Chapters$checklistMarksArgs<ExtArgs>
+  ideas?: boolean | Prisma.Chapters$ideasArgs<ExtArgs>
   _count?: boolean | Prisma.ChaptersCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ChaptersIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1101,6 +1357,8 @@ export type $ChaptersPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     institution: Prisma.$InstitutionPayload<ExtArgs>
     photos: Prisma.$ChapterPhotoPayload<ExtArgs>[]
     progress: Prisma.$LessonProgressPayload<ExtArgs>[]
+    checklistMarks: Prisma.$LessonChecklistMarkPayload<ExtArgs>[]
+    ideas: Prisma.$LessonIdeaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     uid: string
@@ -1529,6 +1787,8 @@ export interface Prisma__ChaptersClient<T, Null = never, ExtArgs extends runtime
   institution<T extends Prisma.InstitutionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InstitutionDefaultArgs<ExtArgs>>): Prisma.Prisma__InstitutionClient<runtime.Types.Result.GetResult<Prisma.$InstitutionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   photos<T extends Prisma.Chapters$photosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chapters$photosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChapterPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   progress<T extends Prisma.Chapters$progressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chapters$progressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  checklistMarks<T extends Prisma.Chapters$checklistMarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chapters$checklistMarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonChecklistMarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ideas<T extends Prisma.Chapters$ideasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chapters$ideasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonIdeaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2009,6 +2269,54 @@ export type Chapters$progressArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.LessonProgressScalarFieldEnum | Prisma.LessonProgressScalarFieldEnum[]
+}
+
+/**
+ * Chapters.checklistMarks
+ */
+export type Chapters$checklistMarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonChecklistMark
+   */
+  select?: Prisma.LessonChecklistMarkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonChecklistMark
+   */
+  omit?: Prisma.LessonChecklistMarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonChecklistMarkInclude<ExtArgs> | null
+  where?: Prisma.LessonChecklistMarkWhereInput
+  orderBy?: Prisma.LessonChecklistMarkOrderByWithRelationInput | Prisma.LessonChecklistMarkOrderByWithRelationInput[]
+  cursor?: Prisma.LessonChecklistMarkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonChecklistMarkScalarFieldEnum | Prisma.LessonChecklistMarkScalarFieldEnum[]
+}
+
+/**
+ * Chapters.ideas
+ */
+export type Chapters$ideasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonIdea
+   */
+  select?: Prisma.LessonIdeaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonIdea
+   */
+  omit?: Prisma.LessonIdeaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonIdeaInclude<ExtArgs> | null
+  where?: Prisma.LessonIdeaWhereInput
+  orderBy?: Prisma.LessonIdeaOrderByWithRelationInput | Prisma.LessonIdeaOrderByWithRelationInput[]
+  cursor?: Prisma.LessonIdeaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonIdeaScalarFieldEnum | Prisma.LessonIdeaScalarFieldEnum[]
 }
 
 /**

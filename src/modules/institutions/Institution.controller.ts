@@ -140,8 +140,8 @@ export class InstitutionController {
   @Get('invitations/:token')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Obtener detalles de invitación por token' })
-  async getInvitation(@Param('token') token: string) {
-    return this.institutionService.getInvitationByToken(token);
+  async getInvitation(@Param('token') token: string, @Req() req: AuthenticatedRequest) {
+    return this.institutionService.getInvitationByToken(token, req.user.uid);
   }
 
   @AnySession()

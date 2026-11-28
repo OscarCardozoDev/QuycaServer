@@ -285,8 +285,8 @@ export class ProductController {
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('products.moderate')
   @ApiOperation({ summary: 'Dar de baja una obra publicada (baja lógica)' })
-  moderateRemove(@Param() params: ProductParamsDto) {
-    return this.productsService.moderateRemove(params.uid);
+  moderateRemove(@Param() params: ProductParamsDto, @CurrentUser('uid') uid: string) {
+    return this.productsService.moderateRemove(params.uid, uid);
   }
 
   @Put('update/:uid')

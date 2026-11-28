@@ -84,8 +84,14 @@ export const ModelName = {
   Chapters: 'Chapters',
   ChapterPhoto: 'ChapterPhoto',
   LessonProgress: 'LessonProgress',
+  LessonChecklistMark: 'LessonChecklistMark',
+  LessonStudyItem: 'LessonStudyItem',
+  LessonIdea: 'LessonIdea',
+  LessonIdeaHeart: 'LessonIdeaHeart',
   Book: 'Book',
-  BookReview: 'BookReview'
+  BookReview: 'BookReview',
+  Notification: 'Notification',
+  NotificationPreference: 'NotificationPreference'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -532,6 +538,7 @@ export const LessonsScalarFieldEnum = {
   title: 'title',
   summary: 'summary',
   isActive: 'isActive',
+  level: 'level',
   coverPhotoId: 'coverPhotoId',
   institutionId: 'institutionId',
   categoryId: 'categoryId',
@@ -591,6 +598,54 @@ export const LessonProgressScalarFieldEnum = {
 export type LessonProgressScalarFieldEnum = (typeof LessonProgressScalarFieldEnum)[keyof typeof LessonProgressScalarFieldEnum]
 
 
+export const LessonChecklistMarkScalarFieldEnum = {
+  userId: 'userId',
+  chapterId: 'chapterId',
+  blockId: 'blockId',
+  createdAt: 'createdAt'
+} as const
+
+export type LessonChecklistMarkScalarFieldEnum = (typeof LessonChecklistMarkScalarFieldEnum)[keyof typeof LessonChecklistMarkScalarFieldEnum]
+
+
+export const LessonStudyItemScalarFieldEnum = {
+  uid: 'uid',
+  lessonId: 'lessonId',
+  userId: 'userId',
+  slug: 'slug',
+  isRecommendation: 'isRecommendation',
+  createdAt: 'createdAt'
+} as const
+
+export type LessonStudyItemScalarFieldEnum = (typeof LessonStudyItemScalarFieldEnum)[keyof typeof LessonStudyItemScalarFieldEnum]
+
+
+export const LessonIdeaScalarFieldEnum = {
+  uid: 'uid',
+  lessonId: 'lessonId',
+  chapterId: 'chapterId',
+  anchorBlockId: 'anchorBlockId',
+  authorId: 'authorId',
+  text: 'text',
+  linkUrl: 'linkUrl',
+  createdAt: 'createdAt',
+  editedAt: 'editedAt',
+  deletedAt: 'deletedAt',
+  deletedBy: 'deletedBy'
+} as const
+
+export type LessonIdeaScalarFieldEnum = (typeof LessonIdeaScalarFieldEnum)[keyof typeof LessonIdeaScalarFieldEnum]
+
+
+export const LessonIdeaHeartScalarFieldEnum = {
+  ideaId: 'ideaId',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type LessonIdeaHeartScalarFieldEnum = (typeof LessonIdeaHeartScalarFieldEnum)[keyof typeof LessonIdeaHeartScalarFieldEnum]
+
+
 export const BookScalarFieldEnum = {
   uid: 'uid',
   title: 'title',
@@ -625,6 +680,36 @@ export const BookReviewScalarFieldEnum = {
 } as const
 
 export type BookReviewScalarFieldEnum = (typeof BookReviewScalarFieldEnum)[keyof typeof BookReviewScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  uid: 'uid',
+  seq: 'seq',
+  userId: 'userId',
+  institutionId: 'institutionId',
+  type: 'type',
+  data: 'data',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  actorId: 'actorId',
+  readAt: 'readAt',
+  emailStatus: 'emailStatus',
+  emailAttempts: 'emailAttempts',
+  emailNotBefore: 'emailNotBefore',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const NotificationPreferenceScalarFieldEnum = {
+  userId: 'userId',
+  category: 'category',
+  email: 'email'
+} as const
+
+export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
 
 
 export const SortOrder = {

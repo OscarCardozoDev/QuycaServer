@@ -36,6 +36,7 @@ import { promises as fs } from 'fs';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
 import { validateMetadataAgainstSchema } from './Product.metadata.validator';
 import { can } from 'src/permissions/permissions';
+import { domainEvents } from 'src/events/domain-events';
 import type { ActorContext } from 'src/interface/jwtPayload';
 
 /** Best-effort: un archivo que ya no está no es un error al limpiar. Mismo
@@ -562,11 +563,15 @@ export class ProductService {
       ? ProductStatus.APPROVED
       : ProductStatus.PENDING;
 
-    return this.prisma.products.update({
+    const updated = await this.prisma.products.update({
       where: { uid: productId },
       data: { status, feedback: null },
       select: { uid: true, status: true },
     });
+    if (status === ProductStatus.PENDING) {
+      domainEvents.emit('product.submitted', { productId, actorId: userId });
+    }
+    return updated;
   }
 
   /* =========================
@@ -1309,19 +1314,41 @@ export class ProductService {
       );
     }
 
+    if (data.status === ProductStatus.APPROVED) {
+      domainEvents.emit('product.approved', { productIds: [data.uid], actorId: data.reviewerUid });
+    } else if (data.status === ProductStatus.REJECTED) {
+      domainEvents.emit('product.rejected', {
+        productIds: [data.uid],
+        actorId: data.reviewerUid,
+        feedback: data.feedback,
+      });
+    }
+
     return this.prisma.products.findUnique({ where: { uid: data.uid } });
   }
 
   async approveMany(productIds: string[], reviewer: ActorContext) {
-    return this.prisma.products.updateMany({
+    // Se leen antes de aprobar para saber a qué autores avisar: `updateMany`
+    // solo devuelve la cuenta.
+    const eligible = await this.prisma.products.findMany({
       where: {
         uid: { in: productIds },
-        status: 'PENDING',
+        status: ProductStatus.PENDING,
         authors: { none: { userId: reviewer.uid } },
         ...ProductService.reviewScope(reviewer),
       },
+      select: { uid: true },
+    });
+    const ids = eligible.map((p) => p.uid);
+    if (!ids.length) return { count: 0 };
+
+    const result = await this.prisma.products.updateMany({
+      where: { uid: { in: ids }, status: ProductStatus.PENDING },
       data: { status: ProductStatus.APPROVED },
     });
+    // Una notificación por autor, no una por obra (catálogo, `perAuthor`).
+    domainEvents.emit('product.approved', { productIds: ids, actorId: reviewer.uid });
+    return result;
   }
 
   /* =========================
@@ -1339,18 +1366,20 @@ export class ProductService {
         : { hiddenAt: null, hiddenBy: null },
     });
     if (count === 0) throw new NotFoundException('Product not found');
+    if (hidden) domainEvents.emit('product.hidden', { productId: uid, actorId: moderatorUid });
     return this.prisma.products.findUnique({
       where: { uid },
       select: { uid: true, status: true, hiddenAt: true },
     });
   }
 
-  async moderateRemove(uid: string) {
+  async moderateRemove(uid: string, moderatorUid: string) {
     const { count } = await this.prisma.products.updateMany({
       where: { uid, status: ProductStatus.APPROVED, isActive: true },
       data: { isActive: false },
     });
     if (count === 0) throw new NotFoundException('Product not found');
+    domainEvents.emit('product.removed', { productId: uid, actorId: moderatorUid });
     return { uid };
   }
 

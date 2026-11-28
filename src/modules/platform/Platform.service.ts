@@ -8,6 +8,7 @@ import {
 import { PrismaService } from 'src/prisma/prisma.service';
 import type { Prisma } from 'src/generated/prisma/client';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
+import { domainEvents } from 'src/events/domain-events';
 import {
   DIRECTOR_ROLE,
   PLATFORM_ROLES,
@@ -95,11 +96,14 @@ export class PlatformService {
     if (inst.slug === PLATFORM_SLUG) {
       throw new BadRequestException('quyca-platform no se revisa');
     }
-    return this.prisma.institution.update({
+    const updated = await this.prisma.institution.update({
       where: { uid },
       data: { reviewStatus },
       select: INSTITUTION_SELECT,
     });
+    // Ruta de plataforma: el tenant del request no es el de la institución.
+    domainEvents.emit('institution.reviewed', { status: reviewStatus }, uid);
+    return updated;
   }
 
   listTeam(): Promise<TeamMember[]> {

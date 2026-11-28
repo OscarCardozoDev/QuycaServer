@@ -14,6 +14,7 @@ import type {
   ScheduleGroupQuery,
 } from './Schedule.interface';
 import { can } from 'src/permissions/permissions';
+import { domainEvents } from 'src/events/domain-events';
 
 @Injectable()
 export class ScheduleService {
@@ -92,7 +93,7 @@ export class ScheduleService {
 
     await this.assertCanManageGroup(groupId, data.uid, data.contextRole);
 
-    return this.prisma.$transaction(async (tx) => {
+    const created = await this.prisma.$transaction(async (tx) => {
       const schedule = await tx.schedule.create({
         data: { groupId, dayOfWeek, startTime, endTime, institutionId },
         select: { uid: true },
@@ -115,6 +116,8 @@ export class ScheduleService {
 
       return schedule;
     });
+    domainEvents.emit('schedule.changed', { groupId, change: 'created', actorId: data.uid });
+    return created;
   }
 
   async getByGroup({ groupId, uid, contextRole }: ScheduleGroupQuery) {
@@ -156,9 +159,9 @@ export class ScheduleService {
     timezone,
     semesterEndDate,
   }: UpdateScheduleUseCase) {
-    await this.assertCanManageSchedule(scheduleId, uid, contextRole);
+    const { groupId } = await this.assertCanManageSchedule(scheduleId, uid, contextRole);
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const current = await tx.schedule.findUniqueOrThrow({
         where: { uid: scheduleId },
       });
@@ -213,6 +216,8 @@ export class ScheduleService {
 
       return updated;
     });
+    domainEvents.emit('schedule.changed', { groupId, change: 'updated', actorId: uid });
+    return result;
   }
 
   async remove({
@@ -221,9 +226,9 @@ export class ScheduleService {
     contextRole,
     timezone,
   }: RemoveScheduleUseCase) {
-    await this.assertCanManageSchedule(scheduleId, uid, contextRole);
+    const { groupId } = await this.assertCanManageSchedule(scheduleId, uid, contextRole);
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await tx.schedule.update({
         where: { uid: scheduleId },
         data: { isActive: false },
@@ -233,5 +238,7 @@ export class ScheduleService {
 
       return { success: true };
     });
+    domainEvents.emit('schedule.changed', { groupId, change: 'removed', actorId: uid });
+    return result;
   }
 }

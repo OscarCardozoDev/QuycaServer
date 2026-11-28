@@ -18,6 +18,7 @@ describe('LessonService — flujo de aprobación de la institución', () => {
           uid: LESSON,
           authorId: AUTOR,
           institutionStatus: 'DRAFT',
+          level: 'INTERMEDIO',
           isActive: true,
         }),
         update: jest.fn().mockResolvedValue({ uid: LESSON }),
@@ -40,6 +41,21 @@ describe('LessonService — flujo de aprobación de la institución', () => {
         data: expect.objectContaining({ institutionStatus: 'PENDING' }),
       }),
     );
+  });
+
+  it('sin nivel no se envía a revisión y no se escribe nada', async () => {
+    prisma.lessons.findUnique.mockResolvedValue({
+      uid: LESSON,
+      authorId: AUTOR,
+      institutionStatus: 'DRAFT',
+      level: null,
+      isActive: true,
+    });
+
+    await expect(
+      service.submitForReview(LESSON, AUTOR, 'institutional'),
+    ).rejects.toThrow('Elige un nivel antes de enviar la lección a revisión');
+    expect(prisma.lessons.update).not.toHaveBeenCalled();
   });
 
   // Mandar a revisión una lección vacía le hace perder el tiempo al director.

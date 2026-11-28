@@ -5,6 +5,7 @@ import {
   IsArray,
   IsUrl,
   MaxLength,
+  Matches,
 } from 'class-validator';
 import { MAX_CONTENIDO_MD } from 'src/common/validation';
 
@@ -16,6 +17,14 @@ export class ChapterParamsDto {
   @ApiProperty({ example: 'uuid-del-capitulo' })
   @IsString()
   uid: string;
+}
+
+export class ChapterCheckParamsDto extends ChapterParamsDto {
+  @ApiProperty({ example: 'c7b1e8a2-0f34-4d6e-9a51-2b7d3f1e4a90' })
+  @IsString()
+  // Ids de bloque de Yoopta: UUIDs o strings con guiones.
+  @Matches(/^[A-Za-z0-9_-]{1,64}$/)
+  blockId: string;
 }
 
 export class CreateChapterDto {

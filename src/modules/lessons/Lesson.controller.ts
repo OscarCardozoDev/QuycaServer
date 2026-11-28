@@ -38,6 +38,7 @@ export class LessonController {
       summary: body.summary,
       groupId: body.groupId,
       categoryId: body.categoryId,
+      level: body.level,
       authorId: uid,
       institutionId: institution.uid,
     });
@@ -68,7 +69,7 @@ export class LessonController {
     @CurrentUser('uid') uid: string,
     @Institution() institution: InstitutionModel,
   ) {
-    return this.lessonService.getAvailable(uid, institution.uid, query.category);
+    return this.lessonService.getAvailable(uid, institution.uid, query.category, query.level);
   }
 
   // Única ruta del módulo sin TenantGuard: un catálogo cross-tenant no tiene
@@ -82,8 +83,17 @@ export class LessonController {
   @Get('catalog')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Oferta global de Quyca' })
-  catalog(@Query() query: ListLessonsDto) {
-    return this.lessonService.getGlobalCatalog(query.category);
+  catalog(@Query() query: ListLessonsDto, @CurrentUser('uid') uid: string) {
+    return this.lessonService.getGlobalCatalog(uid, query.category, query.level);
+  }
+
+  // Antes de cualquier @Get(':algo'). Lecciones empezadas y sin terminar.
+  @AnyMember()
+  @Get('in-progress')
+  @UseGuards(AuthGuard, TenantGuard)
+  @ApiOperation({ summary: 'Lecciones empezadas y sin terminar del usuario' })
+  inProgress(@CurrentUser('uid') uid: string) {
+    return this.lessonService.getInProgress(uid);
   }
 
   @Get('admin')
@@ -191,6 +201,7 @@ export class LessonController {
         summary: body.summary,
         categoryId: body.categoryId,
         coverPhotoId: body.coverPhotoId,
+        level: body.level,
       },
     });
   }

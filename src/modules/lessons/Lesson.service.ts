@@ -8,6 +8,8 @@ import {
 } from './Lesson.interface';
 import { AUTHOR_EDITABLE_STATUSES } from './Lesson.constants';
 import { can } from 'src/permissions/permissions';
+import { domainEvents } from 'src/events/domain-events';
+import type { LessonLevel } from 'src/generated/prisma/client';
 
 /** Lo que toda lectura de lección trae consigo. */
 const LESSON_INCLUDE = {
@@ -15,7 +17,7 @@ const LESSON_INCLUDE = {
   coverPhoto: { select: { uid: true, url: true } },
   author: { select: { uid: true, name: true, lastName: true } },
   institution: { select: { uid: true, name: true, slug: true } },
-  _count: { select: { chapters: true } },
+  _count: { select: { chapters: { where: { isActive: true } } } },
 } as const;
 
 @Injectable()
@@ -216,6 +218,34 @@ export class LessonService {
   }
 
   /**
+   * Resuelve lección y capítulo UNA sola vez, para los módulos que cuelgan de
+   * un capítulo (ideas). Mismos dos caminos que `readChapters`: el bypass del
+   * capítulo solo se usa si la lección salió del camino publicado.
+   *
+   * `canEditLesson` es el equivalente booleano de `assertCanEditLesson`: solo
+   * una lección de la institución activa se edita (el autor o quien tiene
+   * `lessons.review`); una del catálogo de otra institución nunca.
+   */
+  async resolveChapter(
+    lessonUid: string,
+    chapterUid: string,
+    userId: string,
+    contextRole: string,
+  ) {
+    const { lesson, crossTenant } = await this.resolveLesson(lessonUid, userId, contextRole);
+
+    const where = { uid: chapterUid, lessonId: lesson.uid, isActive: true };
+    const chapter = crossTenant
+      ? await runWithoutTenant(() => this.prisma.chapters.findFirst({ where }))
+      : await this.prisma.chapters.findFirst({ where });
+    if (!chapter) throw new NotFoundException('El capítulo no existe en esta lección');
+
+    const canEditLesson =
+      !crossTenant && (lesson.authorId === userId || can(contextRole, 'lessons.review'));
+    return { lesson, chapter, canEditLesson };
+  }
+
+  /**
    * Le pega `completed` a cada capítulo con UNA sola consulta.
    *
    * `LessonProgress` NO es un modelo scoped: la extensión de Prisma no lo
@@ -257,7 +287,18 @@ export class LessonService {
 
     // El progreso ya vino resuelto en `readChapters`: consultarlo otra vez acá
     // sería la misma query dos veces por lectura de capítulo.
-    return this.navigation(chapters, index);
+    // Casillas de la lista de práctica marcadas por quien lee. No es scoped:
+    // `userId` y `chapterId` explícitos son lo único que la acota. Solo acá,
+    // no en `readChapters` ni en las lecturas del admin.
+    const marks = await this.prisma.lessonChecklistMark.findMany({
+      where: { userId, chapterId: chapters[index].uid },
+      select: { blockId: true },
+    });
+
+    return {
+      ...this.navigation(chapters, index),
+      checkedBlocks: marks.map((m) => m.blockId),
+    };
   }
 
   /** El envoltorio de lectura. Lo comparten la lectura normal y la del admin. */
@@ -318,6 +359,7 @@ export class LessonService {
         categoryId: categoryId as string,
         groupId: input.groupId,
         authorId: input.authorId,
+        level: input.level,
         institutionStatus: 'DRAFT',
       } as Parameters<typeof this.prisma.lessons.create>[0]['data'],
     });
@@ -347,6 +389,7 @@ export class LessonService {
         summary: input.data.summary,
         categoryId: input.data.categoryId,
         coverPhotoId: input.data.coverPhotoId,
+        level: input.data.level,
       },
     });
 
@@ -398,18 +441,142 @@ export class LessonService {
    * grupos: el del grupo de Artes ve Artes y nada más. Sin grupos no se
    * filtra — filtrar a vacío se lee como "no hay lecciones", que es mentira.
    */
-  async getAvailable(userId: string, institutionId: string, categorySlug?: string) {
+  async getAvailable(
+    userId: string,
+    institutionId: string,
+    categorySlug?: string,
+    level?: LessonLevel,
+  ) {
     const categoryFilter = await this.resolveCategoryFilter(
       userId,
       institutionId,
       categorySlug,
     );
 
-    return this.prisma.lessons.findMany({
-      where: { isActive: true, institutionStatus: 'APPROVED', ...categoryFilter },
+    const lessons = await this.prisma.lessons.findMany({
+      where: {
+        isActive: true,
+        institutionStatus: 'APPROVED',
+        ...categoryFilter,
+        ...(level ? { level } : {}),
+      },
       include: LESSON_INCLUDE,
       orderBy: { updatedAt: 'desc' },
     });
+    return this.attachProgress(userId, lessons);
+  }
+
+  /**
+   * Le pega `progress: { done, total }` a cada lección con UNA sola consulta
+   * para toda la lista. `done` solo cuenta capítulos activos. `LessonProgress`
+   * no es scoped: el `userId` explícito es lo único que lo acota a quien pide.
+   */
+  private async attachProgress<
+    T extends { uid: string; _count: { chapters: number } },
+  >(userId: string, lessons: T[]) {
+    const done = new Map<string, number>();
+    if (lessons.length > 0) {
+      const rows = await this.prisma.lessonProgress.findMany({
+        where: {
+          userId,
+          lessonId: { in: lessons.map((l) => l.uid) },
+          chapter: { isActive: true },
+        },
+        select: { lessonId: true },
+      });
+      for (const r of rows) done.set(r.lessonId, (done.get(r.lessonId) ?? 0) + 1);
+    }
+    return lessons.map((l) => ({
+      ...l,
+      progress: { done: done.get(l.uid) ?? 0, total: l._count.chapters },
+    }));
+  }
+
+  /**
+   * Lecciones empezadas y sin terminar (0 < done < total), la más reciente
+   * primero. Parte del progreso del usuario (una consulta) y resuelve esas
+   * lecciones por los dos caminos: la institución activa (scoped) y el
+   * catálogo público (bypass, con `isPublic: true` dentro del where).
+   */
+  async getInProgress(userId: string) {
+    const rows = await this.prisma.lessonProgress.findMany({
+      where: { userId },
+      select: { lessonId: true, chapterId: true, completedAt: true },
+    });
+    const ids = [...new Set(rows.map((r) => r.lessonId))];
+    if (ids.length === 0) return [];
+
+    const own = await this.prisma.lessons.findMany({
+      where: {
+        uid: { in: ids },
+        isActive: true,
+        OR: [{ institutionStatus: 'APPROVED' }, { authorId: userId }],
+      },
+      include: LESSON_INCLUDE,
+    });
+    const ownIds = new Set(own.map((l) => l.uid));
+    const restIds = ids.filter((id) => !ownIds.has(id));
+
+    const published = restIds.length
+      ? await runWithoutTenant(() =>
+          this.prisma.lessons.findMany({
+            where: { uid: { in: restIds }, isPublic: true, isActive: true },
+            include: LESSON_INCLUDE,
+          }),
+        )
+      : [];
+
+    // PRECONDICIÓN del bypass de capítulos: `published` salió de la consulta
+    // anterior, que ya exigió isPublic.
+    const ownChapters = own.length
+      ? await this.prisma.chapters.findMany({
+          where: { lessonId: { in: [...ownIds] }, isActive: true },
+          orderBy: { sequence: 'asc' },
+          select: { uid: true, lessonId: true, sequence: true, title: true },
+        })
+      : [];
+    const publishedChapters = published.length
+      ? await runWithoutTenant(() =>
+          this.prisma.chapters.findMany({
+            where: { lessonId: { in: published.map((l) => l.uid) }, isActive: true },
+            orderBy: { sequence: 'asc' },
+            select: { uid: true, lessonId: true, sequence: true, title: true },
+          }),
+        )
+      : [];
+    const chapters = [...ownChapters, ...publishedChapters];
+
+    const result: Array<
+      (typeof own)[number] & {
+        progress: { done: number; total: number };
+        lastActivityAt: Date;
+        nextChapter: { uid: string; sequence: number; title: string };
+      }
+    > = [];
+    for (const lesson of [...own, ...published]) {
+      const active = chapters.filter((c) => c.lessonId === lesson.uid);
+      const completed = new Map(
+        rows
+          .filter((r) => r.lessonId === lesson.uid)
+          .map((r) => [r.chapterId, r.completedAt] as const),
+      );
+      const doneRows = active.filter((c) => completed.has(c.uid));
+      const next = active.find((c) => !completed.has(c.uid));
+      if (doneRows.length === 0 || !next) continue;
+
+      const lastActivityAt = doneRows
+        .map((c) => completed.get(c.uid) as Date)
+        .reduce((a, b) => (b > a ? b : a));
+      result.push({
+        ...lesson,
+        progress: { done: doneRows.length, total: active.length },
+        lastActivityAt,
+        nextChapter: { uid: next.uid, sequence: next.sequence, title: next.title },
+      });
+    }
+    return result.sort(
+      (a, b) => b.lastActivityAt.getTime() - a.lastActivityAt.getTime(),
+    );
   }
 
   /**
@@ -460,6 +627,12 @@ export class LessonService {
       );
     }
 
+    if (!lesson.level) {
+      throw new BadRequestException(
+        'Elige un nivel antes de enviar la lección a revisión',
+      );
+    }
+
     const chapters = await this.prisma.chapters.count({
       where: { lessonId, isActive: true },
     });
@@ -469,10 +642,12 @@ export class LessonService {
       );
     }
 
-    return this.prisma.lessons.update({
+    const updated = await this.prisma.lessons.update({
       where: { uid: lessonId },
       data: { institutionStatus: 'PENDING', institutionFeedback: null },
     });
+    domainEvents.emit('lesson.submitted', { lessonId, actorId: userId });
+    return updated;
   }
 
   /**
@@ -492,7 +667,7 @@ export class LessonService {
       throw new BadRequestException('Rechazar una lección exige indicar el motivo');
     }
 
-    return this.prisma.lessons.update({
+    const updated = await this.prisma.lessons.update({
       where: { uid: input.lessonId },
       data: {
         institutionStatus: input.approve ? 'APPROVED' : 'REJECTED',
@@ -501,6 +676,13 @@ export class LessonService {
         institutionReviewedAt: new Date(),
       },
     });
+    domainEvents.emit('lesson.reviewed', {
+      lessonId: input.lessonId,
+      approved: input.approve,
+      feedback: input.feedback,
+      actorId: input.reviewerId,
+    });
+    return updated;
   }
 
   /* =========================================================================
@@ -512,7 +694,7 @@ export class LessonService {
    * filtro de tenant; igual que findPublic, `isPublic: true` va dentro del
    * where y es lo único que impide devolver lecciones privadas de terceros.
    */
-  async getGlobalCatalog(categorySlug?: string) {
+  async getGlobalCatalog(userId: string, categorySlug?: string, level?: LessonLevel) {
     let categoryFilter = {};
     if (categorySlug) {
       const category = await this.prisma.groupCategory.findUnique({
@@ -523,13 +705,19 @@ export class LessonService {
       categoryFilter = { categoryId: category.uid };
     }
 
-    return runWithoutTenant(() =>
+    const lessons = await runWithoutTenant(() =>
       this.prisma.lessons.findMany({
-        where: { isPublic: true, isActive: true, ...categoryFilter },
+        where: {
+          isPublic: true,
+          isActive: true,
+          ...categoryFilter,
+          ...(level ? { level } : {}),
+        },
         include: LESSON_INCLUDE,
         orderBy: { updatedAt: 'desc' },
       }),
     );
+    return this.attachProgress(userId, lessons);
   }
 
   /** Postular a la oferta global. Exige haber pasado el nivel 1. */

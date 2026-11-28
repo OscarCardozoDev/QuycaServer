@@ -35,6 +35,7 @@ import type {
   RemoveAttendanceUseCase,
 } from './Classes.interface';
 import { can } from 'src/permissions/permissions';
+import { domainEvents } from 'src/events/domain-events';
 
 const CALENDAR_GROUP_SELECT = {
   uid: true,
@@ -319,7 +320,7 @@ export class ClassesService {
   async create(data: CreateClassUseCase) {
     await this.assertCanManageGroup(data.groupId, data.uid, data.contextRole);
 
-    return this.prisma.classes.create({
+    const created = await this.prisma.classes.create({
       data: {
         groupId: data.groupId,
         date: data.date,
@@ -331,6 +332,8 @@ export class ClassesService {
       },
       select: { uid: true },
     });
+    domainEvents.emit('class.special_created', { classId: created.uid, actorId: data.uid });
+    return created;
   }
 
   async updateTopic({
@@ -365,7 +368,7 @@ export class ClassesService {
     if (dateKey(cls.date) < todayIn(timezone)) {
       throw new BadRequestException('A past class cannot be cancelled');
     }
-    return this.prisma.classes.update({
+    const updated = await this.prisma.classes.update({
       where: { uid: classId },
       data: {
         cancelledAt: new Date(),
@@ -374,6 +377,8 @@ export class ClassesService {
       },
       select: { uid: true, cancelledAt: true, cancelReason: true },
     });
+    domainEvents.emit('class.cancelled', { classId, actorId: uid, reason });
+    return updated;
   }
 
   async restore({ classId, uid, contextRole, timezone }: ClassRef) {
@@ -383,11 +388,13 @@ export class ClassesService {
       timezone,
     });
     if (!cls.cancelledAt) throw new ConflictException('Class is not cancelled');
-    return this.prisma.classes.update({
+    const updated = await this.prisma.classes.update({
       where: { uid: classId },
       data: { cancelledAt: null, cancelReason: null, cancelledById: null },
       select: { uid: true, cancelledAt: true },
     });
+    domainEvents.emit('class.restored', { classId, actorId: uid });
+    return updated;
   }
 
   async reschedule({
@@ -423,7 +430,7 @@ export class ClassesService {
       throw new ConflictException('A cancelled class cannot be rescheduled');
     }
 
-    return this.prisma.classes.update({
+    const updated = await this.prisma.classes.update({
       where: { uid: classId },
       data: {
         date: newDate,
@@ -440,6 +447,8 @@ export class ClassesService {
         rescheduledFrom: true,
       },
     });
+    domainEvents.emit('class.rescheduled', { classId, actorId: uid });
+    return updated;
   }
 
   async cancelRange({
@@ -498,6 +507,15 @@ export class ClassesService {
           cancelReason: reason,
           cancelledById: uid,
         },
+      });
+      // Una sola notificación por estudiante con el rango, no una por clase.
+      domainEvents.emit('class.cancelled_range', {
+        groupId,
+        from,
+        to,
+        count: toCancel.length,
+        reason,
+        actorId: uid,
       });
     }
     return { cancelled: toCancel.length, skipped };

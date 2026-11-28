@@ -156,9 +156,15 @@ model Users {
   institutionInvitations InstitutionInvitation[]
   lessonsAuthored Lessons[]        @relation("LessonAuthor")
   lessonProgress  LessonProgress[]
+  lessonChecklistMarks LessonChecklistMark[]
+  lessonStudyItems LessonStudyItem[]
+  lessonIdeas      LessonIdea[]
+  lessonIdeaHearts LessonIdeaHeart[]
   bookReviews    BookReview[]     @relation("ReviewAuthor")
   trackAuthors   TrackAuthor[]
   cancelledClasses Classes[]      @relation("ClassCancelledBy")
+  notifications  Notification[]
+  notificationPreferences NotificationPreference[]
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -724,6 +730,7 @@ model Institution {
   books             Book[]
   bookReviews       BookReview[]
   tracks            Track[]
+  notifications     Notification[]
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -821,6 +828,13 @@ model ContentRequest {
 // LESSONS
 //////////////////////////////////////////////////////
 
+/// Nivel de dificultad de la lección. Obligatorio para enviarla a revisión.
+enum LessonLevel {
+  PRINCIPIANTE
+  INTERMEDIO
+  AVANZADO
+}
+
 /// Estado de la lección DENTRO de su institución.
 /// DRAFT = el docente la está armando; no la ve nadie más.
 enum LessonStatus {
@@ -845,6 +859,9 @@ model Lessons {
   title     String  @db.VarChar(120)
   summary   String? @db.VarChar(500)
   isActive  Boolean @default(true)
+
+  /// null en las lecciones previas; hay que elegirlo antes de enviar a revisión.
+  level     LessonLevel?
 
   /// Portada. Si es null, el frontend cae en la imagen de la categoría,
   /// mismo patrón que Groups.coverPhotoId.
@@ -898,6 +915,8 @@ model Lessons {
 
   chapters Chapters[]
   progress LessonProgress[]
+  studyItems LessonStudyItem[]
+  ideas      LessonIdea[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -937,6 +956,8 @@ model Chapters {
 
   photos   ChapterPhoto[]
   progress LessonProgress[]
+  checklistMarks LessonChecklistMark[]
+  ideas          LessonIdea[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -984,6 +1005,104 @@ model LessonProgress {
 
   @@unique([userId, chapterId])
   @@index([userId, lessonId])
+}
+
+/// Casillas marcadas de la lista de práctica (bloques TodoList de Yoopta) de un
+/// capítulo. Una fila = una casilla marcada, por persona. Nunca se escribe en
+/// el contenido del capítulo.
+///
+/// NO lleva institutionId y NO entra en SCOPED_MODELS, igual que LessonProgress:
+/// un lector de otra institución marca casillas en un capítulo del catálogo, y
+/// etiquetarlo con la institución activa sería un dato falso. Se filtra SIEMPRE
+/// por userId y chapterId explícitos.
+///
+/// `blockId` es el id del bloque dentro de `contentMd`. No se verifica que
+/// exista: si el autor borra el bloque, la marca queda huérfana y el lector
+/// la ignora.
+model LessonChecklistMark {
+  userId    String @db.Uuid
+  chapterId String @db.Uuid
+  blockId   String @db.VarChar(64)
+
+  user    Users    @relation(fields: [userId], references: [uid])
+  chapter Chapters @relation(fields: [chapterId], references: [uid])
+
+  createdAt DateTime @default(now())
+
+  @@id([userId, chapterId, blockId])
+}
+
+/// Herramientas y juegos de Quyca que una lección recomienda (isRecommendation)
+/// o que un lector agrega a su lista (!isRecommendation).
+///
+/// NO lleva institutionId y NO entra en SCOPED_MODELS, igual que LessonProgress:
+/// un lector de otra institución agrega herramientas a una lección del
+/// catálogo, y etiquetarlo con la institución activa sería un dato falso. Se
+/// llega siempre por una lección que salió de `getReadableLesson`, y las
+/// consultas de "mine" filtran por userId explícito.
+model LessonStudyItem {
+  uid      String @id @default(uuid()) @db.Uuid
+  lessonId String @db.Uuid
+  userId   String @db.Uuid
+
+  /// Último segmento de la ruta de la herramienta (ver PRACTICE_SLUGS).
+  slug             String  @db.VarChar(40)
+  isRecommendation Boolean
+
+  lesson Lessons @relation(fields: [lessonId], references: [uid])
+  user   Users   @relation(fields: [userId], references: [uid])
+
+  createdAt DateTime @default(now())
+
+  @@unique([lessonId, userId, slug, isRecommendation])
+  @@index([lessonId, slug])
+}
+
+/// Idea de un lector en una sección de un capítulo, con enlace https opcional.
+///
+/// NO lleva institutionId y NO entra en SCOPED_MODELS, igual que LessonProgress:
+/// las ve toda persona que puede leer la lección, también lectores de otras
+/// instituciones cuando está en el catálogo (isPublic), y etiquetarla con la
+/// institución activa sería un dato falso. Todo acceso entra por un capítulo
+/// resuelto con `LessonService.resolveChapter`; nunca se consulta por un
+/// lessonId o chapterId que no salió de ahí.
+///
+/// Borrado lógico (`deletedAt`, `deletedBy`): moderar no destruye evidencia.
+/// `anchorBlockId` es el id del bloque dentro de `contentMd`; no se verifica
+/// que exista.
+model LessonIdea {
+  uid           String  @id @default(uuid()) @db.Uuid
+  lessonId      String  @db.Uuid
+  chapterId     String  @db.Uuid
+  anchorBlockId String? @db.VarChar(64)
+  authorId      String  @db.Uuid
+  text          String  @db.VarChar(255)
+  linkUrl       String? @db.VarChar(500)
+
+  lesson  Lessons  @relation(fields: [lessonId], references: [uid])
+  chapter Chapters @relation(fields: [chapterId], references: [uid])
+  author  Users    @relation(fields: [authorId], references: [uid])
+  hearts  LessonIdeaHeart[]
+
+  createdAt DateTime  @default(now())
+  editedAt  DateTime?
+  deletedAt DateTime?
+  deletedBy String?   @db.Uuid
+
+  @@index([chapterId, createdAt])
+}
+
+/// Un corazón por persona por idea. Mismo criterio de tenant que LessonIdea.
+model LessonIdeaHeart {
+  ideaId String @db.Uuid
+  userId String @db.Uuid
+
+  idea LessonIdea @relation(fields: [ideaId], references: [uid])
+  user Users      @relation(fields: [userId], references: [uid])
+
+  createdAt DateTime @default(now())
+
+  @@id([ideaId, userId])
 }
 
 //////////////////////////////////////////////////////
@@ -1098,4 +1217,58 @@ model BookReview {
   /// Una reseña por libro y por persona. Dos reseñas del mismo libro escritas
   /// por el mismo estudiante son un error de la UI, no un caso de uso.
   @@unique([authorId, bookId])
+}
+
+// ─── Notificaciones (obsidian/Raw/Planes/2026-11-13-notificaciones.md) ─────
+
+enum NotificationEmailStatus {
+  NONE      // el tipo no manda correo
+  PENDING   // espera emailNotBefore
+  SENT
+  SKIPPED   // se leyó en la app antes de mandarlo, o la persona apagó la categoría
+  FAILED    // 3 intentos
+}
+
+/// Propiedad del usuario: NO va en SCOPED_MODELS. Todo acceso filtra por userId.
+/// institutionId es un dato de la fila (de dónde viene), no un filtro de tenant.
+model Notification {
+  uid            String   @id @default(uuid()) @db.Uuid
+  /// Orden total e `id:` del evento SSE. Con él, `Last-Event-ID` recupera lo perdido.
+  seq            BigInt   @unique @default(autoincrement())
+  userId         String   @db.Uuid
+  institutionId  String?  @db.Uuid
+  /// Clave del catálogo (`notification-catalog.ts`): 'product.rejected'.
+  type           String   @db.VarChar(60)
+  /// Foto del momento para armar el texto: { productName, feedback, … }.
+  data           Json
+  entityType     String?  @db.VarChar(30)
+  entityId       String?  @db.Uuid
+  actorId        String?  @db.Uuid
+  readAt         DateTime?
+  emailStatus    NotificationEmailStatus @default(NONE)
+  emailAttempts  Int      @default(0)
+  emailNotBefore DateTime?
+  /// createdAt + 60 d; al leerla, readAt + 14 d. La purga solo compara contra now().
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  user           Users        @relation(fields: [userId], references: [uid])
+  institution    Institution? @relation(fields: [institutionId], references: [uid])
+
+  @@index([userId, seq(sort: Desc)])
+  @@index([userId, institutionId, seq(sort: Desc)])
+  @@index([userId, readAt])
+  @@index([emailStatus, emailNotBefore])
+  @@index([expiresAt])
+}
+
+/// Correo por categoría. Ausencia de fila = activo, así que no se siembra.
+model NotificationPreference {
+  userId   String  @db.Uuid
+  category String  @db.VarChar(30)
+  email    Boolean @default(true)
+
+  user     Users   @relation(fields: [userId], references: [uid])
+
+  @@id([userId, category])
 }

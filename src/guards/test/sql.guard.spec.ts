@@ -178,3 +178,22 @@ describe('SqlInjectionGuard — metadata de Products (comillas, apóstrofos y gu
     expect(() => guard.canActivate(contextWithBody(body))).toThrow(ForbiddenException);
   });
 });
+
+describe('SqlInjectionGuard: el texto de una idea no es una inyección', () => {
+  const guard = new SqlInjectionGuard();
+  const text = 'Si queda muy transparente, agrega más color --';
+
+  it('deja pasar ideaText aunque termine en --', () => {
+    expect(guard.canActivate(contextWithBody({ ideaText: text }))).toBe(true);
+  });
+
+  it('el mismo texto en un campo normal sigue bloqueado', () => {
+    expect(() => guard.canActivate(contextWithBody({ title: text }))).toThrow(ForbiddenException);
+  });
+
+  it('linkUrl sigue pasando por el guard', () => {
+    expect(() =>
+      guard.canActivate(contextWithBody({ ideaText: 'ok', linkUrl: 'https://a.com/x; DROP TABLE x' })),
+    ).toThrow(ForbiddenException);
+  });
+});

@@ -195,6 +195,57 @@ export class ChapterService {
   }
 
   /**
+   * Marcar una casilla de la lista de práctica. Idempotente (`skipDuplicates`).
+   * Resuelve el capítulo con readChapter, como `complete`: 404 si la lección
+   * no es legible o el capítulo no es de ella. Guarda `chapter.uid`, no el
+   * param crudo. No toca LessonProgress: marcar casillas no completa el capítulo.
+   *
+   * No se verifica que `blockId` exista en el contenido: si el autor borra el
+   * bloque, la marca queda huérfana y el lector la ignora.
+   */
+  async check(
+    lessonId: string,
+    chapterId: string,
+    blockId: string,
+    userId: string,
+    contextRole: string,
+  ) {
+    const { chapter } = await this.lessonService.readChapter(
+      lessonId,
+      chapterId,
+      userId,
+      contextRole,
+    );
+
+    await this.prisma.lessonChecklistMark.createMany({
+      data: [{ userId, chapterId: chapter.uid, blockId }],
+      skipDuplicates: true,
+    });
+    return { success: true };
+  }
+
+  /** Desmarcar. Idempotente: `deleteMany` no falla si la fila no existe. */
+  async uncheck(
+    lessonId: string,
+    chapterId: string,
+    blockId: string,
+    userId: string,
+    contextRole: string,
+  ) {
+    const { chapter } = await this.lessonService.readChapter(
+      lessonId,
+      chapterId,
+      userId,
+      contextRole,
+    );
+
+    await this.prisma.lessonChecklistMark.deleteMany({
+      where: { userId, chapterId: chapter.uid, blockId },
+    });
+    return { success: true };
+  }
+
+  /**
    * `photoIds` llega explícito desde el editor, no de parsear el Markdown:
    * parsear URLs del texto se rompe el día que alguien lo edita a mano.
    */

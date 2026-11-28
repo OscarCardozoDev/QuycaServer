@@ -121,6 +121,15 @@ export const ReleaseType = {
 export type ReleaseType = (typeof ReleaseType)[keyof typeof ReleaseType]
 
 
+export const LessonLevel = {
+  PRINCIPIANTE: 'PRINCIPIANTE',
+  INTERMEDIO: 'INTERMEDIO',
+  AVANZADO: 'AVANZADO'
+} as const
+
+export type LessonLevel = (typeof LessonLevel)[keyof typeof LessonLevel]
+
+
 export const LessonStatus = {
   DRAFT: 'DRAFT',
   PENDING: 'PENDING',
@@ -146,3 +155,14 @@ export const ReviewStatus = {
 } as const
 
 export type ReviewStatus = (typeof ReviewStatus)[keyof typeof ReviewStatus]
+
+
+export const NotificationEmailStatus = {
+  NONE: 'NONE',
+  PENDING: 'PENDING',
+  SENT: 'SENT',
+  SKIPPED: 'SKIPPED',
+  FAILED: 'FAILED'
+} as const
+
+export type NotificationEmailStatus = (typeof NotificationEmailStatus)[keyof typeof NotificationEmailStatus]

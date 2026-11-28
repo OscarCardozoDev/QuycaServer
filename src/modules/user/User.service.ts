@@ -29,6 +29,7 @@ import {
 } from './User.interface';
 import { UpdateUserDto } from './User.dto';
 import { DIRECTOR_ROLE, rolesWith } from 'src/permissions/permissions';
+import { domainEvents } from 'src/events/domain-events';
 
 @Injectable()
 export class UserService {
@@ -436,6 +437,7 @@ export class UserService {
       where: { userId_institutionId: { userId: uid, institutionId } },
       data: { isActive: false },
     });
+    domainEvents.emit('membership.deactivated', { userId: uid }, institutionId);
     return { uid };
   }
 
@@ -476,6 +478,7 @@ export class UserService {
       where: { uid: membership.uid },
       data: { isActive: true },
     });
+    domainEvents.emit('membership.reactivated', { userId: uid }, institutionId);
     return { uid };
   }
 }

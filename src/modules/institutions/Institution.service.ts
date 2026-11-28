@@ -14,6 +14,7 @@ import { CreateInstitutionDto } from './Institution.dto';
 import { toPlanFeatures } from './plan-features';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
 import { DIRECTOR_ROLE } from 'src/permissions/permissions';
+import { domainEvents } from 'src/events/domain-events';
 
 /** Plan por defecto de toda institución nueva. El director lo cambia después. */
 const DEFAULT_PLAN_SLUG = 'empirico';
@@ -55,7 +56,7 @@ export class InstitutionService {
     const hashedPassword = await hashText(data.password);
     const trialEndsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
-    return this.prismaService.$transaction(async (tx) => {
+    const created = await this.prismaService.$transaction(async (tx) => {
       const institution = await tx.institution.create({
         data: {
           name: data.name,
@@ -95,6 +96,9 @@ export class InstitutionService {
 
       return institution;
     });
+    // Ruta pública, sin tenant: la institución va explícita.
+    domainEvents.emit('institution.registered', {}, created.uid);
+    return created;
   }
 
   async getBySlug(slug: string, requesterUid: string) {
@@ -167,6 +171,8 @@ export class InstitutionService {
       expiresAt,
     });
 
+    // Si ya tiene cuenta, también le llega a la campana.
+    domainEvents.emit('institution.invited', { toEmail: data.toEmail }, data.institutionId);
     return { ...invitation, emailSent };
   }
 
@@ -326,11 +332,25 @@ export class InstitutionService {
     });
   }
 
-  async getInvitationByToken(token: string) {
-    const invitation = await this.prismaService.institutionInvitation.findUnique({
-      where: { token },
-      include: { institution: { select: { uid: true, name: true, slug: true } } },
+  // Una invitación ajena responde 404, igual que un token inexistente: no se
+  // confirma que exista ni se expone a quién iba.
+  async getInvitationByToken(token: string, userId: string) {
+    const credential = await this.prismaService.credentials.findUnique({
+      where: { uid: userId },
+      select: { mail: true },
     });
+    const invitation = credential
+      ? await this.prismaService.institutionInvitation.findFirst({
+          where: { token, toEmail: credential.mail },
+          select: {
+            token: true,
+            status: true,
+            targetRole: true,
+            expiresAt: true,
+            institution: { select: { uid: true, name: true, slug: true } },
+          },
+        })
+      : null;
     if (!invitation) throw new NotFoundException('Invitation not found');
     return invitation;
   }
@@ -361,6 +381,11 @@ export class InstitutionService {
         where: { token: data.token },
         data: { status: 'REJECTED', respondedAt: new Date(), toUserId: data.userId },
       });
+      domainEvents.emit(
+        'institution.invitation_answered',
+        { accepted: false, actorId: data.userId },
+        invitation.institutionId,
+      );
       return { status: 'REJECTED' };
     }
 
@@ -387,6 +412,11 @@ export class InstitutionService {
       data: { status: 'ACCEPTED', respondedAt: new Date(), toUserId: data.userId },
     });
 
+    domainEvents.emit(
+      'institution.invitation_answered',
+      { accepted: true, actorId: data.userId },
+      invitation.institutionId,
+    );
     return { status: 'ACCEPTED' };
   }
 

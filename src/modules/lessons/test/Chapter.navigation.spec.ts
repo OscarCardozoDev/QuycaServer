@@ -29,6 +29,8 @@ describe('LessonService.readChapter — navegación anterior/siguiente', () => {
       },
       chapters: { findMany: jest.fn().mockResolvedValue(CHAPTERS) },
       lessonProgress: { findMany: jest.fn().mockResolvedValue([]) },
+      // readChapter lee las casillas de la lista de práctica.
+      lessonChecklistMark: { findMany: jest.fn().mockResolvedValue([]) },
     };
 
     const module = await Test.createTestingModule({

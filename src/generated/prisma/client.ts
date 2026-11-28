@@ -223,6 +223,55 @@ export type ChapterPhoto = Prisma.ChapterPhotoModel
  */
 export type LessonProgress = Prisma.LessonProgressModel
 /**
+ * Model LessonChecklistMark
+ * Casillas marcadas de la lista de práctica (bloques TodoList de Yoopta) de un
+ * capítulo. Una fila = una casilla marcada, por persona. Nunca se escribe en
+ * el contenido del capítulo.
+ * 
+ * NO lleva institutionId y NO entra en SCOPED_MODELS, igual que LessonProgress:
+ * un lector de otra institución marca casillas en un capítulo del catálogo, y
+ * etiquetarlo con la institución activa sería un dato falso. Se filtra SIEMPRE
+ * por userId y chapterId explícitos.
+ * 
+ * `blockId` es el id del bloque dentro de `contentMd`. No se verifica que
+ * exista: si el autor borra el bloque, la marca queda huérfana y el lector
+ * la ignora.
+ */
+export type LessonChecklistMark = Prisma.LessonChecklistMarkModel
+/**
+ * Model LessonStudyItem
+ * Herramientas y juegos de Quyca que una lección recomienda (isRecommendation)
+ * o que un lector agrega a su lista (!isRecommendation).
+ * 
+ * NO lleva institutionId y NO entra en SCOPED_MODELS, igual que LessonProgress:
+ * un lector de otra institución agrega herramientas a una lección del
+ * catálogo, y etiquetarlo con la institución activa sería un dato falso. Se
+ * llega siempre por una lección que salió de `getReadableLesson`, y las
+ * consultas de "mine" filtran por userId explícito.
+ */
+export type LessonStudyItem = Prisma.LessonStudyItemModel
+/**
+ * Model LessonIdea
+ * Idea de un lector en una sección de un capítulo, con enlace https opcional.
+ * 
+ * NO lleva institutionId y NO entra en SCOPED_MODELS, igual que LessonProgress:
+ * las ve toda persona que puede leer la lección, también lectores de otras
+ * instituciones cuando está en el catálogo (isPublic), y etiquetarla con la
+ * institución activa sería un dato falso. Todo acceso entra por un capítulo
+ * resuelto con `LessonService.resolveChapter`; nunca se consulta por un
+ * lessonId o chapterId que no salió de ahí.
+ * 
+ * Borrado lógico (`deletedAt`, `deletedBy`): moderar no destruye evidencia.
+ * `anchorBlockId` es el id del bloque dentro de `contentMd`; no se verifica
+ * que exista.
+ */
+export type LessonIdea = Prisma.LessonIdeaModel
+/**
+ * Model LessonIdeaHeart
+ * Un corazón por persona por idea. Mismo criterio de tenant que LessonIdea.
+ */
+export type LessonIdeaHeart = Prisma.LessonIdeaHeartModel
+/**
  * Model Book
  * Un libro registrado dentro de una institución. Se crea al vuelo cuando un
  * estudiante escribe un título que todavía no existe.
@@ -237,3 +286,14 @@ export type Book = Prisma.BookModel
  * 
  */
 export type BookReview = Prisma.BookReviewModel
+/**
+ * Model Notification
+ * Propiedad del usuario: NO va en SCOPED_MODELS. Todo acceso filtra por userId.
+ * institutionId es un dato de la fila (de dónde viene), no un filtro de tenant.
+ */
+export type Notification = Prisma.NotificationModel
+/**
+ * Model NotificationPreference
+ * Correo por categoría. Ausencia de fila = activo, así que no se siembra.
+ */
+export type NotificationPreference = Prisma.NotificationPreferenceModel

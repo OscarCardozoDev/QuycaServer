@@ -5,7 +5,9 @@ import {
   IsBoolean,
   MaxLength,
   IsIn,
+  IsEnum,
 } from 'class-validator';
+import { LessonLevel } from 'src/generated/prisma/client';
 import { MAX_TEXTO_LARGO } from 'src/common/validation';
 
 export class LessonParamsDto {
@@ -60,6 +62,11 @@ export class CreateLessonDto {
   @IsOptional()
   @IsString()
   categoryId?: string;
+
+  @ApiProperty({ enum: LessonLevel, required: false })
+  @IsOptional()
+  @IsEnum(LessonLevel)
+  level?: LessonLevel;
 }
 
 export class UpdateLessonDto {
@@ -86,6 +93,11 @@ export class UpdateLessonDto {
   @IsOptional()
   @IsString()
   coverPhotoId?: string;
+
+  @ApiProperty({ enum: LessonLevel, required: false })
+  @IsOptional()
+  @IsEnum(LessonLevel)
+  level?: LessonLevel;
 }
 
 export class ListLessonsDto {
@@ -97,6 +109,11 @@ export class ListLessonsDto {
   @IsString()
   @MaxLength(30)
   category?: string;
+
+  @ApiProperty({ enum: LessonLevel, required: false })
+  @IsOptional()
+  @IsEnum(LessonLevel)
+  level?: LessonLevel;
 }
 
 export class InstitutionQueueDto {

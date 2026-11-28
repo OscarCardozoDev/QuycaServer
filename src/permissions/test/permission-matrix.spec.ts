@@ -26,6 +26,7 @@ import { ScheduleController } from 'src/modules/schedule/Schedule.controller';
 import { StylesController } from 'src/modules/styles/Styles.controller';
 import { UserController } from 'src/modules/user/User.controller';
 import { PlatformController } from 'src/modules/platform/Platform.controller';
+import { NotificationsController } from 'src/modules/notifications/notifications.controller';
 import { ACCESS_KEY, PERMISSION_KEY, PLATFORM_PERMISSION_KEY } from 'src/permissions/permissions';
 import { FEATURE_LABELS, UNGATED_FEATURES } from 'src/modules/institutions/plan-features';
 
@@ -45,6 +46,7 @@ const CONTROLLERS = [
   ClassesController, EventController, GroupController, InstitutionController, PlansController,
   ChapterController, LessonController, PhotosController, ProductController, TrackController,
   RolesController, ScheduleController, StylesController, UserController, PlatformController,
+  NotificationsController,
 ];
 
 const meta = <T>(key: string, target: object): T | undefined => Reflect.getMetadata(key, target);

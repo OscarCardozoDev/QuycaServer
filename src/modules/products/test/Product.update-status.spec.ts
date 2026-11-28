@@ -1,9 +1,15 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { ProductService } from '../Product.service';
+import { domainEvents } from 'src/events/domain-events';
 
 describe('ProductService.updateStatus y approveMany — solo obras pendientes de otro autor (AB#545)', () => {
   const prisma = {
-    products: { updateMany: jest.fn(), findUnique: jest.fn(), findFirst: jest.fn() },
+    products: {
+      updateMany: jest.fn(),
+      findUnique: jest.fn(),
+      findFirst: jest.fn(),
+      findMany: jest.fn(),
+    },
   };
   const service = new ProductService(prisma as any, {} as any);
   const DOCENTE = { uid: 'doc', contextRole: 'institutional' };
@@ -57,11 +63,37 @@ describe('ProductService.updateStatus y approveMany — solo obras pendientes de
   });
 
   it('aprobar en lote excluye las obras del revisor y las de otros grupos', async () => {
+    prisma.products.findMany.mockResolvedValue([{ uid: 'p1' }]);
     prisma.products.updateMany.mockResolvedValue({ count: 1 });
 
     await service.approveMany(['p1', 'p2'], DOCENTE);
-    expect(prisma.products.updateMany.mock.calls[0][0].where).toEqual(
+    expect(prisma.products.findMany.mock.calls[0][0].where).toEqual(
       reviewFilter({ in: ['p1', 'p2'] }, 'doc'),
     );
+    expect(prisma.products.updateMany.mock.calls[0][0].where).toEqual({
+      uid: { in: ['p1'] },
+      status: 'PENDING',
+    });
+  });
+
+  it('aprobar en lote avisa solo por las obras que aprobó, en un solo evento', async () => {
+    const emit = jest.spyOn(domainEvents, 'emit');
+    prisma.products.findMany.mockResolvedValue([{ uid: 'p1' }, { uid: 'p3' }]);
+    prisma.products.updateMany.mockResolvedValue({ count: 2 });
+
+    await service.approveMany(['p1', 'p2', 'p3'], DOCENTE);
+    expect(emit).toHaveBeenCalledTimes(1);
+    expect(emit).toHaveBeenCalledWith('product.approved', { productIds: ['p1', 'p3'], actorId: 'doc' });
+    emit.mockRestore();
+  });
+
+  it('sin obras aprobables no escribe ni avisa', async () => {
+    const emit = jest.spyOn(domainEvents, 'emit');
+    prisma.products.findMany.mockResolvedValue([]);
+
+    await expect(service.approveMany(['p9'], DOCENTE)).resolves.toEqual({ count: 0 });
+    expect(prisma.products.updateMany).not.toHaveBeenCalled();
+    expect(emit).not.toHaveBeenCalled();
+    emit.mockRestore();
   });
 });

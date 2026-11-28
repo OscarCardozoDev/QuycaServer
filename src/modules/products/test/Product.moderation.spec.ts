@@ -33,7 +33,7 @@ describe('ProductService — moderación de obras publicadas (AB#64)', () => {
   it('eliminar es baja lógica: isActive en false, sin borrar la fila', async () => {
     prisma.products.updateMany.mockResolvedValue({ count: 1 });
 
-    await expect(service.moderateRemove('p1')).resolves.toEqual({ uid: 'p1' });
+    await expect(service.moderateRemove('p1', 'dir')).resolves.toEqual({ uid: 'p1' });
     expect(prisma.products.updateMany.mock.calls[0][0]).toEqual({
       where: PUBLISHED,
       data: { isActive: false },
@@ -44,7 +44,7 @@ describe('ProductService — moderación de obras publicadas (AB#64)', () => {
     prisma.products.updateMany.mockResolvedValue({ count: 0 });
 
     await expect(service.setVisibility('p1', true, 'dir')).rejects.toThrow(NotFoundException);
-    await expect(service.moderateRemove('p1')).rejects.toThrow(NotFoundException);
+    await expect(service.moderateRemove('p1', 'dir')).rejects.toThrow(NotFoundException);
   });
 });
 

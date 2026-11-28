@@ -50,6 +50,8 @@ export interface UpdateEventStatusUseCase {
   uid: string;
   status: EventStatus;
   feedback?: string;
+  /** Quien revisa, del JWT: no recibe su propio aviso. */
+  actorId: string;
 }
 
 export interface UpdateEventProductsUseCase {
@@ -73,6 +75,8 @@ export interface AddEventPhotoUseCase {
 export interface RespondEventInvitationUseCase {
   invitationId: string;
   status: Exclude<InvitationStatus, 'PENDING'>;
+  /** Docente que responde, del JWT. */
+  actorId: string;
 }
 
 // Rango del DTO + la institución activa (TenantGuard): sirve para descartar

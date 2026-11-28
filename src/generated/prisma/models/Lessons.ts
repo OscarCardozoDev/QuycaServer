@@ -29,6 +29,7 @@ export type LessonsMinAggregateOutputType = {
   title: string | null
   summary: string | null
   isActive: boolean | null
+  level: $Enums.LessonLevel | null
   coverPhotoId: string | null
   institutionId: string | null
   categoryId: string | null
@@ -52,6 +53,7 @@ export type LessonsMaxAggregateOutputType = {
   title: string | null
   summary: string | null
   isActive: boolean | null
+  level: $Enums.LessonLevel | null
   coverPhotoId: string | null
   institutionId: string | null
   categoryId: string | null
@@ -75,6 +77,7 @@ export type LessonsCountAggregateOutputType = {
   title: number
   summary: number
   isActive: number
+  level: number
   coverPhotoId: number
   institutionId: number
   categoryId: number
@@ -100,6 +103,7 @@ export type LessonsMinAggregateInputType = {
   title?: true
   summary?: true
   isActive?: true
+  level?: true
   coverPhotoId?: true
   institutionId?: true
   categoryId?: true
@@ -123,6 +127,7 @@ export type LessonsMaxAggregateInputType = {
   title?: true
   summary?: true
   isActive?: true
+  level?: true
   coverPhotoId?: true
   institutionId?: true
   categoryId?: true
@@ -146,6 +151,7 @@ export type LessonsCountAggregateInputType = {
   title?: true
   summary?: true
   isActive?: true
+  level?: true
   coverPhotoId?: true
   institutionId?: true
   categoryId?: true
@@ -242,6 +248,7 @@ export type LessonsGroupByOutputType = {
   title: string
   summary: string | null
   isActive: boolean
+  level: $Enums.LessonLevel | null
   coverPhotoId: string | null
   institutionId: string
   categoryId: string
@@ -286,6 +293,7 @@ export type LessonsWhereInput = {
   title?: Prisma.StringFilter<"Lessons"> | string
   summary?: Prisma.StringNullableFilter<"Lessons"> | string | null
   isActive?: Prisma.BoolFilter<"Lessons"> | boolean
+  level?: Prisma.EnumLessonLevelNullableFilter<"Lessons"> | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.UuidNullableFilter<"Lessons"> | string | null
   institutionId?: Prisma.UuidFilter<"Lessons"> | string
   categoryId?: Prisma.UuidFilter<"Lessons"> | string
@@ -309,6 +317,8 @@ export type LessonsWhereInput = {
   author?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
   chapters?: Prisma.ChaptersListRelationFilter
   progress?: Prisma.LessonProgressListRelationFilter
+  studyItems?: Prisma.LessonStudyItemListRelationFilter
+  ideas?: Prisma.LessonIdeaListRelationFilter
 }
 
 export type LessonsOrderByWithRelationInput = {
@@ -316,6 +326,7 @@ export type LessonsOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   summary?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  level?: Prisma.SortOrderInput | Prisma.SortOrder
   coverPhotoId?: Prisma.SortOrderInput | Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -339,6 +350,8 @@ export type LessonsOrderByWithRelationInput = {
   author?: Prisma.UsersOrderByWithRelationInput
   chapters?: Prisma.ChaptersOrderByRelationAggregateInput
   progress?: Prisma.LessonProgressOrderByRelationAggregateInput
+  studyItems?: Prisma.LessonStudyItemOrderByRelationAggregateInput
+  ideas?: Prisma.LessonIdeaOrderByRelationAggregateInput
 }
 
 export type LessonsWhereUniqueInput = Prisma.AtLeast<{
@@ -349,6 +362,7 @@ export type LessonsWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Lessons"> | string
   summary?: Prisma.StringNullableFilter<"Lessons"> | string | null
   isActive?: Prisma.BoolFilter<"Lessons"> | boolean
+  level?: Prisma.EnumLessonLevelNullableFilter<"Lessons"> | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.UuidNullableFilter<"Lessons"> | string | null
   institutionId?: Prisma.UuidFilter<"Lessons"> | string
   categoryId?: Prisma.UuidFilter<"Lessons"> | string
@@ -372,6 +386,8 @@ export type LessonsWhereUniqueInput = Prisma.AtLeast<{
   author?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
   chapters?: Prisma.ChaptersListRelationFilter
   progress?: Prisma.LessonProgressListRelationFilter
+  studyItems?: Prisma.LessonStudyItemListRelationFilter
+  ideas?: Prisma.LessonIdeaListRelationFilter
 }, "uid">
 
 export type LessonsOrderByWithAggregationInput = {
@@ -379,6 +395,7 @@ export type LessonsOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   summary?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  level?: Prisma.SortOrderInput | Prisma.SortOrder
   coverPhotoId?: Prisma.SortOrderInput | Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -408,6 +425,7 @@ export type LessonsScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Lessons"> | string
   summary?: Prisma.StringNullableWithAggregatesFilter<"Lessons"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Lessons"> | boolean
+  level?: Prisma.EnumLessonLevelNullableWithAggregatesFilter<"Lessons"> | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.UuidNullableWithAggregatesFilter<"Lessons"> | string | null
   institutionId?: Prisma.UuidWithAggregatesFilter<"Lessons"> | string
   categoryId?: Prisma.UuidWithAggregatesFilter<"Lessons"> | string
@@ -431,6 +449,7 @@ export type LessonsCreateInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   institutionStatus?: $Enums.LessonStatus
   institutionFeedback?: string | null
   institutionReviewedBy?: string | null
@@ -449,6 +468,8 @@ export type LessonsCreateInput = {
   author: Prisma.UsersCreateNestedOneWithoutLessonsAuthoredInput
   chapters?: Prisma.ChaptersCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsUncheckedCreateInput = {
@@ -456,6 +477,7 @@ export type LessonsUncheckedCreateInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   institutionId: string
   categoryId: string
@@ -474,6 +496,8 @@ export type LessonsUncheckedCreateInput = {
   updatedAt?: Date | string
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsUpdateInput = {
@@ -481,6 +505,7 @@ export type LessonsUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -499,6 +524,8 @@ export type LessonsUpdateInput = {
   author?: Prisma.UsersUpdateOneRequiredWithoutLessonsAuthoredNestedInput
   chapters?: Prisma.ChaptersUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateInput = {
@@ -506,6 +533,7 @@ export type LessonsUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -524,6 +552,8 @@ export type LessonsUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsCreateManyInput = {
@@ -531,6 +561,7 @@ export type LessonsCreateManyInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   institutionId: string
   categoryId: string
@@ -554,6 +585,7 @@ export type LessonsUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -572,6 +604,7 @@ export type LessonsUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -605,6 +638,7 @@ export type LessonsCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   summary?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  level?: Prisma.SortOrder
   coverPhotoId?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -628,6 +662,7 @@ export type LessonsMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   summary?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  level?: Prisma.SortOrder
   coverPhotoId?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -651,6 +686,7 @@ export type LessonsMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   summary?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  level?: Prisma.SortOrder
   coverPhotoId?: Prisma.SortOrder
   institutionId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -884,6 +920,10 @@ export type LessonsUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.LessonsScalarWhereInput | Prisma.LessonsScalarWhereInput[]
 }
 
+export type NullableEnumLessonLevelFieldUpdateOperationsInput = {
+  set?: $Enums.LessonLevel | null
+}
+
 export type EnumLessonStatusFieldUpdateOperationsInput = {
   set?: $Enums.LessonStatus
 }
@@ -920,11 +960,40 @@ export type LessonsUpdateOneRequiredWithoutProgressNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LessonsUpdateToOneWithWhereWithoutProgressInput, Prisma.LessonsUpdateWithoutProgressInput>, Prisma.LessonsUncheckedUpdateWithoutProgressInput>
 }
 
+export type LessonsCreateNestedOneWithoutStudyItemsInput = {
+  create?: Prisma.XOR<Prisma.LessonsCreateWithoutStudyItemsInput, Prisma.LessonsUncheckedCreateWithoutStudyItemsInput>
+  connectOrCreate?: Prisma.LessonsCreateOrConnectWithoutStudyItemsInput
+  connect?: Prisma.LessonsWhereUniqueInput
+}
+
+export type LessonsUpdateOneRequiredWithoutStudyItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.LessonsCreateWithoutStudyItemsInput, Prisma.LessonsUncheckedCreateWithoutStudyItemsInput>
+  connectOrCreate?: Prisma.LessonsCreateOrConnectWithoutStudyItemsInput
+  upsert?: Prisma.LessonsUpsertWithoutStudyItemsInput
+  connect?: Prisma.LessonsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LessonsUpdateToOneWithWhereWithoutStudyItemsInput, Prisma.LessonsUpdateWithoutStudyItemsInput>, Prisma.LessonsUncheckedUpdateWithoutStudyItemsInput>
+}
+
+export type LessonsCreateNestedOneWithoutIdeasInput = {
+  create?: Prisma.XOR<Prisma.LessonsCreateWithoutIdeasInput, Prisma.LessonsUncheckedCreateWithoutIdeasInput>
+  connectOrCreate?: Prisma.LessonsCreateOrConnectWithoutIdeasInput
+  connect?: Prisma.LessonsWhereUniqueInput
+}
+
+export type LessonsUpdateOneRequiredWithoutIdeasNestedInput = {
+  create?: Prisma.XOR<Prisma.LessonsCreateWithoutIdeasInput, Prisma.LessonsUncheckedCreateWithoutIdeasInput>
+  connectOrCreate?: Prisma.LessonsCreateOrConnectWithoutIdeasInput
+  upsert?: Prisma.LessonsUpsertWithoutIdeasInput
+  connect?: Prisma.LessonsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LessonsUpdateToOneWithWhereWithoutIdeasInput, Prisma.LessonsUpdateWithoutIdeasInput>, Prisma.LessonsUncheckedUpdateWithoutIdeasInput>
+}
+
 export type LessonsCreateWithoutAuthorInput = {
   uid?: string
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   institutionStatus?: $Enums.LessonStatus
   institutionFeedback?: string | null
   institutionReviewedBy?: string | null
@@ -942,6 +1011,8 @@ export type LessonsCreateWithoutAuthorInput = {
   group?: Prisma.GroupsCreateNestedOneWithoutLessonsInput
   chapters?: Prisma.ChaptersCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsUncheckedCreateWithoutAuthorInput = {
@@ -949,6 +1020,7 @@ export type LessonsUncheckedCreateWithoutAuthorInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   institutionId: string
   categoryId: string
@@ -966,6 +1038,8 @@ export type LessonsUncheckedCreateWithoutAuthorInput = {
   updatedAt?: Date | string
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsCreateOrConnectWithoutAuthorInput = {
@@ -1002,6 +1076,7 @@ export type LessonsScalarWhereInput = {
   title?: Prisma.StringFilter<"Lessons"> | string
   summary?: Prisma.StringNullableFilter<"Lessons"> | string | null
   isActive?: Prisma.BoolFilter<"Lessons"> | boolean
+  level?: Prisma.EnumLessonLevelNullableFilter<"Lessons"> | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.UuidNullableFilter<"Lessons"> | string | null
   institutionId?: Prisma.UuidFilter<"Lessons"> | string
   categoryId?: Prisma.UuidFilter<"Lessons"> | string
@@ -1025,6 +1100,7 @@ export type LessonsCreateWithoutGroupInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   institutionStatus?: $Enums.LessonStatus
   institutionFeedback?: string | null
   institutionReviewedBy?: string | null
@@ -1042,6 +1118,8 @@ export type LessonsCreateWithoutGroupInput = {
   author: Prisma.UsersCreateNestedOneWithoutLessonsAuthoredInput
   chapters?: Prisma.ChaptersCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsUncheckedCreateWithoutGroupInput = {
@@ -1049,6 +1127,7 @@ export type LessonsUncheckedCreateWithoutGroupInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   institutionId: string
   categoryId: string
@@ -1066,6 +1145,8 @@ export type LessonsUncheckedCreateWithoutGroupInput = {
   updatedAt?: Date | string
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsCreateOrConnectWithoutGroupInput = {
@@ -1099,6 +1180,7 @@ export type LessonsCreateWithoutCoverPhotoInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   institutionStatus?: $Enums.LessonStatus
   institutionFeedback?: string | null
   institutionReviewedBy?: string | null
@@ -1116,6 +1198,8 @@ export type LessonsCreateWithoutCoverPhotoInput = {
   author: Prisma.UsersCreateNestedOneWithoutLessonsAuthoredInput
   chapters?: Prisma.ChaptersCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsUncheckedCreateWithoutCoverPhotoInput = {
@@ -1123,6 +1207,7 @@ export type LessonsUncheckedCreateWithoutCoverPhotoInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   institutionId: string
   categoryId: string
   groupId?: string | null
@@ -1140,6 +1225,8 @@ export type LessonsUncheckedCreateWithoutCoverPhotoInput = {
   updatedAt?: Date | string
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsCreateOrConnectWithoutCoverPhotoInput = {
@@ -1173,6 +1260,7 @@ export type LessonsCreateWithoutInstitutionInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   institutionStatus?: $Enums.LessonStatus
   institutionFeedback?: string | null
   institutionReviewedBy?: string | null
@@ -1190,6 +1278,8 @@ export type LessonsCreateWithoutInstitutionInput = {
   author: Prisma.UsersCreateNestedOneWithoutLessonsAuthoredInput
   chapters?: Prisma.ChaptersCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsUncheckedCreateWithoutInstitutionInput = {
@@ -1197,6 +1287,7 @@ export type LessonsUncheckedCreateWithoutInstitutionInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   categoryId: string
   groupId?: string | null
@@ -1214,6 +1305,8 @@ export type LessonsUncheckedCreateWithoutInstitutionInput = {
   updatedAt?: Date | string
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsCreateOrConnectWithoutInstitutionInput = {
@@ -1247,6 +1340,7 @@ export type LessonsCreateWithoutCategoryInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   institutionStatus?: $Enums.LessonStatus
   institutionFeedback?: string | null
   institutionReviewedBy?: string | null
@@ -1264,6 +1358,8 @@ export type LessonsCreateWithoutCategoryInput = {
   author: Prisma.UsersCreateNestedOneWithoutLessonsAuthoredInput
   chapters?: Prisma.ChaptersCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsUncheckedCreateWithoutCategoryInput = {
@@ -1271,6 +1367,7 @@ export type LessonsUncheckedCreateWithoutCategoryInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   institutionId: string
   groupId?: string | null
@@ -1288,6 +1385,8 @@ export type LessonsUncheckedCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutLessonInput
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsCreateOrConnectWithoutCategoryInput = {
@@ -1321,6 +1420,7 @@ export type LessonsCreateWithoutChaptersInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   institutionStatus?: $Enums.LessonStatus
   institutionFeedback?: string | null
   institutionReviewedBy?: string | null
@@ -1338,6 +1438,8 @@ export type LessonsCreateWithoutChaptersInput = {
   group?: Prisma.GroupsCreateNestedOneWithoutLessonsInput
   author: Prisma.UsersCreateNestedOneWithoutLessonsAuthoredInput
   progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsUncheckedCreateWithoutChaptersInput = {
@@ -1345,6 +1447,7 @@ export type LessonsUncheckedCreateWithoutChaptersInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   institutionId: string
   categoryId: string
@@ -1362,6 +1465,8 @@ export type LessonsUncheckedCreateWithoutChaptersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsCreateOrConnectWithoutChaptersInput = {
@@ -1385,6 +1490,7 @@ export type LessonsUpdateWithoutChaptersInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1402,6 +1508,8 @@ export type LessonsUpdateWithoutChaptersInput = {
   group?: Prisma.GroupsUpdateOneWithoutLessonsNestedInput
   author?: Prisma.UsersUpdateOneRequiredWithoutLessonsAuthoredNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateWithoutChaptersInput = {
@@ -1409,6 +1517,7 @@ export type LessonsUncheckedUpdateWithoutChaptersInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1426,6 +1535,8 @@ export type LessonsUncheckedUpdateWithoutChaptersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsCreateWithoutProgressInput = {
@@ -1433,6 +1544,7 @@ export type LessonsCreateWithoutProgressInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   institutionStatus?: $Enums.LessonStatus
   institutionFeedback?: string | null
   institutionReviewedBy?: string | null
@@ -1450,6 +1562,8 @@ export type LessonsCreateWithoutProgressInput = {
   group?: Prisma.GroupsCreateNestedOneWithoutLessonsInput
   author: Prisma.UsersCreateNestedOneWithoutLessonsAuthoredInput
   chapters?: Prisma.ChaptersCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsUncheckedCreateWithoutProgressInput = {
@@ -1457,6 +1571,7 @@ export type LessonsUncheckedCreateWithoutProgressInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   institutionId: string
   categoryId: string
@@ -1474,6 +1589,8 @@ export type LessonsUncheckedCreateWithoutProgressInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonsCreateOrConnectWithoutProgressInput = {
@@ -1497,6 +1614,7 @@ export type LessonsUpdateWithoutProgressInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1514,6 +1632,8 @@ export type LessonsUpdateWithoutProgressInput = {
   group?: Prisma.GroupsUpdateOneWithoutLessonsNestedInput
   author?: Prisma.UsersUpdateOneRequiredWithoutLessonsAuthoredNestedInput
   chapters?: Prisma.ChaptersUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateWithoutProgressInput = {
@@ -1521,6 +1641,7 @@ export type LessonsUncheckedUpdateWithoutProgressInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1538,6 +1659,256 @@ export type LessonsUncheckedUpdateWithoutProgressInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutLessonNestedInput
+}
+
+export type LessonsCreateWithoutStudyItemsInput = {
+  uid?: string
+  title: string
+  summary?: string | null
+  isActive?: boolean
+  level?: $Enums.LessonLevel | null
+  institutionStatus?: $Enums.LessonStatus
+  institutionFeedback?: string | null
+  institutionReviewedBy?: string | null
+  institutionReviewedAt?: Date | string | null
+  globalStatus?: $Enums.LessonGlobalStatus | null
+  globalFeedback?: string | null
+  globalReviewedBy?: string | null
+  globalReviewedAt?: Date | string | null
+  isPublic?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  coverPhoto?: Prisma.PhotosCreateNestedOneWithoutLessonCoversInput
+  institution: Prisma.InstitutionCreateNestedOneWithoutLessonsInput
+  category: Prisma.GroupCategoryCreateNestedOneWithoutLessonsInput
+  group?: Prisma.GroupsCreateNestedOneWithoutLessonsInput
+  author: Prisma.UsersCreateNestedOneWithoutLessonsAuthoredInput
+  chapters?: Prisma.ChaptersCreateNestedManyWithoutLessonInput
+  progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaCreateNestedManyWithoutLessonInput
+}
+
+export type LessonsUncheckedCreateWithoutStudyItemsInput = {
+  uid?: string
+  title: string
+  summary?: string | null
+  isActive?: boolean
+  level?: $Enums.LessonLevel | null
+  coverPhotoId?: string | null
+  institutionId: string
+  categoryId: string
+  groupId?: string | null
+  authorId: string
+  institutionStatus?: $Enums.LessonStatus
+  institutionFeedback?: string | null
+  institutionReviewedBy?: string | null
+  institutionReviewedAt?: Date | string | null
+  globalStatus?: $Enums.LessonGlobalStatus | null
+  globalFeedback?: string | null
+  globalReviewedBy?: string | null
+  globalReviewedAt?: Date | string | null
+  isPublic?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutLessonInput
+  progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
+  ideas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutLessonInput
+}
+
+export type LessonsCreateOrConnectWithoutStudyItemsInput = {
+  where: Prisma.LessonsWhereUniqueInput
+  create: Prisma.XOR<Prisma.LessonsCreateWithoutStudyItemsInput, Prisma.LessonsUncheckedCreateWithoutStudyItemsInput>
+}
+
+export type LessonsUpsertWithoutStudyItemsInput = {
+  update: Prisma.XOR<Prisma.LessonsUpdateWithoutStudyItemsInput, Prisma.LessonsUncheckedUpdateWithoutStudyItemsInput>
+  create: Prisma.XOR<Prisma.LessonsCreateWithoutStudyItemsInput, Prisma.LessonsUncheckedCreateWithoutStudyItemsInput>
+  where?: Prisma.LessonsWhereInput
+}
+
+export type LessonsUpdateToOneWithWhereWithoutStudyItemsInput = {
+  where?: Prisma.LessonsWhereInput
+  data: Prisma.XOR<Prisma.LessonsUpdateWithoutStudyItemsInput, Prisma.LessonsUncheckedUpdateWithoutStudyItemsInput>
+}
+
+export type LessonsUpdateWithoutStudyItemsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
+  institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  globalStatus?: Prisma.NullableEnumLessonGlobalStatusFieldUpdateOperationsInput | $Enums.LessonGlobalStatus | null
+  globalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coverPhoto?: Prisma.PhotosUpdateOneWithoutLessonCoversNestedInput
+  institution?: Prisma.InstitutionUpdateOneRequiredWithoutLessonsNestedInput
+  category?: Prisma.GroupCategoryUpdateOneRequiredWithoutLessonsNestedInput
+  group?: Prisma.GroupsUpdateOneWithoutLessonsNestedInput
+  author?: Prisma.UsersUpdateOneRequiredWithoutLessonsAuthoredNestedInput
+  chapters?: Prisma.ChaptersUpdateManyWithoutLessonNestedInput
+  progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutLessonNestedInput
+}
+
+export type LessonsUncheckedUpdateWithoutStudyItemsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
+  coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  globalStatus?: Prisma.NullableEnumLessonGlobalStatusFieldUpdateOperationsInput | $Enums.LessonGlobalStatus | null
+  globalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutLessonNestedInput
+  progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutLessonNestedInput
+}
+
+export type LessonsCreateWithoutIdeasInput = {
+  uid?: string
+  title: string
+  summary?: string | null
+  isActive?: boolean
+  level?: $Enums.LessonLevel | null
+  institutionStatus?: $Enums.LessonStatus
+  institutionFeedback?: string | null
+  institutionReviewedBy?: string | null
+  institutionReviewedAt?: Date | string | null
+  globalStatus?: $Enums.LessonGlobalStatus | null
+  globalFeedback?: string | null
+  globalReviewedBy?: string | null
+  globalReviewedAt?: Date | string | null
+  isPublic?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  coverPhoto?: Prisma.PhotosCreateNestedOneWithoutLessonCoversInput
+  institution: Prisma.InstitutionCreateNestedOneWithoutLessonsInput
+  category: Prisma.GroupCategoryCreateNestedOneWithoutLessonsInput
+  group?: Prisma.GroupsCreateNestedOneWithoutLessonsInput
+  author: Prisma.UsersCreateNestedOneWithoutLessonsAuthoredInput
+  chapters?: Prisma.ChaptersCreateNestedManyWithoutLessonInput
+  progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutLessonInput
+}
+
+export type LessonsUncheckedCreateWithoutIdeasInput = {
+  uid?: string
+  title: string
+  summary?: string | null
+  isActive?: boolean
+  level?: $Enums.LessonLevel | null
+  coverPhotoId?: string | null
+  institutionId: string
+  categoryId: string
+  groupId?: string | null
+  authorId: string
+  institutionStatus?: $Enums.LessonStatus
+  institutionFeedback?: string | null
+  institutionReviewedBy?: string | null
+  institutionReviewedAt?: Date | string | null
+  globalStatus?: $Enums.LessonGlobalStatus | null
+  globalFeedback?: string | null
+  globalReviewedBy?: string | null
+  globalReviewedAt?: Date | string | null
+  isPublic?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutLessonInput
+  progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
+  studyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutLessonInput
+}
+
+export type LessonsCreateOrConnectWithoutIdeasInput = {
+  where: Prisma.LessonsWhereUniqueInput
+  create: Prisma.XOR<Prisma.LessonsCreateWithoutIdeasInput, Prisma.LessonsUncheckedCreateWithoutIdeasInput>
+}
+
+export type LessonsUpsertWithoutIdeasInput = {
+  update: Prisma.XOR<Prisma.LessonsUpdateWithoutIdeasInput, Prisma.LessonsUncheckedUpdateWithoutIdeasInput>
+  create: Prisma.XOR<Prisma.LessonsCreateWithoutIdeasInput, Prisma.LessonsUncheckedCreateWithoutIdeasInput>
+  where?: Prisma.LessonsWhereInput
+}
+
+export type LessonsUpdateToOneWithWhereWithoutIdeasInput = {
+  where?: Prisma.LessonsWhereInput
+  data: Prisma.XOR<Prisma.LessonsUpdateWithoutIdeasInput, Prisma.LessonsUncheckedUpdateWithoutIdeasInput>
+}
+
+export type LessonsUpdateWithoutIdeasInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
+  institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  globalStatus?: Prisma.NullableEnumLessonGlobalStatusFieldUpdateOperationsInput | $Enums.LessonGlobalStatus | null
+  globalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coverPhoto?: Prisma.PhotosUpdateOneWithoutLessonCoversNestedInput
+  institution?: Prisma.InstitutionUpdateOneRequiredWithoutLessonsNestedInput
+  category?: Prisma.GroupCategoryUpdateOneRequiredWithoutLessonsNestedInput
+  group?: Prisma.GroupsUpdateOneWithoutLessonsNestedInput
+  author?: Prisma.UsersUpdateOneRequiredWithoutLessonsAuthoredNestedInput
+  chapters?: Prisma.ChaptersUpdateManyWithoutLessonNestedInput
+  progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUpdateManyWithoutLessonNestedInput
+}
+
+export type LessonsUncheckedUpdateWithoutIdeasInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
+  coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
+  institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  globalStatus?: Prisma.NullableEnumLessonGlobalStatusFieldUpdateOperationsInput | $Enums.LessonGlobalStatus | null
+  globalFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  globalReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutLessonNestedInput
+  progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsCreateManyAuthorInput = {
@@ -1545,6 +1916,7 @@ export type LessonsCreateManyAuthorInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   institutionId: string
   categoryId: string
@@ -1567,6 +1939,7 @@ export type LessonsUpdateWithoutAuthorInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1584,6 +1957,8 @@ export type LessonsUpdateWithoutAuthorInput = {
   group?: Prisma.GroupsUpdateOneWithoutLessonsNestedInput
   chapters?: Prisma.ChaptersUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateWithoutAuthorInput = {
@@ -1591,6 +1966,7 @@ export type LessonsUncheckedUpdateWithoutAuthorInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1608,6 +1984,8 @@ export type LessonsUncheckedUpdateWithoutAuthorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateManyWithoutAuthorInput = {
@@ -1615,6 +1993,7 @@ export type LessonsUncheckedUpdateManyWithoutAuthorInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1637,6 +2016,7 @@ export type LessonsCreateManyGroupInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   institutionId: string
   categoryId: string
@@ -1659,6 +2039,7 @@ export type LessonsUpdateWithoutGroupInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1676,6 +2057,8 @@ export type LessonsUpdateWithoutGroupInput = {
   author?: Prisma.UsersUpdateOneRequiredWithoutLessonsAuthoredNestedInput
   chapters?: Prisma.ChaptersUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateWithoutGroupInput = {
@@ -1683,6 +2066,7 @@ export type LessonsUncheckedUpdateWithoutGroupInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1700,6 +2084,8 @@ export type LessonsUncheckedUpdateWithoutGroupInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateManyWithoutGroupInput = {
@@ -1707,6 +2093,7 @@ export type LessonsUncheckedUpdateManyWithoutGroupInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1729,6 +2116,7 @@ export type LessonsCreateManyCoverPhotoInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   institutionId: string
   categoryId: string
   groupId?: string | null
@@ -1751,6 +2139,7 @@ export type LessonsUpdateWithoutCoverPhotoInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1768,6 +2157,8 @@ export type LessonsUpdateWithoutCoverPhotoInput = {
   author?: Prisma.UsersUpdateOneRequiredWithoutLessonsAuthoredNestedInput
   chapters?: Prisma.ChaptersUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateWithoutCoverPhotoInput = {
@@ -1775,6 +2166,7 @@ export type LessonsUncheckedUpdateWithoutCoverPhotoInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1792,6 +2184,8 @@ export type LessonsUncheckedUpdateWithoutCoverPhotoInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateManyWithoutCoverPhotoInput = {
@@ -1799,6 +2193,7 @@ export type LessonsUncheckedUpdateManyWithoutCoverPhotoInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1821,6 +2216,7 @@ export type LessonsCreateManyInstitutionInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   categoryId: string
   groupId?: string | null
@@ -1843,6 +2239,7 @@ export type LessonsUpdateWithoutInstitutionInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1860,6 +2257,8 @@ export type LessonsUpdateWithoutInstitutionInput = {
   author?: Prisma.UsersUpdateOneRequiredWithoutLessonsAuthoredNestedInput
   chapters?: Prisma.ChaptersUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateWithoutInstitutionInput = {
@@ -1867,6 +2266,7 @@ export type LessonsUncheckedUpdateWithoutInstitutionInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1884,6 +2284,8 @@ export type LessonsUncheckedUpdateWithoutInstitutionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateManyWithoutInstitutionInput = {
@@ -1891,6 +2293,7 @@ export type LessonsUncheckedUpdateManyWithoutInstitutionInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1913,6 +2316,7 @@ export type LessonsCreateManyCategoryInput = {
   title: string
   summary?: string | null
   isActive?: boolean
+  level?: $Enums.LessonLevel | null
   coverPhotoId?: string | null
   institutionId: string
   groupId?: string | null
@@ -1935,6 +2339,7 @@ export type LessonsUpdateWithoutCategoryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   institutionStatus?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   institutionFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionReviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1952,6 +2357,8 @@ export type LessonsUpdateWithoutCategoryInput = {
   author?: Prisma.UsersUpdateOneRequiredWithoutLessonsAuthoredNestedInput
   chapters?: Prisma.ChaptersUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateWithoutCategoryInput = {
@@ -1959,6 +2366,7 @@ export type LessonsUncheckedUpdateWithoutCategoryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1976,6 +2384,8 @@ export type LessonsUncheckedUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutLessonNestedInput
   progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
+  studyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutLessonNestedInput
+  ideas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonsUncheckedUpdateManyWithoutCategoryInput = {
@@ -1983,6 +2393,7 @@ export type LessonsUncheckedUpdateManyWithoutCategoryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  level?: Prisma.NullableEnumLessonLevelFieldUpdateOperationsInput | $Enums.LessonLevel | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2008,11 +2419,15 @@ export type LessonsUncheckedUpdateManyWithoutCategoryInput = {
 export type LessonsCountOutputType = {
   chapters: number
   progress: number
+  studyItems: number
+  ideas: number
 }
 
 export type LessonsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   chapters?: boolean | LessonsCountOutputTypeCountChaptersArgs
   progress?: boolean | LessonsCountOutputTypeCountProgressArgs
+  studyItems?: boolean | LessonsCountOutputTypeCountStudyItemsArgs
+  ideas?: boolean | LessonsCountOutputTypeCountIdeasArgs
 }
 
 /**
@@ -2039,12 +2454,27 @@ export type LessonsCountOutputTypeCountProgressArgs<ExtArgs extends runtime.Type
   where?: Prisma.LessonProgressWhereInput
 }
 
+/**
+ * LessonsCountOutputType without action
+ */
+export type LessonsCountOutputTypeCountStudyItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonStudyItemWhereInput
+}
+
+/**
+ * LessonsCountOutputType without action
+ */
+export type LessonsCountOutputTypeCountIdeasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonIdeaWhereInput
+}
+
 
 export type LessonsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   uid?: boolean
   title?: boolean
   summary?: boolean
   isActive?: boolean
+  level?: boolean
   coverPhotoId?: boolean
   institutionId?: boolean
   categoryId?: boolean
@@ -2068,6 +2498,8 @@ export type LessonsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   author?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   chapters?: boolean | Prisma.Lessons$chaptersArgs<ExtArgs>
   progress?: boolean | Prisma.Lessons$progressArgs<ExtArgs>
+  studyItems?: boolean | Prisma.Lessons$studyItemsArgs<ExtArgs>
+  ideas?: boolean | Prisma.Lessons$ideasArgs<ExtArgs>
   _count?: boolean | Prisma.LessonsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lessons"]>
 
@@ -2076,6 +2508,7 @@ export type LessonsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   title?: boolean
   summary?: boolean
   isActive?: boolean
+  level?: boolean
   coverPhotoId?: boolean
   institutionId?: boolean
   categoryId?: boolean
@@ -2104,6 +2537,7 @@ export type LessonsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   title?: boolean
   summary?: boolean
   isActive?: boolean
+  level?: boolean
   coverPhotoId?: boolean
   institutionId?: boolean
   categoryId?: boolean
@@ -2132,6 +2566,7 @@ export type LessonsSelectScalar = {
   title?: boolean
   summary?: boolean
   isActive?: boolean
+  level?: boolean
   coverPhotoId?: boolean
   institutionId?: boolean
   categoryId?: boolean
@@ -2150,7 +2585,7 @@ export type LessonsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LessonsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "title" | "summary" | "isActive" | "coverPhotoId" | "institutionId" | "categoryId" | "groupId" | "authorId" | "institutionStatus" | "institutionFeedback" | "institutionReviewedBy" | "institutionReviewedAt" | "globalStatus" | "globalFeedback" | "globalReviewedBy" | "globalReviewedAt" | "isPublic" | "createdAt" | "updatedAt", ExtArgs["result"]["lessons"]>
+export type LessonsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "title" | "summary" | "isActive" | "level" | "coverPhotoId" | "institutionId" | "categoryId" | "groupId" | "authorId" | "institutionStatus" | "institutionFeedback" | "institutionReviewedBy" | "institutionReviewedAt" | "globalStatus" | "globalFeedback" | "globalReviewedBy" | "globalReviewedAt" | "isPublic" | "createdAt" | "updatedAt", ExtArgs["result"]["lessons"]>
 export type LessonsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   coverPhoto?: boolean | Prisma.Lessons$coverPhotoArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
@@ -2159,6 +2594,8 @@ export type LessonsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   author?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   chapters?: boolean | Prisma.Lessons$chaptersArgs<ExtArgs>
   progress?: boolean | Prisma.Lessons$progressArgs<ExtArgs>
+  studyItems?: boolean | Prisma.Lessons$studyItemsArgs<ExtArgs>
+  ideas?: boolean | Prisma.Lessons$ideasArgs<ExtArgs>
   _count?: boolean | Prisma.LessonsCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LessonsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2186,12 +2623,18 @@ export type $LessonsPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     author: Prisma.$UsersPayload<ExtArgs>
     chapters: Prisma.$ChaptersPayload<ExtArgs>[]
     progress: Prisma.$LessonProgressPayload<ExtArgs>[]
+    studyItems: Prisma.$LessonStudyItemPayload<ExtArgs>[]
+    ideas: Prisma.$LessonIdeaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     uid: string
     title: string
     summary: string | null
     isActive: boolean
+    /**
+     * null en las lecciones previas; hay que elegirlo antes de enviar a revisión.
+     */
+    level: $Enums.LessonLevel | null
     /**
      * Portada. Si es null, el frontend cae en la imagen de la categoría,
      * mismo patrón que Groups.coverPhotoId.
@@ -2642,6 +3085,8 @@ export interface Prisma__LessonsClient<T, Null = never, ExtArgs extends runtime.
   author<T extends Prisma.UsersDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UsersDefaultArgs<ExtArgs>>): Prisma.Prisma__UsersClient<runtime.Types.Result.GetResult<Prisma.$UsersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   chapters<T extends Prisma.Lessons$chaptersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lessons$chaptersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChaptersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   progress<T extends Prisma.Lessons$progressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lessons$progressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  studyItems<T extends Prisma.Lessons$studyItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lessons$studyItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonStudyItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ideas<T extends Prisma.Lessons$ideasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lessons$ideasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonIdeaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2675,6 +3120,7 @@ export interface LessonsFieldRefs {
   readonly title: Prisma.FieldRef<"Lessons", 'String'>
   readonly summary: Prisma.FieldRef<"Lessons", 'String'>
   readonly isActive: Prisma.FieldRef<"Lessons", 'Boolean'>
+  readonly level: Prisma.FieldRef<"Lessons", 'LessonLevel'>
   readonly coverPhotoId: Prisma.FieldRef<"Lessons", 'String'>
   readonly institutionId: Prisma.FieldRef<"Lessons", 'String'>
   readonly categoryId: Prisma.FieldRef<"Lessons", 'String'>
@@ -3170,6 +3616,54 @@ export type Lessons$progressArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.LessonProgressScalarFieldEnum | Prisma.LessonProgressScalarFieldEnum[]
+}
+
+/**
+ * Lessons.studyItems
+ */
+export type Lessons$studyItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonStudyItem
+   */
+  select?: Prisma.LessonStudyItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonStudyItem
+   */
+  omit?: Prisma.LessonStudyItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonStudyItemInclude<ExtArgs> | null
+  where?: Prisma.LessonStudyItemWhereInput
+  orderBy?: Prisma.LessonStudyItemOrderByWithRelationInput | Prisma.LessonStudyItemOrderByWithRelationInput[]
+  cursor?: Prisma.LessonStudyItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonStudyItemScalarFieldEnum | Prisma.LessonStudyItemScalarFieldEnum[]
+}
+
+/**
+ * Lessons.ideas
+ */
+export type Lessons$ideasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonIdea
+   */
+  select?: Prisma.LessonIdeaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonIdea
+   */
+  omit?: Prisma.LessonIdeaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonIdeaInclude<ExtArgs> | null
+  where?: Prisma.LessonIdeaWhereInput
+  orderBy?: Prisma.LessonIdeaOrderByWithRelationInput | Prisma.LessonIdeaOrderByWithRelationInput[]
+  cursor?: Prisma.LessonIdeaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonIdeaScalarFieldEnum | Prisma.LessonIdeaScalarFieldEnum[]
 }
 
 /**

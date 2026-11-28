@@ -36,6 +36,8 @@ export interface ChangeProfesorUseCase {
   groupId: string;
   newProfesorId: string;
   institutionId: string;
+  /** Quien hace el cambio, del JWT. */
+  actorId: string;
 }
 
 export interface AddStudentToGroupsUseCase {

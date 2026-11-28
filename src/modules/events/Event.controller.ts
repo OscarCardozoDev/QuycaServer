@@ -245,11 +245,13 @@ export class EventController {
   async updateStatus(
     @Param('uid', new ParseUUIDPipe()) uid: string,
     @Body() dto: UpdateEventStatusDto,
+    @CurrentUser('uid') actorId: string,
   ) {
     return this.eventService.updateStatus({
       uid,
       status: dto.status,
       feedback: dto.feedback,
+      actorId,
     });
   }
 
@@ -257,8 +259,11 @@ export class EventController {
   @ApiOperation({ summary: 'Desactivar un evento (soft delete, admin)' })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('events.review')
-  async deactivate(@Param('uid', new ParseUUIDPipe()) uid: string) {
-    return this.eventService.deactivate(uid);
+  async deactivate(
+    @Param('uid', new ParseUUIDPipe()) uid: string,
+    @CurrentUser('uid') actorId: string,
+  ) {
+    return this.eventService.deactivate(uid, actorId);
   }
 
   // ─── PRODUCTS DEL EVENTO ──────────────────────────────────────────────────
@@ -346,10 +351,12 @@ export class EventController {
   async respondInvitation(
     @Param() params: InvitationParamsDto,
     @Body() dto: RespondInvitationDto,
+    @CurrentUser('uid') actorId: string,
   ) {
     return this.eventService.respondInvitation({
       invitationId: params.uid,
       status: dto.status,
+      actorId,
     });
   }
 

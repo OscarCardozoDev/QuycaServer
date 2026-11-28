@@ -270,9 +270,15 @@ export type UsersWhereInput = {
   institutionInvitations?: Prisma.InstitutionInvitationListRelationFilter
   lessonsAuthored?: Prisma.LessonsListRelationFilter
   lessonProgress?: Prisma.LessonProgressListRelationFilter
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkListRelationFilter
+  lessonStudyItems?: Prisma.LessonStudyItemListRelationFilter
+  lessonIdeas?: Prisma.LessonIdeaListRelationFilter
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartListRelationFilter
   bookReviews?: Prisma.BookReviewListRelationFilter
   trackAuthors?: Prisma.TrackAuthorListRelationFilter
   cancelledClasses?: Prisma.ClassesListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
+  notificationPreferences?: Prisma.NotificationPreferenceListRelationFilter
 }
 
 export type UsersOrderByWithRelationInput = {
@@ -303,9 +309,15 @@ export type UsersOrderByWithRelationInput = {
   institutionInvitations?: Prisma.InstitutionInvitationOrderByRelationAggregateInput
   lessonsAuthored?: Prisma.LessonsOrderByRelationAggregateInput
   lessonProgress?: Prisma.LessonProgressOrderByRelationAggregateInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkOrderByRelationAggregateInput
+  lessonStudyItems?: Prisma.LessonStudyItemOrderByRelationAggregateInput
+  lessonIdeas?: Prisma.LessonIdeaOrderByRelationAggregateInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartOrderByRelationAggregateInput
   bookReviews?: Prisma.BookReviewOrderByRelationAggregateInput
   trackAuthors?: Prisma.TrackAuthorOrderByRelationAggregateInput
   cancelledClasses?: Prisma.ClassesOrderByRelationAggregateInput
+  notifications?: Prisma.NotificationOrderByRelationAggregateInput
+  notificationPreferences?: Prisma.NotificationPreferenceOrderByRelationAggregateInput
 }
 
 export type UsersWhereUniqueInput = Prisma.AtLeast<{
@@ -339,9 +351,15 @@ export type UsersWhereUniqueInput = Prisma.AtLeast<{
   institutionInvitations?: Prisma.InstitutionInvitationListRelationFilter
   lessonsAuthored?: Prisma.LessonsListRelationFilter
   lessonProgress?: Prisma.LessonProgressListRelationFilter
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkListRelationFilter
+  lessonStudyItems?: Prisma.LessonStudyItemListRelationFilter
+  lessonIdeas?: Prisma.LessonIdeaListRelationFilter
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartListRelationFilter
   bookReviews?: Prisma.BookReviewListRelationFilter
   trackAuthors?: Prisma.TrackAuthorListRelationFilter
   cancelledClasses?: Prisma.ClassesListRelationFilter
+  notifications?: Prisma.NotificationListRelationFilter
+  notificationPreferences?: Prisma.NotificationPreferenceListRelationFilter
 }, "uid" | "uid" | "username" | "photoId">
 
 export type UsersOrderByWithAggregationInput = {
@@ -411,9 +429,15 @@ export type UsersCreateInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateInput = {
@@ -441,9 +465,15 @@ export type UsersUncheckedCreateInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersUpdateInput = {
@@ -471,9 +501,15 @@ export type UsersUpdateInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateInput = {
@@ -501,9 +537,15 @@ export type UsersUncheckedUpdateInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateManyInput = {
@@ -917,6 +959,62 @@ export type UsersUpdateOneRequiredWithoutLessonProgressNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutLessonProgressInput, Prisma.UsersUpdateWithoutLessonProgressInput>, Prisma.UsersUncheckedUpdateWithoutLessonProgressInput>
 }
 
+export type UsersCreateNestedOneWithoutLessonChecklistMarksInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutLessonChecklistMarksInput, Prisma.UsersUncheckedCreateWithoutLessonChecklistMarksInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutLessonChecklistMarksInput
+  connect?: Prisma.UsersWhereUniqueInput
+}
+
+export type UsersUpdateOneRequiredWithoutLessonChecklistMarksNestedInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutLessonChecklistMarksInput, Prisma.UsersUncheckedCreateWithoutLessonChecklistMarksInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutLessonChecklistMarksInput
+  upsert?: Prisma.UsersUpsertWithoutLessonChecklistMarksInput
+  connect?: Prisma.UsersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutLessonChecklistMarksInput, Prisma.UsersUpdateWithoutLessonChecklistMarksInput>, Prisma.UsersUncheckedUpdateWithoutLessonChecklistMarksInput>
+}
+
+export type UsersCreateNestedOneWithoutLessonStudyItemsInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutLessonStudyItemsInput, Prisma.UsersUncheckedCreateWithoutLessonStudyItemsInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutLessonStudyItemsInput
+  connect?: Prisma.UsersWhereUniqueInput
+}
+
+export type UsersUpdateOneRequiredWithoutLessonStudyItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutLessonStudyItemsInput, Prisma.UsersUncheckedCreateWithoutLessonStudyItemsInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutLessonStudyItemsInput
+  upsert?: Prisma.UsersUpsertWithoutLessonStudyItemsInput
+  connect?: Prisma.UsersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutLessonStudyItemsInput, Prisma.UsersUpdateWithoutLessonStudyItemsInput>, Prisma.UsersUncheckedUpdateWithoutLessonStudyItemsInput>
+}
+
+export type UsersCreateNestedOneWithoutLessonIdeasInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutLessonIdeasInput, Prisma.UsersUncheckedCreateWithoutLessonIdeasInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutLessonIdeasInput
+  connect?: Prisma.UsersWhereUniqueInput
+}
+
+export type UsersUpdateOneRequiredWithoutLessonIdeasNestedInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutLessonIdeasInput, Prisma.UsersUncheckedCreateWithoutLessonIdeasInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutLessonIdeasInput
+  upsert?: Prisma.UsersUpsertWithoutLessonIdeasInput
+  connect?: Prisma.UsersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutLessonIdeasInput, Prisma.UsersUpdateWithoutLessonIdeasInput>, Prisma.UsersUncheckedUpdateWithoutLessonIdeasInput>
+}
+
+export type UsersCreateNestedOneWithoutLessonIdeaHeartsInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutLessonIdeaHeartsInput, Prisma.UsersUncheckedCreateWithoutLessonIdeaHeartsInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutLessonIdeaHeartsInput
+  connect?: Prisma.UsersWhereUniqueInput
+}
+
+export type UsersUpdateOneRequiredWithoutLessonIdeaHeartsNestedInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutLessonIdeaHeartsInput, Prisma.UsersUncheckedCreateWithoutLessonIdeaHeartsInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutLessonIdeaHeartsInput
+  upsert?: Prisma.UsersUpsertWithoutLessonIdeaHeartsInput
+  connect?: Prisma.UsersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutLessonIdeaHeartsInput, Prisma.UsersUpdateWithoutLessonIdeaHeartsInput>, Prisma.UsersUncheckedUpdateWithoutLessonIdeaHeartsInput>
+}
+
 export type UsersCreateNestedOneWithoutBookReviewsInput = {
   create?: Prisma.XOR<Prisma.UsersCreateWithoutBookReviewsInput, Prisma.UsersUncheckedCreateWithoutBookReviewsInput>
   connectOrCreate?: Prisma.UsersCreateOrConnectWithoutBookReviewsInput
@@ -929,6 +1027,34 @@ export type UsersUpdateOneRequiredWithoutBookReviewsNestedInput = {
   upsert?: Prisma.UsersUpsertWithoutBookReviewsInput
   connect?: Prisma.UsersWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutBookReviewsInput, Prisma.UsersUpdateWithoutBookReviewsInput>, Prisma.UsersUncheckedUpdateWithoutBookReviewsInput>
+}
+
+export type UsersCreateNestedOneWithoutNotificationsInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutNotificationsInput, Prisma.UsersUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutNotificationsInput
+  connect?: Prisma.UsersWhereUniqueInput
+}
+
+export type UsersUpdateOneRequiredWithoutNotificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutNotificationsInput, Prisma.UsersUncheckedCreateWithoutNotificationsInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutNotificationsInput
+  upsert?: Prisma.UsersUpsertWithoutNotificationsInput
+  connect?: Prisma.UsersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutNotificationsInput, Prisma.UsersUpdateWithoutNotificationsInput>, Prisma.UsersUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type UsersCreateNestedOneWithoutNotificationPreferencesInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutNotificationPreferencesInput, Prisma.UsersUncheckedCreateWithoutNotificationPreferencesInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutNotificationPreferencesInput
+  connect?: Prisma.UsersWhereUniqueInput
+}
+
+export type UsersUpdateOneRequiredWithoutNotificationPreferencesNestedInput = {
+  create?: Prisma.XOR<Prisma.UsersCreateWithoutNotificationPreferencesInput, Prisma.UsersUncheckedCreateWithoutNotificationPreferencesInput>
+  connectOrCreate?: Prisma.UsersCreateOrConnectWithoutNotificationPreferencesInput
+  upsert?: Prisma.UsersUpsertWithoutNotificationPreferencesInput
+  connect?: Prisma.UsersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsersUpdateToOneWithWhereWithoutNotificationPreferencesInput, Prisma.UsersUpdateWithoutNotificationPreferencesInput>, Prisma.UsersUncheckedUpdateWithoutNotificationPreferencesInput>
 }
 
 export type UsersCreateWithoutUserTypeInput = {
@@ -955,9 +1081,15 @@ export type UsersCreateWithoutUserTypeInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutUserTypeInput = {
@@ -984,9 +1116,15 @@ export type UsersUncheckedCreateWithoutUserTypeInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutUserTypeInput = {
@@ -1060,9 +1198,15 @@ export type UsersCreateWithoutRoleInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutRoleInput = {
@@ -1089,9 +1233,15 @@ export type UsersUncheckedCreateWithoutRoleInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutRoleInput = {
@@ -1144,9 +1294,15 @@ export type UsersCreateWithoutManagedGroupsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutManagedGroupsInput = {
@@ -1173,9 +1329,15 @@ export type UsersUncheckedCreateWithoutManagedGroupsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutManagedGroupsInput = {
@@ -1218,9 +1380,15 @@ export type UsersUpdateWithoutManagedGroupsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutManagedGroupsInput = {
@@ -1247,9 +1415,15 @@ export type UsersUncheckedUpdateWithoutManagedGroupsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutGroupsInput = {
@@ -1276,9 +1450,15 @@ export type UsersCreateWithoutGroupsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutGroupsInput = {
@@ -1305,9 +1485,15 @@ export type UsersUncheckedCreateWithoutGroupsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutGroupsInput = {
@@ -1350,9 +1536,15 @@ export type UsersUpdateWithoutGroupsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutGroupsInput = {
@@ -1379,9 +1571,15 @@ export type UsersUncheckedUpdateWithoutGroupsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutTrackAuthorsInput = {
@@ -1409,8 +1607,14 @@ export type UsersCreateWithoutTrackAuthorsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutTrackAuthorsInput = {
@@ -1438,8 +1642,14 @@ export type UsersUncheckedCreateWithoutTrackAuthorsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutTrackAuthorsInput = {
@@ -1483,8 +1693,14 @@ export type UsersUpdateWithoutTrackAuthorsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutTrackAuthorsInput = {
@@ -1512,8 +1728,14 @@ export type UsersUncheckedUpdateWithoutTrackAuthorsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutPhotoInput = {
@@ -1540,9 +1762,15 @@ export type UsersCreateWithoutPhotoInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutPhotoInput = {
@@ -1569,9 +1797,15 @@ export type UsersUncheckedCreateWithoutPhotoInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutPhotoInput = {
@@ -1614,9 +1848,15 @@ export type UsersUpdateWithoutPhotoInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutPhotoInput = {
@@ -1643,9 +1883,15 @@ export type UsersUncheckedUpdateWithoutPhotoInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutCreatedEventsInput = {
@@ -1672,9 +1918,15 @@ export type UsersCreateWithoutCreatedEventsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutCreatedEventsInput = {
@@ -1701,9 +1953,15 @@ export type UsersUncheckedCreateWithoutCreatedEventsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutCreatedEventsInput = {
@@ -1746,9 +2004,15 @@ export type UsersUpdateWithoutCreatedEventsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutCreatedEventsInput = {
@@ -1775,9 +2039,15 @@ export type UsersUncheckedUpdateWithoutCreatedEventsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutProductsInput = {
@@ -1804,9 +2074,15 @@ export type UsersCreateWithoutProductsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutProductsInput = {
@@ -1833,9 +2109,15 @@ export type UsersUncheckedCreateWithoutProductsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutProductsInput = {
@@ -1878,9 +2160,15 @@ export type UsersUpdateWithoutProductsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutProductsInput = {
@@ -1907,9 +2195,15 @@ export type UsersUncheckedUpdateWithoutProductsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutCancelledClassesInput = {
@@ -1937,8 +2231,14 @@ export type UsersCreateWithoutCancelledClassesInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutCancelledClassesInput = {
@@ -1966,8 +2266,14 @@ export type UsersUncheckedCreateWithoutCancelledClassesInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutCancelledClassesInput = {
@@ -2011,8 +2317,14 @@ export type UsersUpdateWithoutCancelledClassesInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutCancelledClassesInput = {
@@ -2040,8 +2352,14 @@ export type UsersUncheckedUpdateWithoutCancelledClassesInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutAttendanceInput = {
@@ -2068,9 +2386,15 @@ export type UsersCreateWithoutAttendanceInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutAttendanceInput = {
@@ -2097,9 +2421,15 @@ export type UsersUncheckedCreateWithoutAttendanceInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutAttendanceInput = {
@@ -2142,9 +2472,15 @@ export type UsersUpdateWithoutAttendanceInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutAttendanceInput = {
@@ -2171,9 +2507,15 @@ export type UsersUncheckedUpdateWithoutAttendanceInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutUserInstitutionsInput = {
@@ -2200,9 +2542,15 @@ export type UsersCreateWithoutUserInstitutionsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutUserInstitutionsInput = {
@@ -2229,9 +2577,15 @@ export type UsersUncheckedCreateWithoutUserInstitutionsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutUserInstitutionsInput = {
@@ -2274,9 +2628,15 @@ export type UsersUpdateWithoutUserInstitutionsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutUserInstitutionsInput = {
@@ -2303,9 +2663,15 @@ export type UsersUncheckedUpdateWithoutUserInstitutionsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutInstitutionInvitationsInput = {
@@ -2332,9 +2698,15 @@ export type UsersCreateWithoutInstitutionInvitationsInput = {
   userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutInstitutionInvitationsInput = {
@@ -2361,9 +2733,15 @@ export type UsersUncheckedCreateWithoutInstitutionInvitationsInput = {
   userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutInstitutionInvitationsInput = {
@@ -2406,9 +2784,15 @@ export type UsersUpdateWithoutInstitutionInvitationsInput = {
   userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutInstitutionInvitationsInput = {
@@ -2435,9 +2819,15 @@ export type UsersUncheckedUpdateWithoutInstitutionInvitationsInput = {
   userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutLessonsAuthoredInput = {
@@ -2464,9 +2854,15 @@ export type UsersCreateWithoutLessonsAuthoredInput = {
   userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutUserInput
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutLessonsAuthoredInput = {
@@ -2493,9 +2889,15 @@ export type UsersUncheckedCreateWithoutLessonsAuthoredInput = {
   userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutUserInput
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutLessonsAuthoredInput = {
@@ -2538,9 +2940,15 @@ export type UsersUpdateWithoutLessonsAuthoredInput = {
   userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutUserNestedInput
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutLessonsAuthoredInput = {
@@ -2567,9 +2975,15 @@ export type UsersUncheckedUpdateWithoutLessonsAuthoredInput = {
   userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutUserNestedInput
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutLessonProgressInput = {
@@ -2596,9 +3010,15 @@ export type UsersCreateWithoutLessonProgressInput = {
   userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutUserInput
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutLessonProgressInput = {
@@ -2625,9 +3045,15 @@ export type UsersUncheckedCreateWithoutLessonProgressInput = {
   userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutUserInput
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutLessonProgressInput = {
@@ -2670,9 +3096,15 @@ export type UsersUpdateWithoutLessonProgressInput = {
   userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutUserNestedInput
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutLessonProgressInput = {
@@ -2699,9 +3131,639 @@ export type UsersUncheckedUpdateWithoutLessonProgressInput = {
   userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutUserNestedInput
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UsersCreateWithoutLessonChecklistMarksInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  userType: Prisma.UserTypesCreateNestedOneWithoutUsersInput
+  photo?: Prisma.PhotosCreateNestedOneWithoutUserInput
+  role?: Prisma.RolesCreateNestedOneWithoutUsersInput
+  groups?: Prisma.UsersGroupsCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
+}
+
+export type UsersUncheckedCreateWithoutLessonChecklistMarksInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  userTypeId: string
+  photoId?: string | null
+  roleId?: string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductUncheckedCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsUncheckedCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsUncheckedCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UsersCreateOrConnectWithoutLessonChecklistMarksInput = {
+  where: Prisma.UsersWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsersCreateWithoutLessonChecklistMarksInput, Prisma.UsersUncheckedCreateWithoutLessonChecklistMarksInput>
+}
+
+export type UsersUpsertWithoutLessonChecklistMarksInput = {
+  update: Prisma.XOR<Prisma.UsersUpdateWithoutLessonChecklistMarksInput, Prisma.UsersUncheckedUpdateWithoutLessonChecklistMarksInput>
+  create: Prisma.XOR<Prisma.UsersCreateWithoutLessonChecklistMarksInput, Prisma.UsersUncheckedCreateWithoutLessonChecklistMarksInput>
+  where?: Prisma.UsersWhereInput
+}
+
+export type UsersUpdateToOneWithWhereWithoutLessonChecklistMarksInput = {
+  where?: Prisma.UsersWhereInput
+  data: Prisma.XOR<Prisma.UsersUpdateWithoutLessonChecklistMarksInput, Prisma.UsersUncheckedUpdateWithoutLessonChecklistMarksInput>
+}
+
+export type UsersUpdateWithoutLessonChecklistMarksInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  userType?: Prisma.UserTypesUpdateOneRequiredWithoutUsersNestedInput
+  photo?: Prisma.PhotosUpdateOneWithoutUserNestedInput
+  role?: Prisma.RolesUpdateOneWithoutUsersNestedInput
+  groups?: Prisma.UsersGroupsUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
+}
+
+export type UsersUncheckedUpdateWithoutLessonChecklistMarksInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUncheckedUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUncheckedUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUncheckedUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UsersCreateWithoutLessonStudyItemsInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  userType: Prisma.UserTypesCreateNestedOneWithoutUsersInput
+  photo?: Prisma.PhotosCreateNestedOneWithoutUserInput
+  role?: Prisma.RolesCreateNestedOneWithoutUsersInput
+  groups?: Prisma.UsersGroupsCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
+}
+
+export type UsersUncheckedCreateWithoutLessonStudyItemsInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  userTypeId: string
+  photoId?: string | null
+  roleId?: string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductUncheckedCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsUncheckedCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsUncheckedCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UsersCreateOrConnectWithoutLessonStudyItemsInput = {
+  where: Prisma.UsersWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsersCreateWithoutLessonStudyItemsInput, Prisma.UsersUncheckedCreateWithoutLessonStudyItemsInput>
+}
+
+export type UsersUpsertWithoutLessonStudyItemsInput = {
+  update: Prisma.XOR<Prisma.UsersUpdateWithoutLessonStudyItemsInput, Prisma.UsersUncheckedUpdateWithoutLessonStudyItemsInput>
+  create: Prisma.XOR<Prisma.UsersCreateWithoutLessonStudyItemsInput, Prisma.UsersUncheckedCreateWithoutLessonStudyItemsInput>
+  where?: Prisma.UsersWhereInput
+}
+
+export type UsersUpdateToOneWithWhereWithoutLessonStudyItemsInput = {
+  where?: Prisma.UsersWhereInput
+  data: Prisma.XOR<Prisma.UsersUpdateWithoutLessonStudyItemsInput, Prisma.UsersUncheckedUpdateWithoutLessonStudyItemsInput>
+}
+
+export type UsersUpdateWithoutLessonStudyItemsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  userType?: Prisma.UserTypesUpdateOneRequiredWithoutUsersNestedInput
+  photo?: Prisma.PhotosUpdateOneWithoutUserNestedInput
+  role?: Prisma.RolesUpdateOneWithoutUsersNestedInput
+  groups?: Prisma.UsersGroupsUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
+}
+
+export type UsersUncheckedUpdateWithoutLessonStudyItemsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUncheckedUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUncheckedUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUncheckedUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UsersCreateWithoutLessonIdeasInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  userType: Prisma.UserTypesCreateNestedOneWithoutUsersInput
+  photo?: Prisma.PhotosCreateNestedOneWithoutUserInput
+  role?: Prisma.RolesCreateNestedOneWithoutUsersInput
+  groups?: Prisma.UsersGroupsCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
+}
+
+export type UsersUncheckedCreateWithoutLessonIdeasInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  userTypeId: string
+  photoId?: string | null
+  roleId?: string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductUncheckedCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsUncheckedCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsUncheckedCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UsersCreateOrConnectWithoutLessonIdeasInput = {
+  where: Prisma.UsersWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsersCreateWithoutLessonIdeasInput, Prisma.UsersUncheckedCreateWithoutLessonIdeasInput>
+}
+
+export type UsersUpsertWithoutLessonIdeasInput = {
+  update: Prisma.XOR<Prisma.UsersUpdateWithoutLessonIdeasInput, Prisma.UsersUncheckedUpdateWithoutLessonIdeasInput>
+  create: Prisma.XOR<Prisma.UsersCreateWithoutLessonIdeasInput, Prisma.UsersUncheckedCreateWithoutLessonIdeasInput>
+  where?: Prisma.UsersWhereInput
+}
+
+export type UsersUpdateToOneWithWhereWithoutLessonIdeasInput = {
+  where?: Prisma.UsersWhereInput
+  data: Prisma.XOR<Prisma.UsersUpdateWithoutLessonIdeasInput, Prisma.UsersUncheckedUpdateWithoutLessonIdeasInput>
+}
+
+export type UsersUpdateWithoutLessonIdeasInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  userType?: Prisma.UserTypesUpdateOneRequiredWithoutUsersNestedInput
+  photo?: Prisma.PhotosUpdateOneWithoutUserNestedInput
+  role?: Prisma.RolesUpdateOneWithoutUsersNestedInput
+  groups?: Prisma.UsersGroupsUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
+}
+
+export type UsersUncheckedUpdateWithoutLessonIdeasInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUncheckedUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUncheckedUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUncheckedUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UsersCreateWithoutLessonIdeaHeartsInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  userType: Prisma.UserTypesCreateNestedOneWithoutUsersInput
+  photo?: Prisma.PhotosCreateNestedOneWithoutUserInput
+  role?: Prisma.RolesCreateNestedOneWithoutUsersInput
+  groups?: Prisma.UsersGroupsCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
+}
+
+export type UsersUncheckedCreateWithoutLessonIdeaHeartsInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  userTypeId: string
+  photoId?: string | null
+  roleId?: string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductUncheckedCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsUncheckedCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsUncheckedCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UsersCreateOrConnectWithoutLessonIdeaHeartsInput = {
+  where: Prisma.UsersWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsersCreateWithoutLessonIdeaHeartsInput, Prisma.UsersUncheckedCreateWithoutLessonIdeaHeartsInput>
+}
+
+export type UsersUpsertWithoutLessonIdeaHeartsInput = {
+  update: Prisma.XOR<Prisma.UsersUpdateWithoutLessonIdeaHeartsInput, Prisma.UsersUncheckedUpdateWithoutLessonIdeaHeartsInput>
+  create: Prisma.XOR<Prisma.UsersCreateWithoutLessonIdeaHeartsInput, Prisma.UsersUncheckedCreateWithoutLessonIdeaHeartsInput>
+  where?: Prisma.UsersWhereInput
+}
+
+export type UsersUpdateToOneWithWhereWithoutLessonIdeaHeartsInput = {
+  where?: Prisma.UsersWhereInput
+  data: Prisma.XOR<Prisma.UsersUpdateWithoutLessonIdeaHeartsInput, Prisma.UsersUncheckedUpdateWithoutLessonIdeaHeartsInput>
+}
+
+export type UsersUpdateWithoutLessonIdeaHeartsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  userType?: Prisma.UserTypesUpdateOneRequiredWithoutUsersNestedInput
+  photo?: Prisma.PhotosUpdateOneWithoutUserNestedInput
+  role?: Prisma.RolesUpdateOneWithoutUsersNestedInput
+  groups?: Prisma.UsersGroupsUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
+}
+
+export type UsersUncheckedUpdateWithoutLessonIdeaHeartsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUncheckedUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUncheckedUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUncheckedUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateWithoutBookReviewsInput = {
@@ -2729,8 +3791,14 @@ export type UsersCreateWithoutBookReviewsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
   trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
 }
 
 export type UsersUncheckedCreateWithoutBookReviewsInput = {
@@ -2758,8 +3826,14 @@ export type UsersUncheckedCreateWithoutBookReviewsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
   lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
   trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
   cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UsersCreateOrConnectWithoutBookReviewsInput = {
@@ -2803,8 +3877,14 @@ export type UsersUpdateWithoutBookReviewsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutBookReviewsInput = {
@@ -2832,8 +3912,326 @@ export type UsersUncheckedUpdateWithoutBookReviewsInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UsersCreateWithoutNotificationsInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  userType: Prisma.UserTypesCreateNestedOneWithoutUsersInput
+  photo?: Prisma.PhotosCreateNestedOneWithoutUserInput
+  role?: Prisma.RolesCreateNestedOneWithoutUsersInput
+  groups?: Prisma.UsersGroupsCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notificationPreferences?: Prisma.NotificationPreferenceCreateNestedManyWithoutUserInput
+}
+
+export type UsersUncheckedCreateWithoutNotificationsInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  userTypeId: string
+  photoId?: string | null
+  roleId?: string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductUncheckedCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsUncheckedCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsUncheckedCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UsersCreateOrConnectWithoutNotificationsInput = {
+  where: Prisma.UsersWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsersCreateWithoutNotificationsInput, Prisma.UsersUncheckedCreateWithoutNotificationsInput>
+}
+
+export type UsersUpsertWithoutNotificationsInput = {
+  update: Prisma.XOR<Prisma.UsersUpdateWithoutNotificationsInput, Prisma.UsersUncheckedUpdateWithoutNotificationsInput>
+  create: Prisma.XOR<Prisma.UsersCreateWithoutNotificationsInput, Prisma.UsersUncheckedCreateWithoutNotificationsInput>
+  where?: Prisma.UsersWhereInput
+}
+
+export type UsersUpdateToOneWithWhereWithoutNotificationsInput = {
+  where?: Prisma.UsersWhereInput
+  data: Prisma.XOR<Prisma.UsersUpdateWithoutNotificationsInput, Prisma.UsersUncheckedUpdateWithoutNotificationsInput>
+}
+
+export type UsersUpdateWithoutNotificationsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  userType?: Prisma.UserTypesUpdateOneRequiredWithoutUsersNestedInput
+  photo?: Prisma.PhotosUpdateOneWithoutUserNestedInput
+  role?: Prisma.RolesUpdateOneWithoutUsersNestedInput
+  groups?: Prisma.UsersGroupsUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
+}
+
+export type UsersUncheckedUpdateWithoutNotificationsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUncheckedUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUncheckedUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUncheckedUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UsersCreateWithoutNotificationPreferencesInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  userType: Prisma.UserTypesCreateNestedOneWithoutUsersInput
+  photo?: Prisma.PhotosCreateNestedOneWithoutUserInput
+  role?: Prisma.RolesCreateNestedOneWithoutUsersInput
+  groups?: Prisma.UsersGroupsCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+}
+
+export type UsersUncheckedCreateWithoutNotificationPreferencesInput = {
+  uid: string
+  name: string
+  lastName: string
+  username: string
+  description?: string | null
+  gender?: string | null
+  telNumber?: string | null
+  isActive?: boolean
+  userTypeId: string
+  photoId?: string | null
+  roleId?: string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  finishAt?: Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedCreateNestedManyWithoutUserInput
+  products?: Prisma.UserProductUncheckedCreateNestedManyWithoutUserInput
+  managedGroups?: Prisma.GroupsUncheckedCreateNestedManyWithoutProfesorInput
+  createdEvents?: Prisma.EventsUncheckedCreateNestedManyWithoutCreatedByInput
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutUserInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutUserInput
+  lessonsAuthored?: Prisma.LessonsUncheckedCreateNestedManyWithoutAuthorInput
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedCreateNestedManyWithoutUserInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedCreateNestedManyWithoutUserInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedCreateNestedManyWithoutAuthorInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedCreateNestedManyWithoutUserInput
+  bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutAuthorInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedCreateNestedManyWithoutUserInput
+  cancelledClasses?: Prisma.ClassesUncheckedCreateNestedManyWithoutCancelledByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UsersCreateOrConnectWithoutNotificationPreferencesInput = {
+  where: Prisma.UsersWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsersCreateWithoutNotificationPreferencesInput, Prisma.UsersUncheckedCreateWithoutNotificationPreferencesInput>
+}
+
+export type UsersUpsertWithoutNotificationPreferencesInput = {
+  update: Prisma.XOR<Prisma.UsersUpdateWithoutNotificationPreferencesInput, Prisma.UsersUncheckedUpdateWithoutNotificationPreferencesInput>
+  create: Prisma.XOR<Prisma.UsersCreateWithoutNotificationPreferencesInput, Prisma.UsersUncheckedCreateWithoutNotificationPreferencesInput>
+  where?: Prisma.UsersWhereInput
+}
+
+export type UsersUpdateToOneWithWhereWithoutNotificationPreferencesInput = {
+  where?: Prisma.UsersWhereInput
+  data: Prisma.XOR<Prisma.UsersUpdateWithoutNotificationPreferencesInput, Prisma.UsersUncheckedUpdateWithoutNotificationPreferencesInput>
+}
+
+export type UsersUpdateWithoutNotificationPreferencesInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  userType?: Prisma.UserTypesUpdateOneRequiredWithoutUsersNestedInput
+  photo?: Prisma.PhotosUpdateOneWithoutUserNestedInput
+  role?: Prisma.RolesUpdateOneWithoutUsersNestedInput
+  groups?: Prisma.UsersGroupsUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+}
+
+export type UsersUncheckedUpdateWithoutNotificationPreferencesInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  telNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  userTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  photoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  finishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  groups?: Prisma.UsersGroupsUncheckedUpdateManyWithoutUserNestedInput
+  products?: Prisma.UserProductUncheckedUpdateManyWithoutUserNestedInput
+  managedGroups?: Prisma.GroupsUncheckedUpdateManyWithoutProfesorNestedInput
+  createdEvents?: Prisma.EventsUncheckedUpdateManyWithoutCreatedByNestedInput
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutUserNestedInput
+  institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
+  lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
+  bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
+  trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
+  cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersCreateManyUserTypeInput = {
@@ -2877,9 +4275,15 @@ export type UsersUpdateWithoutUserTypeInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutUserTypeInput = {
@@ -2906,9 +4310,15 @@ export type UsersUncheckedUpdateWithoutUserTypeInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateManyWithoutUserTypeInput = {
@@ -2969,9 +4379,15 @@ export type UsersUpdateWithoutRoleInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateWithoutRoleInput = {
@@ -2998,9 +4414,15 @@ export type UsersUncheckedUpdateWithoutRoleInput = {
   institutionInvitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutUserNestedInput
   lessonsAuthored?: Prisma.LessonsUncheckedUpdateManyWithoutAuthorNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
+  lessonChecklistMarks?: Prisma.LessonChecklistMarkUncheckedUpdateManyWithoutUserNestedInput
+  lessonStudyItems?: Prisma.LessonStudyItemUncheckedUpdateManyWithoutUserNestedInput
+  lessonIdeas?: Prisma.LessonIdeaUncheckedUpdateManyWithoutAuthorNestedInput
+  lessonIdeaHearts?: Prisma.LessonIdeaHeartUncheckedUpdateManyWithoutUserNestedInput
   bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutAuthorNestedInput
   trackAuthors?: Prisma.TrackAuthorUncheckedUpdateManyWithoutUserNestedInput
   cancelledClasses?: Prisma.ClassesUncheckedUpdateManyWithoutCancelledByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreferences?: Prisma.NotificationPreferenceUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UsersUncheckedUpdateManyWithoutRoleInput = {
@@ -3035,9 +4457,15 @@ export type UsersCountOutputType = {
   institutionInvitations: number
   lessonsAuthored: number
   lessonProgress: number
+  lessonChecklistMarks: number
+  lessonStudyItems: number
+  lessonIdeas: number
+  lessonIdeaHearts: number
   bookReviews: number
   trackAuthors: number
   cancelledClasses: number
+  notifications: number
+  notificationPreferences: number
 }
 
 export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3050,9 +4478,15 @@ export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   institutionInvitations?: boolean | UsersCountOutputTypeCountInstitutionInvitationsArgs
   lessonsAuthored?: boolean | UsersCountOutputTypeCountLessonsAuthoredArgs
   lessonProgress?: boolean | UsersCountOutputTypeCountLessonProgressArgs
+  lessonChecklistMarks?: boolean | UsersCountOutputTypeCountLessonChecklistMarksArgs
+  lessonStudyItems?: boolean | UsersCountOutputTypeCountLessonStudyItemsArgs
+  lessonIdeas?: boolean | UsersCountOutputTypeCountLessonIdeasArgs
+  lessonIdeaHearts?: boolean | UsersCountOutputTypeCountLessonIdeaHeartsArgs
   bookReviews?: boolean | UsersCountOutputTypeCountBookReviewsArgs
   trackAuthors?: boolean | UsersCountOutputTypeCountTrackAuthorsArgs
   cancelledClasses?: boolean | UsersCountOutputTypeCountCancelledClassesArgs
+  notifications?: boolean | UsersCountOutputTypeCountNotificationsArgs
+  notificationPreferences?: boolean | UsersCountOutputTypeCountNotificationPreferencesArgs
 }
 
 /**
@@ -3131,6 +4565,34 @@ export type UsersCountOutputTypeCountLessonProgressArgs<ExtArgs extends runtime.
 /**
  * UsersCountOutputType without action
  */
+export type UsersCountOutputTypeCountLessonChecklistMarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonChecklistMarkWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountLessonStudyItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonStudyItemWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountLessonIdeasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonIdeaWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountLessonIdeaHeartsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonIdeaHeartWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
 export type UsersCountOutputTypeCountBookReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BookReviewWhereInput
 }
@@ -3147,6 +4609,20 @@ export type UsersCountOutputTypeCountTrackAuthorsArgs<ExtArgs extends runtime.Ty
  */
 export type UsersCountOutputTypeCountCancelledClassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ClassesWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountNotificationPreferencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationPreferenceWhereInput
 }
 
 
@@ -3178,9 +4654,15 @@ export type UsersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   institutionInvitations?: boolean | Prisma.Users$institutionInvitationsArgs<ExtArgs>
   lessonsAuthored?: boolean | Prisma.Users$lessonsAuthoredArgs<ExtArgs>
   lessonProgress?: boolean | Prisma.Users$lessonProgressArgs<ExtArgs>
+  lessonChecklistMarks?: boolean | Prisma.Users$lessonChecklistMarksArgs<ExtArgs>
+  lessonStudyItems?: boolean | Prisma.Users$lessonStudyItemsArgs<ExtArgs>
+  lessonIdeas?: boolean | Prisma.Users$lessonIdeasArgs<ExtArgs>
+  lessonIdeaHearts?: boolean | Prisma.Users$lessonIdeaHeartsArgs<ExtArgs>
   bookReviews?: boolean | Prisma.Users$bookReviewsArgs<ExtArgs>
   trackAuthors?: boolean | Prisma.Users$trackAuthorsArgs<ExtArgs>
   cancelledClasses?: boolean | Prisma.Users$cancelledClassesArgs<ExtArgs>
+  notifications?: boolean | Prisma.Users$notificationsArgs<ExtArgs>
+  notificationPreferences?: boolean | Prisma.Users$notificationPreferencesArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["users"]>
 
@@ -3258,9 +4740,15 @@ export type UsersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   institutionInvitations?: boolean | Prisma.Users$institutionInvitationsArgs<ExtArgs>
   lessonsAuthored?: boolean | Prisma.Users$lessonsAuthoredArgs<ExtArgs>
   lessonProgress?: boolean | Prisma.Users$lessonProgressArgs<ExtArgs>
+  lessonChecklistMarks?: boolean | Prisma.Users$lessonChecklistMarksArgs<ExtArgs>
+  lessonStudyItems?: boolean | Prisma.Users$lessonStudyItemsArgs<ExtArgs>
+  lessonIdeas?: boolean | Prisma.Users$lessonIdeasArgs<ExtArgs>
+  lessonIdeaHearts?: boolean | Prisma.Users$lessonIdeaHeartsArgs<ExtArgs>
   bookReviews?: boolean | Prisma.Users$bookReviewsArgs<ExtArgs>
   trackAuthors?: boolean | Prisma.Users$trackAuthorsArgs<ExtArgs>
   cancelledClasses?: boolean | Prisma.Users$cancelledClassesArgs<ExtArgs>
+  notifications?: boolean | Prisma.Users$notificationsArgs<ExtArgs>
+  notificationPreferences?: boolean | Prisma.Users$notificationPreferencesArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UsersIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3289,9 +4777,15 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     institutionInvitations: Prisma.$InstitutionInvitationPayload<ExtArgs>[]
     lessonsAuthored: Prisma.$LessonsPayload<ExtArgs>[]
     lessonProgress: Prisma.$LessonProgressPayload<ExtArgs>[]
+    lessonChecklistMarks: Prisma.$LessonChecklistMarkPayload<ExtArgs>[]
+    lessonStudyItems: Prisma.$LessonStudyItemPayload<ExtArgs>[]
+    lessonIdeas: Prisma.$LessonIdeaPayload<ExtArgs>[]
+    lessonIdeaHearts: Prisma.$LessonIdeaHeartPayload<ExtArgs>[]
     bookReviews: Prisma.$BookReviewPayload<ExtArgs>[]
     trackAuthors: Prisma.$TrackAuthorPayload<ExtArgs>[]
     cancelledClasses: Prisma.$ClassesPayload<ExtArgs>[]
+    notifications: Prisma.$NotificationPayload<ExtArgs>[]
+    notificationPreferences: Prisma.$NotificationPreferencePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     uid: string
@@ -3718,9 +5212,15 @@ export interface Prisma__UsersClient<T, Null = never, ExtArgs extends runtime.Ty
   institutionInvitations<T extends Prisma.Users$institutionInvitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$institutionInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InstitutionInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lessonsAuthored<T extends Prisma.Users$lessonsAuthoredArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$lessonsAuthoredArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lessonProgress<T extends Prisma.Users$lessonProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$lessonProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lessonChecklistMarks<T extends Prisma.Users$lessonChecklistMarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$lessonChecklistMarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonChecklistMarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lessonStudyItems<T extends Prisma.Users$lessonStudyItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$lessonStudyItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonStudyItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lessonIdeas<T extends Prisma.Users$lessonIdeasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$lessonIdeasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonIdeaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lessonIdeaHearts<T extends Prisma.Users$lessonIdeaHeartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$lessonIdeaHeartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonIdeaHeartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookReviews<T extends Prisma.Users$bookReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$bookReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   trackAuthors<T extends Prisma.Users$trackAuthorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$trackAuthorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrackAuthorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cancelledClasses<T extends Prisma.Users$cancelledClassesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$cancelledClassesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notifications<T extends Prisma.Users$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  notificationPreferences<T extends Prisma.Users$notificationPreferencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Users$notificationPreferencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPreferencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4415,6 +5915,102 @@ export type Users$lessonProgressArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * Users.lessonChecklistMarks
+ */
+export type Users$lessonChecklistMarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonChecklistMark
+   */
+  select?: Prisma.LessonChecklistMarkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonChecklistMark
+   */
+  omit?: Prisma.LessonChecklistMarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonChecklistMarkInclude<ExtArgs> | null
+  where?: Prisma.LessonChecklistMarkWhereInput
+  orderBy?: Prisma.LessonChecklistMarkOrderByWithRelationInput | Prisma.LessonChecklistMarkOrderByWithRelationInput[]
+  cursor?: Prisma.LessonChecklistMarkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonChecklistMarkScalarFieldEnum | Prisma.LessonChecklistMarkScalarFieldEnum[]
+}
+
+/**
+ * Users.lessonStudyItems
+ */
+export type Users$lessonStudyItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonStudyItem
+   */
+  select?: Prisma.LessonStudyItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonStudyItem
+   */
+  omit?: Prisma.LessonStudyItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonStudyItemInclude<ExtArgs> | null
+  where?: Prisma.LessonStudyItemWhereInput
+  orderBy?: Prisma.LessonStudyItemOrderByWithRelationInput | Prisma.LessonStudyItemOrderByWithRelationInput[]
+  cursor?: Prisma.LessonStudyItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonStudyItemScalarFieldEnum | Prisma.LessonStudyItemScalarFieldEnum[]
+}
+
+/**
+ * Users.lessonIdeas
+ */
+export type Users$lessonIdeasArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonIdea
+   */
+  select?: Prisma.LessonIdeaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonIdea
+   */
+  omit?: Prisma.LessonIdeaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonIdeaInclude<ExtArgs> | null
+  where?: Prisma.LessonIdeaWhereInput
+  orderBy?: Prisma.LessonIdeaOrderByWithRelationInput | Prisma.LessonIdeaOrderByWithRelationInput[]
+  cursor?: Prisma.LessonIdeaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonIdeaScalarFieldEnum | Prisma.LessonIdeaScalarFieldEnum[]
+}
+
+/**
+ * Users.lessonIdeaHearts
+ */
+export type Users$lessonIdeaHeartsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonIdeaHeart
+   */
+  select?: Prisma.LessonIdeaHeartSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonIdeaHeart
+   */
+  omit?: Prisma.LessonIdeaHeartOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonIdeaHeartInclude<ExtArgs> | null
+  where?: Prisma.LessonIdeaHeartWhereInput
+  orderBy?: Prisma.LessonIdeaHeartOrderByWithRelationInput | Prisma.LessonIdeaHeartOrderByWithRelationInput[]
+  cursor?: Prisma.LessonIdeaHeartWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonIdeaHeartScalarFieldEnum | Prisma.LessonIdeaHeartScalarFieldEnum[]
+}
+
+/**
  * Users.bookReviews
  */
 export type Users$bookReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4484,6 +6080,54 @@ export type Users$cancelledClassesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.ClassesScalarFieldEnum | Prisma.ClassesScalarFieldEnum[]
+}
+
+/**
+ * Users.notifications
+ */
+export type Users$notificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Notification
+   */
+  select?: Prisma.NotificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Notification
+   */
+  omit?: Prisma.NotificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationInclude<ExtArgs> | null
+  where?: Prisma.NotificationWhereInput
+  orderBy?: Prisma.NotificationOrderByWithRelationInput | Prisma.NotificationOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
+}
+
+/**
+ * Users.notificationPreferences
+ */
+export type Users$notificationPreferencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NotificationPreference
+   */
+  select?: Prisma.NotificationPreferenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NotificationPreference
+   */
+  omit?: Prisma.NotificationPreferenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationPreferenceInclude<ExtArgs> | null
+  where?: Prisma.NotificationPreferenceWhereInput
+  orderBy?: Prisma.NotificationPreferenceOrderByWithRelationInput | Prisma.NotificationPreferenceOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationPreferenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationPreferenceScalarFieldEnum | Prisma.NotificationPreferenceScalarFieldEnum[]
 }
 
 /**

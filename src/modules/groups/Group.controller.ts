@@ -125,11 +125,13 @@ export class GroupController {
     @Param() params: GroupParamsDto,
     @Body() body: ChangeProfesorDto,
     @Institution() institution: ActiveInstitution,
+    @CurrentUser('uid') uid: string,
   ) {
     return this.groupService.changeProfesor({
       groupId: params.uid,
       newProfesorId: body.newProfesorId,
       institutionId: institution.uid,
+      actorId: uid,
     });
   }
 
@@ -234,8 +236,8 @@ export class GroupController {
   @UseGuards(ContextRoleGuard)
   @RequirePermission('groups.manage')
   @ApiOperation({ summary: 'Eliminar todos los estudiantes del grupo' })
-  async deleteAllStudents(@Param('groupId') groupId: string) {
-    await this.groupService.deleteStudentsByGroup(groupId);
+  async deleteAllStudents(@Param('groupId') groupId: string, @CurrentUser('uid') uid: string) {
+    await this.groupService.deleteStudentsByGroup(groupId, uid);
     return { success: true };
   }
 

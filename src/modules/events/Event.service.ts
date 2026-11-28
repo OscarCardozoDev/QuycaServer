@@ -24,6 +24,7 @@ import { GetEventsDto } from './Event.dto';
 import type { Prisma } from 'src/generated/prisma/client';
 import type { ActorContext } from 'src/interface/jwtPayload';
 import { can } from 'src/permissions/permissions';
+import { domainEvents } from 'src/events/domain-events';
 
 const CALENDAR_EVENT_SELECT = {
   uid: true,
@@ -148,7 +149,7 @@ export class EventService {
     }
 
     // FASE 2️⃣ — Transacción DB
-    return this.prisma.$transaction(async (tx) => {
+    const created = await this.prisma.$transaction(async (tx) => {
       // 1️⃣ Crear el evento
       const createdEvent = await tx.events.create({
         data: event,
@@ -190,6 +191,14 @@ export class EventService {
 
       return { uid: createdEvent.uid };
     });
+
+    // Después del commit: el listener lee el evento ya creado.
+    const actorId = event.createdById;
+    domainEvents.emit('event.proposed', { eventId: created.uid, actorId });
+    if (groupIds?.length) {
+      domainEvents.emit('event.group_joined', { eventId: created.uid, groupIds, actorId });
+    }
+    return created;
   }
 
   /* =========================
@@ -684,7 +693,7 @@ export class EventService {
       throw new BadRequestException('A cancelled event cannot be edited');
     }
 
-    return this.prisma.events.update({
+    const updated = await this.prisma.events.update({
       where: { uid: eventId },
       data: {
         ...updateData,
@@ -693,23 +702,48 @@ export class EventService {
         feedback: null,
       },
     });
+
+    // Solo un evento ya publicado tiene participantes que pueden haberse
+    // organizado con la fecha, el lugar o la modalidad de antes.
+    if (event.status === EventStatus.APPROVED) {
+      const dateChanged =
+        updated.startDate.getTime() !== event.startDate.getTime() ||
+        (updated.endDate?.getTime() ?? null) !== (event.endDate?.getTime() ?? null);
+      const placeChanged =
+        updated.locationUrl !== event.locationUrl || updated.isVirtual !== event.isVirtual;
+      if (dateChanged || placeChanged) {
+        domainEvents.emit('event.updated', { eventId, actorId: actor.uid, dateChanged });
+      }
+    }
+    return updated;
   }
 
   async updateStatus(data: UpdateEventStatusUseCase) {
-    return this.prisma.events.update({
+    const updated = await this.prisma.events.update({
       where: { uid: data.uid },
       data: { status: data.status, feedback: data.feedback ?? null },
     });
+    const base = { eventId: data.uid, actorId: data.actorId };
+    if (data.status === EventStatus.APPROVED) {
+      domainEvents.emit('event.approved', base);
+    } else if (data.status === EventStatus.REJECTED) {
+      domainEvents.emit('event.rejected', { ...base, feedback: data.feedback });
+    } else if (data.status === EventStatus.CANCELLED) {
+      domainEvents.emit('event.cancelled', { ...base, feedback: data.feedback });
+    }
+    return updated;
   }
 
-  async deactivate(uid: string) {
+  async deactivate(uid: string, actorId: string) {
     const event = await this.prisma.events.findUnique({ where: { uid } });
     if (!event) throw new NotFoundException('Event not found');
 
-    return this.prisma.events.update({
+    const updated = await this.prisma.events.update({
       where: { uid },
       data: { isActive: false },
     });
+    if (event.isActive) domainEvents.emit('event.cancelled', { eventId: uid, actorId });
+    return updated;
   }
 
   /* =========================
@@ -939,11 +973,13 @@ export class EventService {
       );
     }
 
-    return this.prisma.eventInvitation.upsert({
+    const invitation = await this.prisma.eventInvitation.upsert({
       where: { eventId_groupId: { eventId, groupId } },
       update: { status: InvitationStatus.PENDING, respondedAt: null },
       create: { eventId, groupId },
     });
+    domainEvents.emit('event.group_invited', { eventId, groupId, actorId: actor.uid });
+    return invitation;
   }
 
   /**
@@ -1012,7 +1048,7 @@ export class EventService {
       );
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const updated = await tx.eventInvitation.update({
         where: { uid: data.invitationId },
         data: { status: data.status, respondedAt: new Date() },
@@ -1030,6 +1066,14 @@ export class EventService {
 
       return updated;
     });
+
+    const accepted = data.status === InvitationStatus.ACCEPTED;
+    const ref = { eventId: invitation.eventId, actorId: data.actorId };
+    domainEvents.emit('event.invitation_answered', { ...ref, groupId: invitation.groupId, accepted });
+    if (accepted) {
+      domainEvents.emit('event.group_joined', { ...ref, groupIds: [invitation.groupId] });
+    }
+    return result;
   }
 
   async removeGroupFromEvent(
@@ -1060,6 +1104,9 @@ export class EventService {
       });
 
       return { removed: true };
+    }).then((result) => {
+      domainEvents.emit('event.group_removed', { eventId, groupId, actorId: actor.uid });
+      return result;
     });
   }
 

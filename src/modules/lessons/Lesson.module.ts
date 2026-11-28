@@ -9,6 +9,10 @@ import { LessonController } from './Lesson.controller';
 import { LessonService } from './Lesson.service';
 import { ChapterController } from './Chapter.controller';
 import { ChapterService } from './Chapter.service';
+import { StudyController } from './Study.controller';
+import { StudyService } from './Study.service';
+import { IdeaController } from './Idea.controller';
+import { IdeaService } from './Idea.service';
 
 @Module({
   imports: [
@@ -21,8 +25,8 @@ import { ChapterService } from './Chapter.service';
       }),
     }),
   ],
-  controllers: [LessonController, ChapterController],
-  providers: [LessonService, ChapterService, TenantGuard, ContextRoleGuard, CrossTenantGuard],
+  controllers: [LessonController, ChapterController, StudyController, IdeaController],
+  providers: [LessonService, ChapterService, StudyService, IdeaService, TenantGuard, ContextRoleGuard, CrossTenantGuard],
   exports: [LessonService],
 })
 export class LessonModule {}
