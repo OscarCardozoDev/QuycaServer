@@ -3622,6 +3622,7 @@ export const ProductsScalarFieldEnum = {
   isActive: 'isActive',
   hiddenAt: 'hiddenAt',
   hiddenBy: 'hiddenBy',
+  submittedAt: 'submittedAt',
   price: 'price',
   madeAt: 'madeAt',
   videoUrl: 'videoUrl',

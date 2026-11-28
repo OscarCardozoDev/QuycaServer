@@ -412,6 +412,7 @@ const institutionsFolder = {
         name: 'Institución Test API',
         slug: '{{institutionSlug}}',
         type: 'EDUCATIONAL',
+        timezone: 'America/Bogota',
         representativeName: 'Rector',
         representativeLastName: 'Test',
         email: '{{rectorMail}}',
@@ -1765,16 +1766,109 @@ const lessonsFolder = {
   ],
 };
 
+// ─── INICIO (review-queue y recent) ──────────────────────────────────────────
+//
+// `GET /products/review-queue` pide `products.review` (docente y Curador) y
+// `GET /products/recent` pide `products.moderate` (director y Curador). Cada
+// ruta se prueba con una cuenta autorizada (200) y con una que no (403):
+//
+// - Curador y Gestor cultural: cuentas del equipo, sembradas por
+//   `prisma:seed:dev`, en la institución `quyca-platform`.
+// - Rector: director de la institución recién creada en Institutions
+//   (`institutionSlug`); aísla `recent`, que solo debe ver SU institución.
+//
+// El 200 del docente (alcance por grupo y aislamiento entre instituciones) lo
+// cubre jest con datos en memoria: acá no hay un docente sembrado.
+
+const platformHeader = () => [{ key: 'X-Institution-Slug', value: 'quyca-platform' }];
+
+const homeFolder = {
+  name: 'Home',
+  item: [
+    loginRequest('curador'),
+    makeItem({
+      name: 'Review Queue (curador) - 200 con la forma esperada',
+      method: 'GET', url: '{{baseUrl}}/products/review-queue',
+      headers: platformHeader(),
+      tests: [
+        "pm.test('Status 200', () => pm.response.to.have.status(200));",
+        "const json = pm.response.json();",
+        "pm.test('total es número', () => pm.expect(json.total).to.be.a('number'));",
+        "pm.test('byGroup es arreglo', () => pm.expect(json.byGroup).to.be.an('array'));",
+        "pm.test('items es arreglo', () => pm.expect(json.items).to.be.an('array'));",
+        "pm.test('items respeta el máximo de 20', () => pm.expect(json.items.length).to.be.at.most(20));",
+      ],
+    }),
+    makeItem({
+      name: 'Review Queue - limit=21 devuelve 400',
+      method: 'GET', url: '{{baseUrl}}/products/review-queue?limit=21',
+      headers: platformHeader(),
+      tests: ["pm.test('Status 400', () => pm.response.to.have.status(400));"],
+    }),
+    makeItem({
+      name: 'Review Queue - sin header de institución devuelve 400',
+      method: 'GET', url: '{{baseUrl}}/products/review-queue',
+      tests: ["pm.test('Status 400', () => pm.response.to.have.status(400));"],
+    }),
+    makeItem({
+      name: 'Recent Products (curador) - 200 con arreglo',
+      method: 'GET', url: '{{baseUrl}}/products/recent',
+      headers: platformHeader(),
+      tests: [
+        "pm.test('Status 200', () => pm.response.to.have.status(200));",
+        "const json = pm.response.json();",
+        "pm.test('Es un arreglo', () => pm.expect(json).to.be.an('array'));",
+        "pm.test('Respeta el máximo de 12', () => pm.expect(json.length).to.be.at.most(12));",
+      ],
+    }),
+    makeItem({
+      name: 'Recent Products - limit=13 devuelve 400',
+      method: 'GET', url: '{{baseUrl}}/products/recent?limit=13',
+      headers: platformHeader(),
+      tests: ["pm.test('Status 400', () => pm.response.to.have.status(400));"],
+    }),
+    loginRequest('gestor'),
+    makeItem({
+      name: 'Review Queue - 403 para gestor cultural (sin products.review)',
+      method: 'GET', url: '{{baseUrl}}/products/review-queue',
+      headers: platformHeader(),
+      tests: ["pm.test('Status 403', () => pm.response.to.have.status(403));"],
+    }),
+    makeItem({
+      name: 'Recent Products - 403 para gestor cultural (sin products.moderate)',
+      method: 'GET', url: '{{baseUrl}}/products/recent',
+      headers: platformHeader(),
+      tests: ["pm.test('Status 403', () => pm.response.to.have.status(403));"],
+    }),
+    loginRequest('rector'),
+    makeItem({
+      name: 'Recent Products (rector) - 200 y vacío: no ve obras de otras instituciones',
+      method: 'GET', url: '{{baseUrl}}/products/recent',
+      headers: tenantHeader(),
+      tests: [
+        "pm.test('Status 200', () => pm.response.to.have.status(200));",
+        "pm.test('Institución nueva: sin obras publicadas', () => pm.expect(pm.response.json()).to.eql([]));",
+      ],
+    }),
+    makeItem({
+      name: 'Review Queue - 403 para rector (sin products.review)',
+      method: 'GET', url: '{{baseUrl}}/products/review-queue',
+      headers: tenantHeader(),
+      tests: ["pm.test('Status 403', () => pm.response.to.have.status(403));"],
+    }),
+  ],
+};
+
 // ─── COLLECTION ASSEMBLY ─────────────────────────────────────────────────────
 
 const collection = {
   info: {
     _postman_id: 'usta-gallery-api-tests',
     name: 'Quyca API Tests',
-    description: 'Full Newman test suite — Auth, User, Institutions, Categories, Groups, Photos, Products, Styles, Events, Classes, Schedule, Lessons',
+    description: 'Full Newman test suite — Auth, User, Institutions, Categories, Groups, Photos, Products, Styles, Events, Classes, Schedule, Lessons, Home',
     schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
   },
-  item: [authFolder, userFolder, institutionsFolder, categoriesFolder, groupsFolder, photosFolder, productsFolder, stylesFolder, eventsFolder, classesFolder, scheduleFolder, lessonsFolder],
+  item: [authFolder, userFolder, institutionsFolder, categoriesFolder, groupsFolder, photosFolder, productsFolder, stylesFolder, eventsFolder, classesFolder, scheduleFolder, lessonsFolder, homeFolder],
 };
 
 const outPath = path.join(__dirname, 'collections', 'server-api', 'collection.json');

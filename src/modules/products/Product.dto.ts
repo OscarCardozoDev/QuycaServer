@@ -10,8 +10,11 @@ import {
   IsArray,
   IsEnum,
   IsIn,
+  IsInt,
   IsObject,
+  Max,
   MaxLength,
+  Min,
   Validate,
   ValidateIf,
   ValidateNested,
@@ -143,6 +146,32 @@ export class GetProductsDto {
   @IsOptional()
   @IsUUID()
   groupId?: string;
+}
+
+export class ReviewQueueQueryDto {
+  @ApiPropertyOptional({ example: 20, default: 20, minimum: 1, maximum: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  limit?: number = 20;
+
+  /** Acota la lista (no los totales) a un grupo, para el filtro del widget. */
+  @ApiPropertyOptional({ example: 'a270cbc6-60b1-4853-93e7-2ab2ae2afa4e' })
+  @IsOptional()
+  @IsUUID()
+  groupId?: string;
+}
+
+export class RecentProductsQueryDto {
+  @ApiPropertyOptional({ example: 12, default: 12, minimum: 1, maximum: 12 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(12)
+  limit?: number = 12;
 }
 
 export class CreateProductDto {

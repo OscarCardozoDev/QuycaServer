@@ -844,6 +844,34 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /products/recent": {
+    "contextRoles": [
+      "director",
+      "quyca_curator",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /products/review-queue": {
+    "contextRoles": [
+      "institutional",
+      "quyca_curator",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /products/review/:uid": {
     "contextRoles": [
       "institutional",

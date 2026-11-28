@@ -290,7 +290,7 @@ export class TrackService {
           // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`: la
           // primera pista de un lanzamiento nuevo no lo manda a revisión.
           data: {
-            status: this.productService.nextStatusAfterEdit(product.status),
+            ...this.productService.statusDataAfterEdit(product.status),
             feedback: null,
           },
         });
@@ -359,9 +359,7 @@ export class TrackService {
           where: { uid: track.productId },
           // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
           data: {
-            status: this.productService.nextStatusAfterEdit(
-              track.product.status,
-            ),
+            ...this.productService.statusDataAfterEdit(track.product.status),
             feedback: null,
           },
         });
@@ -444,7 +442,7 @@ export class TrackService {
         where: { uid: track.productId },
         // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
         data: {
-          status: this.productService.nextStatusAfterEdit(track.product.status),
+          ...this.productService.statusDataAfterEdit(track.product.status),
           feedback: null,
         },
       }),
@@ -513,7 +511,7 @@ export class TrackService {
         where: { uid: track.productId },
         // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
         data: {
-          status: this.productService.nextStatusAfterEdit(track.product.status),
+          ...this.productService.statusDataAfterEdit(track.product.status),
           feedback: null,
         },
       });
@@ -651,9 +649,7 @@ export class TrackService {
           where: { uid: track.productId },
           // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
           data: {
-            status: this.productService.nextStatusAfterEdit(
-              track.product.status,
-            ),
+            ...this.productService.statusDataAfterEdit(track.product.status),
             feedback: null,
           },
         });
@@ -707,7 +703,7 @@ export class TrackService {
         where: { uid: track.productId },
         // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
         data: {
-          status: this.productService.nextStatusAfterEdit(track.product.status),
+          ...this.productService.statusDataAfterEdit(track.product.status),
           feedback: null,
         },
       }),

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "usta-gallery-api-tests",
     "name": "Quyca API Tests",
-    "description": "Full Newman test suite — Auth, User, Institutions, Categories, Groups, Photos, Products, Styles, Events, Classes, Schedule, Lessons",
+    "description": "Full Newman test suite — Auth, User, Institutions, Categories, Groups, Photos, Products, Styles, Events, Classes, Schedule, Lessons, Home",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -1099,7 +1099,7 @@
             "url": "{{baseUrl}}/institutions",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Institución Test API\",\n  \"slug\": \"{{institutionSlug}}\",\n  \"type\": \"EDUCATIONAL\",\n  \"representativeName\": \"Rector\",\n  \"representativeLastName\": \"Test\",\n  \"email\": \"{{rectorMail}}\",\n  \"password\": \"{{rectorPassword}}\"\n}",
+              "raw": "{\n  \"name\": \"Institución Test API\",\n  \"slug\": \"{{institutionSlug}}\",\n  \"type\": \"EDUCATIONAL\",\n  \"timezone\": \"America/Bogota\",\n  \"representativeName\": \"Rector\",\n  \"representativeLastName\": \"Test\",\n  \"email\": \"{{rectorMail}}\",\n  \"password\": \"{{rectorPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3682,7 +3682,7 @@
             "url": "{{baseUrl}}/classes/create",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"groupId\": \"{{groupId}}\",\n  \"date\": \"2026-11-06\",\n  \"startTime\": \"08:00\",\n  \"endTime\": \"10:00\",\n  \"topic\": \"Introducción al color\"\n}",
+              "raw": "{\n  \"groupId\": \"{{groupId}}\",\n  \"date\": \"2026-11-29\",\n  \"startTime\": \"08:00\",\n  \"endTime\": \"10:00\",\n  \"topic\": \"Introducción al color\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5458,6 +5458,330 @@
                   "  const ids = pm.response.json().map(l => l.uid);",
                   "  pm.expect(ids).to.not.include(pm.environment.get('lessonId'));",
                   "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Home",
+      "item": [
+        {
+          "name": "🔐 Login as Curador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mail\": \"{{curadorMail}}\",\n  \"password\": \"{{curadorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login OK', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review Queue (curador) - 200 con la forma esperada",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Institution-Slug",
+                "value": "quyca-platform"
+              }
+            ],
+            "url": "{{baseUrl}}/products/review-queue"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('total es número', () => pm.expect(json.total).to.be.a('number'));",
+                  "pm.test('byGroup es arreglo', () => pm.expect(json.byGroup).to.be.an('array'));",
+                  "pm.test('items es arreglo', () => pm.expect(json.items).to.be.an('array'));",
+                  "pm.test('items respeta el máximo de 20', () => pm.expect(json.items.length).to.be.at.most(20));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review Queue - limit=21 devuelve 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Institution-Slug",
+                "value": "quyca-platform"
+              }
+            ],
+            "url": "{{baseUrl}}/products/review-queue?limit=21"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review Queue - sin header de institución devuelve 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products/review-queue"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recent Products (curador) - 200 con arreglo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Institution-Slug",
+                "value": "quyca-platform"
+              }
+            ],
+            "url": "{{baseUrl}}/products/recent"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Es un arreglo', () => pm.expect(json).to.be.an('array'));",
+                  "pm.test('Respeta el máximo de 12', () => pm.expect(json.length).to.be.at.most(12));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recent Products - limit=13 devuelve 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Institution-Slug",
+                "value": "quyca-platform"
+              }
+            ],
+            "url": "{{baseUrl}}/products/recent?limit=13"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "🔐 Login as Gestor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mail\": \"{{gestorMail}}\",\n  \"password\": \"{{gestorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login OK', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review Queue - 403 para gestor cultural (sin products.review)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Institution-Slug",
+                "value": "quyca-platform"
+              }
+            ],
+            "url": "{{baseUrl}}/products/review-queue"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recent Products - 403 para gestor cultural (sin products.moderate)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Institution-Slug",
+                "value": "quyca-platform"
+              }
+            ],
+            "url": "{{baseUrl}}/products/recent"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "🔐 Login as Rector",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mail\": \"{{rectorMail}}\",\n  \"password\": \"{{rectorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login OK', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recent Products (rector) - 200 y vacío: no ve obras de otras instituciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Institution-Slug",
+                "value": "{{institutionSlug}}"
+              }
+            ],
+            "url": "{{baseUrl}}/products/recent"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Institución nueva: sin obras publicadas', () => pm.expect(pm.response.json()).to.eql([]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review Queue - 403 para rector (sin products.review)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Institution-Slug",
+                "value": "{{institutionSlug}}"
+              }
+            ],
+            "url": "{{baseUrl}}/products/review-queue"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
                 ],
                 "type": "text/javascript"
               }

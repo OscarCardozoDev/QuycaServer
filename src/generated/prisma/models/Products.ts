@@ -43,6 +43,7 @@ export type ProductsMinAggregateOutputType = {
   isActive: boolean | null
   hiddenAt: Date | null
   hiddenBy: string | null
+  submittedAt: Date | null
   price: runtime.Decimal | null
   madeAt: Date | null
   videoUrl: string | null
@@ -62,6 +63,7 @@ export type ProductsMaxAggregateOutputType = {
   isActive: boolean | null
   hiddenAt: Date | null
   hiddenBy: string | null
+  submittedAt: Date | null
   price: runtime.Decimal | null
   madeAt: Date | null
   videoUrl: string | null
@@ -81,6 +83,7 @@ export type ProductsCountAggregateOutputType = {
   isActive: number
   hiddenAt: number
   hiddenBy: number
+  submittedAt: number
   price: number
   madeAt: number
   videoUrl: number
@@ -111,6 +114,7 @@ export type ProductsMinAggregateInputType = {
   isActive?: true
   hiddenAt?: true
   hiddenBy?: true
+  submittedAt?: true
   price?: true
   madeAt?: true
   videoUrl?: true
@@ -130,6 +134,7 @@ export type ProductsMaxAggregateInputType = {
   isActive?: true
   hiddenAt?: true
   hiddenBy?: true
+  submittedAt?: true
   price?: true
   madeAt?: true
   videoUrl?: true
@@ -149,6 +154,7 @@ export type ProductsCountAggregateInputType = {
   isActive?: true
   hiddenAt?: true
   hiddenBy?: true
+  submittedAt?: true
   price?: true
   madeAt?: true
   videoUrl?: true
@@ -256,6 +262,7 @@ export type ProductsGroupByOutputType = {
   isActive: boolean
   hiddenAt: Date | null
   hiddenBy: string | null
+  submittedAt: Date | null
   price: runtime.Decimal | null
   madeAt: Date
   videoUrl: string | null
@@ -299,6 +306,7 @@ export type ProductsWhereInput = {
   isActive?: Prisma.BoolFilter<"Products"> | boolean
   hiddenAt?: Prisma.DateTimeNullableFilter<"Products"> | Date | string | null
   hiddenBy?: Prisma.UuidNullableFilter<"Products"> | string | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"Products"> | Date | string | null
   price?: Prisma.DecimalNullableFilter<"Products"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFilter<"Products"> | Date | string
   videoUrl?: Prisma.StringNullableFilter<"Products"> | string | null
@@ -326,6 +334,7 @@ export type ProductsOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   hiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   hiddenBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrderInput | Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -356,6 +365,7 @@ export type ProductsWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"Products"> | boolean
   hiddenAt?: Prisma.DateTimeNullableFilter<"Products"> | Date | string | null
   hiddenBy?: Prisma.UuidNullableFilter<"Products"> | string | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"Products"> | Date | string | null
   price?: Prisma.DecimalNullableFilter<"Products"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFilter<"Products"> | Date | string
   videoUrl?: Prisma.StringNullableFilter<"Products"> | string | null
@@ -383,6 +393,7 @@ export type ProductsOrderByWithAggregationInput = {
   isActive?: Prisma.SortOrder
   hiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   hiddenBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   price?: Prisma.SortOrderInput | Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -411,6 +422,7 @@ export type ProductsScalarWhereWithAggregatesInput = {
   isActive?: Prisma.BoolWithAggregatesFilter<"Products"> | boolean
   hiddenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Products"> | Date | string | null
   hiddenBy?: Prisma.UuidNullableWithAggregatesFilter<"Products"> | string | null
+  submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Products"> | Date | string | null
   price?: Prisma.DecimalNullableWithAggregatesFilter<"Products"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeWithAggregatesFilter<"Products"> | Date | string
   videoUrl?: Prisma.StringNullableWithAggregatesFilter<"Products"> | string | null
@@ -431,6 +443,7 @@ export type ProductsCreateInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -456,6 +469,7 @@ export type ProductsUncheckedCreateInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -481,6 +495,7 @@ export type ProductsUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -506,6 +521,7 @@ export type ProductsUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -531,6 +547,7 @@ export type ProductsCreateManyInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -551,6 +568,7 @@ export type ProductsUpdateManyMutationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -569,6 +587,7 @@ export type ProductsUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -599,6 +618,7 @@ export type ProductsCountOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   hiddenAt?: Prisma.SortOrder
   hiddenBy?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
   price?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
@@ -623,6 +643,7 @@ export type ProductsMaxOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   hiddenAt?: Prisma.SortOrder
   hiddenBy?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
   price?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
@@ -642,6 +663,7 @@ export type ProductsMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   hiddenAt?: Prisma.SortOrder
   hiddenBy?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
   price?: Prisma.SortOrder
   madeAt?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
@@ -840,6 +862,7 @@ export type ProductsCreateWithoutGroupInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -864,6 +887,7 @@ export type ProductsUncheckedCreateWithoutGroupInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -917,6 +941,7 @@ export type ProductsScalarWhereInput = {
   isActive?: Prisma.BoolFilter<"Products"> | boolean
   hiddenAt?: Prisma.DateTimeNullableFilter<"Products"> | Date | string | null
   hiddenBy?: Prisma.UuidNullableFilter<"Products"> | string | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"Products"> | Date | string | null
   price?: Prisma.DecimalNullableFilter<"Products"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFilter<"Products"> | Date | string
   videoUrl?: Prisma.StringNullableFilter<"Products"> | string | null
@@ -937,6 +962,7 @@ export type ProductsCreateWithoutTracksInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -961,6 +987,7 @@ export type ProductsUncheckedCreateWithoutTracksInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1001,6 +1028,7 @@ export type ProductsUpdateWithoutTracksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1025,6 +1053,7 @@ export type ProductsUncheckedUpdateWithoutTracksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1049,6 +1078,7 @@ export type ProductsCreateWithoutStylesInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1073,6 +1103,7 @@ export type ProductsUncheckedCreateWithoutStylesInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1113,6 +1144,7 @@ export type ProductsUpdateWithoutStylesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1137,6 +1169,7 @@ export type ProductsUncheckedUpdateWithoutStylesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1161,6 +1194,7 @@ export type ProductsCreateWithoutPhotosInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1185,6 +1219,7 @@ export type ProductsUncheckedCreateWithoutPhotosInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1225,6 +1260,7 @@ export type ProductsUpdateWithoutPhotosInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1249,6 +1285,7 @@ export type ProductsUncheckedUpdateWithoutPhotosInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1273,6 +1310,7 @@ export type ProductsCreateWithoutEventsInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1297,6 +1335,7 @@ export type ProductsUncheckedCreateWithoutEventsInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1337,6 +1376,7 @@ export type ProductsUpdateWithoutEventsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1361,6 +1401,7 @@ export type ProductsUncheckedUpdateWithoutEventsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1385,6 +1426,7 @@ export type ProductsCreateWithoutAuthorsInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1409,6 +1451,7 @@ export type ProductsUncheckedCreateWithoutAuthorsInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1449,6 +1492,7 @@ export type ProductsUpdateWithoutAuthorsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1473,6 +1517,7 @@ export type ProductsUncheckedUpdateWithoutAuthorsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1497,6 +1542,7 @@ export type ProductsCreateWithoutInstitutionInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1521,6 +1567,7 @@ export type ProductsUncheckedCreateWithoutInstitutionInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1571,6 +1618,7 @@ export type ProductsCreateManyGroupInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1590,6 +1638,7 @@ export type ProductsUpdateWithoutGroupInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1614,6 +1663,7 @@ export type ProductsUncheckedUpdateWithoutGroupInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1638,6 +1688,7 @@ export type ProductsUncheckedUpdateManyWithoutGroupInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1657,6 +1708,7 @@ export type ProductsCreateManyInstitutionInput = {
   isActive?: boolean
   hiddenAt?: Date | string | null
   hiddenBy?: string | null
+  submittedAt?: Date | string | null
   price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt: Date | string
   videoUrl?: string | null
@@ -1676,6 +1728,7 @@ export type ProductsUpdateWithoutInstitutionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1700,6 +1753,7 @@ export type ProductsUncheckedUpdateWithoutInstitutionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1724,6 +1778,7 @@ export type ProductsUncheckedUpdateManyWithoutInstitutionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   hiddenBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   madeAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1810,6 +1865,7 @@ export type ProductsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   isActive?: boolean
   hiddenAt?: boolean
   hiddenBy?: boolean
+  submittedAt?: boolean
   price?: boolean
   madeAt?: boolean
   videoUrl?: boolean
@@ -1838,6 +1894,7 @@ export type ProductsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   isActive?: boolean
   hiddenAt?: boolean
   hiddenBy?: boolean
+  submittedAt?: boolean
   price?: boolean
   madeAt?: boolean
   videoUrl?: boolean
@@ -1860,6 +1917,7 @@ export type ProductsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   isActive?: boolean
   hiddenAt?: boolean
   hiddenBy?: boolean
+  submittedAt?: boolean
   price?: boolean
   madeAt?: boolean
   videoUrl?: boolean
@@ -1882,6 +1940,7 @@ export type ProductsSelectScalar = {
   isActive?: boolean
   hiddenAt?: boolean
   hiddenBy?: boolean
+  submittedAt?: boolean
   price?: boolean
   madeAt?: boolean
   videoUrl?: boolean
@@ -1893,7 +1952,7 @@ export type ProductsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProductsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "description" | "status" | "feedback" | "isActive" | "hiddenAt" | "hiddenBy" | "price" | "madeAt" | "videoUrl" | "metadata" | "releaseType" | "groupId" | "institutionId" | "createdAt" | "updatedAt", ExtArgs["result"]["products"]>
+export type ProductsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "description" | "status" | "feedback" | "isActive" | "hiddenAt" | "hiddenBy" | "submittedAt" | "price" | "madeAt" | "videoUrl" | "metadata" | "releaseType" | "groupId" | "institutionId" | "createdAt" | "updatedAt", ExtArgs["result"]["products"]>
 export type ProductsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
@@ -1936,6 +1995,11 @@ export type $ProductsPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      */
     hiddenAt: Date | null
     hiddenBy: string | null
+    /**
+     * Cuándo entró a la cola de revisión. null fuera de PENDING. Editar una
+     * PENDING no lo reinicia; editar una APPROVED/REJECTED sí.
+     */
+    submittedAt: Date | null
     price: runtime.Decimal | null
     madeAt: Date
     /**
@@ -2389,6 +2453,7 @@ export interface ProductsFieldRefs {
   readonly isActive: Prisma.FieldRef<"Products", 'Boolean'>
   readonly hiddenAt: Prisma.FieldRef<"Products", 'DateTime'>
   readonly hiddenBy: Prisma.FieldRef<"Products", 'String'>
+  readonly submittedAt: Prisma.FieldRef<"Products", 'DateTime'>
   readonly price: Prisma.FieldRef<"Products", 'Decimal'>
   readonly madeAt: Prisma.FieldRef<"Products", 'DateTime'>
   readonly videoUrl: Prisma.FieldRef<"Products", 'String'>

@@ -39,6 +39,8 @@ import {
   UpdateProductStatusDto,
   UpdateProductDto,
   GetProductsDto,
+  ReviewQueueQueryDto,
+  RecentProductsQueryDto,
   ProductParamsDto,
   SetVideoDto,
   SetProductVisibilityDto,
@@ -186,6 +188,36 @@ export class ProductController {
     @CurrentUser('uid') userId: string,
   ) {
     return this.productsService.getByIdPrivate(params.uid, userId);
+  }
+
+  // Una sola petición para la cola del inicio. Va antes de las rutas con
+  // parámetro por si alguna migra a un prefijo compartido.
+  @Get('review-queue')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('products.review')
+  @ApiOperation({
+    summary:
+      'Cola de revisión: obras PENDING por revisar, la más antigua primero',
+  })
+  getReviewQueue(
+    @Query() query: ReviewQueueQueryDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.productsService.getReviewQueue(
+      { uid, contextRole: req.contextRole || '' },
+      query,
+    );
+  }
+
+  @Get('recent')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('products.moderate')
+  @ApiOperation({
+    summary: 'Últimas obras publicadas de la institución activa',
+  })
+  getRecent(@Query() query: RecentProductsQueryDto) {
+    return this.productsService.getRecent(query);
   }
 
   // El revisor abre la obra entera (pistas, letra, video, ficha) antes de

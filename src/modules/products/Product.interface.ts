@@ -1,4 +1,8 @@
-import { ProductStatus, ReleaseType } from 'src/generated/prisma/client';
+import {
+  Prisma,
+  ProductStatus,
+  ReleaseType,
+} from 'src/generated/prisma/client';
 
 export { ReleaseType };
 
@@ -109,3 +113,54 @@ export interface SetVideoUseCase {
   video?: Express.Multer.File;
   storageQuota: StorageQuotaContext;
 }
+
+/* =========================
+ * RETORNOS DE LECTURA (derivados del select)
+ * ========================= */
+
+const MAIN_PHOTO_SELECT = {
+  where: { isMain: true },
+  select: { photo: { select: { uid: true, name: true, url: true } } },
+} as const;
+
+const AUTHORS_SELECT = {
+  select: {
+    isAuthor: true,
+    user: { select: { uid: true, name: true, lastName: true } },
+  },
+} as const;
+
+/** `GET /products/review-queue`. */
+export const REVIEW_QUEUE_SELECT = {
+  uid: true,
+  name: true,
+  submittedAt: true,
+  createdAt: true,
+  group: { select: { uid: true, name: true } },
+  authors: AUTHORS_SELECT,
+  photos: MAIN_PHOTO_SELECT,
+} as const;
+
+export type ReviewQueueItem = Prisma.ProductsGetPayload<{
+  select: typeof REVIEW_QUEUE_SELECT;
+}>;
+
+export type ReviewQueue = {
+  total: number;
+  byGroup: { groupId: string; groupName: string; count: number }[];
+  items: ReviewQueueItem[];
+};
+
+/** `GET /products/recent`: la forma de `getGalleryHome` más el grupo. */
+export const RECENT_PRODUCT_SELECT = {
+  uid: true,
+  name: true,
+  madeAt: true,
+  group: { select: { uid: true, name: true } },
+  authors: AUTHORS_SELECT,
+  photos: MAIN_PHOTO_SELECT,
+} as const;
+
+export type RecentProduct = Prisma.ProductsGetPayload<{
+  select: typeof RECENT_PRODUCT_SELECT;
+}>;

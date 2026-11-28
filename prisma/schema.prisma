@@ -276,6 +276,9 @@ model Products {
   /// Moderación (AB#64): oculta de lo público sin tocar el estado de revisión.
   hiddenAt     DateTime?
   hiddenBy     String?       @db.Uuid
+  /// Cuándo entró a la cola de revisión. null fuera de PENDING. Editar una
+  /// PENDING no lo reinicia; editar una APPROVED/REJECTED sí.
+  submittedAt  DateTime?
 
   price        Decimal?      @db.Decimal(10,2)
   madeAt       DateTime
@@ -303,6 +306,7 @@ model Products {
 
   @@index([institutionId])
   @@index([institutionId, status])
+  @@index([institutionId, status, submittedAt])
 }
 
 //////////////////////////////////////////////////////

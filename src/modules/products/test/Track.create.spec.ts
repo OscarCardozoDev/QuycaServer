@@ -250,14 +250,14 @@ describe('TrackService.createTrack', () => {
 
     expect(productsUpdate).toHaveBeenCalledWith({
       where: { uid: PRODUCT },
-      data: { status: 'PENDING', feedback: null },
+      data: { status: 'PENDING', submittedAt: expect.any(Date), feedback: null },
     });
   });
 
   // Fase 7, tarea 7.1 — un DRAFT tiene que poder acumular pistas SIN salir
   // de DRAFT: si la primera subida lo mandara a PENDING, la cola del
   // docente vería el mismo "lanzamiento a medias" que DRAFT existe para
-  // evitar. `nextStatusAfterEdit` es real acá (ProductService instanciado,
+  // evitar. `statusDataAfterEdit` es real acá (ProductService instanciado,
   // no un stub), así que ejercita la lógica de verdad, no una promesa.
   it('un producto DRAFT sigue DRAFT tras subir la primera pista', async () => {
     prisma.products.findFirst.mockResolvedValue({

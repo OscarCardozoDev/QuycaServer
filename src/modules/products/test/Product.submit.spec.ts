@@ -170,7 +170,7 @@ describe('ProductService.submitProductUseCase', () => {
     await service.submitProductUseCase(PRODUCT, AUTOR, 'institutional');
 
     expect(prisma.products.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: { status: 'APPROVED', feedback: null } }),
+      expect.objectContaining({ data: { status: 'APPROVED', feedback: null, submittedAt: null } }),
     );
   });
 
@@ -179,7 +179,7 @@ describe('ProductService.submitProductUseCase', () => {
 
     expect(prisma.products.update).toHaveBeenCalledWith({
       where: { uid: PRODUCT },
-      data: { status: 'PENDING', feedback: null },
+      data: { status: 'PENDING', feedback: null, submittedAt: expect.any(Date) },
       select: { uid: true, status: true },
     });
   });

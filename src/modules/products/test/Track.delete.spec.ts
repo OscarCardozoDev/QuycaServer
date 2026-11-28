@@ -54,11 +54,12 @@ describe('TrackService.deleteTrack', () => {
         { provide: PrismaService, useValue: prisma },
         {
           provide: ProductService,
-          // `deleteTrack` solo usa `nextStatusAfterEdit` de ProductService
+          // `deleteTrack` solo usa `statusDataAfterEdit` de ProductService
           // (Fase 7, tarea 7.1) — stub mínimo, no la clase real.
           useValue: {
-            nextStatusAfterEdit: (s: string) =>
-              s === 'DRAFT' ? 'DRAFT' : 'PENDING',
+            statusDataAfterEdit: (s: string) => ({
+              status: s === 'DRAFT' ? 'DRAFT' : 'PENDING',
+            }),
             // Fase 8, tarea 8.1 — `deleteTrack` lo llama para descontar la
             // cuota; acá no se ejercita ese número (`ownFileSizeBytes` lee
             // disco real y da 0 para esta ruta inexistente), así que un

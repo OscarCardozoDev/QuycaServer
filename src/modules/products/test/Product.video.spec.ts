@@ -126,7 +126,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
 
       expect(prisma.products.update).toHaveBeenCalledWith({
         where: { uid: PRODUCT },
-        data: { videoUrl, status: 'PENDING', feedback: null },
+        data: { videoUrl, status: 'PENDING', submittedAt: expect.any(Date), feedback: null },
       });
     });
 
@@ -139,6 +139,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
         data: {
           videoUrl: '/video/products/fake.mp4',
           status: 'PENDING',
+          submittedAt: expect.any(Date),
           feedback: null,
         },
       });
@@ -199,7 +200,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
       );
       expect(prisma.products.update).toHaveBeenCalledWith({
         where: { uid: PRODUCT },
-        data: { videoUrl: null, status: 'PENDING', feedback: null },
+        data: { videoUrl: null, status: 'PENDING', submittedAt: expect.any(Date), feedback: null },
       });
     });
 
@@ -214,7 +215,7 @@ describe('ProductService.setVideo / deleteVideo (Fase 6, tarea 6.1 — guarda G1
       expect(photoManagement.remove).not.toHaveBeenCalled();
       expect(prisma.products.update).toHaveBeenCalledWith({
         where: { uid: PRODUCT },
-        data: { videoUrl: null, status: 'PENDING', feedback: null },
+        data: { videoUrl: null, status: 'PENDING', submittedAt: expect.any(Date), feedback: null },
       });
     });
 

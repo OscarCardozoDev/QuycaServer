@@ -16,9 +16,17 @@ import {
   SetVideoUseCase,
   StorageQuotaContext,
   ProductStatus,
+  REVIEW_QUEUE_SELECT,
+  RECENT_PRODUCT_SELECT,
+  type ReviewQueue,
+  type RecentProduct,
 } from './Product.interface';
 import { MediaKind, Prisma, ReleaseType } from 'src/generated/prisma/client';
-import { GetProductsDto } from './Product.dto';
+import {
+  GetProductsDto,
+  ReviewQueueQueryDto,
+  RecentProductsQueryDto,
+} from './Product.dto';
 import { PhotosService } from 'src/modules/photos/Photos.service';
 import {
   photoManagement,
@@ -298,14 +306,24 @@ export class ProductService {
    * vuelve a `PENDING` al editarse: es "la edición manda de nuevo a
    * revisión", el criterio que trae `updateProductUseCase` desde la Fase 5.
    *
-   * Público: `TrackService` lo reusa en sus cuatro mutaciones (crear,
+   * Devuelve el fragmento de `data` (estado y `submittedAt`), no solo el
+   * estado. Público: `TrackService` lo reusa en sus cuatro mutaciones (crear,
    * editar, borrar pista, fijar autores) — mismo criterio que
    * `assertActiveMembers`/`assertGroupInTenant`.
    */
-  nextStatusAfterEdit(current: ProductStatus): ProductStatus {
-    return current === ProductStatus.DRAFT
-      ? ProductStatus.DRAFT
-      : ProductStatus.PENDING;
+  statusDataAfterEdit(current: ProductStatus): {
+    status: ProductStatus;
+    submittedAt?: Date;
+  } {
+    if (current === ProductStatus.DRAFT) {
+      return { status: ProductStatus.DRAFT };
+    }
+    // Editar una PENDING no reinicia la espera: conserva su `submittedAt`.
+    if (current === ProductStatus.PENDING) {
+      return { status: ProductStatus.PENDING };
+    }
+    // APPROVED/REJECTED vuelven a la cola: la espera empieza ahora.
+    return { status: ProductStatus.PENDING, submittedAt: new Date() };
   }
 
   /* =========================
@@ -565,7 +583,12 @@ export class ProductService {
 
     const updated = await this.prisma.products.update({
       where: { uid: productId },
-      data: { status, feedback: null },
+      data: {
+        status,
+        feedback: null,
+        // Entra a la cola ahora; el docente publica directo y no espera.
+        submittedAt: status === ProductStatus.PENDING ? new Date() : null,
+      },
       select: { uid: true, status: true },
     });
     if (status === ProductStatus.PENDING) {
@@ -862,6 +885,87 @@ export class ProductService {
     }
 
     return product;
+  }
+
+  /**
+   * Cola de revisión del inicio — `GET /products/review-queue`. Una sola
+   * consulta en vez de una por grupo. El alcance es el de `reviewScope`
+   * (docente: sus grupos; `products.review.all`: todo su tenant) y nunca
+   * incluye obras propias. Sin `institutionId` en el where: lo inyecta la
+   * extensión. `total` y `byGroup` ignoran `groupId` y `limit`.
+   */
+  async getReviewQueue(
+    reviewer: ActorContext,
+    query: ReviewQueueQueryDto = {},
+  ): Promise<ReviewQueue> {
+    const { limit = 20, groupId } = query;
+    const where: Prisma.ProductsWhereInput = {
+      status: ProductStatus.PENDING,
+      isActive: true,
+      authors: { none: { userId: reviewer.uid } },
+      ...ProductService.reviewScope(reviewer),
+    };
+
+    const [grouped, items] = await Promise.all([
+      this.prisma.products.groupBy({
+        by: ['groupId'],
+        where,
+        _count: { _all: true },
+      }),
+      this.prisma.products.findMany({
+        where: { ...where, ...(groupId ? { groupId } : {}) },
+        orderBy: [
+          { submittedAt: { sort: 'asc', nulls: 'last' } },
+          { createdAt: 'asc' },
+        ],
+        take: limit,
+        select: REVIEW_QUEUE_SELECT,
+      }),
+    ]);
+
+    const groups = grouped.length
+      ? await this.prisma.groups.findMany({
+          where: { uid: { in: grouped.map((g) => g.groupId) } },
+          select: { uid: true, name: true },
+        })
+      : [];
+    const names = new Map(groups.map((g) => [g.uid, g.name]));
+
+    const byGroup = grouped
+      .map((g) => ({
+        groupId: g.groupId,
+        groupName: names.get(g.groupId) ?? '',
+        count: g._count._all,
+      }))
+      .sort((a, b) => b.count - a.count);
+
+    return {
+      total: byGroup.reduce((sum, g) => sum + g.count, 0),
+      byGroup,
+      items,
+    };
+  }
+
+  /**
+   * Últimas obras publicadas de la institución activa — `GET
+   * /products/recent`. Sin `runWithoutTenant`: la galería pública es
+   * cross-tenant, esta no. No hay `approvedAt`: editar una APPROVED la manda
+   * a PENDING, así que `updatedAt` aproxima la fecha de aprobación.
+   */
+  async getRecent(
+    query: RecentProductsQueryDto = {},
+  ): Promise<RecentProduct[]> {
+    return this.prisma.products.findMany({
+      where: {
+        status: ProductStatus.APPROVED,
+        isActive: true,
+        hiddenAt: null,
+        group: { isActive: true },
+      },
+      orderBy: { updatedAt: 'desc' },
+      take: query.limit ?? 12,
+      select: RECENT_PRODUCT_SELECT,
+    });
   }
 
   /**
@@ -1170,7 +1274,7 @@ export class ProductService {
             // Fase 7, tarea 7.1 — un DRAFT que se edita sigue DRAFT: recién
             // `submit` lo manda a revisión. Todo lo demás (PENDING, APPROVED,
             // REJECTED) vuelve a PENDING, como ya hacía esto.
-            status: this.nextStatusAfterEdit(product.status),
+            ...this.statusDataAfterEdit(product.status),
             feedback: null,
           },
         });
@@ -1299,7 +1403,11 @@ export class ProductService {
         authors: { none: { userId: data.reviewerUid } },
         ...scope,
       },
-      data: { status: data.status, feedback: data.feedback ?? null },
+      data: {
+        status: data.status,
+        feedback: data.feedback ?? null,
+        submittedAt: null,
+      },
     });
 
     if (count === 0) {
@@ -1344,7 +1452,7 @@ export class ProductService {
 
     const result = await this.prisma.products.updateMany({
       where: { uid: { in: ids }, status: ProductStatus.PENDING },
-      data: { status: ProductStatus.APPROVED },
+      data: { status: ProductStatus.APPROVED, submittedAt: null },
     });
     // Una notificación por autor, no una por obra (catálogo, `perAuthor`).
     domainEvents.emit('product.approved', { productIds: ids, actorId: reviewer.uid });
@@ -1465,7 +1573,7 @@ export class ProductService {
         data: {
           videoUrl: newVideoUrl,
           // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
-          status: this.nextStatusAfterEdit(product.status),
+          ...this.statusDataAfterEdit(product.status),
           feedback: null,
         },
       });
@@ -1514,7 +1622,7 @@ export class ProductService {
       data: {
         videoUrl: null,
         // Fase 7, tarea 7.1 — un DRAFT sigue DRAFT hasta `submit`.
-        status: this.nextStatusAfterEdit(product.status),
+        ...this.statusDataAfterEdit(product.status),
         feedback: null,
       },
     });
