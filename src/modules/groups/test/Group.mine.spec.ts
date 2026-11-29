@@ -82,4 +82,15 @@ describe('GroupService.getMyGroups', () => {
       metadataSchema: 'escenico',
     });
   });
+
+  // El panel del selector de espacio muestra "Artes Plásticas · 18 estudiantes".
+  it('pide el nombre de la categoría y el conteo de estudiantes', async () => {
+    await service.getMyGroups('u1', 'inst-1');
+
+    const { select } = prisma.usersGroups.findMany.mock.calls[0][0];
+    expect(select.group.select.groupCategory.select).toEqual(
+      expect.objectContaining({ name: true }),
+    );
+    expect(select.group.select._count).toEqual({ select: { users: true } });
+  });
 });
