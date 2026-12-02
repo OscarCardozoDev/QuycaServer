@@ -29,6 +29,7 @@ interface Fixtures {
   productId: string;
   styleId: string;
   eventId: string;
+  eventStatusChangeId: string;
   scheduleId: string;
   classId: string;
   attendanceId: string;
@@ -136,6 +137,11 @@ async function createFixtures(institutionId: string, label: string): Promise<Fix
     select: { uid: true },
   });
 
+  const eventStatusChange = await raw.eventStatusChange.create({
+    data: { eventId: event.uid, institutionId, from: null, to: 'PENDING', reason: 'created' },
+    select: { uid: true },
+  });
+
   const schedule = await raw.schedule.create({
     data: {
       groupId: group.uid,
@@ -195,6 +201,7 @@ async function createFixtures(institutionId: string, label: string): Promise<Fix
     productId: product.uid,
     styleId: style.uid,
     eventId: event.uid,
+    eventStatusChangeId: eventStatusChange.uid,
     scheduleId: schedule.uid,
     classId: classRow.uid,
     attendanceId: attendance.uid,
@@ -259,6 +266,7 @@ afterAll(async () => {
     ['lessons', () => raw.lessons.deleteMany({ where: { institutionId: { in: ids } } })],
     ['classes', () => raw.classes.deleteMany({ where: { institutionId: { in: ids } } })],
     ['schedule', () => raw.schedule.deleteMany({ where: { institutionId: { in: ids } } })],
+    ['eventStatusChange', () => raw.eventStatusChange.deleteMany({ where: { institutionId: { in: ids } } })],
     ['events', () => raw.events.deleteMany({ where: { institutionId: { in: ids } } })],
     // Ya no cuelga de la institución: se borra por uid.
     ['styles', () => raw.styles.deleteMany({ where: { uid: { in: styleIds } } })],
@@ -309,6 +317,12 @@ const SCOPED_MODEL_CASES = [
   scopedCase('Groups', prisma.groups, () => fxA.groupId, () => fxB.groupId),
   scopedCase('Products', prisma.products, () => fxA.productId, () => fxB.productId),
   scopedCase('Events', prisma.events, () => fxA.eventId, () => fxB.eventId),
+  scopedCase(
+    'EventStatusChange',
+    prisma.eventStatusChange,
+    () => fxA.eventStatusChangeId,
+    () => fxB.eventStatusChangeId,
+  ),
   scopedCase('Schedule', prisma.schedule, () => fxA.scheduleId, () => fxB.scheduleId),
   scopedCase('Classes', prisma.classes, () => fxA.classId, () => fxB.classId),
   scopedCase('Attendance', prisma.attendance, () => fxA.attendanceId, () => fxB.attendanceId),

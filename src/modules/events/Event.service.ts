@@ -4,10 +4,11 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { PhotosService } from 'src/modules/photos/Photos.service';
-import { runWithoutTenant } from 'src/tenant/tenant-context';
+import { runAsTenant, runWithoutTenant } from 'src/tenant/tenant-context';
 import {
   CreateEventUseCase,
   UpdateEventUseCase,
@@ -23,7 +24,7 @@ import {
 import { GetEventsDto } from './Event.dto';
 import type { Prisma } from 'src/generated/prisma/client';
 import type { ActorContext } from 'src/interface/jwtPayload';
-import { can } from 'src/permissions/permissions';
+import { assertTransition, substantiveChanged } from './event-rules';
 import { domainEvents } from 'src/events/domain-events';
 
 const CALENDAR_EVENT_SELECT = {
@@ -32,7 +33,9 @@ const CALENDAR_EVENT_SELECT = {
   eventType: true,
   startDate: true,
   endDate: true,
-  isVirtual: true,
+  locationKind: true,
+  placeName: true,
+  address: true,
   locationUrl: true,
   institution: { select: { timezone: true } },
 } as const;
@@ -63,8 +66,9 @@ type PublicCalendarEvent = Omit<
  */
 type LazyCompleteBase = {
   uid: string;
+  institutionId: string;
   status: string;
-  startDate: Date;
+  startDate: Date | null;
 };
 
 @Injectable()
@@ -86,14 +90,35 @@ export class EventService {
    * `status`, que ya existe en T (heredada del constraint LazyCompleteBase).
    */
   private async lazyComplete<T extends LazyCompleteBase>(event: T): Promise<T> {
-    if (event.status === EventStatus.APPROVED && event.startDate < new Date()) {
-      await this.prisma.events.update({
-        where: { uid: event.uid },
-        data: { status: EventStatus.COMPLETED },
-      });
-      return { ...event, status: EventStatus.COMPLETED } as T;
+    if (
+      event.status !== EventStatus.APPROVED ||
+      !event.startDate ||
+      event.startDate >= new Date()
+    ) {
+      return event;
     }
-    return event;
+    // Escribe en el tenant del evento, no en el de la sesión (la lectura pública no tiene).
+    await runAsTenant(event.institutionId, () =>
+      this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.events.updateMany({
+          where: { uid: event.uid, status: EventStatus.APPROVED },
+          data: { status: EventStatus.COMPLETED },
+        });
+        if (count === 1) {
+          await tx.eventStatusChange.create({
+            data: {
+              eventId: event.uid,
+              institutionId: event.institutionId,
+              from: EventStatus.APPROVED,
+              to: EventStatus.COMPLETED,
+              byUserId: null,
+              reason: 'date.passed',
+            },
+          });
+        }
+      }),
+    );
+    return { ...event, status: EventStatus.COMPLETED } as T;
   }
 
   /* =========================
@@ -155,6 +180,17 @@ export class EventService {
       const createdEvent = await tx.events.create({
         data: event,
         select: { uid: true },
+      });
+
+      await tx.eventStatusChange.create({
+        data: {
+          eventId: createdEvent.uid,
+          institutionId: event.institutionId,
+          from: null,
+          to: EventStatus.PENDING,
+          byUserId: event.createdById,
+          reason: 'created',
+        },
       });
 
       // 2️⃣ Vincular grupos del director directamente (sin invitación)
@@ -312,7 +348,9 @@ export class EventService {
           startDate: true,
           institution: { select: { timezone: true } },
           endDate: true,
-          isVirtual: true,
+          locationKind: true,
+          placeName: true,
+          address: true,
           groups: {
             select: {
               group: { select: { uid: true, name: true, categoryId: true } },
@@ -579,7 +617,9 @@ export class EventService {
           startDate: true,
           institution: { select: { timezone: true } },
           endDate: true,
-          isVirtual: true,
+          locationKind: true,
+          placeName: true,
+          address: true,
           locationUrl: true,
           // Solo las obras DEL AUTOR, no todas las del evento.
           products: {
@@ -605,7 +645,9 @@ export class EventService {
       startDate: e.startDate,
       institution: e.institution,
       endDate: e.endDate,
-      isVirtual: e.isVirtual,
+      locationKind: e.locationKind,
+      placeName: e.placeName,
+      address: e.address,
       locationUrl: e.locationUrl,
       worksCount: e.products.length,
       works: e.products.map((p) => p.product),
@@ -630,6 +672,7 @@ export class EventService {
         name: true,
         eventType: true,
         status: true,
+        createdById: true, // la tarjeta decide "Editar" con el editor único
         startDate: true,
         institution: { select: { timezone: true } },
         endDate: true,
@@ -677,63 +720,115 @@ export class EventService {
    * ========================= */
 
   /**
-   * Editar un evento (AB#546): solo su creador o quien revisa eventos (el
-   * director). Antes cualquier docente editaba el evento de otro. Afuera es
-   * 404, igual que un evento de otra institución.
+   * Editor único (plan hijo, fila 10): solo quien creó el evento lo edita; el
+   * director aprueba, rechaza y cancela, no edita. Otra institución: 404.
    */
   async assertCanEditEvent(eventId: string, actor: ActorContext) {
-    const event = await this.prisma.events.findFirst({
-      where: {
-        uid: eventId,
-        ...(!can(actor.contextRole, 'events.review') && {
-          createdById: actor.uid,
-        }),
-      },
-    });
+    const event = await this.prisma.events.findFirst({ where: { uid: eventId } });
     if (!event) throw new NotFoundException('Event not found');
+    if (event.createdById !== actor.uid) {
+      throw new ForbiddenException('Only the creator edits this event');
+    }
     return event;
   }
 
   async updateEventUseCase(data: UpdateEventUseCase, actor: ActorContext) {
-    const { eventId, data: updateData } = data;
-
+    const { eventId, data: patch } = data;
     const event = await this.assertCanEditEvent(eventId, actor);
-
     if (event.status === EventStatus.CANCELLED) {
       throw new BadRequestException('A cancelled event cannot be edited');
     }
 
-    const updated = await this.prisma.events.update({
-      where: { uid: eventId },
-      data: {
-        ...updateData,
-        // Cualquier edición vuelve a PENDING y limpia el feedback anterior
-        status: EventStatus.PENDING,
-        feedback: null,
-      },
-      include: { institution: { select: { timezone: true } } },
+    const substantive = substantiveChanged(event, patch);
+    let next: EventStatus = event.status;
+    let reason: string | null = null;
+    if (event.status === EventStatus.REJECTED) {
+      next = EventStatus.PENDING;
+      reason = 'edit.resubmit';
+    } else if (substantive && event.status === EventStatus.COMPLETED) {
+      throw new ConflictException('A completed event cannot change its date or place');
+    } else if (
+      substantive &&
+      (event.status === EventStatus.APPROVED ||
+        event.status === EventStatus.AWAITING_VENUE)
+    ) {
+      // AWAITING_VENUE → PENDING retira la solicitud al espacio: lo suma E5.
+      next = EventStatus.PENDING;
+      reason = 'edit.location';
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (next === event.status) {
+        await tx.events.update({ where: { uid: eventId }, data: patch });
+      } else {
+        assertTransition(event.status, next, 'organizer');
+        const { count } = await tx.events.updateMany({
+          where: { uid: eventId, status: event.status },
+          data: { ...patch, status: next, feedback: null },
+        });
+        if (count === 0) {
+          throw new ConflictException('The event changed its status; reload it');
+        }
+        await tx.eventStatusChange.create({
+          data: {
+            eventId,
+            institutionId: event.institutionId,
+            from: event.status,
+            to: next,
+            byUserId: actor.uid,
+            reason,
+          },
+        });
+      }
+      return tx.events.findUniqueOrThrow({
+        where: { uid: eventId },
+        include: { institution: { select: { timezone: true } } },
+      });
     });
 
-    // Solo un evento ya publicado tiene participantes que pueden haberse
-    // organizado con la fecha, el lugar o la modalidad de antes.
-    if (event.status === EventStatus.APPROVED) {
+    // Solo un evento ya publicado tiene participantes organizados con la fecha o el lugar de antes.
+    if (event.status === EventStatus.APPROVED && substantive) {
       const dateChanged =
-        updated.startDate.getTime() !== event.startDate.getTime() ||
+        (updated.startDate?.getTime() ?? null) !== (event.startDate?.getTime() ?? null) ||
         (updated.endDate?.getTime() ?? null) !== (event.endDate?.getTime() ?? null);
-      const placeChanged =
-        updated.locationUrl !== event.locationUrl || updated.isVirtual !== event.isVirtual;
-      if (dateChanged || placeChanged) {
-        domainEvents.emit('event.updated', { eventId, actorId: actor.uid, dateChanged });
-      }
+      domainEvents.emit('event.updated', { eventId, actorId: actor.uid, dateChanged });
     }
     return updated;
   }
 
   async updateStatus(data: UpdateEventStatusUseCase) {
-    const updated = await this.prisma.events.update({
+    const event = await this.prisma.events.findFirst({
       where: { uid: data.uid },
-      data: { status: data.status, feedback: data.feedback ?? null },
-      include: { institution: { select: { timezone: true } } },
+      select: { uid: true, status: true, institutionId: true },
+    });
+    if (!event) throw new NotFoundException('Event not found');
+    // E5: aprobar un evento con espacio de otra institución lo deja en AWAITING_VENUE,
+    // y salir de AWAITING_VENUE cancela la solicitud.
+    assertTransition(event.status, data.status, 'review');
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.events.updateMany({
+        where: { uid: data.uid, status: event.status },
+        data: { status: data.status, feedback: data.feedback ?? null },
+      });
+      if (count === 0) {
+        throw new ConflictException('The event changed its status; reload it');
+      }
+      await tx.eventStatusChange.create({
+        data: {
+          eventId: data.uid,
+          institutionId: event.institutionId,
+          from: event.status,
+          to: data.status,
+          byUserId: data.actorId,
+          reason: `review.${data.status.toLowerCase()}`,
+          note: data.feedback ?? null,
+        },
+      });
+      return tx.events.findUniqueOrThrow({
+        where: { uid: data.uid },
+        include: { institution: { select: { timezone: true } } },
+      });
     });
     const base = { eventId: data.uid, actorId: data.actorId };
     if (data.status === EventStatus.APPROVED) {
@@ -766,7 +861,7 @@ export class EventService {
   /**
    * Reemplaza SOLO las obras del grupo solicitante dentro del evento.
    * Las obras de otros grupos no se tocan.
-   * Cualquier cambio devuelve el evento a PENDING.
+   * Las obras son de forma: no cambian el estado del evento.
    */
   async updateEventProducts(
     data: UpdateEventProductsUseCase,
@@ -774,25 +869,23 @@ export class EventService {
   ): Promise<{ uid: string }> {
     const { eventId, productIds, requestingGroupId } = data;
 
-    // Además del creador y el director, el docente a cargo de un grupo que
-    // participa del evento cambia las obras de SU grupo: es como responde a
-    // una invitación aceptada. Cualquier otro: 404 (AB#546).
+    // Además del creador, el docente a cargo de un grupo que participa del
+    // evento cambia las obras de SU grupo: es como responde a una invitación
+    // aceptada. El director no tiene excepción. Cualquier otro: 404 (AB#546).
     const event = await this.prisma.events.findFirst({
       where: {
         uid: eventId,
-        ...(!can(actor.contextRole, 'events.review') && {
-          OR: [
-            { createdById: actor.uid },
-            {
-              groups: {
-                some: {
-                  groupId: requestingGroupId,
-                  group: { profesorId: actor.uid },
-                },
+        OR: [
+          { createdById: actor.uid },
+          {
+            groups: {
+              some: {
+                groupId: requestingGroupId,
+                group: { profesorId: actor.uid },
               },
             },
-          ],
-        }),
+          },
+        ],
       },
     });
     if (!event) throw new NotFoundException('Event not found');
@@ -847,12 +940,6 @@ export class EventService {
           skipDuplicates: true,
         });
       }
-
-      // Devolver a PENDING
-      await tx.events.update({
-        where: { uid: eventId },
-        data: { status: EventStatus.PENDING, feedback: null },
-      });
 
       return { uid: eventId };
     });
@@ -1097,7 +1184,7 @@ export class EventService {
   ): Promise<{ removed: boolean }> {
     // GroupEvent no tiene institutionId propio: se valida el evento primero
     // (scoped) para que un eventId de otra institución no pueda usarse para
-    // desvincular un grupo o reabrir ese evento a PENDING.
+    // desvincular un grupo.
     await this.assertCanEditEvent(eventId, actor);
 
     const groupEvent = await this.prisma.groupEvent.findFirst({
@@ -1110,11 +1197,6 @@ export class EventService {
 
       await tx.eventProduct.deleteMany({
         where: { eventId, product: { groupId } },
-      });
-
-      await tx.events.update({
-        where: { uid: eventId },
-        data: { status: EventStatus.PENDING, feedback: null },
       });
 
       return { removed: true };

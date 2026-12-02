@@ -437,7 +437,7 @@ export const CATALOG: Catalog = {
         {
           userIds: await ctx.r.eventParticipants(eventId),
           entityId: e.uid,
-          data: { eventName: e.name, dateChanged, startDate: e.startDate.toISOString() },
+          data: { eventName: e.name, dateChanged, startDate: e.startDate?.toISOString() ?? null },
         },
       ];
     },

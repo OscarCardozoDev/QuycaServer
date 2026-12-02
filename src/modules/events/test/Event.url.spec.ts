@@ -43,7 +43,7 @@ const eventoBase = {
   description: 'Obras del semestre.',
   eventType: 'EXHIBITION',
   startDate: '2026-10-15T14:00:00.000Z',
-  isVirtual: true,
+  locationKind: 'VIRTUAL',
   createdById: 'aa35ee0c-f81a-4739-aa4c-af4cdfa820d3',
   groupIds: ['uuid-grupo-1'],
 };
@@ -84,13 +84,15 @@ describe('CreateEventDto — streamingUrl y locationUrl', () => {
     ).toBeGreaterThan(0);
   });
 
-  // streamingUrl usa @ValidateIf(isVirtual === true): un evento presencial no
-  // tiene por que mandarlo, y eso tiene que seguir siendo cierto.
+  // streamingUrl usa @ValidateIf(locationKind === VIRTUAL): un evento presencial
+  // no tiene por que mandarlo, y eso tiene que seguir siendo cierto.
   it('un evento presencial no necesita streamingUrl', () => {
     const errores = validateSync(
       plainToInstance(CreateEventDto, {
         ...eventoBase,
-        isVirtual: false,
+        locationKind: 'EXTERNAL',
+        placeName: 'Parque Santander',
+        address: 'Calle 20',
         streamingUrl: undefined,
       }),
     );
@@ -98,11 +100,42 @@ describe('CreateEventDto — streamingUrl y locationUrl', () => {
       0,
     );
   });
+
+  it('un evento virtual sin streamingUrl falla', () => {
+    expect(erroresEvento('streamingUrl', undefined).length).toBeGreaterThan(0);
+  });
+
+  describe('lugar presencial (EXTERNAL)', () => {
+    const presencial = { ...eventoBase, locationKind: 'EXTERNAL' };
+    const erroresLugar = (extra: Record<string, unknown>) =>
+      validateSync(plainToInstance(CreateEventDto, { ...presencial, ...extra }))
+        .filter((e) => e.property === 'placeName' || e.property === 'address')
+        .map((e) => e.property);
+
+    it('sin placeName falla', () => {
+      expect(erroresLugar({ address: 'Calle 20' })).toEqual(['placeName']);
+    });
+
+    it('un placeName de solo espacios falla', () => {
+      expect(erroresLugar({ placeName: '   ', address: 'Calle 20' })).toEqual(['placeName']);
+    });
+
+    it('sin address falla', () => {
+      expect(erroresLugar({ placeName: 'Parque Santander' })).toEqual(['address']);
+    });
+
+    it('con placeName y address pasa, y locationUrl es opcional', () => {
+      expect(erroresLugar({ placeName: 'Parque Santander', address: 'Calle 20' })).toEqual([]);
+    });
+  });
 });
 
 describe('UpdateEventDto — las mismas reglas', () => {
   const erroresUpdate = (campo: string, valor: unknown) =>
-    validateSync(plainToInstance(UpdateEventDto, { [campo]: valor })).filter(
+    // streamingUrl solo se valida con locationKind VIRTUAL; sin él lo frena normalizeLocation (400).
+    validateSync(
+      plainToInstance(UpdateEventDto, { locationKind: 'VIRTUAL', [campo]: valor }),
+    ).filter(
       (e) => e.property === campo,
     );
 

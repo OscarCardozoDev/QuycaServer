@@ -11,6 +11,7 @@ import {
   ParseUUIDPipe,
   UseGuards,
   Req,
+  BadRequestException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AuthGuard } from 'src/guards/jwt.guard';
@@ -31,6 +32,7 @@ const actorOf = (req: AuthenticatedRequest): ActorContext => ({
   contextRole: req.contextRole || '',
 });
 import { EventService } from './Event.service';
+import { normalizeLocation } from './event-rules';
 import {
   CreateEventDto,
   UpdateEventDto,
@@ -68,6 +70,11 @@ export class EventController {
     institution: ActiveInstitution,
     @CurrentUser('uid') uid: string,
   ) {
+    const place = normalizeLocation(body);
+    // El DTO pide locationKind, así que siempre llega; esto lo deja tipado.
+    if (!place.locationKind) {
+      throw new BadRequestException('locationKind is required');
+    }
     return this.eventService.createEventUseCase({
       event: {
         name: body.name,
@@ -77,9 +84,8 @@ export class EventController {
         endDate: body.endDate
           ? wallTimeToUtc(body.endDate, institution.timezone)
           : undefined,
-        locationUrl: body.locationUrl,
-        isVirtual: body.isVirtual,
-        streamingUrl: body.streamingUrl,
+        ...place,
+        locationKind: place.locationKind,
         // Del JWT: con el body cualquiera se hacía pasar por creador (AB#546).
         createdById: uid,
         institutionId: institution.uid,
@@ -237,9 +243,7 @@ export class EventController {
           endDate: body.endDate
             ? wallTimeToUtc(body.endDate, institution.timezone)
             : undefined,
-          locationUrl: body.locationUrl,
-          isVirtual: body.isVirtual,
-          streamingUrl: body.streamingUrl,
+          ...normalizeLocation(body),
         },
       },
       actorOf(req),

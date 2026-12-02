@@ -2,8 +2,8 @@
  * ENUMS
  * ========================= */
 
-import { EventStatus, EventType, EventPhotoType, InvitationStatus } from 'src/generated/prisma/client';
-export { EventStatus, EventType, EventPhotoType, InvitationStatus };
+import { EventStatus, EventType, EventPhotoType, InvitationStatus, LocationKind } from 'src/generated/prisma/client';
+export { EventStatus, EventType, EventPhotoType, InvitationStatus, LocationKind };
 
 /* =========================
  * CASOS DE USO
@@ -16,9 +16,12 @@ export interface CreateEventUseCase {
     eventType: EventType;
     startDate: Date;
     endDate?: Date;
-    locationUrl?: string;
-    isVirtual: boolean;
-    streamingUrl?: string;
+    locationUrl?: string | null;
+    locationKind: LocationKind;
+    venueId?: string | null;
+    placeName?: string | null;
+    address?: string | null;
+    streamingUrl?: string | null;
     createdById: string;
     institutionId: string;
   };
@@ -40,9 +43,12 @@ export interface UpdateEventUseCase {
     eventType?: EventType;
     startDate?: Date;
     endDate?: Date;
-    locationUrl?: string;
-    isVirtual?: boolean;
-    streamingUrl?: string;
+    locationUrl?: string | null;
+    locationKind?: LocationKind;
+    venueId?: string | null;
+    placeName?: string | null;
+    address?: string | null;
+    streamingUrl?: string | null;
   };
 }
 
@@ -97,9 +103,11 @@ export interface AuthorEvent {
   uid: string;
   name: string;
   eventType: EventType;
-  startDate: Date;
+  startDate: Date | null;
   endDate: Date | null;
-  isVirtual: boolean;
+  locationKind: LocationKind;
+  placeName: string | null;
+  address: string | null;
   locationUrl: string | null;
   worksCount: number;
   works: { uid: string; name: string }[];

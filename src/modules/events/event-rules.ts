@@ -1,0 +1,120 @@
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import { EventStatus, LocationKind } from 'src/generated/prisma/client';
+
+/**
+ * Quién mueve el estado. `review` = quien tiene events.review; `venue` = el
+ * gestor del espacio (E5); `system` = vencimiento y fecha pasada.
+ */
+export type StatusActor = 'organizer' | 'review' | 'venue' | 'system';
+
+const S = EventStatus;
+
+/** Mapa de transiciones (plan hijo § 5.2). Fuera del mapa: 409. */
+export const EVENT_TRANSITIONS: Record<
+  EventStatus,
+  Partial<Record<EventStatus, readonly StatusActor[]>>
+> = {
+  [S.DRAFT]: { [S.PENDING]: ['organizer'] },
+  [S.PENDING]: {
+    [S.APPROVED]: ['review'],
+    [S.AWAITING_VENUE]: ['review'],
+    [S.REJECTED]: ['review'],
+    [S.CANCELLED]: ['review', 'organizer'],
+  },
+  [S.AWAITING_VENUE]: {
+    [S.APPROVED]: ['venue'],
+    [S.PENDING]: ['venue', 'organizer', 'system'],
+    [S.CANCELLED]: ['review', 'organizer'],
+  },
+  [S.APPROVED]: {
+    [S.PENDING]: ['organizer'],
+    [S.CANCELLED]: ['review', 'organizer'],
+    [S.COMPLETED]: ['system'],
+  },
+  [S.REJECTED]: { [S.PENDING]: ['organizer'] },
+  [S.CANCELLED]: {},
+  [S.COMPLETED]: {},
+};
+
+export function canTransition(
+  from: EventStatus,
+  to: EventStatus,
+  actor: StatusActor,
+): boolean {
+  return EVENT_TRANSITIONS[from][to]?.includes(actor) ?? false;
+}
+
+export function assertTransition(
+  from: EventStatus,
+  to: EventStatus,
+  actor: StatusActor,
+): void {
+  if (!canTransition(from, to, actor)) {
+    throw new ConflictException(`Transition ${from} -> ${to} is not allowed`);
+  }
+}
+
+/** Fecha, hora y lugar: cambiarlos devuelve el evento a revisión (plan hijo, fila 7). */
+export const SUBSTANTIVE_FIELDS = [
+  'startDate',
+  'endDate',
+  'locationKind',
+  'venueId',
+  'placeName',
+  'address',
+  'locationUrl',
+  'streamingUrl',
+] as const;
+
+type Value = Date | string | null | undefined;
+const norm = (v: Value) => (v instanceof Date ? v.getTime() : (v ?? null));
+
+/** `patch` trae solo lo que se manda; `undefined` = no cambia. El formulario manda todo: se compara. */
+export function substantiveChanged(
+  before: Partial<Record<(typeof SUBSTANTIVE_FIELDS)[number], Value>>,
+  patch: Partial<Record<(typeof SUBSTANTIVE_FIELDS)[number], Value>>,
+): boolean {
+  return SUBSTANTIVE_FIELDS.some(
+    (f) => patch[f] !== undefined && norm(patch[f]) !== norm(before[f]),
+  );
+}
+
+export interface LocationInput {
+  locationKind?: LocationKind;
+  venueId?: string;
+  placeName?: string;
+  address?: string;
+  locationUrl?: string;
+  streamingUrl?: string;
+}
+
+/**
+ * Deja solo los campos del tipo de lugar y pone en null los demás, para que
+ * cambiar de presencial a virtual no deje una dirección vieja. Sin
+ * `locationKind` no se toca el lugar.
+ */
+export function normalizeLocation(input: LocationInput) {
+  const { locationKind, venueId, placeName, address, locationUrl, streamingUrl } =
+    input;
+  const rest = { venueId, placeName, address, locationUrl, streamingUrl };
+  if (!locationKind) {
+    if (Object.values(rest).some((v) => v !== undefined)) {
+      throw new BadRequestException('locationKind is required to change the place');
+    }
+    return {};
+  }
+  if (locationKind === LocationKind.VENUE) {
+    // E5 lo abre: valida el venueId contra Venue y crea la solicitud al aprobar.
+    throw new BadRequestException('Quyca venues are not available yet');
+  }
+  const external = locationKind === LocationKind.EXTERNAL;
+  return {
+    locationKind,
+    venueId: null,
+    placeName: external ? (placeName ?? null) : null,
+    address: external ? (address ?? null) : null,
+    locationUrl: external ? (locationUrl ?? null) : null,
+    streamingUrl:
+      locationKind === LocationKind.VIRTUAL ? (streamingUrl ?? null) : null,
+  };
+}

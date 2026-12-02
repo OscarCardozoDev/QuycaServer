@@ -21,6 +21,7 @@ describe('EventService.sendInvitation', () => {
     prismaMock.events.findFirst.mockResolvedValue({
       uid: 'e1',
       status: 'APPROVED',
+      createdById: 'dir',
       institutionId: 'inst-a',
     });
     prismaMock.groups.findUnique.mockResolvedValue({
@@ -37,6 +38,7 @@ describe('EventService.sendInvitation', () => {
     prismaMock.events.findFirst.mockResolvedValue({
       uid: 'e1',
       status: 'APPROVED',
+      createdById: 'dir',
       institutionId: 'inst-a',
     });
     prismaMock.groups.findUnique.mockResolvedValue(null);
@@ -50,6 +52,7 @@ describe('EventService.sendInvitation', () => {
     prismaMock.events.findFirst.mockResolvedValue({
       uid: 'e1',
       status: 'APPROVED',
+      createdById: 'dir',
       institutionId: 'inst-a',
     });
     prismaMock.groups.findUnique.mockResolvedValue({

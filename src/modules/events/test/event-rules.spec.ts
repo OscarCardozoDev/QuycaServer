@@ -1,0 +1,137 @@
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import { EventStatus, LocationKind } from 'src/generated/prisma/client';
+import {
+  EVENT_TRANSITIONS,
+  StatusActor,
+  assertTransition,
+  canTransition,
+  normalizeLocation,
+  substantiveChanged,
+} from '../event-rules';
+
+const ALL = Object.values(EventStatus);
+const ACTORS: StatusActor[] = ['organizer', 'review', 'venue', 'system'];
+
+describe('EVENT_TRANSITIONS', () => {
+  const allowed = ALL.flatMap((from) =>
+    Object.entries(EVENT_TRANSITIONS[from]).flatMap(([to, actors]) =>
+      (actors ?? []).map((actor) => [from, to as EventStatus, actor] as const),
+    ),
+  );
+
+  it.each(allowed)('%s -> %s lo hace %s', (from, to, actor) => {
+    expect(canTransition(from, to, actor)).toBe(true);
+    expect(() => assertTransition(from, to, actor)).not.toThrow();
+  });
+
+  it('el mapa tiene las 17 transiciones del plan hijo, ni una más', () => {
+    expect(allowed).toHaveLength(17);
+  });
+
+  it.each([
+    [EventStatus.AWAITING_VENUE, EventStatus.APPROVED, 'review'],
+    [EventStatus.PENDING, EventStatus.APPROVED, 'organizer'],
+    [EventStatus.PENDING, EventStatus.COMPLETED, 'system'],
+    [EventStatus.DRAFT, EventStatus.APPROVED, 'review'],
+    [EventStatus.REJECTED, EventStatus.APPROVED, 'review'],
+    [EventStatus.APPROVED, EventStatus.REJECTED, 'review'],
+    [EventStatus.APPROVED, EventStatus.APPROVED, 'review'],
+  ] as const)('%s -> %s con %s es un 409', (from, to, actor) => {
+    expect(() => assertTransition(from, to, actor)).toThrow(ConflictException);
+  });
+
+  it.each([EventStatus.CANCELLED, EventStatus.COMPLETED])('%s no sale a nada', (from) => {
+    for (const to of ALL) {
+      for (const actor of ACTORS) {
+        expect(canTransition(from, to, actor)).toBe(false);
+      }
+    }
+  });
+});
+
+describe('substantiveChanged', () => {
+  const before = {
+    startDate: new Date('2027-02-06T18:00:00Z'),
+    endDate: null,
+    placeName: 'Parque',
+    locationKind: LocationKind.EXTERNAL,
+  };
+
+  it('el mismo instante en otro Date no cuenta', () => {
+    expect(substantiveChanged(before, { startDate: new Date('2027-02-06T18:00:00Z') })).toBe(false);
+  });
+
+  it('un campo ausente (undefined) no cuenta', () => {
+    expect(substantiveChanged(before, { startDate: undefined, placeName: undefined })).toBe(false);
+  });
+
+  it('otro instante cuenta', () => {
+    expect(substantiveChanged(before, { startDate: new Date('2027-02-06T19:00:00Z') })).toBe(true);
+  });
+
+  it('cambiar placeName cuenta', () => {
+    expect(substantiveChanged(before, { placeName: 'Plaza' })).toBe(true);
+  });
+
+  it('vaciar un campo con null cuenta; null sobre null no', () => {
+    expect(substantiveChanged(before, { placeName: null })).toBe(true);
+    expect(substantiveChanged(before, { endDate: null })).toBe(false);
+  });
+});
+
+describe('normalizeLocation', () => {
+  it('VIRTUAL deja solo streamingUrl y pone en null el resto', () => {
+    expect(
+      normalizeLocation({
+        locationKind: LocationKind.VIRTUAL,
+        placeName: 'Parque',
+        address: 'Calle 20',
+        locationUrl: 'https://maps.google.com/?q=x',
+        streamingUrl: 'https://meet.google.com/abc',
+      }),
+    ).toEqual({
+      locationKind: 'VIRTUAL',
+      venueId: null,
+      placeName: null,
+      address: null,
+      locationUrl: null,
+      streamingUrl: 'https://meet.google.com/abc',
+    });
+  });
+
+  it('EXTERNAL conserva lugar, dirección y mapa, y borra la transmisión', () => {
+    expect(
+      normalizeLocation({
+        locationKind: LocationKind.EXTERNAL,
+        placeName: 'Parque',
+        address: 'Calle 20',
+        streamingUrl: 'https://meet.google.com/abc',
+      }),
+    ).toEqual({
+      locationKind: 'EXTERNAL',
+      venueId: null,
+      placeName: 'Parque',
+      address: 'Calle 20',
+      locationUrl: null,
+      streamingUrl: null,
+    });
+  });
+
+  it('VENUE responde 400 hasta E5', () => {
+    expect(() =>
+      normalizeLocation({ locationKind: LocationKind.VENUE, venueId: 'v1' }),
+    ).toThrow(BadRequestException);
+  });
+
+  it('sin locationKind pero con un campo de lugar responde 400', () => {
+    expect(() => normalizeLocation({ placeName: 'Parque' })).toThrow(BadRequestException);
+  });
+
+  it('sin nada devuelve {} y no toca el lugar', () => {
+    expect(normalizeLocation({})).toEqual({});
+  });
+
+  it('ignora campos que no son del lugar (el controlador pasa el DTO entero)', () => {
+    expect(normalizeLocation({ name: 'x', startDate: '2027-02-06T18:00' } as any)).toEqual({});
+  });
+});

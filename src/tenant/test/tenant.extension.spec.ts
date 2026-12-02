@@ -10,9 +10,9 @@ import {
 describe('SCOPED_MODELS', () => {
   // `Styles` salió el 2026-08-24: perdió `institutionId` y pasó a ser catálogo
   // de plataforma por categoría, como GroupCategory.
-  it('incluye los 12 modelos scoped', () => {
+  it('incluye los 13 modelos scoped', () => {
     expect([...SCOPED_MODELS].sort()).toEqual([
-      'Attendance', 'Book', 'BookReview', 'Chapters', 'Classes', 'ContentRequest', 'Events',
+      'Attendance', 'Book', 'BookReview', 'Chapters', 'Classes', 'ContentRequest', 'EventStatusChange', 'Events',
       'Groups', 'Lessons', 'Products', 'Schedule', 'Track',
     ]);
   });

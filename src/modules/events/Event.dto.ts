@@ -3,8 +3,9 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsOptional,
   IsString,
-  IsBoolean,
   IsArray,
+  IsNotEmpty,
+  IsUUID,
   IsEnum,
   IsIn,
   IsUrl,
@@ -19,6 +20,7 @@ import {
   EventType,
   EventPhotoType,
   InvitationStatus,
+  LocationKind,
 } from './Event.interface';
 import { MEDIA_FOLDERS } from 'src/utils/photosManagement';
 import { WALL_TIME_RE } from 'src/utils/institutionTime';
@@ -175,12 +177,33 @@ export class CreateEventDto {
   @MaxLength(500)
   locationUrl?: string;
 
-  @ApiProperty({ example: false })
-  @IsBoolean()
-  isVirtual: boolean;
+  @ApiProperty({ enum: LocationKind, example: LocationKind.EXTERNAL })
+  @IsEnum(LocationKind)
+  locationKind: LocationKind;
+
+  @ApiPropertyOptional({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
+  @ValidateIf((o) => o.locationKind === LocationKind.VENUE)
+  @IsUUID()
+  venueId?: string;
+
+  @ApiPropertyOptional({ example: 'Parque Santander' })
+  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  placeName?: string;
+
+  @ApiPropertyOptional({ example: 'Calle 20 con carrera 10, centro' })
+  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  address?: string;
 
   @ApiPropertyOptional({ example: 'https://meet.google.com/abc-xyz' })
-  @ValidateIf((o) => o.isVirtual === true)
+  @ValidateIf((o) => o.locationKind === LocationKind.VIRTUAL)
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(500)
   streamingUrl?: string;
@@ -254,13 +277,34 @@ export class UpdateEventDto {
   @MaxLength(500)
   locationUrl?: string;
 
-  @ApiPropertyOptional({ example: false })
+  @ApiPropertyOptional({ enum: LocationKind, example: LocationKind.EXTERNAL })
   @IsOptional()
-  @IsBoolean()
-  isVirtual?: boolean;
+  @IsEnum(LocationKind)
+  locationKind: LocationKind;
+
+  @ApiPropertyOptional({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
+  @ValidateIf((o) => o.locationKind === LocationKind.VENUE)
+  @IsUUID()
+  venueId?: string;
+
+  @ApiPropertyOptional({ example: 'Parque Santander' })
+  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  placeName?: string;
+
+  @ApiPropertyOptional({ example: 'Calle 20 con carrera 10, centro' })
+  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  address?: string;
 
   @ApiPropertyOptional({ example: 'https://meet.google.com/abc-xyz' })
-  @IsOptional()
+  @ValidateIf((o) => o.locationKind === LocationKind.VIRTUAL)
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(500)
   streamingUrl?: string;
@@ -269,8 +313,11 @@ export class UpdateEventDto {
 // ─── Cambiar status del evento (admin) ───────────────────────────────────────
 
 export class UpdateEventStatusDto {
-  @ApiProperty({ enum: EventStatus, example: EventStatus.APPROVED })
-  @IsEnum(EventStatus)
+  @ApiProperty({
+    enum: [EventStatus.APPROVED, EventStatus.REJECTED, EventStatus.CANCELLED],
+    example: EventStatus.APPROVED,
+  })
+  @IsIn([EventStatus.APPROVED, EventStatus.REJECTED, EventStatus.CANCELLED])
   status: EventStatus;
 
   @ApiPropertyOptional({
