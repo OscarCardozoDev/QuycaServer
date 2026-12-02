@@ -62,6 +62,7 @@ export const MEDIA_FOLDERS = [
   'events',
   'lessons',
   'books', // portadas de libros, módulo de reseñas
+  'venues', // fotos y planos de los espacios (ESP-02)
 ] as const;
 
 export interface SavePhotoParams {

@@ -76,7 +76,7 @@ async function main() {
     {
       name: 'Empírico',
       slug: 'empirico',
-      features: ['profile', 'public_gallery', 'portfolio', 'events_view'],
+      features: ['profile', 'public_gallery', 'portfolio', 'events_view', 'venues'],
       maxUsers: null,
       maxGroups: null,
       maxStorageMb: 512,
@@ -89,7 +89,7 @@ async function main() {
         'profile', 'public_gallery', 'portfolio',
         'groups_join', 'groups_create', 'products_submit',
         'events_view', 'events_create', 'classes_attend', 'schedule_view',
-        'lessons', 'library',
+        'lessons', 'library', 'venues',
       ],
       maxUsers: 50,
       maxGroups: 5,
@@ -104,12 +104,24 @@ async function main() {
         'groups_join', 'groups_create', 'products_submit',
         'events_view', 'events_create', 'classes_attend',
         'schedule_view', 'certificates_receive', 'analytics', 'content_requests',
-        'lessons', 'library',
+        'lessons', 'library', 'venues',
       ],
       maxUsers: null,
       maxGroups: null,
       maxStorageMb: 10240,
       priceUsd: 49,
+    },
+    {
+      // Establecimiento cultural (InstitutionType.VENUE): solo presta su
+      // espacio. Gratuito; el pago de las reservas va por fuera de Quyca
+      // (plan 2026-12-01-espacios-culturales, filas 9 y 12).
+      name: 'Espacio',
+      slug: 'espacio',
+      features: ['profile', 'public_gallery', 'events_view', 'events_create', 'venues'],
+      maxUsers: null,
+      maxGroups: null,
+      maxStorageMb: 512,
+      priceUsd: 0,
     },
   ];
 

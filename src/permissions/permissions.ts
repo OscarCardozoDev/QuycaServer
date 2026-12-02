@@ -45,6 +45,10 @@ export const PERMISSIONS = {
   'events.propose': ['institutional', 'director'],
   'events.review': ['director', 'quyca_manager'],
   'events.respond': ['institutional'],
+  // Espacios culturales: crear y editar espacios, horario y bloqueos (ESP-01 a 04).
+  'venues.manage': ['director'],
+  // Aceptar, rechazar y cancelar solicitudes de los espacios propios (ESP-10).
+  'venues.bookings.review': ['director'],
   'lessons.create': ['director', 'institutional'],
   'lessons.review': ['director'],
   'reviews.write': ['student', 'self-taught'],

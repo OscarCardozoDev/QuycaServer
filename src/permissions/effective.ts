@@ -21,6 +21,8 @@ export const PERMISSION_FEATURE: Partial<Record<Permission, string>> = {
   'lessons.review': 'lessons',
   'books.read': 'library',
   'books.fix': 'library',
+  'venues.manage': 'venues',
+  'venues.bookings.review': 'venues',
 };
 
 const ALL = [
@@ -39,17 +41,24 @@ const ALL = [
   'content_requests',
   'lessons',
   'library',
+  'venues',
 ] as const;
 
 /**
  * Lo que cada tipo de institución puede ofrecer, sin importar el plan. Un café
- * (`VENUE`) nunca tiene grupos aunque su plan los traiga. `VENUE` entra al enum
- * en la Fase 2; la entrada ya está para que su prueba exista desde ahora.
+ * (`VENUE`) nunca tiene grupos aunque su plan los traiga.
  */
 export const TYPE_FEATURES: Record<string, readonly string[]> = {
   EDUCATIONAL: ALL,
-  INDEPENDENT: ALL,
-  VENUE: ['profile', 'public_gallery', 'events_view', 'events_create'],
+  // El artista independiente no administra espacios (plan padre, fila 28).
+  INDEPENDENT: ALL.filter((f) => f !== 'venues'),
+  VENUE: [
+    'profile',
+    'public_gallery',
+    'events_view',
+    'events_create',
+    'venues',
+  ],
 };
 
 /** Falla cerrado: un tipo sin entrada no recibe ningún permiso que dependa de una feature. */

@@ -27,13 +27,35 @@ describe('effectivePermissionsOf', () => {
   );
 
   it.each(ROLES)(
-    '%s en INDEPENDENT recibe exactamente sus permisos de rol',
+    '%s en INDEPENDENT recibe sus permisos de rol menos los de espacios',
     (rol) => {
       expect(effectivePermissionsOf(rol, 'INDEPENDENT')).toEqual(
-        permissionsOf(rol),
+        permissionsOf(rol).filter((p) => !p.startsWith('venues.')),
       );
     },
   );
+
+  it('un director en VENUE y en EDUCATIONAL administra espacios; en INDEPENDENT no', () => {
+    for (const type of ['VENUE', 'EDUCATIONAL']) {
+      expect(effectivePermissionsOf('director', type)).toEqual(
+        expect.arrayContaining(['venues.manage', 'venues.bookings.review']),
+      );
+    }
+    expect(effectivePermissionsOf('director', 'INDEPENDENT')).not.toContain(
+      'venues.manage',
+    );
+  });
+
+  it('solo el director administra espacios', () => {
+    for (const rol of ROLES.filter((r) => r !== 'director')) {
+      expect(effectivePermissionsOf(rol, 'EDUCATIONAL')).not.toContain(
+        'venues.manage',
+      );
+      expect(effectivePermissionsOf(rol, 'EDUCATIONAL')).not.toContain(
+        'venues.bookings.review',
+      );
+    }
+  });
 
   it('un director en VENUE pierde lo que depende de una feature que el tipo no ofrece', () => {
     const efectivos = effectivePermissionsOf('director', 'VENUE');
