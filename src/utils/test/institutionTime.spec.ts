@@ -4,6 +4,8 @@ import {
   dateKey,
   addDays,
   keyToDate,
+  wallTimeToUtc,
+  utcToWallTime,
 } from '../institutionTime';
 
 describe('institutionTime', () => {
@@ -40,5 +42,33 @@ describe('institutionTime', () => {
       '2026-10-12T00:00:00.000Z',
     );
     expect(dateKey(keyToDate('2026-10-12'))).toBe('2026-10-12');
+  });
+});
+
+describe('wallTimeToUtc', () => {
+  it.each([
+    ['2027-02-06T18:00', 'America/Bogota', '2027-02-06T23:00:00.000Z'],
+    ['2027-02-06T21:30', 'America/Bogota', '2027-02-07T02:30:00.000Z'],
+    ['2027-07-01T18:00', 'Europe/Madrid', '2027-07-01T16:00:00.000Z'],
+    ['2027-01-15T18:00', 'Europe/Madrid', '2027-01-15T17:00:00.000Z'],
+    // hora repetida: la primera
+    ['2027-11-07T01:30', 'America/New_York', '2027-11-07T05:30:00.000Z'],
+  ])('%s en %s -> %s', (wall, tz, utc) => {
+    expect(wallTimeToUtc(wall, tz).toISOString()).toBe(utc);
+  });
+
+  it('rechaza un instante con zona', () => {
+    expect(() =>
+      wallTimeToUtc('2027-02-06T18:00:00Z', 'America/Bogota'),
+    ).toThrow();
+  });
+
+  it('ida y vuelta con 100 instantes de minuto exacto', () => {
+    for (let i = 0; i < 100; i++) {
+      const d = new Date(Date.UTC(2027, 0, 1, 0, 0) + i * 7_919 * 60_000);
+      expect(
+        wallTimeToUtc(utcToWallTime(d, 'America/Bogota'), 'America/Bogota'),
+      ).toEqual(d);
+    }
   });
 });

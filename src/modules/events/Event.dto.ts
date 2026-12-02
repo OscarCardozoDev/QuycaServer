@@ -8,8 +8,8 @@ import {
   IsEnum,
   IsIn,
   IsUrl,
-  IsDateString,
   IsISO8601,
+  Matches,
   ValidateIf,
   ValidateNested,
   MaxLength,
@@ -21,6 +21,7 @@ import {
   InvitationStatus,
 } from './Event.interface';
 import { MEDIA_FOLDERS } from 'src/utils/photosManagement';
+import { WALL_TIME_RE } from 'src/utils/institutionTime';
 
 // ─── Params ──────────────────────────────────────────────────────────────────
 
@@ -146,13 +147,23 @@ export class CreateEventDto {
   @IsEnum(EventType)
   eventType: EventType;
 
-  @ApiProperty({ example: '2025-10-15T14:00:00.000Z' })
-  @IsDateString()
+  @ApiProperty({
+    example: '2027-02-06T18:00',
+    description: 'Hora de pared en la zona de la institución, sin zona',
+  })
+  @Matches(WALL_TIME_RE, {
+    message: 'startDate debe tener la forma YYYY-MM-DDTHH:mm, sin zona horaria',
+  })
   startDate: string;
 
-  @ApiPropertyOptional({ example: '2025-10-15T18:00:00.000Z' })
+  @ApiPropertyOptional({
+    example: '2027-02-06T20:00',
+    description: 'Hora de pared en la zona de la institución, sin zona',
+  })
   @IsOptional()
-  @IsDateString()
+  @Matches(WALL_TIME_RE, {
+    message: 'endDate debe tener la forma YYYY-MM-DDTHH:mm, sin zona horaria',
+  })
   endDate?: string;
 
   @ApiPropertyOptional({ example: 'https://maps.google.com/?q=...' })
@@ -214,14 +225,24 @@ export class UpdateEventDto {
   @IsEnum(EventType)
   eventType?: EventType;
 
-  @ApiPropertyOptional({ example: '2025-11-01T14:00:00.000Z' })
+  @ApiPropertyOptional({
+    example: '2027-02-06T18:00',
+    description: 'Hora de pared en la zona de la institución, sin zona',
+  })
   @IsOptional()
-  @IsDateString()
+  @Matches(WALL_TIME_RE, {
+    message: 'startDate debe tener la forma YYYY-MM-DDTHH:mm, sin zona horaria',
+  })
   startDate?: string;
 
-  @ApiPropertyOptional({ example: '2025-11-01T18:00:00.000Z' })
+  @ApiPropertyOptional({
+    example: '2027-02-06T20:00',
+    description: 'Hora de pared en la zona de la institución, sin zona',
+  })
   @IsOptional()
-  @IsDateString()
+  @Matches(WALL_TIME_RE, {
+    message: 'endDate debe tener la forma YYYY-MM-DDTHH:mm, sin zona horaria',
+  })
   endDate?: string;
 
   @ApiPropertyOptional({ example: 'https://maps.google.com/?q=...' })

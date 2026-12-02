@@ -34,12 +34,13 @@ const CALENDAR_EVENT_SELECT = {
   endDate: true,
   isVirtual: true,
   locationUrl: true,
+  institution: { select: { timezone: true } },
 } as const;
 
 const PUBLIC_CALENDAR_EVENT_SELECT = {
   ...CALENDAR_EVENT_SELECT,
   institutionId: true,
-  institution: { select: { name: true } },
+  institution: { select: { name: true, timezone: true } },
 } as const;
 
 type CalendarEvent = Prisma.EventsGetPayload<{
@@ -217,6 +218,7 @@ export class EventService {
         ...(eventType !== undefined && { eventType }),
       },
       include: {
+        institution: { select: { timezone: true } },
         groups: {
           select: {
             group: { select: { uid: true, name: true, categoryId: true } },
@@ -308,6 +310,7 @@ export class EventService {
           description: true,
           eventType: true,
           startDate: true,
+          institution: { select: { timezone: true } },
           endDate: true,
           isVirtual: true,
           groups: {
@@ -348,6 +351,7 @@ export class EventService {
           description: true,
           eventType: true,
           startDate: true,
+          institution: { select: { timezone: true } },
           endDate: true,
           groups: {
             select: {
@@ -390,6 +394,7 @@ export class EventService {
           name: true,
           eventType: true,
           startDate: true,
+          institution: { select: { timezone: true } },
           photos: {
             where: { photoType: EventPhotoType.HERO },
             select: {
@@ -445,6 +450,7 @@ export class EventService {
               }
             : { uid },
         include: {
+          institution: { select: { timezone: true } },
           groups: {
             select: {
               group: { select: { uid: true, name: true, categoryId: true } },
@@ -518,6 +524,7 @@ export class EventService {
           eventType: true,
           status: true,
           startDate: true,
+          institution: { select: { timezone: true } },
           endDate: true,
           photos: {
             where: { photoType: EventPhotoType.HERO },
@@ -570,6 +577,7 @@ export class EventService {
           name: true,
           eventType: true,
           startDate: true,
+          institution: { select: { timezone: true } },
           endDate: true,
           isVirtual: true,
           locationUrl: true,
@@ -595,6 +603,7 @@ export class EventService {
       name: e.name,
       eventType: e.eventType,
       startDate: e.startDate,
+      institution: e.institution,
       endDate: e.endDate,
       isVirtual: e.isVirtual,
       locationUrl: e.locationUrl,
@@ -622,6 +631,7 @@ export class EventService {
         eventType: true,
         status: true,
         startDate: true,
+        institution: { select: { timezone: true } },
         endDate: true,
         photos: {
           where: { photoType: EventPhotoType.HERO },
@@ -701,6 +711,7 @@ export class EventService {
         status: EventStatus.PENDING,
         feedback: null,
       },
+      include: { institution: { select: { timezone: true } } },
     });
 
     // Solo un evento ya publicado tiene participantes que pueden haberse
@@ -722,6 +733,7 @@ export class EventService {
     const updated = await this.prisma.events.update({
       where: { uid: data.uid },
       data: { status: data.status, feedback: data.feedback ?? null },
+      include: { institution: { select: { timezone: true } } },
     });
     const base = { eventId: data.uid, actorId: data.actorId };
     if (data.status === EventStatus.APPROVED) {
@@ -741,6 +753,7 @@ export class EventService {
     const updated = await this.prisma.events.update({
       where: { uid },
       data: { isActive: false },
+      include: { institution: { select: { timezone: true } } },
     });
     if (event.isActive) domainEvents.emit('event.cancelled', { eventId: uid, actorId });
     return updated;
@@ -1011,6 +1024,7 @@ export class EventService {
             name: true,
             eventType: true,
             startDate: true,
+            institution: { select: { timezone: true } },
             photos: {
               where: { photoType: EventPhotoType.HERO },
               select: {

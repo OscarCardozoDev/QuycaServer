@@ -23,6 +23,7 @@ import type {
   AuthenticatedRequest,
 } from 'src/interface/jwtPayload';
 import { CurrentUser } from 'src/decorators/currentUser';
+import { wallTimeToUtc } from 'src/utils/institutionTime';
 
 /** Quien actúa, para las reglas de dueño del servicio (AB#546). */
 const actorOf = (req: AuthenticatedRequest): ActorContext => ({
@@ -72,8 +73,10 @@ export class EventController {
         name: body.name,
         description: body.description,
         eventType: body.eventType,
-        startDate: new Date(body.startDate),
-        endDate: body.endDate ? new Date(body.endDate) : undefined,
+        startDate: wallTimeToUtc(body.startDate, institution.timezone),
+        endDate: body.endDate
+          ? wallTimeToUtc(body.endDate, institution.timezone)
+          : undefined,
         locationUrl: body.locationUrl,
         isVirtual: body.isVirtual,
         streamingUrl: body.streamingUrl,
@@ -219,6 +222,7 @@ export class EventController {
     @Param() params: EventParamsDto,
     @Body() body: UpdateEventDto,
     @Req() req: AuthenticatedRequest,
+    @Institution() institution: ActiveInstitution,
   ) {
     return this.eventService.updateEventUseCase(
       {
@@ -227,8 +231,12 @@ export class EventController {
           name: body.name,
           description: body.description,
           eventType: body.eventType,
-          startDate: body.startDate ? new Date(body.startDate) : undefined,
-          endDate: body.endDate ? new Date(body.endDate) : undefined,
+          startDate: body.startDate
+            ? wallTimeToUtc(body.startDate, institution.timezone)
+            : undefined,
+          endDate: body.endDate
+            ? wallTimeToUtc(body.endDate, institution.timezone)
+            : undefined,
           locationUrl: body.locationUrl,
           isVirtual: body.isVirtual,
           streamingUrl: body.streamingUrl,

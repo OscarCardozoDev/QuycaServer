@@ -51,3 +51,57 @@ export function addDays(key: string, n: number): string {
 export function keyToDate(key: string): Date {
   return new Date(`${key}T00:00:00.000Z`);
 }
+
+/** Hora de pared de un evento: `YYYY-MM-DDTHH:mm`, sin zona. */
+export const WALL_TIME_RE =
+  /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Milisegundos que `tz` va adelante de UTC en el instante `at` (Bogotá: −5 h). */
+function offsetMs(tz: string, at: Date): number {
+  const p = partsIn(tz, at, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const asUtc = Date.UTC(
+    +p.year,
+    +p.month - 1,
+    +p.day,
+    p.hour === '24' ? 0 : +p.hour,
+    +p.minute,
+    +p.second,
+  );
+  return asUtc - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+/**
+ * `2027-02-06T18:00` en `America/Bogota` → `2027-02-06T23:00:00.000Z`.
+ * Con cambio de horario, una hora que no existe (02:30 del día que se adelanta el
+ * reloj) queda una hora antes, y una que existe dos veces toma la primera. Las
+ * zonas de Colombia no tienen cambio de horario; la regla es para no romperse.
+ */
+export function wallTimeToUtc(wall: string, tz: string): Date {
+  if (!WALL_TIME_RE.test(wall)) throw new Error(`Hora de pared inválida: ${wall}`);
+  const [d, t] = wall.split('T');
+  const [y, mo, da] = d.split('-').map(Number);
+  const [h, mi] = t.split(':').map(Number);
+  const guess = Date.UTC(y, mo - 1, da, h, mi);
+  const first = guess - offsetMs(tz, new Date(guess));
+  const second = guess - offsetMs(tz, new Date(first));
+  return new Date(Math.min(first, second));
+}
+
+/** Instante → `YYYY-MM-DDTHH:mm` en `tz`. Inverso de `wallTimeToUtc`. */
+export function utcToWallTime(at: Date, tz: string): string {
+  const p = partsIn(tz, at, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return `${p.year}-${p.month}-${p.day}T${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
+}
