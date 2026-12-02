@@ -31,7 +31,13 @@ import {
 } from './Auth.dto';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import type { AuthenticatedRequest } from 'src/interface/jwtPayload';
-import { AnyMember, AnySession, Public, permissionsOf, RequirePlatformPermission } from 'src/permissions/permissions';
+import {
+  AnyMember,
+  AnySession,
+  Public,
+  RequirePlatformPermission,
+} from 'src/permissions/permissions';
+import { effectivePermissionsOf } from 'src/permissions/effective';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 
 @ApiTags('auth')
@@ -279,7 +285,12 @@ export class AuthController {
   @ApiOperation({ summary: 'Permisos del usuario en la institución activa' })
   @ApiResponse({ status: 200, type: PermissionsResponseDto })
   getPermissions(@Req() req: AuthenticatedRequest): PermissionsResponseDto {
-    return { permissions: permissionsOf(req.contextRole) };
+    return {
+      permissions: effectivePermissionsOf(
+        req.contextRole,
+        req.institution?.type,
+      ),
+    };
   }
 
   @Get('without-profile')
