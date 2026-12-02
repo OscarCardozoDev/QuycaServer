@@ -185,6 +185,26 @@ describe('AuthController', () => {
       expect(clearAccessOptions).toEqual(setAccessOptions);
       expect(clearRefreshName).toBe('refresh_token');
       expect(clearRefreshOptions).toEqual(setRefreshOptions);
+
+      const setHint = mockRes.cookie.mock.calls[2];
+      const clearHint = mockRes.clearCookie.mock.calls[2];
+      expect(clearHint).toEqual(['has_session', setHint[2]]);
+    });
+
+    it('login sets has_session readable by JS (httpOnly false, path=/) with the refresh lifetime', async () => {
+      mockConfigService.get.mockReturnValue('development');
+      mockAuthService.getCredentialByEmail.mockResolvedValue({
+        uid: 'u1', password: 'hashed', isEmailVerified: true,
+        hasProfile: true, hasGroup: false, userTypeId: 'type-1',
+      });
+      jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(true);
+      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockRes);
+
+      const [name, value, opts] = mockRes.cookie.mock.calls[2];
+      expect([name, value]).toEqual(['has_session', '1']);
+      expect(opts.httpOnly).toBe(false);
+      expect(opts.path).toBe('/');
+      expect(opts.maxAge).toBe(1000 * 60 * 60 * 24 * 7);
     });
 
     it('logout revokes the family via revokeByToken when the refresh cookie is present', async () => {

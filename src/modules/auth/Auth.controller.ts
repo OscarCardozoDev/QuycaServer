@@ -72,6 +72,20 @@ export class AuthController {
     };
   }
 
+  // Indicador legible por JS: las otras dos son httpOnly y el cliente no
+  // puede saber si existen. Sin él, cada visitante anónimo pagaba un
+  // `/user/me` 401 y un `/auth/refresh` 401 al abrir la app. No lleva nada
+  // secreto: falsificarlo solo cuesta ese mismo par de 401.
+  private sessionHintOptions(isProduction: boolean) {
+    return {
+      httpOnly: false,
+      secure: isProduction,
+      sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
+      path: '/',
+      maxAge: this.refreshCookieOptions(isProduction).maxAge,
+    };
+  }
+
   private setSessionCookies(
     res: Response,
     isProduction: boolean,
@@ -87,11 +101,13 @@ export class AuthController {
       tokens.refreshToken,
       this.refreshCookieOptions(isProduction),
     );
+    res.cookie('has_session', '1', this.sessionHintOptions(isProduction));
   }
 
   private clearSessionCookies(res: Response, isProduction: boolean) {
     res.clearCookie('access_token', this.accessCookieOptions(isProduction));
     res.clearCookie('refresh_token', this.refreshCookieOptions(isProduction));
+    res.clearCookie('has_session', this.sessionHintOptions(isProduction));
   }
 
   // 5 cada 5 min, contados por email (AccountThrottlerGuard): frena la
