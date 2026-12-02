@@ -5,6 +5,8 @@ import {
   Put,
   Patch,
   Delete,
+  HttpCode,
+  HttpStatus,
   Body,
   Param,
   Query,
@@ -38,6 +40,9 @@ import {
   UpdateEventDto,
   UpdateEventStatusDto,
   UpdateEventProductsDto,
+  SetGroupProductsDto,
+  CancelEventDto,
+  SearchGroupsDto,
   AddEventPhotoDto,
   SendInvitationDto,
   RespondInvitationDto,
@@ -71,8 +76,8 @@ export class EventController {
     @CurrentUser('uid') uid: string,
   ) {
     const place = normalizeLocation(body);
-    // El DTO pide locationKind, así que siempre llega; esto lo deja tipado.
-    if (!place.locationKind) {
+    // El DTO pide locationKind salvo en un borrador; esto cubre ese caso.
+    if (!body.draft && !place.locationKind) {
       throw new BadRequestException('locationKind is required');
     }
     return this.eventService.createEventUseCase({
@@ -80,16 +85,18 @@ export class EventController {
         name: body.name,
         description: body.description,
         eventType: body.eventType,
-        startDate: wallTimeToUtc(body.startDate, institution.timezone),
+        startDate: body.startDate
+          ? wallTimeToUtc(body.startDate, institution.timezone)
+          : undefined,
         endDate: body.endDate
           ? wallTimeToUtc(body.endDate, institution.timezone)
           : undefined,
         ...place,
-        locationKind: place.locationKind,
         // Del JWT: con el body cualquiera se hacía pasar por creador (AB#546).
         createdById: uid,
         institutionId: institution.uid,
       },
+      draft: body.draft,
       groupIds: body.groupIds,
       productIds: body.productIds,
       coverPhoto: body.coverPhoto,
@@ -177,6 +184,26 @@ export class EventController {
     return this.eventService.getByGroupPrivate(groupId, query);
   }
 
+  @Get('groups/search')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({
+    summary: 'Buscar grupos para invitar a un evento: de mi institución o de otras',
+  })
+  @RequirePermission('events.propose')
+  async searchGroups(
+    @Query() query: SearchGroupsDto,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    return this.eventService.searchGroups({
+      scope: query.scope,
+      q: query.q,
+      city: query.city,
+      institutionId: query.institutionId,
+      page: query.page,
+      activeInstitutionId: institution.uid,
+    });
+  }
+
   @Get('available-products/:groupId')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @ApiOperation({
@@ -187,6 +214,19 @@ export class EventController {
     @Param('groupId', new ParseUUIDPipe()) groupId: string,
   ) {
     return this.eventService.getAvailableProducts(groupId);
+  }
+
+  @Get(':uid/invitations')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({
+    summary: 'Invitaciones del evento y su estado, para el organizador',
+  })
+  @RequirePermission('events.propose')
+  async getEventInvitations(
+    @Param() params: EventParamsDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.eventService.getEventInvitations(params.uid, actorOf(req));
   }
 
   @Get('invitations/pending')
@@ -212,8 +252,11 @@ export class EventController {
   @ApiOperation({ summary: 'Detalle de un evento de la institución activa, en cualquier estado' })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('events.propose')
-  async getForManage(@Param() params: EventParamsDto) {
-    return this.eventService.getById(params.uid, 'manage');
+  async getForManage(
+    @Param() params: EventParamsDto,
+    @CurrentUser('uid') uid: string,
+  ) {
+    return this.eventService.getById(params.uid, 'manage', uid);
   }
 
   // ─── UPDATE ───────────────────────────────────────────────────────────────
@@ -301,6 +344,64 @@ export class EventController {
     );
   }
 
+  @Put(':uid/groups/:groupId/products')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({
+    summary: 'Reemplazar las obras de un grupo en el evento (su docente, o el creador si entró directo)',
+  })
+  @RequirePermission('events.propose')
+  async setGroupProducts(
+    @Param() params: EventGroupParamsDto,
+    @Body() body: SetGroupProductsDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.eventService.updateGroupProducts(
+      params.uid,
+      params.groupId,
+      body.productIds,
+      actorOf(req),
+    );
+  }
+
+  // ─── CICLO DEL EVENTO (organizador) ───────────────────────────────────────
+
+  @Post(':uid/submit')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({ summary: 'Enviar un borrador a revisión (creador)' })
+  @RequirePermission('events.propose')
+  async submit(@Param() params: EventParamsDto, @Req() req: AuthenticatedRequest) {
+    return this.eventService.submitDraft(params.uid, actorOf(req));
+  }
+
+  @Post(':uid/cancel')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({ summary: 'Cancelar el evento desde el organizador (creador)' })
+  @RequirePermission('events.propose')
+  async cancel(
+    @Param() params: EventParamsDto,
+    @Body() body: CancelEventDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.eventService.cancelByOrganizer(params.uid, body.reason, actorOf(req));
+  }
+
+  @Post(':uid/duplicate')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard, FeatureGuard)
+  @ApiOperation({ summary: 'Duplicar un evento como borrador nuevo (creador)' })
+  @RequirePermission('events.propose')
+  @RequireFeature('events_create')
+  async duplicate(@Param() params: EventParamsDto, @Req() req: AuthenticatedRequest) {
+    return this.eventService.duplicate(params.uid, actorOf(req));
+  }
+
+  @Delete(':uid')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({ summary: 'Eliminar un borrador o un evento rechazado (creador)' })
+  @RequirePermission('events.propose')
+  async remove(@Param() params: EventParamsDto, @Req() req: AuthenticatedRequest) {
+    return this.eventService.remove(params.uid, actorOf(req));
+  }
+
   // ─── FOTOS DEL EVENTO ─────────────────────────────────────────────────────
 
   @Post(':uid/photos')
@@ -368,8 +469,23 @@ export class EventController {
     return this.eventService.respondInvitation({
       invitationId: params.uid,
       status: dto.status,
+      productIds: dto.productIds,
       actorId,
     });
+  }
+
+  @Post(':uid/invitations/:groupId/remind')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({
+    summary: 'Recordar una invitación pendiente, una vez por día (creador)',
+  })
+  @RequirePermission('events.propose')
+  async remindInvitation(
+    @Param() params: EventGroupParamsDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.eventService.remindInvitation(params.uid, params.groupId, actorOf(req));
   }
 
   @Delete(':uid/invite/:groupId')

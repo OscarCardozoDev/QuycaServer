@@ -1,6 +1,7 @@
 import type { PrismaService } from 'src/prisma/prisma.service';
 import type { DomainEventMap, DomainEventName } from 'src/events/domain-events';
 import { dateKey } from 'src/utils/institutionTime';
+import { runWithoutTenant } from 'src/tenant/tenant-context';
 import type { NotificationRecipients } from './notification-recipients';
 
 /**
@@ -97,11 +98,19 @@ async function perAuthor(
   }));
 }
 
+/**
+ * El evento puede ser de otra institución que la del aviso (una invitación entre
+ * instituciones: el docente invitado y el organizador viven en tenants distintos).
+ * Se lee sin filtro de tenant, por uid, solo para armar el aviso: el emisor es el
+ * servidor, nunca una petición del cliente.
+ */
 async function eventSnapshot(prisma: PrismaService, eventId: string) {
-  return prisma.events.findUnique({
-    where: { uid: eventId },
-    select: { uid: true, name: true, createdById: true },
-  });
+  return runWithoutTenant(() =>
+    prisma.events.findUnique({
+      where: { uid: eventId },
+      select: { uid: true, name: true, createdById: true, institution: { select: { name: true } } },
+    }),
+  );
 }
 
 async function groupName(prisma: PrismaService, groupId: string) {
@@ -301,6 +310,47 @@ export const CATALOG: Catalog = {
             groupName: await groupName(ctx.prisma, groupId),
             accepted,
           },
+        },
+      ];
+    },
+  },
+  'event.group_joined_external': {
+    category: 'eventos',
+    email: 'never',
+    entityType: 'event',
+    async build({ eventId, groupId }, ctx) {
+      const e = await eventSnapshot(ctx.prisma, eventId);
+      if (!e) return [];
+      const group = await ctx.prisma.groups.findUnique({
+        where: { uid: groupId },
+        select: { name: true, institutionId: true },
+      });
+      if (!group) return [];
+      return [
+        {
+          userIds: await ctx.r.usersWithPermission(group.institutionId, 'events.review'),
+          entityId: e.uid,
+          data: {
+            eventName: e.name,
+            groupName: group.name,
+            institutionName: e.institution?.name ?? null,
+          },
+        },
+      ];
+    },
+  },
+  'event.invitation_reminded': {
+    category: 'eventos',
+    email: 'never',
+    entityType: 'event',
+    async build({ eventId, groupId }, ctx) {
+      const e = await eventSnapshot(ctx.prisma, eventId);
+      if (!e) return [];
+      return [
+        {
+          userIds: await ctx.r.groupTeacher(groupId),
+          entityId: e.uid,
+          data: { eventName: e.name, groupName: await groupName(ctx.prisma, groupId) },
         },
       ];
     },

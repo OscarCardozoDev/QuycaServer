@@ -27,6 +27,8 @@ export interface DomainEventMap {
     accepted: boolean;
     actorId: string;
   };
+  'event.group_joined_external': { eventId: string; groupId: string; actorId: string };
+  'event.invitation_reminded': { eventId: string; groupId: string; actorId: string };
   'event.group_joined': { eventId: string; groupIds: string[]; actorId: string };
   'event.cancelled': { eventId: string; actorId: string; feedback?: string | null };
   'class.cancelled': { classId: string; actorId: string; reason: string };

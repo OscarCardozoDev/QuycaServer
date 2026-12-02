@@ -4,6 +4,8 @@ import {
   IsOptional,
   IsString,
   IsArray,
+  IsBoolean,
+  IsInt,
   IsNotEmpty,
   IsUUID,
   IsEnum,
@@ -11,6 +13,8 @@ import {
   IsUrl,
   IsISO8601,
   Matches,
+  Min,
+  ArrayMaxSize,
   ValidateIf,
   ValidateNested,
   MaxLength,
@@ -43,33 +47,33 @@ export class EventCalendarRangeDto {
 
 export class EventParamsDto {
   @ApiProperty({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
-  @IsString()
+  @IsUUID()
   uid: string;
 }
 
 export class EventPhotoParamsDto {
   @ApiProperty({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
-  @IsString()
+  @IsUUID()
   uid: string;
 
   @ApiProperty({ example: 'aa35ee0c-f81a-4739-aa4c-af4cdfa820d3' })
-  @IsString()
+  @IsUUID()
   photoId: string;
 }
 
 export class InvitationParamsDto {
   @ApiProperty({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
-  @IsString()
+  @IsUUID()
   uid: string;
 }
 
 export class EventGroupParamsDto {
   @ApiProperty({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
-  @IsString()
+  @IsUUID()
   uid: string;
 
   @ApiProperty({ example: 'aa35ee0c-f81a-4739-aa4c-af4cdfa820d3' })
-  @IsString()
+  @IsUUID()
   groupId: string;
 }
 
@@ -137,26 +141,30 @@ export class CreateEventDto {
   @MaxLength(100)
   name: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example:
       'Exhibición de obras del semestre realizada en el auditorio central.',
+    description: 'Obligatoria salvo en un borrador',
   })
+  @ValidateIf((o) => !o.draft || o.description !== undefined)
   @IsString()
   @MaxLength(1000)
-  description: string;
+  description?: string;
 
   @ApiProperty({ enum: EventType, example: EventType.EXHIBITION })
   @IsEnum(EventType)
   eventType: EventType;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: '2027-02-06T18:00',
-    description: 'Hora de pared en la zona de la institución, sin zona',
+    description:
+      'Hora de pared en la zona de la institución, sin zona. Obligatoria salvo en un borrador',
   })
+  @ValidateIf((o) => !o.draft || o.startDate !== undefined)
   @Matches(WALL_TIME_RE, {
     message: 'startDate debe tener la forma YYYY-MM-DDTHH:mm, sin zona horaria',
   })
-  startDate: string;
+  startDate?: string;
 
   @ApiPropertyOptional({
     example: '2027-02-06T20:00',
@@ -177,9 +185,14 @@ export class CreateEventDto {
   @MaxLength(500)
   locationUrl?: string;
 
-  @ApiProperty({ enum: LocationKind, example: LocationKind.EXTERNAL })
+  @ApiPropertyOptional({
+    enum: LocationKind,
+    example: LocationKind.EXTERNAL,
+    description: 'Obligatorio salvo en un borrador',
+  })
+  @ValidateIf((o) => !o.draft || o.locationKind !== undefined)
   @IsEnum(LocationKind)
-  locationKind: LocationKind;
+  locationKind?: LocationKind;
 
   @ApiPropertyOptional({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
   @ValidateIf((o) => o.locationKind === LocationKind.VENUE)
@@ -208,16 +221,28 @@ export class CreateEventDto {
   @MaxLength(500)
   streamingUrl?: string;
 
-  // Grupos propios del director que participan (entran directo, sin invitación)
-  @ApiProperty({ type: [String], example: ['uuid-grupo-1'] })
+  @ApiPropertyOptional({
+    example: false,
+    description:
+      'Guarda un borrador privado: solo nombre y tipo son obligatorios. Se envía a revisión con POST /events/:uid/submit',
+  })
+  @IsOptional()
+  @IsBoolean()
+  draft?: boolean;
+
+  // Grupos que participan, de cualquier institución. Los que el organizador tiene a
+  // cargo entran directo; los demás reciben una invitación en su propia institución.
+  @ApiProperty({ type: [String], example: ['uuid-grupo-1'], maxItems: 20 })
   @IsArray()
-  @IsString({ each: true })
+  @ArrayMaxSize(20)
+  @IsUUID('all', { each: true })
   groupIds: string[];
 
+  // Obras de los grupos que entran directo; las de un grupo invitado las elige su docente.
   @ApiPropertyOptional({ type: [String], example: ['uuid-obra-1'] })
   @IsOptional()
   @IsArray()
-  @IsString({ each: true })
+  @IsUUID('all', { each: true })
   productIds?: string[];
 
   // Foto de portada inicial (opcional al crear)
@@ -337,20 +362,72 @@ export class UpdateEventStatusDto {
 export class UpdateEventProductsDto {
   @ApiProperty({ type: [String], example: ['uuid-obra-1', 'uuid-obra-2'] })
   @IsArray()
-  @IsString({ each: true })
+  @IsUUID('all', { each: true })
   productIds: string[];
 
   // Grupo del profesor que actualiza (para reemplazar solo sus obras)
   @ApiProperty({ example: 'uuid-grupo' })
-  @IsString()
+  @IsUUID()
   groupId: string;
+}
+
+/** Las obras de UN grupo en el evento; el grupo viaja en la ruta. */
+export class SetGroupProductsDto {
+  @ApiProperty({ type: [String], example: ['uuid-obra-1', 'uuid-obra-2'] })
+  @IsArray()
+  @IsUUID('all', { each: true })
+  productIds: string[];
+}
+
+export class CancelEventDto {
+  @ApiProperty({ example: 'Se cruzó con otra actividad de la sede.' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(500)
+  reason: string;
+}
+
+// ─── Buscar grupos para invitar ───────────────────────────────────────────────
+
+export class SearchGroupsDto {
+  @ApiProperty({
+    enum: ['own', 'others'],
+    description: 'own: mi institución; others: las demás',
+  })
+  @IsIn(['own', 'others'])
+  scope: 'own' | 'others';
+
+  @ApiPropertyOptional({ example: 'dibujo' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  q?: string;
+
+  @ApiPropertyOptional({ example: 'Tunja', description: 'Solo con scope=others' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  city?: string;
+
+  @ApiPropertyOptional({ description: 'Solo con scope=others' })
+  @IsOptional()
+  @IsUUID()
+  institutionId?: string;
+
+  @ApiPropertyOptional({ example: 1, default: 1 })
+  @IsOptional()
+  @Transform(({ value }) => Number(value))
+  @IsInt()
+  @Min(1)
+  page?: number = 1;
 }
 
 // ─── Invitaciones ─────────────────────────────────────────────────────────────
 
 export class SendInvitationDto {
   @ApiProperty({ example: 'uuid-grupo-invitado' })
-  @IsString()
+  @IsUUID()
   groupId: string;
 }
 
@@ -361,4 +438,11 @@ export class RespondInvitationDto {
   })
   @IsEnum(InvitationStatus)
   status: Exclude<InvitationStatus, 'PENDING'>;
+
+  // Al aceptar: las obras del grupo que entran al evento (APPROVED, sin ocultar)
+  @ApiPropertyOptional({ type: [String], example: ['uuid-obra-1'] })
+  @IsOptional()
+  @IsArray()
+  @IsUUID('all', { each: true })
+  productIds?: string[];
 }

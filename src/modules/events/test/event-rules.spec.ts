@@ -5,6 +5,7 @@ import {
   StatusActor,
   assertTransition,
   canTransition,
+  missingForSubmit,
   normalizeLocation,
   substantiveChanged,
 } from '../event-rules';
@@ -133,5 +134,48 @@ describe('normalizeLocation', () => {
 
   it('ignora campos que no son del lugar (el controlador pasa el DTO entero)', () => {
     expect(normalizeLocation({ name: 'x', startDate: '2027-02-06T18:00' } as any)).toEqual({});
+  });
+});
+
+describe('missingForSubmit', () => {
+  const complete = {
+    startDate: new Date('2027-03-01T23:00:00Z'),
+    description: 'Obras del semestre',
+    locationKind: LocationKind.EXTERNAL,
+    venueId: null,
+    placeName: 'Parque',
+    address: 'Calle 20',
+    streamingUrl: null,
+  };
+
+  it('un evento completo no tiene faltantes', () => {
+    expect(missingForSubmit(complete)).toEqual([]);
+  });
+
+  it('falta la fecha, la descripción (también en blanco) y el lugar según su tipo', () => {
+    expect(missingForSubmit({ ...complete, startDate: null })).toEqual(['startDate']);
+    expect(missingForSubmit({ ...complete, description: '   ' })).toEqual(['description']);
+    expect(missingForSubmit({ ...complete, placeName: null, address: ' ' })).toEqual(['placeName', 'address']);
+  });
+
+  it('un evento virtual pide el enlace, no la dirección; uno en espacio pide el espacio', () => {
+    const virtual = { ...complete, locationKind: LocationKind.VIRTUAL, placeName: null, address: null };
+    expect(missingForSubmit(virtual)).toEqual(['streamingUrl']);
+    expect(missingForSubmit({ ...virtual, streamingUrl: 'https://meet.google.com/abc' })).toEqual([]);
+    expect(missingForSubmit({ ...complete, locationKind: LocationKind.VENUE })).toEqual(['venueId']);
+  });
+});
+
+describe('DRAFT en el mapa de transiciones', () => {
+  it('solo el organizador lo envía, y solo a PENDING', () => {
+    expect(canTransition(EventStatus.DRAFT, EventStatus.PENDING, 'organizer')).toBe(true);
+    expect(canTransition(EventStatus.DRAFT, EventStatus.PENDING, 'review')).toBe(false);
+    expect(canTransition(EventStatus.DRAFT, EventStatus.CANCELLED, 'organizer')).toBe(false);
+    expect(canTransition(EventStatus.DRAFT, EventStatus.APPROVED, 'review')).toBe(false);
+  });
+
+  it('el organizador cancela desde PENDING, AWAITING_VENUE y APPROVED, y desde ningún otro', () => {
+    const desde = ALL.filter((f) => canTransition(f, EventStatus.CANCELLED, 'organizer'));
+    expect(desde.sort()).toEqual(['APPROVED', 'AWAITING_VENUE', 'PENDING']);
   });
 });

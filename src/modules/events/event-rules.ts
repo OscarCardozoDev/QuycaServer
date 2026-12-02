@@ -79,6 +79,33 @@ export function substantiveChanged(
   );
 }
 
+/**
+ * Lo que un borrador debe tener antes de enviarse a revisión: fecha, descripción
+ * y el lugar completo según su tipo. Devuelve los nombres de los campos que faltan.
+ */
+export function missingForSubmit(e: {
+  startDate: Date | null;
+  description: string | null;
+  locationKind: LocationKind;
+  venueId: string | null;
+  placeName: string | null;
+  address: string | null;
+  streamingUrl: string | null;
+}): string[] {
+  const missing: string[] = [];
+  if (!e.startDate) missing.push('startDate');
+  if (!e.description?.trim()) missing.push('description');
+  if (e.locationKind === LocationKind.EXTERNAL) {
+    if (!e.placeName?.trim()) missing.push('placeName');
+    if (!e.address?.trim()) missing.push('address');
+  } else if (e.locationKind === LocationKind.VIRTUAL) {
+    if (!e.streamingUrl) missing.push('streamingUrl');
+  } else if (!e.venueId) {
+    missing.push('venueId');
+  }
+  return missing;
+}
+
 export interface LocationInput {
   locationKind?: LocationKind;
   venueId?: string;

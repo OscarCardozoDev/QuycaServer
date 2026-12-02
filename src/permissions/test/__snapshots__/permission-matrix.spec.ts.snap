@@ -30,6 +30,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "DELETE /events/:uid": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "DELETE /events/:uid/groups/:groupId": {
     "contextRoles": [
       "director",
@@ -458,6 +472,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /events/:uid/invitations": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /events/author/:uid": {
     "contextRoles": [],
     "crossTenant": false,
@@ -524,6 +552,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "guards": [
       "AuthGuard",
       "TenantGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /events/groups/search": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
     ],
     "platformPermission": null,
   },
@@ -1624,6 +1666,49 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "POST /events/:uid/cancel": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /events/:uid/duplicate": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": "events_create",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /events/:uid/invitations/:groupId/remind": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "POST /events/:uid/invite": {
     "contextRoles": [
       "director",
@@ -1639,6 +1724,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "platformPermission": null,
   },
   "POST /events/:uid/photos": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /events/:uid/submit": {
     "contextRoles": [
       "director",
       "institutional",
@@ -1907,6 +2006,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "self-taught",
       "student",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "PUT /events/:uid/groups/:groupId/products": {
+    "contextRoles": [
+      "director",
+      "institutional",
     ],
     "crossTenant": false,
     "feature": null,

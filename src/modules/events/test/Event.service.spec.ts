@@ -137,7 +137,7 @@ describe('EventService - lazyComplete', () => {
     };
     mockPrisma.events.findFirst.mockResolvedValue(pendingPastEvent);
 
-    const result = await service.getById('event-3', 'manage');
+    const result = await service.getById('event-3', 'manage', 'user-1');
 
     expect(mockPrisma.events.updateMany).not.toHaveBeenCalled();
     expect(result.status).toBe('PENDING');
@@ -151,7 +151,7 @@ describe('EventService - lazyComplete', () => {
     };
     mockPrisma.events.findFirst.mockResolvedValue(cancelledPastEvent);
 
-    const result = await service.getById('event-4', 'manage');
+    const result = await service.getById('event-4', 'manage', 'user-1');
 
     expect(mockPrisma.events.updateMany).not.toHaveBeenCalled();
     expect(result.status).toBe('CANCELLED');
@@ -168,11 +168,21 @@ describe('EventService - lazyComplete', () => {
     });
   });
 
-  it('manage scope reads any status, scoped by the tenant extension', async () => {
+  it('manage scope reads any status, scoped by the tenant extension, but a draft only for its creator', async () => {
     mockPrisma.events.findFirst.mockResolvedValue(null);
 
-    await expect(service.getById('event-6', 'manage')).rejects.toThrow(NotFoundException);
-    expect(mockPrisma.events.findFirst.mock.calls[0][0].where).toEqual({ uid: 'event-6' });
+    await expect(service.getById('event-6', 'manage', 'user-7')).rejects.toThrow(NotFoundException);
+    const where = mockPrisma.events.findFirst.mock.calls[0][0].where;
+    expect(where).toEqual({
+      uid: 'event-6',
+      OR: [{ status: { not: 'DRAFT' } }, { createdById: 'user-7' }],
+    });
+    expect(where).not.toHaveProperty('institutionId');
+  });
+
+  it('manage scope without the viewer is a programming error, never an open read', async () => {
+    await expect(service.getById('event-6', 'manage')).rejects.toThrow(/viewer/);
+    expect(mockPrisma.events.findFirst).not.toHaveBeenCalled();
   });
 
   it('throws NotFoundException when event does not exist', async () => {
@@ -443,6 +453,7 @@ describe('EventService - estados y edición', () => {
     it('quitar un grupo no devuelve el evento a PENDING', async () => {
       mockPrisma.events.findFirst.mockResolvedValue({ ...APPROVED_FUTURE_EVENT, createdById: 'user-1' });
       (mockPrisma as any).groupEvent.findFirst = jest.fn().mockResolvedValue({ uid: 'ge' });
+      (mockPrisma as any).eventInvitation.findFirst = jest.fn().mockResolvedValue(null);
       (mockPrisma as any).groupEvent.deleteMany = jest.fn();
       (mockPrisma as any).eventProduct.deleteMany = jest.fn();
 

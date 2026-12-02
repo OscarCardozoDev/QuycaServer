@@ -26,6 +26,7 @@ describe('EventService — editar un evento ajeno', () => {
     };
     prisma = {
       events: { findFirst: jest.fn(), update: jest.fn() },
+      groups: { findMany: jest.fn().mockResolvedValue([]) },
       $transaction: jest.fn((cb: (t: unknown) => unknown) => cb(tx)),
     };
     service = new EventService(prisma, {} as any);
@@ -71,26 +72,12 @@ describe('EventService — editar un evento ajeno', () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
-  it('las obras: el creador o el docente de un grupo participante; el director no tiene excepción', async () => {
+  it('las obras: un evento inexistente es 404 y no se toca nada', async () => {
     prisma.events.findFirst.mockResolvedValue(null);
-    const where = {
-      uid: 'e1',
-      OR: [
-        { createdById: 'x' },
-        { groups: { some: { groupId: 'g1', group: { profesorId: 'x' } } } },
-      ],
-    };
 
-    for (const actor of [DOCENTE, DIRECTOR]) {
-      prisma.events.findFirst.mockClear();
-      await expect(
-        service.updateEventProducts(
-          { eventId: 'e1', productIds: [], requestingGroupId: 'g1' },
-          actor,
-        ),
-      ).rejects.toThrow(NotFoundException);
-      const expected = JSON.parse(JSON.stringify(where).replace(/"x"/g, `"${actor.uid}"`));
-      expect(prisma.events.findFirst.mock.calls[0][0].where).toEqual(expected);
-    }
+    await expect(
+      service.updateEventProducts({ eventId: 'e1', productIds: [], requestingGroupId: 'g1' }, DOCENTE),
+    ).rejects.toThrow(NotFoundException);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 });

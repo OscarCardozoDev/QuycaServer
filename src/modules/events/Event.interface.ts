@@ -12,12 +12,13 @@ export { EventStatus, EventType, EventPhotoType, InvitationStatus, LocationKind 
 export interface CreateEventUseCase {
   event: {
     name: string;
-    description: string;
+    // En un borrador, descripción, fecha y lugar pueden faltar.
+    description?: string;
     eventType: EventType;
-    startDate: Date;
+    startDate?: Date;
     endDate?: Date;
     locationUrl?: string | null;
-    locationKind: LocationKind;
+    locationKind?: LocationKind;
     venueId?: string | null;
     placeName?: string | null;
     address?: string | null;
@@ -25,7 +26,10 @@ export interface CreateEventUseCase {
     createdById: string;
     institutionId: string;
   };
-  // Grupos propios del director (entran directo a GroupEvent, sin invitación)
+  /** Nace DRAFT (privado, sin revisión) en vez de PENDING. */
+  draft?: boolean;
+  // Grupos que participan, de cualquier institución. Los que el creador tiene a cargo
+  // entran directo (GroupEvent); los demás, por EventInvitation en el tenant del grupo.
   groupIds: string[];
   productIds?: string[];
   coverPhoto?: {
@@ -83,6 +87,19 @@ export interface RespondEventInvitationUseCase {
   status: Exclude<InvitationStatus, 'PENDING'>;
   /** Docente que responde, del JWT. */
   actorId: string;
+  /** Al aceptar: obras del grupo que entran al evento. */
+  productIds?: string[];
+}
+
+/** Búsqueda de grupos para invitar: el DTO más la institución activa (guard). */
+export interface SearchGroupsUseCase {
+  scope: 'own' | 'others';
+  q?: string;
+  city?: string;
+  institutionId?: string;
+  page?: number;
+  /** La institución activa, de TenantGuard. */
+  activeInstitutionId: string;
 }
 
 // Rango del DTO + la institución activa (TenantGuard): sirve para descartar
