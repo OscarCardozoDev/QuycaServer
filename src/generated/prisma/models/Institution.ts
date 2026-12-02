@@ -302,6 +302,7 @@ export type InstitutionWhereInput = {
   invitations?: Prisma.InstitutionInvitationListRelationFilter
   contentRequests?: Prisma.ContentRequestListRelationFilter
   events?: Prisma.EventsListRelationFilter
+  eventStatusChanges?: Prisma.EventStatusChangeListRelationFilter
   products?: Prisma.ProductsListRelationFilter
   classes?: Prisma.ClassesListRelationFilter
   schedules?: Prisma.ScheduleListRelationFilter
@@ -336,6 +337,7 @@ export type InstitutionOrderByWithRelationInput = {
   invitations?: Prisma.InstitutionInvitationOrderByRelationAggregateInput
   contentRequests?: Prisma.ContentRequestOrderByRelationAggregateInput
   events?: Prisma.EventsOrderByRelationAggregateInput
+  eventStatusChanges?: Prisma.EventStatusChangeOrderByRelationAggregateInput
   products?: Prisma.ProductsOrderByRelationAggregateInput
   classes?: Prisma.ClassesOrderByRelationAggregateInput
   schedules?: Prisma.ScheduleOrderByRelationAggregateInput
@@ -373,6 +375,7 @@ export type InstitutionWhereUniqueInput = Prisma.AtLeast<{
   invitations?: Prisma.InstitutionInvitationListRelationFilter
   contentRequests?: Prisma.ContentRequestListRelationFilter
   events?: Prisma.EventsListRelationFilter
+  eventStatusChanges?: Prisma.EventStatusChangeListRelationFilter
   products?: Prisma.ProductsListRelationFilter
   classes?: Prisma.ClassesListRelationFilter
   schedules?: Prisma.ScheduleListRelationFilter
@@ -450,6 +453,7 @@ export type InstitutionCreateInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -483,6 +487,7 @@ export type InstitutionUncheckedCreateInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -516,6 +521,7 @@ export type InstitutionUpdateInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -549,6 +555,7 @@ export type InstitutionUncheckedUpdateInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -750,6 +757,20 @@ export type InstitutionUpdateOneRequiredWithoutEventsNestedInput = {
   upsert?: Prisma.InstitutionUpsertWithoutEventsInput
   connect?: Prisma.InstitutionWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.InstitutionUpdateToOneWithWhereWithoutEventsInput, Prisma.InstitutionUpdateWithoutEventsInput>, Prisma.InstitutionUncheckedUpdateWithoutEventsInput>
+}
+
+export type InstitutionCreateNestedOneWithoutEventStatusChangesInput = {
+  create?: Prisma.XOR<Prisma.InstitutionCreateWithoutEventStatusChangesInput, Prisma.InstitutionUncheckedCreateWithoutEventStatusChangesInput>
+  connectOrCreate?: Prisma.InstitutionCreateOrConnectWithoutEventStatusChangesInput
+  connect?: Prisma.InstitutionWhereUniqueInput
+}
+
+export type InstitutionUpdateOneRequiredWithoutEventStatusChangesNestedInput = {
+  create?: Prisma.XOR<Prisma.InstitutionCreateWithoutEventStatusChangesInput, Prisma.InstitutionUncheckedCreateWithoutEventStatusChangesInput>
+  connectOrCreate?: Prisma.InstitutionCreateOrConnectWithoutEventStatusChangesInput
+  upsert?: Prisma.InstitutionUpsertWithoutEventStatusChangesInput
+  connect?: Prisma.InstitutionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InstitutionUpdateToOneWithWhereWithoutEventStatusChangesInput, Prisma.InstitutionUpdateWithoutEventStatusChangesInput>, Prisma.InstitutionUncheckedUpdateWithoutEventStatusChangesInput>
 }
 
 export type InstitutionCreateNestedOneWithoutSchedulesInput = {
@@ -990,6 +1011,7 @@ export type InstitutionCreateWithoutGroupsInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -1022,6 +1044,7 @@ export type InstitutionUncheckedCreateWithoutGroupsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -1070,6 +1093,7 @@ export type InstitutionUpdateWithoutGroupsInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -1102,6 +1126,7 @@ export type InstitutionUncheckedUpdateWithoutGroupsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -1135,6 +1160,7 @@ export type InstitutionCreateWithoutProductsInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutInstitutionInput
@@ -1167,6 +1193,7 @@ export type InstitutionUncheckedCreateWithoutProductsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutInstitutionInput
@@ -1215,6 +1242,7 @@ export type InstitutionUpdateWithoutProductsInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutInstitutionNestedInput
@@ -1247,6 +1275,7 @@ export type InstitutionUncheckedUpdateWithoutProductsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -1279,6 +1308,7 @@ export type InstitutionCreateWithoutTracksInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -1311,6 +1341,7 @@ export type InstitutionUncheckedCreateWithoutTracksInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -1359,6 +1390,7 @@ export type InstitutionUpdateWithoutTracksInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -1391,6 +1423,7 @@ export type InstitutionUncheckedUpdateWithoutTracksInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -1422,6 +1455,7 @@ export type InstitutionCreateWithoutEventsInput = {
   groups?: Prisma.GroupsCreateNestedManyWithoutInstitutionInput
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -1454,6 +1488,7 @@ export type InstitutionUncheckedCreateWithoutEventsInput = {
   groups?: Prisma.GroupsUncheckedCreateNestedManyWithoutInstitutionInput
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -1502,6 +1537,7 @@ export type InstitutionUpdateWithoutEventsInput = {
   groups?: Prisma.GroupsUpdateManyWithoutInstitutionNestedInput
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -1534,6 +1570,155 @@ export type InstitutionUncheckedUpdateWithoutEventsInput = {
   groups?: Prisma.GroupsUncheckedUpdateManyWithoutInstitutionNestedInput
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
+  products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
+  classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutInstitutionNestedInput
+  lessons?: Prisma.LessonsUncheckedUpdateManyWithoutInstitutionNestedInput
+  chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
+  books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
+  bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
+}
+
+export type InstitutionCreateWithoutEventStatusChangesInput = {
+  uid?: string
+  name: string
+  slug: string
+  type?: $Enums.InstitutionType
+  status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
+  trialEndsAt?: Date | string | null
+  subscriptionEndsAt?: Date | string | null
+  planChosenAt?: Date | string | null
+  storageUsedBytes?: bigint | number
+  timezone: string
+  semesterEndDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subscriptionPlan: Prisma.SubscriptionPlanCreateNestedOneWithoutInstitutionsInput
+  userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutInstitutionInput
+  groups?: Prisma.GroupsCreateNestedManyWithoutInstitutionInput
+  invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
+  contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
+  events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
+  classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutInstitutionInput
+  lessons?: Prisma.LessonsCreateNestedManyWithoutInstitutionInput
+  chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
+  books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
+  bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
+}
+
+export type InstitutionUncheckedCreateWithoutEventStatusChangesInput = {
+  uid?: string
+  name: string
+  slug: string
+  type?: $Enums.InstitutionType
+  status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
+  subscriptionPlanId: string
+  trialEndsAt?: Date | string | null
+  subscriptionEndsAt?: Date | string | null
+  planChosenAt?: Date | string | null
+  storageUsedBytes?: bigint | number
+  timezone: string
+  semesterEndDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutInstitutionInput
+  groups?: Prisma.GroupsUncheckedCreateNestedManyWithoutInstitutionInput
+  invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
+  contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
+  events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
+  classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutInstitutionInput
+  lessons?: Prisma.LessonsUncheckedCreateNestedManyWithoutInstitutionInput
+  chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
+  books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
+  bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
+}
+
+export type InstitutionCreateOrConnectWithoutEventStatusChangesInput = {
+  where: Prisma.InstitutionWhereUniqueInput
+  create: Prisma.XOR<Prisma.InstitutionCreateWithoutEventStatusChangesInput, Prisma.InstitutionUncheckedCreateWithoutEventStatusChangesInput>
+}
+
+export type InstitutionUpsertWithoutEventStatusChangesInput = {
+  update: Prisma.XOR<Prisma.InstitutionUpdateWithoutEventStatusChangesInput, Prisma.InstitutionUncheckedUpdateWithoutEventStatusChangesInput>
+  create: Prisma.XOR<Prisma.InstitutionCreateWithoutEventStatusChangesInput, Prisma.InstitutionUncheckedCreateWithoutEventStatusChangesInput>
+  where?: Prisma.InstitutionWhereInput
+}
+
+export type InstitutionUpdateToOneWithWhereWithoutEventStatusChangesInput = {
+  where?: Prisma.InstitutionWhereInput
+  data: Prisma.XOR<Prisma.InstitutionUpdateWithoutEventStatusChangesInput, Prisma.InstitutionUncheckedUpdateWithoutEventStatusChangesInput>
+}
+
+export type InstitutionUpdateWithoutEventStatusChangesInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
+  status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subscriptionPlan?: Prisma.SubscriptionPlanUpdateOneRequiredWithoutInstitutionsNestedInput
+  userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutInstitutionNestedInput
+  groups?: Prisma.GroupsUpdateManyWithoutInstitutionNestedInput
+  invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
+  contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
+  events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
+  classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutInstitutionNestedInput
+  lessons?: Prisma.LessonsUpdateManyWithoutInstitutionNestedInput
+  chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
+  books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
+  bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
+}
+
+export type InstitutionUncheckedUpdateWithoutEventStatusChangesInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
+  status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
+  subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutInstitutionNestedInput
+  groups?: Prisma.GroupsUncheckedUpdateManyWithoutInstitutionNestedInput
+  invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
+  contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
+  events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -1567,6 +1752,7 @@ export type InstitutionCreateWithoutSchedulesInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutInstitutionInput
@@ -1599,6 +1785,7 @@ export type InstitutionUncheckedCreateWithoutSchedulesInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutInstitutionInput
@@ -1647,6 +1834,7 @@ export type InstitutionUpdateWithoutSchedulesInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutInstitutionNestedInput
@@ -1679,6 +1867,7 @@ export type InstitutionUncheckedUpdateWithoutSchedulesInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -1711,6 +1900,7 @@ export type InstitutionCreateWithoutClassesInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
   attendances?: Prisma.AttendanceCreateNestedManyWithoutInstitutionInput
@@ -1743,6 +1933,7 @@ export type InstitutionUncheckedCreateWithoutClassesInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutInstitutionInput
@@ -1791,6 +1982,7 @@ export type InstitutionUpdateWithoutClassesInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
   attendances?: Prisma.AttendanceUpdateManyWithoutInstitutionNestedInput
@@ -1823,6 +2015,7 @@ export type InstitutionUncheckedUpdateWithoutClassesInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -1855,6 +2048,7 @@ export type InstitutionCreateWithoutAttendancesInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -1887,6 +2081,7 @@ export type InstitutionUncheckedCreateWithoutAttendancesInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -1935,6 +2130,7 @@ export type InstitutionUpdateWithoutAttendancesInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -1967,6 +2163,7 @@ export type InstitutionUncheckedUpdateWithoutAttendancesInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -1998,6 +2195,7 @@ export type InstitutionCreateWithoutSubscriptionPlanInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -2030,6 +2228,7 @@ export type InstitutionUncheckedCreateWithoutSubscriptionPlanInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -2109,6 +2308,7 @@ export type InstitutionCreateWithoutUserInstitutionsInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -2141,6 +2341,7 @@ export type InstitutionUncheckedCreateWithoutUserInstitutionsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -2189,6 +2390,7 @@ export type InstitutionUpdateWithoutUserInstitutionsInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -2221,6 +2423,7 @@ export type InstitutionUncheckedUpdateWithoutUserInstitutionsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -2253,6 +2456,7 @@ export type InstitutionCreateWithoutInvitationsInput = {
   groups?: Prisma.GroupsCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -2285,6 +2489,7 @@ export type InstitutionUncheckedCreateWithoutInvitationsInput = {
   groups?: Prisma.GroupsUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -2333,6 +2538,7 @@ export type InstitutionUpdateWithoutInvitationsInput = {
   groups?: Prisma.GroupsUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -2365,6 +2571,7 @@ export type InstitutionUncheckedUpdateWithoutInvitationsInput = {
   groups?: Prisma.GroupsUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -2397,6 +2604,7 @@ export type InstitutionCreateWithoutContentRequestsInput = {
   groups?: Prisma.GroupsCreateNestedManyWithoutInstitutionInput
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -2429,6 +2637,7 @@ export type InstitutionUncheckedCreateWithoutContentRequestsInput = {
   groups?: Prisma.GroupsUncheckedCreateNestedManyWithoutInstitutionInput
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -2477,6 +2686,7 @@ export type InstitutionUpdateWithoutContentRequestsInput = {
   groups?: Prisma.GroupsUpdateManyWithoutInstitutionNestedInput
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -2509,6 +2719,7 @@ export type InstitutionUncheckedUpdateWithoutContentRequestsInput = {
   groups?: Prisma.GroupsUncheckedUpdateManyWithoutInstitutionNestedInput
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -2542,6 +2753,7 @@ export type InstitutionCreateWithoutLessonsInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -2574,6 +2786,7 @@ export type InstitutionUncheckedCreateWithoutLessonsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -2622,6 +2835,7 @@ export type InstitutionUpdateWithoutLessonsInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -2654,6 +2868,7 @@ export type InstitutionUncheckedUpdateWithoutLessonsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -2686,6 +2901,7 @@ export type InstitutionCreateWithoutChaptersInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -2718,6 +2934,7 @@ export type InstitutionUncheckedCreateWithoutChaptersInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -2766,6 +2983,7 @@ export type InstitutionUpdateWithoutChaptersInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -2798,6 +3016,7 @@ export type InstitutionUncheckedUpdateWithoutChaptersInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -2830,6 +3049,7 @@ export type InstitutionCreateWithoutBooksInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -2862,6 +3082,7 @@ export type InstitutionUncheckedCreateWithoutBooksInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -2910,6 +3131,7 @@ export type InstitutionUpdateWithoutBooksInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -2942,6 +3164,7 @@ export type InstitutionUncheckedUpdateWithoutBooksInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -2974,6 +3197,7 @@ export type InstitutionCreateWithoutBookReviewsInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -3006,6 +3230,7 @@ export type InstitutionUncheckedCreateWithoutBookReviewsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -3054,6 +3279,7 @@ export type InstitutionUpdateWithoutBookReviewsInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -3086,6 +3312,7 @@ export type InstitutionUncheckedUpdateWithoutBookReviewsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -3118,6 +3345,7 @@ export type InstitutionCreateWithoutNotificationsInput = {
   invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
@@ -3150,6 +3378,7 @@ export type InstitutionUncheckedCreateWithoutNotificationsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
   events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
   products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
   classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
@@ -3198,6 +3427,7 @@ export type InstitutionUpdateWithoutNotificationsInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -3230,6 +3460,7 @@ export type InstitutionUncheckedUpdateWithoutNotificationsInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -3278,6 +3509,7 @@ export type InstitutionUpdateWithoutSubscriptionPlanInput = {
   invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
@@ -3310,6 +3542,7 @@ export type InstitutionUncheckedUpdateWithoutSubscriptionPlanInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -3350,6 +3583,7 @@ export type InstitutionCountOutputType = {
   invitations: number
   contentRequests: number
   events: number
+  eventStatusChanges: number
   products: number
   classes: number
   schedules: number
@@ -3368,6 +3602,7 @@ export type InstitutionCountOutputTypeSelect<ExtArgs extends runtime.Types.Exten
   invitations?: boolean | InstitutionCountOutputTypeCountInvitationsArgs
   contentRequests?: boolean | InstitutionCountOutputTypeCountContentRequestsArgs
   events?: boolean | InstitutionCountOutputTypeCountEventsArgs
+  eventStatusChanges?: boolean | InstitutionCountOutputTypeCountEventStatusChangesArgs
   products?: boolean | InstitutionCountOutputTypeCountProductsArgs
   classes?: boolean | InstitutionCountOutputTypeCountClassesArgs
   schedules?: boolean | InstitutionCountOutputTypeCountSchedulesArgs
@@ -3423,6 +3658,13 @@ export type InstitutionCountOutputTypeCountContentRequestsArgs<ExtArgs extends r
  */
 export type InstitutionCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.EventsWhereInput
+}
+
+/**
+ * InstitutionCountOutputType without action
+ */
+export type InstitutionCountOutputTypeCountEventStatusChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventStatusChangeWhereInput
 }
 
 /**
@@ -3518,6 +3760,7 @@ export type InstitutionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   invitations?: boolean | Prisma.Institution$invitationsArgs<ExtArgs>
   contentRequests?: boolean | Prisma.Institution$contentRequestsArgs<ExtArgs>
   events?: boolean | Prisma.Institution$eventsArgs<ExtArgs>
+  eventStatusChanges?: boolean | Prisma.Institution$eventStatusChangesArgs<ExtArgs>
   products?: boolean | Prisma.Institution$productsArgs<ExtArgs>
   classes?: boolean | Prisma.Institution$classesArgs<ExtArgs>
   schedules?: boolean | Prisma.Institution$schedulesArgs<ExtArgs>
@@ -3595,6 +3838,7 @@ export type InstitutionInclude<ExtArgs extends runtime.Types.Extensions.Internal
   invitations?: boolean | Prisma.Institution$invitationsArgs<ExtArgs>
   contentRequests?: boolean | Prisma.Institution$contentRequestsArgs<ExtArgs>
   events?: boolean | Prisma.Institution$eventsArgs<ExtArgs>
+  eventStatusChanges?: boolean | Prisma.Institution$eventStatusChangesArgs<ExtArgs>
   products?: boolean | Prisma.Institution$productsArgs<ExtArgs>
   classes?: boolean | Prisma.Institution$classesArgs<ExtArgs>
   schedules?: boolean | Prisma.Institution$schedulesArgs<ExtArgs>
@@ -3623,6 +3867,7 @@ export type $InstitutionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     invitations: Prisma.$InstitutionInvitationPayload<ExtArgs>[]
     contentRequests: Prisma.$ContentRequestPayload<ExtArgs>[]
     events: Prisma.$EventsPayload<ExtArgs>[]
+    eventStatusChanges: Prisma.$EventStatusChangePayload<ExtArgs>[]
     products: Prisma.$ProductsPayload<ExtArgs>[]
     classes: Prisma.$ClassesPayload<ExtArgs>[]
     schedules: Prisma.$SchedulePayload<ExtArgs>[]
@@ -4086,6 +4331,7 @@ export interface Prisma__InstitutionClient<T, Null = never, ExtArgs extends runt
   invitations<T extends Prisma.Institution$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InstitutionInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   contentRequests<T extends Prisma.Institution$contentRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$contentRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContentRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   events<T extends Prisma.Institution$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  eventStatusChanges<T extends Prisma.Institution$eventStatusChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$eventStatusChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventStatusChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   products<T extends Prisma.Institution$productsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$productsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   classes<T extends Prisma.Institution$classesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$classesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   schedules<T extends Prisma.Institution$schedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$schedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4653,6 +4899,30 @@ export type Institution$eventsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.EventsScalarFieldEnum | Prisma.EventsScalarFieldEnum[]
+}
+
+/**
+ * Institution.eventStatusChanges
+ */
+export type Institution$eventStatusChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventStatusChange
+   */
+  select?: Prisma.EventStatusChangeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventStatusChange
+   */
+  omit?: Prisma.EventStatusChangeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventStatusChangeInclude<ExtArgs> | null
+  where?: Prisma.EventStatusChangeWhereInput
+  orderBy?: Prisma.EventStatusChangeOrderByWithRelationInput | Prisma.EventStatusChangeOrderByWithRelationInput[]
+  cursor?: Prisma.EventStatusChangeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventStatusChangeScalarFieldEnum | Prisma.EventStatusChangeScalarFieldEnum[]
 }
 
 /**

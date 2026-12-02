@@ -107,6 +107,11 @@ export type ProductPhoto = Prisma.ProductPhotoModel
  */
 export type Events = Prisma.EventsModel
 /**
+ * Model EventStatusChange
+ * Scoped al tenant del evento. Una fila por cambio de estado, en la misma transacción.
+ */
+export type EventStatusChange = Prisma.EventStatusChangeModel
+/**
  * Model EventProduct
  * 
  */

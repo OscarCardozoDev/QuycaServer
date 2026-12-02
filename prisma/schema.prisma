@@ -23,7 +23,9 @@ enum ProductStatus {
 }
 
 enum EventStatus {
+  DRAFT
   PENDING
+  AWAITING_VENUE
   APPROVED
   REJECTED
   CANCELLED
@@ -35,7 +37,14 @@ enum EventType {
   WORKSHOP
   PERFORMANCE
   CONFERENCE
+  LAUNCH
   OTHER
+}
+
+enum LocationKind {
+  VENUE
+  EXTERNAL
+  VIRTUAL
 }
 
 enum EventPhotoType {
@@ -459,14 +468,17 @@ model ProductPhoto {
 model Events {
   uid          String      @id @default(uuid()) @db.Uuid
   name         String      @db.VarChar(100)
-  description  String      @db.VarChar(1000)
+  description  String?     @db.VarChar(1000)
   status       EventStatus @default(PENDING)
   feedback     String?     @db.VarChar(500)
   eventType    EventType   @default(EXHIBITION)
-  startDate    DateTime
+  startDate    DateTime?
   endDate      DateTime?
   locationUrl  String?     @db.VarChar(500)
-  isVirtual    Boolean     @default(false)
+  locationKind LocationKind @default(EXTERNAL)
+  venueId       String?      @db.Uuid    // espacio, a veces de otra institución: sin relación Prisma
+  placeName     String?      @db.VarChar(120)
+  address       String?      @db.VarChar(200)
   streamingUrl String?     @db.VarChar(500)
   isActive     Boolean     @default(true)
 
@@ -480,12 +492,33 @@ model Events {
   photos       EventPhoto[]
   groups       GroupEvent[]
   invitations  EventInvitation[]
+  statusChanges EventStatusChange[]
 
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
   @@index([institutionId])
   @@index([institutionId, startDate])
+  @@index([venueId, startDate])
+  @@index([createdById, status])
+}
+
+/// Scoped al tenant del evento. Una fila por cambio de estado, en la misma transacción.
+model EventStatusChange {
+  uid           String       @id @default(uuid()) @db.Uuid
+  institutionId String       @db.Uuid
+  eventId       String       @db.Uuid
+  from          EventStatus?
+  to            EventStatus
+  byUserId      String?      @db.Uuid
+  reason        String?      @db.VarChar(60)
+  note          String?      @db.VarChar(500)
+  createdAt     DateTime     @default(now())
+  event         Events       @relation(fields: [eventId], references: [uid])
+  institution   Institution  @relation(fields: [institutionId], references: [uid])
+
+  @@index([institutionId])
+  @@index([eventId, createdAt])
 }
 
 model EventProduct {
@@ -725,6 +758,7 @@ model Institution {
   contentRequests   ContentRequest[]
 
   events            Events[]
+  eventStatusChanges EventStatusChange[]
   products          Products[]
   classes           Classes[]
   schedules         Schedule[]

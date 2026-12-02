@@ -20,7 +20,9 @@ export type ProductStatus = (typeof ProductStatus)[keyof typeof ProductStatus]
 
 
 export const EventStatus = {
+  DRAFT: 'DRAFT',
   PENDING: 'PENDING',
+  AWAITING_VENUE: 'AWAITING_VENUE',
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',
   CANCELLED: 'CANCELLED',
@@ -35,10 +37,20 @@ export const EventType = {
   WORKSHOP: 'WORKSHOP',
   PERFORMANCE: 'PERFORMANCE',
   CONFERENCE: 'CONFERENCE',
+  LAUNCH: 'LAUNCH',
   OTHER: 'OTHER'
 } as const
 
 export type EventType = (typeof EventType)[keyof typeof EventType]
+
+
+export const LocationKind = {
+  VENUE: 'VENUE',
+  EXTERNAL: 'EXTERNAL',
+  VIRTUAL: 'VIRTUAL'
+} as const
+
+export type LocationKind = (typeof LocationKind)[keyof typeof LocationKind]
 
 
 export const EventPhotoType = {

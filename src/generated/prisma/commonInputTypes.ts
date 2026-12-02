@@ -382,6 +382,13 @@ export type EnumEventTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumEventTypeFilter<$PrismaModel> | $Enums.EventType
 }
 
+export type EnumLocationKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LocationKind | Prisma.EnumLocationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LocationKind[] | Prisma.ListEnumLocationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LocationKind[] | Prisma.ListEnumLocationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLocationKindFilter<$PrismaModel> | $Enums.LocationKind
+}
+
 export type EnumEventStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.EventStatus | Prisma.EnumEventStatusFieldRefInput<$PrismaModel>
   in?: $Enums.EventStatus[] | Prisma.ListEnumEventStatusFieldRefInput<$PrismaModel>
@@ -400,6 +407,33 @@ export type EnumEventTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEventTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEventTypeFilter<$PrismaModel>
+}
+
+export type EnumLocationKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LocationKind | Prisma.EnumLocationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LocationKind[] | Prisma.ListEnumLocationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LocationKind[] | Prisma.ListEnumLocationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLocationKindWithAggregatesFilter<$PrismaModel> | $Enums.LocationKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLocationKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLocationKindFilter<$PrismaModel>
+}
+
+export type EnumEventStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventStatus | Prisma.EnumEventStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.EventStatus[] | Prisma.ListEnumEventStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.EventStatus[] | Prisma.ListEnumEventStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumEventStatusNullableFilter<$PrismaModel> | $Enums.EventStatus | null
+}
+
+export type EnumEventStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventStatus | Prisma.EnumEventStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.EventStatus[] | Prisma.ListEnumEventStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.EventStatus[] | Prisma.ListEnumEventStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumEventStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.EventStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEventStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEventStatusNullableFilter<$PrismaModel>
 }
 
 export type EnumInvitationStatusFilter<$PrismaModel = never> = {
@@ -1034,6 +1068,13 @@ export type NestedEnumEventTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumEventTypeFilter<$PrismaModel> | $Enums.EventType
 }
 
+export type NestedEnumLocationKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LocationKind | Prisma.EnumLocationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LocationKind[] | Prisma.ListEnumLocationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LocationKind[] | Prisma.ListEnumLocationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLocationKindFilter<$PrismaModel> | $Enums.LocationKind
+}
+
 export type NestedEnumEventStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.EventStatus | Prisma.EnumEventStatusFieldRefInput<$PrismaModel>
   in?: $Enums.EventStatus[] | Prisma.ListEnumEventStatusFieldRefInput<$PrismaModel>
@@ -1052,6 +1093,33 @@ export type NestedEnumEventTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEventTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEventTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumLocationKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LocationKind | Prisma.EnumLocationKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LocationKind[] | Prisma.ListEnumLocationKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LocationKind[] | Prisma.ListEnumLocationKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLocationKindWithAggregatesFilter<$PrismaModel> | $Enums.LocationKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLocationKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLocationKindFilter<$PrismaModel>
+}
+
+export type NestedEnumEventStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventStatus | Prisma.EnumEventStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.EventStatus[] | Prisma.ListEnumEventStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.EventStatus[] | Prisma.ListEnumEventStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumEventStatusNullableFilter<$PrismaModel> | $Enums.EventStatus | null
+}
+
+export type NestedEnumEventStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventStatus | Prisma.EnumEventStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.EventStatus[] | Prisma.ListEnumEventStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.EventStatus[] | Prisma.ListEnumEventStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumEventStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.EventStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEventStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEventStatusNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumInvitationStatusFilter<$PrismaModel = never> = {

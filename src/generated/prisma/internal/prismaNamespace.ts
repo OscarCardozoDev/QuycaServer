@@ -399,6 +399,7 @@ export const ModelName = {
   Photos: 'Photos',
   ProductPhoto: 'ProductPhoto',
   Events: 'Events',
+  EventStatusChange: 'EventStatusChange',
   EventProduct: 'EventProduct',
   EventInvitation: 'EventInvitation',
   EventPhoto: 'EventPhoto',
@@ -440,7 +441,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "userTypes" | "roles" | "users" | "credentials" | "verificationCodes" | "groups" | "usersGroups" | "products" | "track" | "trackAuthor" | "styles" | "productStyle" | "photos" | "productPhoto" | "events" | "eventProduct" | "eventInvitation" | "eventPhoto" | "userProduct" | "groupEvent" | "schedule" | "classes" | "attendance" | "subscriptionPlan" | "institution" | "userInstitution" | "groupCategory" | "institutionInvitation" | "contentRequest" | "lessons" | "chapters" | "chapterPhoto" | "lessonProgress" | "lessonChecklistMark" | "lessonStudyItem" | "lessonIdea" | "lessonIdeaHeart" | "book" | "bookReview" | "notification" | "notificationPreference"
+    modelProps: "userTypes" | "roles" | "users" | "credentials" | "verificationCodes" | "groups" | "usersGroups" | "products" | "track" | "trackAuthor" | "styles" | "productStyle" | "photos" | "productPhoto" | "events" | "eventStatusChange" | "eventProduct" | "eventInvitation" | "eventPhoto" | "userProduct" | "groupEvent" | "schedule" | "classes" | "attendance" | "subscriptionPlan" | "institution" | "userInstitution" | "groupCategory" | "institutionInvitation" | "contentRequest" | "lessons" | "chapters" | "chapterPhoto" | "lessonProgress" | "lessonChecklistMark" | "lessonStudyItem" | "lessonIdea" | "lessonIdeaHeart" | "book" | "bookReview" | "notification" | "notificationPreference"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1551,6 +1552,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EventsCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EventsCountAggregateOutputType> | number
+        }
+      }
+    }
+    EventStatusChange: {
+      payload: Prisma.$EventStatusChangePayload<ExtArgs>
+      fields: Prisma.EventStatusChangeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EventStatusChangeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EventStatusChangeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload>
+        }
+        findFirst: {
+          args: Prisma.EventStatusChangeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EventStatusChangeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload>
+        }
+        findMany: {
+          args: Prisma.EventStatusChangeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload>[]
+        }
+        create: {
+          args: Prisma.EventStatusChangeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload>
+        }
+        createMany: {
+          args: Prisma.EventStatusChangeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EventStatusChangeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload>[]
+        }
+        delete: {
+          args: Prisma.EventStatusChangeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload>
+        }
+        update: {
+          args: Prisma.EventStatusChangeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload>
+        }
+        deleteMany: {
+          args: Prisma.EventStatusChangeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EventStatusChangeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EventStatusChangeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload>[]
+        }
+        upsert: {
+          args: Prisma.EventStatusChangeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventStatusChangePayload>
+        }
+        aggregate: {
+          args: Prisma.EventStatusChangeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEventStatusChange>
+        }
+        groupBy: {
+          args: Prisma.EventStatusChangeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventStatusChangeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EventStatusChangeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventStatusChangeCountAggregateOutputType> | number
         }
       }
     }
@@ -3721,7 +3796,10 @@ export const EventsScalarFieldEnum = {
   startDate: 'startDate',
   endDate: 'endDate',
   locationUrl: 'locationUrl',
-  isVirtual: 'isVirtual',
+  locationKind: 'locationKind',
+  venueId: 'venueId',
+  placeName: 'placeName',
+  address: 'address',
   streamingUrl: 'streamingUrl',
   isActive: 'isActive',
   createdById: 'createdById',
@@ -3731,6 +3809,21 @@ export const EventsScalarFieldEnum = {
 } as const
 
 export type EventsScalarFieldEnum = (typeof EventsScalarFieldEnum)[keyof typeof EventsScalarFieldEnum]
+
+
+export const EventStatusChangeScalarFieldEnum = {
+  uid: 'uid',
+  institutionId: 'institutionId',
+  eventId: 'eventId',
+  from: 'from',
+  to: 'to',
+  byUserId: 'byUserId',
+  reason: 'reason',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type EventStatusChangeScalarFieldEnum = (typeof EventStatusChangeScalarFieldEnum)[keyof typeof EventStatusChangeScalarFieldEnum]
 
 
 export const EventProductScalarFieldEnum = {
@@ -4308,6 +4401,20 @@ export type ListEnumEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'LocationKind'
+ */
+export type EnumLocationKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LocationKind'>
+    
+
+
+/**
+ * Reference to a field of type 'LocationKind[]'
+ */
+export type ListEnumLocationKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LocationKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'InvitationStatus'
  */
 export type EnumInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvitationStatus'>
@@ -4626,6 +4733,7 @@ export type GlobalOmitConfig = {
   photos?: Prisma.PhotosOmit
   productPhoto?: Prisma.ProductPhotoOmit
   events?: Prisma.EventsOmit
+  eventStatusChange?: Prisma.EventStatusChangeOmit
   eventProduct?: Prisma.EventProductOmit
   eventInvitation?: Prisma.EventInvitationOmit
   eventPhoto?: Prisma.EventPhotoOmit

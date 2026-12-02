@@ -66,6 +66,7 @@ export const ModelName = {
   Photos: 'Photos',
   ProductPhoto: 'ProductPhoto',
   Events: 'Events',
+  EventStatusChange: 'EventStatusChange',
   EventProduct: 'EventProduct',
   EventInvitation: 'EventInvitation',
   EventPhoto: 'EventPhoto',
@@ -314,7 +315,10 @@ export const EventsScalarFieldEnum = {
   startDate: 'startDate',
   endDate: 'endDate',
   locationUrl: 'locationUrl',
-  isVirtual: 'isVirtual',
+  locationKind: 'locationKind',
+  venueId: 'venueId',
+  placeName: 'placeName',
+  address: 'address',
   streamingUrl: 'streamingUrl',
   isActive: 'isActive',
   createdById: 'createdById',
@@ -324,6 +328,21 @@ export const EventsScalarFieldEnum = {
 } as const
 
 export type EventsScalarFieldEnum = (typeof EventsScalarFieldEnum)[keyof typeof EventsScalarFieldEnum]
+
+
+export const EventStatusChangeScalarFieldEnum = {
+  uid: 'uid',
+  institutionId: 'institutionId',
+  eventId: 'eventId',
+  from: 'from',
+  to: 'to',
+  byUserId: 'byUserId',
+  reason: 'reason',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type EventStatusChangeScalarFieldEnum = (typeof EventStatusChangeScalarFieldEnum)[keyof typeof EventStatusChangeScalarFieldEnum]
 
 
 export const EventProductScalarFieldEnum = {
