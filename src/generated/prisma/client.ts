@@ -302,3 +302,29 @@ export type Notification = Prisma.NotificationModel
  * Correo por categoría. Ausencia de fila = activo, así que no se siembra.
  */
 export type NotificationPreference = Prisma.NotificationPreferenceModel
+/**
+ * Model Venue
+ * Scoped. Un espacio de una institución (Auditorio Mayor, Café Hunza).
+ */
+export type Venue = Prisma.VenueModel
+/**
+ * Model VenuePhoto
+ * Puente: se llega por el Venue. La foto de `order = 0` es la portada.
+ */
+export type VenuePhoto = Prisma.VenuePhotoModel
+/**
+ * Model VenueSchedule
+ * Puente. Varias franjas por día; minutos desde la medianoche en la zona de la institución.
+ */
+export type VenueSchedule = Prisma.VenueScheduleModel
+/**
+ * Model VenueBlock
+ * Scoped. Franja que el gestor cierra por fuera de Quyca.
+ */
+export type VenueBlock = Prisma.VenueBlockModel
+/**
+ * Model VenueBooking
+ * Scoped al tenant del ESPACIO. `institutionId` y `requesterId` los pone el
+ * servicio, nunca el DTO. `eventId` apunta a otro tenant: sin relación Prisma.
+ */
+export type VenueBooking = Prisma.VenueBookingModel

@@ -47,6 +47,43 @@ enum LocationKind {
   VIRTUAL
 }
 
+enum VenueKind {
+  AUDITORIUM
+  CAFE
+  MUSEUM
+  GALLERY
+  THEATER
+  HALL
+  OTHER
+}
+
+enum VenueAmenity {
+  SOUND
+  LIGHTING
+  PROJECTOR
+  STAGE
+  DRESSING_ROOM
+  PIANO
+  ACCESSIBILITY
+  ACCESSIBLE_RESTROOM
+  PARKING
+  WIFI
+}
+
+enum VenuePhotoKind {
+  PHOTO
+  FLOOR_PLAN
+}
+
+/// EXPIRED: el espacio no respondió en el plazo (7 días o 5 antes del inicio).
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
 enum EventPhotoType {
   HERO
   PROMO
@@ -62,6 +99,7 @@ enum InvitationStatus {
 enum InstitutionType {
   EDUCATIONAL
   INDEPENDENT
+  VENUE
 }
 
 enum InstitutionStatus {
@@ -442,6 +480,7 @@ model Photos {
   lessonCovers  Lessons[]      @relation("LessonCover")
   chapterPhotos ChapterPhoto[]
   bookCovers    Book[]         @relation("BookCover")
+  venuePhotos   VenuePhoto[]
 
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
@@ -768,6 +807,9 @@ model Institution {
   books             Book[]
   bookReviews       BookReview[]
   tracks            Track[]
+  venues            Venue[]
+  venueBlocks       VenueBlock[]
+  venueBookings     VenueBooking[]
   notifications     Notification[]
 
   createdAt         DateTime @default(now())
@@ -1309,4 +1351,121 @@ model NotificationPreference {
   user     Users   @relation(fields: [userId], references: [uid])
 
   @@id([userId, category])
+}
+
+//////////////////////////////////////////////////////
+// VENUES (espacios culturales)
+//////////////////////////////////////////////////////
+
+/// Scoped. Un espacio de una institución (Auditorio Mayor, Café Hunza).
+model Venue {
+  uid              String         @id @default(uuid()) @db.Uuid
+  institutionId    String         @db.Uuid
+  name             String         @db.VarChar(100)
+  slug             String         @unique @db.VarChar(60)
+  kind             VenueKind
+  description      String         @db.VarChar(1000)
+  city             String         @db.VarChar(80)
+  address          String         @db.VarChar(200)   // calle y barrio, sin número
+  latitude         Float
+  longitude        Float
+  seats            Int?
+  standingCapacity Int?
+  areaM2           Int?
+  layout           String?        @db.VarChar(1000)
+  amenities        VenueAmenity[]
+  contactPhone     String         @db.VarChar(30)
+  contactEmail     String?        @db.VarChar(120)
+  isPublished      Boolean        @default(false)    // borrador hasta publicar
+  isBookable       Boolean        @default(false)    // "Disponible para solicitudes"
+  isActive         Boolean        @default(true)     // borrado lógico
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  institution Institution     @relation(fields: [institutionId], references: [uid])
+  photos      VenuePhoto[]
+  schedule    VenueSchedule[]
+  blocks      VenueBlock[]
+  bookings    VenueBooking[]
+
+  @@index([institutionId])
+  @@index([city, isPublished, isBookable, isActive])
+}
+
+/// Puente: se llega por el Venue. La foto de `order = 0` es la portada.
+model VenuePhoto {
+  uid     String         @id @default(uuid()) @db.Uuid
+  venueId String         @db.Uuid
+  photoId String         @db.Uuid
+  kind    VenuePhotoKind @default(PHOTO)
+  order   Int
+  venue   Venue          @relation(fields: [venueId], references: [uid])
+  photo   Photos         @relation(fields: [photoId], references: [uid])
+
+  @@unique([venueId, photoId])
+}
+
+/// Puente. Varias franjas por día; minutos desde la medianoche en la zona de la institución.
+model VenueSchedule {
+  uid       String @id @default(uuid()) @db.Uuid
+  venueId   String @db.Uuid
+  dayOfWeek Int    // 0 = domingo
+  opensMin  Int    // 960 = 4:00 p. m.
+  closesMin Int    // 1440 = medianoche; siempre mayor que opensMin
+  venue     Venue  @relation(fields: [venueId], references: [uid])
+
+  @@index([venueId, dayOfWeek])
+}
+
+/// Scoped. Franja que el gestor cierra por fuera de Quyca.
+model VenueBlock {
+  uid           String      @id @default(uuid()) @db.Uuid
+  institutionId String      @db.Uuid
+  venueId       String      @db.Uuid
+  startsAt      DateTime
+  endsAt        DateTime
+  reason        String?     @db.VarChar(200)   // interno, no sale en la disponibilidad pública
+  createdById   String      @db.Uuid
+  createdAt     DateTime    @default(now())
+  institution   Institution @relation(fields: [institutionId], references: [uid])
+  venue         Venue       @relation(fields: [venueId], references: [uid])
+
+  @@index([institutionId])
+  @@index([venueId, startsAt, endsAt])
+}
+
+/// Scoped al tenant del ESPACIO. `institutionId` y `requesterId` los pone el
+/// servicio, nunca el DTO. `eventId` apunta a otro tenant: sin relación Prisma.
+model VenueBooking {
+  uid           String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  venueId       String        @db.Uuid
+  requesterId   String        @db.Uuid
+  eventId       String?       @db.Uuid
+  title         String        @db.VarChar(100)
+  activityType  EventType
+  description   String        @db.VarChar(1000)
+  startsAt      DateTime
+  endsAt        DateTime
+  contactName   String        @db.VarChar(80)
+  contactEmail  String        @db.VarChar(120)
+  contactPhone  String        @db.VarChar(30)
+  status        BookingStatus @default(PENDING)
+  responseNote  String?       @db.VarChar(500)
+  respondedAt   DateTime?
+  cancelledBy   String?       @db.Uuid
+  cancelReason  String?       @db.VarChar(500)
+  cancelledAt   DateTime?
+  isLate        Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  institution   Institution   @relation(fields: [institutionId], references: [uid])
+  venue         Venue         @relation(fields: [venueId], references: [uid])
+
+  @@index([institutionId])
+  @@index([venueId, status, startsAt])
+  @@index([requesterId, startsAt])
+  @@index([eventId])
+  @@index([status, startsAt])
+  @@index([status, createdAt])
 }

@@ -29,6 +29,10 @@ export const SCOPED_MODELS = new Set<string>([
   'Track', // Se consulta por su propio uid (PATCH /tracks/:uid), no por el Products
            // padre: sin el alta acá, institutionId queda decorativo y es fuga
            // cross-tenant. TrackAuthor NO va acá: es tabla puente, se llega por Track.
+  'Venue', // Espacio cultural de una institución (E2).
+  'VenueBlock', // Bloqueos del gestor; viven en el tenant del espacio.
+  'VenueBooking', // Solicitudes; viven en el tenant del ESPACIO, no del solicitante.
+  // VenuePhoto y VenueSchedule NO van: son puentes, se llega por el Venue.
 ]);
 
 type TenantAction =

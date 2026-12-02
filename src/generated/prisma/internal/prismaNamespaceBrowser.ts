@@ -92,7 +92,12 @@ export const ModelName = {
   Book: 'Book',
   BookReview: 'BookReview',
   Notification: 'Notification',
-  NotificationPreference: 'NotificationPreference'
+  NotificationPreference: 'NotificationPreference',
+  Venue: 'Venue',
+  VenuePhoto: 'VenuePhoto',
+  VenueSchedule: 'VenueSchedule',
+  VenueBlock: 'VenueBlock',
+  VenueBooking: 'VenueBooking'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -730,6 +735,98 @@ export const NotificationPreferenceScalarFieldEnum = {
 } as const
 
 export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
+
+
+export const VenueScalarFieldEnum = {
+  uid: 'uid',
+  institutionId: 'institutionId',
+  name: 'name',
+  slug: 'slug',
+  kind: 'kind',
+  description: 'description',
+  city: 'city',
+  address: 'address',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  seats: 'seats',
+  standingCapacity: 'standingCapacity',
+  areaM2: 'areaM2',
+  layout: 'layout',
+  amenities: 'amenities',
+  contactPhone: 'contactPhone',
+  contactEmail: 'contactEmail',
+  isPublished: 'isPublished',
+  isBookable: 'isBookable',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VenueScalarFieldEnum = (typeof VenueScalarFieldEnum)[keyof typeof VenueScalarFieldEnum]
+
+
+export const VenuePhotoScalarFieldEnum = {
+  uid: 'uid',
+  venueId: 'venueId',
+  photoId: 'photoId',
+  kind: 'kind',
+  order: 'order'
+} as const
+
+export type VenuePhotoScalarFieldEnum = (typeof VenuePhotoScalarFieldEnum)[keyof typeof VenuePhotoScalarFieldEnum]
+
+
+export const VenueScheduleScalarFieldEnum = {
+  uid: 'uid',
+  venueId: 'venueId',
+  dayOfWeek: 'dayOfWeek',
+  opensMin: 'opensMin',
+  closesMin: 'closesMin'
+} as const
+
+export type VenueScheduleScalarFieldEnum = (typeof VenueScheduleScalarFieldEnum)[keyof typeof VenueScheduleScalarFieldEnum]
+
+
+export const VenueBlockScalarFieldEnum = {
+  uid: 'uid',
+  institutionId: 'institutionId',
+  venueId: 'venueId',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  reason: 'reason',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type VenueBlockScalarFieldEnum = (typeof VenueBlockScalarFieldEnum)[keyof typeof VenueBlockScalarFieldEnum]
+
+
+export const VenueBookingScalarFieldEnum = {
+  uid: 'uid',
+  institutionId: 'institutionId',
+  venueId: 'venueId',
+  requesterId: 'requesterId',
+  eventId: 'eventId',
+  title: 'title',
+  activityType: 'activityType',
+  description: 'description',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  contactName: 'contactName',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  status: 'status',
+  responseNote: 'responseNote',
+  respondedAt: 'respondedAt',
+  cancelledBy: 'cancelledBy',
+  cancelReason: 'cancelReason',
+  cancelledAt: 'cancelledAt',
+  isLate: 'isLate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VenueBookingScalarFieldEnum = (typeof VenueBookingScalarFieldEnum)[keyof typeof VenueBookingScalarFieldEnum]
 
 
 export const SortOrder = {

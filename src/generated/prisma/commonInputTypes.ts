@@ -718,6 +718,84 @@ export type EnumNotificationEmailStatusWithAggregatesFilter<$PrismaModel = never
   _max?: Prisma.NestedEnumNotificationEmailStatusFilter<$PrismaModel>
 }
 
+export type EnumVenueKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenueKind | Prisma.EnumVenueKindFieldRefInput<$PrismaModel>
+  in?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVenueKindFilter<$PrismaModel> | $Enums.VenueKind
+}
+
+export type FloatFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatFilter<$PrismaModel> | number
+}
+
+export type EnumVenueKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenueKind | Prisma.EnumVenueKindFieldRefInput<$PrismaModel>
+  in?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVenueKindWithAggregatesFilter<$PrismaModel> | $Enums.VenueKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVenueKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVenueKindFilter<$PrismaModel>
+}
+
+export type FloatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatWithAggregatesFilter<$PrismaModel> | number
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatFilter<$PrismaModel>
+  _sum?: Prisma.NestedFloatFilter<$PrismaModel>
+  _min?: Prisma.NestedFloatFilter<$PrismaModel>
+  _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type EnumVenuePhotoKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenuePhotoKind | Prisma.EnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  in?: $Enums.VenuePhotoKind[] | Prisma.ListEnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VenuePhotoKind[] | Prisma.ListEnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVenuePhotoKindFilter<$PrismaModel> | $Enums.VenuePhotoKind
+}
+
+export type EnumVenuePhotoKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenuePhotoKind | Prisma.EnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  in?: $Enums.VenuePhotoKind[] | Prisma.ListEnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VenuePhotoKind[] | Prisma.ListEnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVenuePhotoKindWithAggregatesFilter<$PrismaModel> | $Enums.VenuePhotoKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVenuePhotoKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVenuePhotoKindFilter<$PrismaModel>
+}
+
+export type EnumBookingStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingStatus | Prisma.EnumBookingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel> | $Enums.BookingStatus
+}
+
+export type EnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingStatus | Prisma.EnumBookingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingStatusWithAggregatesFilter<$PrismaModel> | $Enums.BookingStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1375,6 +1453,73 @@ export type NestedEnumNotificationEmailStatusWithAggregatesFilter<$PrismaModel =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumNotificationEmailStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumNotificationEmailStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumVenueKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenueKind | Prisma.EnumVenueKindFieldRefInput<$PrismaModel>
+  in?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVenueKindFilter<$PrismaModel> | $Enums.VenueKind
+}
+
+export type NestedEnumVenueKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenueKind | Prisma.EnumVenueKindFieldRefInput<$PrismaModel>
+  in?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVenueKindWithAggregatesFilter<$PrismaModel> | $Enums.VenueKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVenueKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVenueKindFilter<$PrismaModel>
+}
+
+export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatWithAggregatesFilter<$PrismaModel> | number
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatFilter<$PrismaModel>
+  _sum?: Prisma.NestedFloatFilter<$PrismaModel>
+  _min?: Prisma.NestedFloatFilter<$PrismaModel>
+  _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type NestedEnumVenuePhotoKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenuePhotoKind | Prisma.EnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  in?: $Enums.VenuePhotoKind[] | Prisma.ListEnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VenuePhotoKind[] | Prisma.ListEnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVenuePhotoKindFilter<$PrismaModel> | $Enums.VenuePhotoKind
+}
+
+export type NestedEnumVenuePhotoKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenuePhotoKind | Prisma.EnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  in?: $Enums.VenuePhotoKind[] | Prisma.ListEnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VenuePhotoKind[] | Prisma.ListEnumVenuePhotoKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVenuePhotoKindWithAggregatesFilter<$PrismaModel> | $Enums.VenuePhotoKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVenuePhotoKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVenuePhotoKindFilter<$PrismaModel>
+}
+
+export type NestedEnumBookingStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingStatus | Prisma.EnumBookingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel> | $Enums.BookingStatus
+}
+
+export type NestedEnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BookingStatus | Prisma.EnumBookingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBookingStatusWithAggregatesFilter<$PrismaModel> | $Enums.BookingStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
 }
 
 

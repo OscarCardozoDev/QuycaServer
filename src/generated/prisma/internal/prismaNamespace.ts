@@ -425,7 +425,12 @@ export const ModelName = {
   Book: 'Book',
   BookReview: 'BookReview',
   Notification: 'Notification',
-  NotificationPreference: 'NotificationPreference'
+  NotificationPreference: 'NotificationPreference',
+  Venue: 'Venue',
+  VenuePhoto: 'VenuePhoto',
+  VenueSchedule: 'VenueSchedule',
+  VenueBlock: 'VenueBlock',
+  VenueBooking: 'VenueBooking'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -441,7 +446,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "userTypes" | "roles" | "users" | "credentials" | "verificationCodes" | "groups" | "usersGroups" | "products" | "track" | "trackAuthor" | "styles" | "productStyle" | "photos" | "productPhoto" | "events" | "eventStatusChange" | "eventProduct" | "eventInvitation" | "eventPhoto" | "userProduct" | "groupEvent" | "schedule" | "classes" | "attendance" | "subscriptionPlan" | "institution" | "userInstitution" | "groupCategory" | "institutionInvitation" | "contentRequest" | "lessons" | "chapters" | "chapterPhoto" | "lessonProgress" | "lessonChecklistMark" | "lessonStudyItem" | "lessonIdea" | "lessonIdeaHeart" | "book" | "bookReview" | "notification" | "notificationPreference"
+    modelProps: "userTypes" | "roles" | "users" | "credentials" | "verificationCodes" | "groups" | "usersGroups" | "products" | "track" | "trackAuthor" | "styles" | "productStyle" | "photos" | "productPhoto" | "events" | "eventStatusChange" | "eventProduct" | "eventInvitation" | "eventPhoto" | "userProduct" | "groupEvent" | "schedule" | "classes" | "attendance" | "subscriptionPlan" | "institution" | "userInstitution" | "groupCategory" | "institutionInvitation" | "contentRequest" | "lessons" | "chapters" | "chapterPhoto" | "lessonProgress" | "lessonChecklistMark" | "lessonStudyItem" | "lessonIdea" | "lessonIdeaHeart" | "book" | "bookReview" | "notification" | "notificationPreference" | "venue" | "venuePhoto" | "venueSchedule" | "venueBlock" | "venueBooking"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3553,6 +3558,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Venue: {
+      payload: Prisma.$VenuePayload<ExtArgs>
+      fields: Prisma.VenueFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VenueFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VenueFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload>
+        }
+        findFirst: {
+          args: Prisma.VenueFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VenueFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload>
+        }
+        findMany: {
+          args: Prisma.VenueFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload>[]
+        }
+        create: {
+          args: Prisma.VenueCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload>
+        }
+        createMany: {
+          args: Prisma.VenueCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VenueCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload>[]
+        }
+        delete: {
+          args: Prisma.VenueDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload>
+        }
+        update: {
+          args: Prisma.VenueUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload>
+        }
+        deleteMany: {
+          args: Prisma.VenueDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VenueUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VenueUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload>[]
+        }
+        upsert: {
+          args: Prisma.VenueUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePayload>
+        }
+        aggregate: {
+          args: Prisma.VenueAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVenue>
+        }
+        groupBy: {
+          args: Prisma.VenueGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenueGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VenueCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenueCountAggregateOutputType> | number
+        }
+      }
+    }
+    VenuePhoto: {
+      payload: Prisma.$VenuePhotoPayload<ExtArgs>
+      fields: Prisma.VenuePhotoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VenuePhotoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VenuePhotoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload>
+        }
+        findFirst: {
+          args: Prisma.VenuePhotoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VenuePhotoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload>
+        }
+        findMany: {
+          args: Prisma.VenuePhotoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload>[]
+        }
+        create: {
+          args: Prisma.VenuePhotoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload>
+        }
+        createMany: {
+          args: Prisma.VenuePhotoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VenuePhotoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload>[]
+        }
+        delete: {
+          args: Prisma.VenuePhotoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload>
+        }
+        update: {
+          args: Prisma.VenuePhotoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload>
+        }
+        deleteMany: {
+          args: Prisma.VenuePhotoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VenuePhotoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VenuePhotoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload>[]
+        }
+        upsert: {
+          args: Prisma.VenuePhotoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenuePhotoPayload>
+        }
+        aggregate: {
+          args: Prisma.VenuePhotoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVenuePhoto>
+        }
+        groupBy: {
+          args: Prisma.VenuePhotoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenuePhotoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VenuePhotoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenuePhotoCountAggregateOutputType> | number
+        }
+      }
+    }
+    VenueSchedule: {
+      payload: Prisma.$VenueSchedulePayload<ExtArgs>
+      fields: Prisma.VenueScheduleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VenueScheduleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VenueScheduleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload>
+        }
+        findFirst: {
+          args: Prisma.VenueScheduleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VenueScheduleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload>
+        }
+        findMany: {
+          args: Prisma.VenueScheduleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload>[]
+        }
+        create: {
+          args: Prisma.VenueScheduleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload>
+        }
+        createMany: {
+          args: Prisma.VenueScheduleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VenueScheduleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload>[]
+        }
+        delete: {
+          args: Prisma.VenueScheduleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload>
+        }
+        update: {
+          args: Prisma.VenueScheduleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload>
+        }
+        deleteMany: {
+          args: Prisma.VenueScheduleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VenueScheduleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VenueScheduleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload>[]
+        }
+        upsert: {
+          args: Prisma.VenueScheduleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueSchedulePayload>
+        }
+        aggregate: {
+          args: Prisma.VenueScheduleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVenueSchedule>
+        }
+        groupBy: {
+          args: Prisma.VenueScheduleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenueScheduleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VenueScheduleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenueScheduleCountAggregateOutputType> | number
+        }
+      }
+    }
+    VenueBlock: {
+      payload: Prisma.$VenueBlockPayload<ExtArgs>
+      fields: Prisma.VenueBlockFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VenueBlockFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VenueBlockFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload>
+        }
+        findFirst: {
+          args: Prisma.VenueBlockFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VenueBlockFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload>
+        }
+        findMany: {
+          args: Prisma.VenueBlockFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload>[]
+        }
+        create: {
+          args: Prisma.VenueBlockCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload>
+        }
+        createMany: {
+          args: Prisma.VenueBlockCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VenueBlockCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload>[]
+        }
+        delete: {
+          args: Prisma.VenueBlockDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload>
+        }
+        update: {
+          args: Prisma.VenueBlockUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload>
+        }
+        deleteMany: {
+          args: Prisma.VenueBlockDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VenueBlockUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VenueBlockUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload>[]
+        }
+        upsert: {
+          args: Prisma.VenueBlockUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBlockPayload>
+        }
+        aggregate: {
+          args: Prisma.VenueBlockAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVenueBlock>
+        }
+        groupBy: {
+          args: Prisma.VenueBlockGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenueBlockGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VenueBlockCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenueBlockCountAggregateOutputType> | number
+        }
+      }
+    }
+    VenueBooking: {
+      payload: Prisma.$VenueBookingPayload<ExtArgs>
+      fields: Prisma.VenueBookingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VenueBookingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VenueBookingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload>
+        }
+        findFirst: {
+          args: Prisma.VenueBookingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VenueBookingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload>
+        }
+        findMany: {
+          args: Prisma.VenueBookingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload>[]
+        }
+        create: {
+          args: Prisma.VenueBookingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload>
+        }
+        createMany: {
+          args: Prisma.VenueBookingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VenueBookingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload>[]
+        }
+        delete: {
+          args: Prisma.VenueBookingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload>
+        }
+        update: {
+          args: Prisma.VenueBookingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload>
+        }
+        deleteMany: {
+          args: Prisma.VenueBookingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VenueBookingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VenueBookingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload>[]
+        }
+        upsert: {
+          args: Prisma.VenueBookingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VenueBookingPayload>
+        }
+        aggregate: {
+          args: Prisma.VenueBookingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVenueBooking>
+        }
+        groupBy: {
+          args: Prisma.VenueBookingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenueBookingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VenueBookingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VenueBookingCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4213,6 +4588,98 @@ export const NotificationPreferenceScalarFieldEnum = {
 export type NotificationPreferenceScalarFieldEnum = (typeof NotificationPreferenceScalarFieldEnum)[keyof typeof NotificationPreferenceScalarFieldEnum]
 
 
+export const VenueScalarFieldEnum = {
+  uid: 'uid',
+  institutionId: 'institutionId',
+  name: 'name',
+  slug: 'slug',
+  kind: 'kind',
+  description: 'description',
+  city: 'city',
+  address: 'address',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  seats: 'seats',
+  standingCapacity: 'standingCapacity',
+  areaM2: 'areaM2',
+  layout: 'layout',
+  amenities: 'amenities',
+  contactPhone: 'contactPhone',
+  contactEmail: 'contactEmail',
+  isPublished: 'isPublished',
+  isBookable: 'isBookable',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VenueScalarFieldEnum = (typeof VenueScalarFieldEnum)[keyof typeof VenueScalarFieldEnum]
+
+
+export const VenuePhotoScalarFieldEnum = {
+  uid: 'uid',
+  venueId: 'venueId',
+  photoId: 'photoId',
+  kind: 'kind',
+  order: 'order'
+} as const
+
+export type VenuePhotoScalarFieldEnum = (typeof VenuePhotoScalarFieldEnum)[keyof typeof VenuePhotoScalarFieldEnum]
+
+
+export const VenueScheduleScalarFieldEnum = {
+  uid: 'uid',
+  venueId: 'venueId',
+  dayOfWeek: 'dayOfWeek',
+  opensMin: 'opensMin',
+  closesMin: 'closesMin'
+} as const
+
+export type VenueScheduleScalarFieldEnum = (typeof VenueScheduleScalarFieldEnum)[keyof typeof VenueScheduleScalarFieldEnum]
+
+
+export const VenueBlockScalarFieldEnum = {
+  uid: 'uid',
+  institutionId: 'institutionId',
+  venueId: 'venueId',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  reason: 'reason',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type VenueBlockScalarFieldEnum = (typeof VenueBlockScalarFieldEnum)[keyof typeof VenueBlockScalarFieldEnum]
+
+
+export const VenueBookingScalarFieldEnum = {
+  uid: 'uid',
+  institutionId: 'institutionId',
+  venueId: 'venueId',
+  requesterId: 'requesterId',
+  eventId: 'eventId',
+  title: 'title',
+  activityType: 'activityType',
+  description: 'description',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  contactName: 'contactName',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  status: 'status',
+  responseNote: 'responseNote',
+  respondedAt: 'respondedAt',
+  cancelledBy: 'cancelledBy',
+  cancelReason: 'cancelReason',
+  cancelledAt: 'cancelledAt',
+  isLate: 'isLate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VenueBookingScalarFieldEnum = (typeof VenueBookingScalarFieldEnum)[keyof typeof VenueBookingScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4611,6 +5078,20 @@ export type ListEnumNotificationEmailStatusFieldRefInput<$PrismaModel> = FieldRe
 
 
 /**
+ * Reference to a field of type 'VenueKind'
+ */
+export type EnumVenueKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VenueKind'>
+    
+
+
+/**
+ * Reference to a field of type 'VenueKind[]'
+ */
+export type ListEnumVenueKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VenueKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -4621,6 +5102,48 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VenueAmenity[]'
+ */
+export type ListEnumVenueAmenityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VenueAmenity[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VenueAmenity'
+ */
+export type EnumVenueAmenityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VenueAmenity'>
+    
+
+
+/**
+ * Reference to a field of type 'VenuePhotoKind'
+ */
+export type EnumVenuePhotoKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VenuePhotoKind'>
+    
+
+
+/**
+ * Reference to a field of type 'VenuePhotoKind[]'
+ */
+export type ListEnumVenuePhotoKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VenuePhotoKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BookingStatus'
+ */
+export type EnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'BookingStatus[]'
+ */
+export type ListEnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingStatus[]'>
     
 
 /**
@@ -4760,6 +5283,11 @@ export type GlobalOmitConfig = {
   bookReview?: Prisma.BookReviewOmit
   notification?: Prisma.NotificationOmit
   notificationPreference?: Prisma.NotificationPreferenceOmit
+  venue?: Prisma.VenueOmit
+  venuePhoto?: Prisma.VenuePhotoOmit
+  venueSchedule?: Prisma.VenueScheduleOmit
+  venueBlock?: Prisma.VenueBlockOmit
+  venueBooking?: Prisma.VenueBookingOmit
 }
 
 /* Types for Logging */
