@@ -1,4 +1,9 @@
-import { tenantStorage, runWithoutTenant, TenantStore } from '../tenant-context';
+import {
+  tenantStorage,
+  runWithoutTenant,
+  runAsTenant,
+  TenantStore,
+} from '../tenant-context';
 
 describe('tenant-context', () => {
   it('devuelve undefined fuera de un store', () => {
@@ -71,5 +76,46 @@ describe('tenant-context', () => {
 
   it('no rompe si se llama sin store', () => {
     expect(runWithoutTenant(() => 42)).toBe(42);
+  });
+
+  it('runAsTenant expone el institutionId prestado y bypass en false', () => {
+    runAsTenant('B', () => {
+      expect(tenantStorage.getStore()).toEqual({
+        institutionId: 'B',
+        bypass: false,
+      });
+    });
+  });
+
+  it('runAsTenant restaura el store de afuera al salir', () => {
+    const store: TenantStore = { institutionId: 'A', bypass: false };
+    tenantStorage.run(store, () => {
+      runAsTenant('B', () => {
+        expect(tenantStorage.getStore()?.institutionId).toBe('B');
+      });
+      expect(tenantStorage.getStore()?.institutionId).toBe('A');
+    });
+  });
+
+  it('un thenable lazy devuelto a runAsTenant ve el tenant B al resolverse, aunque se await afuera', async () => {
+    const store: TenantStore = { institutionId: 'A', bypass: false };
+    let institucionAlEjecutar: string | null | undefined;
+
+    // Emula PrismaPromise: lee el store solo cuando alguien llama then().
+    const lazy = {
+      then(onFulfilled: (v: string) => unknown) {
+        institucionAlEjecutar = tenantStorage.getStore()?.institutionId;
+        return Promise.resolve('ok').then(onFulfilled);
+      },
+    };
+
+    let pendiente: Promise<string> | undefined;
+    tenantStorage.run(store, () => {
+      pendiente = runAsTenant('B', () => lazy as unknown as Promise<string>);
+    });
+    // El await ocurre con el store de afuera (A) activo.
+    await pendiente;
+
+    expect(institucionAlEjecutar).toBe('B');
   });
 });
