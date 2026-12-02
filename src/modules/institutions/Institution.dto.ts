@@ -40,6 +40,13 @@ export class CreateInstitutionDto {
   @IsIn(['EDUCATIONAL', 'INDEPENDENT'])
   type: 'EDUCATIONAL' | 'INDEPENDENT';
 
+  @ApiProperty({ example: 'Tunja' })
+  @Trim()
+  @IsString()
+  @IsNotEmpty({ message: 'La ciudad es obligatoria' })
+  @MaxLength(80)
+  city: string;
+
   @ApiProperty({ example: 'Maria' })
   @IsString()
   @Matches(NOMBRE_PERSONA, { message: NOMBRE_PERSONA_MSG })
@@ -71,6 +78,14 @@ export class UpdateInstitutionDto {
   @IsNotEmpty({ message: 'El nombre no puede quedar vacío' })
   @MaxLength(100)
   name?: string;
+
+  @ApiProperty({ required: false, example: 'Tunja' })
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @IsNotEmpty({ message: 'La ciudad no puede quedar vacía' })
+  @MaxLength(80)
+  city?: string;
 
   /** Último día de clases que generan los horarios (AB#544). */
   @ApiProperty({ required: false, example: '2026-12-11' })

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsArray, MaxLength } from 'class-validator';
+import { IsString, IsOptional, IsArray, IsBoolean, MaxLength } from 'class-validator';
 import { MAX_REGLAS } from 'src/common/validation';
 import { Transform } from 'class-transformer';
 
@@ -88,6 +88,11 @@ export class UpdateGroupDto {
   @IsOptional()
   @IsString()
   coverPhotoId?: string;
+
+  @ApiPropertyOptional({ description: 'Recibe invitaciones de otras instituciones' })
+  @IsOptional()
+  @IsBoolean()
+  acceptsExternalInvites?: boolean;
 }
 
 export class AddStudentDto {

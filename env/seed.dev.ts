@@ -33,6 +33,9 @@ async function main(prisma: PrismaClient) {
   });
   if (!platform) throw new Error('Falta quyca-platform: correr antes prisma:seed:static');
 
+  // Las instituciones anteriores a E3 quedan con ciudad vacía; en desarrollo, Tunja.
+  await prisma.institution.updateMany({ where: { city: '' }, data: { city: 'Tunja' } });
+
   const ADMIN_MAIL = 'admin@gmail.com';
   const ADMIN_PASSWORD_HASH =
     '$2a$12$ez0MVVzCF8lbiQm/n6OQTOyAKrQs2uiqlOgbPinfR9xBwKymr85Ta';

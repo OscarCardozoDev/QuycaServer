@@ -50,6 +50,7 @@ export class InstitutionController {
   ) {
     return this.institutionService.update(institution.uid, {
       name: dto.name,
+      city: dto.city,
       semesterEndDate: dto.semesterEndDate ? new Date(dto.semesterEndDate) : undefined,
     });
   }

@@ -104,6 +104,7 @@ export class GroupController {
         description: body.description,
         rules: body.rules,
         coverPhotoId: body.coverPhotoId,
+        acceptsExternalInvites: body.acceptsExternalInvites,
       },
     });
   }

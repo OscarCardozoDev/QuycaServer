@@ -42,7 +42,7 @@ describe('InstitutionService', () => {
       prisma.subscriptionPlan.findUnique.mockResolvedValue(mockPlan);
       prisma.institution.findUnique.mockResolvedValue(mockInstitution);
       await expect(service.createInstitution({
-        name: 'Test', slug: 'test-uni', type: 'EDUCATIONAL',
+        name: 'Test', slug: 'test-uni', type: 'EDUCATIONAL', city: 'Tunja',
         timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
         email: 'a@b.com', password: 'Pass@1234!',
       })).rejects.toThrow(ConflictException);
@@ -54,7 +54,7 @@ describe('InstitutionService', () => {
     it('throws NotFoundException when default plan is not seeded', async () => {
       prisma.subscriptionPlan.findUnique.mockResolvedValue(null);
       await expect(service.createInstitution({
-        name: 'Test', slug: 'new-slug', type: 'EDUCATIONAL',
+        name: 'Test', slug: 'new-slug', type: 'EDUCATIONAL', city: 'Tunja',
         timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
         email: 'a@b.com', password: 'Pass@1234!',
       })).rejects.toThrow(NotFoundException);
@@ -69,14 +69,14 @@ describe('InstitutionService', () => {
       prisma.userInstitution.create.mockResolvedValue({});
 
       const result = await service.createInstitution({
-        name: 'Test Uni', slug: 'test-uni', type: 'EDUCATIONAL',
+        name: 'Test Uni', slug: 'test-uni', type: 'EDUCATIONAL', city: 'Tunja',
         timezone: 'UTC', representativeName: 'John', representativeLastName: 'Doe',
         email: 'director@test.edu', password: 'Pass@1234!',
       });
 
       expect(result).toEqual({ uid: 'inst-uid' });
       expect(prisma.institution.create).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining({ slug: 'test-uni', type: 'EDUCATIONAL', timezone: 'UTC' }) })
+        expect.objectContaining({ data: expect.objectContaining({ slug: 'test-uni', type: 'EDUCATIONAL', timezone: 'UTC', city: 'Tunja' }) })
       );
       expect(prisma.userInstitution.create).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ contextRole: 'director' }) })

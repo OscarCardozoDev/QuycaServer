@@ -49,6 +49,7 @@ export interface UpdateGroupUseCase {
     description?: string;
     rules?: string;
     coverPhotoId?: string;
+    acceptsExternalInvites?: boolean;
   };
 }
 

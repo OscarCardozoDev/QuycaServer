@@ -62,7 +62,7 @@ export class InstitutionService {
           name: data.name,
           slug: data.slug,
           timezone: data.timezone,
-          city: '',
+          city: data.city,
           type: data.type,
           status: 'TRIAL',
           subscriptionPlanId: plan.uid,
@@ -120,7 +120,7 @@ export class InstitutionService {
     return institution;
   }
 
-  async update(id: string, data: { name?: string; semesterEndDate?: Date }): Promise<{ uid: string }> {
+  async update(id: string, data: { name?: string; city?: string; semesterEndDate?: Date }): Promise<{ uid: string }> {
     const institution = await this.prismaService.institution.findUnique({ where: { uid: id } });
     if (!institution) throw new NotFoundException('Institution not found');
     await this.prismaService.institution.update({ where: { uid: id }, data });
