@@ -10,10 +10,25 @@ import {
 describe('SCOPED_MODELS', () => {
   // `Styles` salió el 2026-08-24: perdió `institutionId` y pasó a ser catálogo
   // de plataforma por categoría, como GroupCategory.
-  it('incluye los 16 modelos scoped', () => {
+  it('incluye los 17 modelos scoped', () => {
     expect([...SCOPED_MODELS].sort()).toEqual([
-      'Attendance', 'Book', 'BookReview', 'Chapters', 'Classes', 'ContentRequest', 'EventStatusChange', 'Events',
-      'Groups', 'Lessons', 'Products', 'Schedule', 'Track', 'Venue', 'VenueBlock', 'VenueBooking',
+      'Attendance',
+      'Book',
+      'BookReview',
+      'Chapters',
+      'Classes',
+      'ContentRequest',
+      'EventInvitation',
+      'EventStatusChange',
+      'Events',
+      'Groups',
+      'Lessons',
+      'Products',
+      'Schedule',
+      'Track',
+      'Venue',
+      'VenueBlock',
+      'VenueBooking',
     ]);
   });
 

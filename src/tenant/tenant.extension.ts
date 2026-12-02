@@ -13,6 +13,7 @@ export const SCOPED_MODELS = new Set<string>([
   'Groups',
   'Events',
   'EventStatusChange', // Historial del evento; vive en el tenant del evento (E1).
+  'EventInvitation', // Vive en el tenant del GRUPO invitado (E3); el organizador la lee con filtro explícito por eventId.
   'Products',
   // 'Styles' salió el 2026-08-24: dejó de tener `institutionId`. Es un catálogo
   // de plataforma por categoría, como GroupCategory — compartido por todas las

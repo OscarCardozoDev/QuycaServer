@@ -60,6 +60,7 @@ async function createInstitution(suffix: string): Promise<string> {
       slug: `iso-identity-${suffix}`,
       status: 'ACTIVE',
       timezone: 'UTC',
+      city: 'Tunja',
       subscriptionPlanId: plan.uid,
     },
     select: { uid: true },

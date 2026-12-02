@@ -260,6 +260,9 @@ model Groups {
   name         String   @db.VarChar(100)
   isActive     Boolean  @default(true)
 
+  /// "Recibe invitaciones de otras instituciones"; la apagan su docente o su director.
+  acceptsExternalInvites Boolean @default(true)
+
   /// Descripción pública del grupo. La escribe el docente a cargo.
   description  String?  @db.VarChar(500)
 
@@ -580,14 +583,21 @@ model EventInvitation {
   groupId     String           @db.Uuid
   status      InvitationStatus @default(PENDING)
 
+  /// La institución del GRUPO invitado (no la del organizador). Es el tenant
+  /// donde vive la invitación; el organizador la lee con filtro explícito por eventId.
+  institutionId String @db.Uuid
+
   event       Events  @relation(fields: [eventId], references: [uid])
   group       Groups  @relation(fields: [groupId], references: [uid])
+  institution Institution @relation(fields: [institutionId], references: [uid])
 
   sentAt      DateTime  @default(now())
   respondedAt DateTime?
+  remindedAt  DateTime?
   updatedAt   DateTime  @updatedAt  
 
   @@unique([eventId, groupId])
+  @@index([institutionId, status])
 }
 
 model EventPhoto {
@@ -787,6 +797,8 @@ model Institution {
   /// las clases de la institución. Sin default a propósito: la declara quien
   /// la crea. Ver obsidian/Raw/Planes/2026-10-12-ventana-de-clases.md.
   timezone           String                  @db.VarChar(64)
+  /// Ciudad para buscar grupos y espacios. Obligatoria; vacía en las filas anteriores a E3.
+  city               String                  @db.VarChar(80)
   /// Último día de clases que generan los horarios. Null = SEMESTER_END_DATE (AB#544).
   semesterEndDate    DateTime?               @db.Date
 
@@ -810,6 +822,7 @@ model Institution {
   venues            Venue[]
   venueBlocks       VenueBlock[]
   venueBookings     VenueBooking[]
+  eventInvitations  EventInvitation[]
   notifications     Notification[]
 
   createdAt         DateTime @default(now())

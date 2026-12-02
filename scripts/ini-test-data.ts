@@ -277,7 +277,7 @@ async function main(prisma: PrismaClient) {
   await prisma.eventInvitation.upsert({
     where: { eventId_groupId: { eventId: ev.uid, groupId: gMusica } },
     update: { status: 'PENDING', respondedAt: null, sentAt: new Date() },
-    create: { eventId: ev.uid, groupId: gMusica },
+    create: { eventId: ev.uid, groupId: gMusica, institutionId: inst.uid },
   });
 
   console.log('ini-test-data: listo');

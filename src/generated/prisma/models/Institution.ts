@@ -47,6 +47,7 @@ export type InstitutionMinAggregateOutputType = {
   planChosenAt: Date | null
   storageUsedBytes: bigint | null
   timezone: string | null
+  city: string | null
   semesterEndDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -65,6 +66,7 @@ export type InstitutionMaxAggregateOutputType = {
   planChosenAt: Date | null
   storageUsedBytes: bigint | null
   timezone: string | null
+  city: string | null
   semesterEndDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -83,6 +85,7 @@ export type InstitutionCountAggregateOutputType = {
   planChosenAt: number
   storageUsedBytes: number
   timezone: number
+  city: number
   semesterEndDate: number
   createdAt: number
   updatedAt: number
@@ -111,6 +114,7 @@ export type InstitutionMinAggregateInputType = {
   planChosenAt?: true
   storageUsedBytes?: true
   timezone?: true
+  city?: true
   semesterEndDate?: true
   createdAt?: true
   updatedAt?: true
@@ -129,6 +133,7 @@ export type InstitutionMaxAggregateInputType = {
   planChosenAt?: true
   storageUsedBytes?: true
   timezone?: true
+  city?: true
   semesterEndDate?: true
   createdAt?: true
   updatedAt?: true
@@ -147,6 +152,7 @@ export type InstitutionCountAggregateInputType = {
   planChosenAt?: true
   storageUsedBytes?: true
   timezone?: true
+  city?: true
   semesterEndDate?: true
   createdAt?: true
   updatedAt?: true
@@ -252,6 +258,7 @@ export type InstitutionGroupByOutputType = {
   planChosenAt: Date | null
   storageUsedBytes: bigint
   timezone: string
+  city: string
   semesterEndDate: Date | null
   createdAt: Date
   updatedAt: Date
@@ -293,6 +300,7 @@ export type InstitutionWhereInput = {
   planChosenAt?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   storageUsedBytes?: Prisma.BigIntFilter<"Institution"> | bigint | number
   timezone?: Prisma.StringFilter<"Institution"> | string
+  city?: Prisma.StringFilter<"Institution"> | string
   semesterEndDate?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
@@ -315,6 +323,7 @@ export type InstitutionWhereInput = {
   venues?: Prisma.VenueListRelationFilter
   venueBlocks?: Prisma.VenueBlockListRelationFilter
   venueBookings?: Prisma.VenueBookingListRelationFilter
+  eventInvitations?: Prisma.EventInvitationListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
 }
 
@@ -331,6 +340,7 @@ export type InstitutionOrderByWithRelationInput = {
   planChosenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
+  city?: Prisma.SortOrder
   semesterEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -353,6 +363,7 @@ export type InstitutionOrderByWithRelationInput = {
   venues?: Prisma.VenueOrderByRelationAggregateInput
   venueBlocks?: Prisma.VenueBlockOrderByRelationAggregateInput
   venueBookings?: Prisma.VenueBookingOrderByRelationAggregateInput
+  eventInvitations?: Prisma.EventInvitationOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
 }
 
@@ -372,6 +383,7 @@ export type InstitutionWhereUniqueInput = Prisma.AtLeast<{
   planChosenAt?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   storageUsedBytes?: Prisma.BigIntFilter<"Institution"> | bigint | number
   timezone?: Prisma.StringFilter<"Institution"> | string
+  city?: Prisma.StringFilter<"Institution"> | string
   semesterEndDate?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
@@ -394,6 +406,7 @@ export type InstitutionWhereUniqueInput = Prisma.AtLeast<{
   venues?: Prisma.VenueListRelationFilter
   venueBlocks?: Prisma.VenueBlockListRelationFilter
   venueBookings?: Prisma.VenueBookingListRelationFilter
+  eventInvitations?: Prisma.EventInvitationListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
 }, "uid" | "slug">
 
@@ -410,6 +423,7 @@ export type InstitutionOrderByWithAggregationInput = {
   planChosenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
+  city?: Prisma.SortOrder
   semesterEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -436,6 +450,7 @@ export type InstitutionScalarWhereWithAggregatesInput = {
   planChosenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Institution"> | Date | string | null
   storageUsedBytes?: Prisma.BigIntWithAggregatesFilter<"Institution"> | bigint | number
   timezone?: Prisma.StringWithAggregatesFilter<"Institution"> | string
+  city?: Prisma.StringWithAggregatesFilter<"Institution"> | string
   semesterEndDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Institution"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Institution"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Institution"> | Date | string
@@ -453,6 +468,7 @@ export type InstitutionCreateInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -475,6 +491,7 @@ export type InstitutionCreateInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -491,6 +508,7 @@ export type InstitutionUncheckedCreateInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -512,6 +530,7 @@ export type InstitutionUncheckedCreateInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -527,6 +546,7 @@ export type InstitutionUpdateInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -549,6 +569,7 @@ export type InstitutionUpdateInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -565,6 +586,7 @@ export type InstitutionUncheckedUpdateInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -586,6 +608,7 @@ export type InstitutionUncheckedUpdateInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -602,6 +625,7 @@ export type InstitutionCreateManyInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -619,6 +643,7 @@ export type InstitutionUpdateManyMutationInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -637,6 +662,7 @@ export type InstitutionUncheckedUpdateManyInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -670,6 +696,7 @@ export type InstitutionCountOrderByAggregateInput = {
   planChosenAt?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
+  city?: Prisma.SortOrder
   semesterEndDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -692,6 +719,7 @@ export type InstitutionMaxOrderByAggregateInput = {
   planChosenAt?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
+  city?: Prisma.SortOrder
   semesterEndDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -710,6 +738,7 @@ export type InstitutionMinOrderByAggregateInput = {
   planChosenAt?: Prisma.SortOrder
   storageUsedBytes?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
+  city?: Prisma.SortOrder
   semesterEndDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -792,6 +821,20 @@ export type InstitutionUpdateOneRequiredWithoutEventStatusChangesNestedInput = {
   upsert?: Prisma.InstitutionUpsertWithoutEventStatusChangesInput
   connect?: Prisma.InstitutionWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.InstitutionUpdateToOneWithWhereWithoutEventStatusChangesInput, Prisma.InstitutionUpdateWithoutEventStatusChangesInput>, Prisma.InstitutionUncheckedUpdateWithoutEventStatusChangesInput>
+}
+
+export type InstitutionCreateNestedOneWithoutEventInvitationsInput = {
+  create?: Prisma.XOR<Prisma.InstitutionCreateWithoutEventInvitationsInput, Prisma.InstitutionUncheckedCreateWithoutEventInvitationsInput>
+  connectOrCreate?: Prisma.InstitutionCreateOrConnectWithoutEventInvitationsInput
+  connect?: Prisma.InstitutionWhereUniqueInput
+}
+
+export type InstitutionUpdateOneRequiredWithoutEventInvitationsNestedInput = {
+  create?: Prisma.XOR<Prisma.InstitutionCreateWithoutEventInvitationsInput, Prisma.InstitutionUncheckedCreateWithoutEventInvitationsInput>
+  connectOrCreate?: Prisma.InstitutionCreateOrConnectWithoutEventInvitationsInput
+  upsert?: Prisma.InstitutionUpsertWithoutEventInvitationsInput
+  connect?: Prisma.InstitutionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InstitutionUpdateToOneWithWhereWithoutEventInvitationsInput, Prisma.InstitutionUpdateWithoutEventInvitationsInput>, Prisma.InstitutionUncheckedUpdateWithoutEventInvitationsInput>
 }
 
 export type InstitutionCreateNestedOneWithoutSchedulesInput = {
@@ -1066,6 +1109,7 @@ export type InstitutionCreateWithoutGroupsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1087,6 +1131,7 @@ export type InstitutionCreateWithoutGroupsInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1103,6 +1148,7 @@ export type InstitutionUncheckedCreateWithoutGroupsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1123,6 +1169,7 @@ export type InstitutionUncheckedCreateWithoutGroupsInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1154,6 +1201,7 @@ export type InstitutionUpdateWithoutGroupsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1175,6 +1223,7 @@ export type InstitutionUpdateWithoutGroupsInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1191,6 +1240,7 @@ export type InstitutionUncheckedUpdateWithoutGroupsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1211,6 +1261,7 @@ export type InstitutionUncheckedUpdateWithoutGroupsInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1226,6 +1277,7 @@ export type InstitutionCreateWithoutProductsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1247,6 +1299,7 @@ export type InstitutionCreateWithoutProductsInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1263,6 +1316,7 @@ export type InstitutionUncheckedCreateWithoutProductsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1283,6 +1337,7 @@ export type InstitutionUncheckedCreateWithoutProductsInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1314,6 +1369,7 @@ export type InstitutionUpdateWithoutProductsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1335,6 +1391,7 @@ export type InstitutionUpdateWithoutProductsInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1351,6 +1408,7 @@ export type InstitutionUncheckedUpdateWithoutProductsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1371,6 +1429,7 @@ export type InstitutionUncheckedUpdateWithoutProductsInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1386,6 +1445,7 @@ export type InstitutionCreateWithoutTracksInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1407,6 +1467,7 @@ export type InstitutionCreateWithoutTracksInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1423,6 +1484,7 @@ export type InstitutionUncheckedCreateWithoutTracksInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1443,6 +1505,7 @@ export type InstitutionUncheckedCreateWithoutTracksInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1474,6 +1537,7 @@ export type InstitutionUpdateWithoutTracksInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1495,6 +1559,7 @@ export type InstitutionUpdateWithoutTracksInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1511,6 +1576,7 @@ export type InstitutionUncheckedUpdateWithoutTracksInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1531,6 +1597,7 @@ export type InstitutionUncheckedUpdateWithoutTracksInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1546,6 +1613,7 @@ export type InstitutionCreateWithoutEventsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1567,6 +1635,7 @@ export type InstitutionCreateWithoutEventsInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1583,6 +1652,7 @@ export type InstitutionUncheckedCreateWithoutEventsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1603,6 +1673,7 @@ export type InstitutionUncheckedCreateWithoutEventsInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1634,6 +1705,7 @@ export type InstitutionUpdateWithoutEventsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1655,6 +1727,7 @@ export type InstitutionUpdateWithoutEventsInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1671,6 +1744,7 @@ export type InstitutionUncheckedUpdateWithoutEventsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1691,6 +1765,7 @@ export type InstitutionUncheckedUpdateWithoutEventsInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1706,6 +1781,7 @@ export type InstitutionCreateWithoutEventStatusChangesInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1727,6 +1803,7 @@ export type InstitutionCreateWithoutEventStatusChangesInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1743,6 +1820,7 @@ export type InstitutionUncheckedCreateWithoutEventStatusChangesInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1763,6 +1841,7 @@ export type InstitutionUncheckedCreateWithoutEventStatusChangesInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1794,6 +1873,7 @@ export type InstitutionUpdateWithoutEventStatusChangesInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1815,6 +1895,7 @@ export type InstitutionUpdateWithoutEventStatusChangesInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1831,6 +1912,7 @@ export type InstitutionUncheckedUpdateWithoutEventStatusChangesInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1839,6 +1921,175 @@ export type InstitutionUncheckedUpdateWithoutEventStatusChangesInput = {
   invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
   events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
+  classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutInstitutionNestedInput
+  lessons?: Prisma.LessonsUncheckedUpdateManyWithoutInstitutionNestedInput
+  chapters?: Prisma.ChaptersUncheckedUpdateManyWithoutInstitutionNestedInput
+  books?: Prisma.BookUncheckedUpdateManyWithoutInstitutionNestedInput
+  bookReviews?: Prisma.BookReviewUncheckedUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
+  venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
+  venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
+  venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
+}
+
+export type InstitutionCreateWithoutEventInvitationsInput = {
+  uid?: string
+  name: string
+  slug: string
+  type?: $Enums.InstitutionType
+  status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
+  trialEndsAt?: Date | string | null
+  subscriptionEndsAt?: Date | string | null
+  planChosenAt?: Date | string | null
+  storageUsedBytes?: bigint | number
+  timezone: string
+  city: string
+  semesterEndDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subscriptionPlan: Prisma.SubscriptionPlanCreateNestedOneWithoutInstitutionsInput
+  userInstitutions?: Prisma.UserInstitutionCreateNestedManyWithoutInstitutionInput
+  groups?: Prisma.GroupsCreateNestedManyWithoutInstitutionInput
+  invitations?: Prisma.InstitutionInvitationCreateNestedManyWithoutInstitutionInput
+  contentRequests?: Prisma.ContentRequestCreateNestedManyWithoutInstitutionInput
+  events?: Prisma.EventsCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutInstitutionInput
+  products?: Prisma.ProductsCreateNestedManyWithoutInstitutionInput
+  classes?: Prisma.ClassesCreateNestedManyWithoutInstitutionInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutInstitutionInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutInstitutionInput
+  lessons?: Prisma.LessonsCreateNestedManyWithoutInstitutionInput
+  chapters?: Prisma.ChaptersCreateNestedManyWithoutInstitutionInput
+  books?: Prisma.BookCreateNestedManyWithoutInstitutionInput
+  bookReviews?: Prisma.BookReviewCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
+  venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
+  venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
+  venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
+}
+
+export type InstitutionUncheckedCreateWithoutEventInvitationsInput = {
+  uid?: string
+  name: string
+  slug: string
+  type?: $Enums.InstitutionType
+  status?: $Enums.InstitutionStatus
+  reviewStatus?: $Enums.InstitutionReviewStatus
+  subscriptionPlanId: string
+  trialEndsAt?: Date | string | null
+  subscriptionEndsAt?: Date | string | null
+  planChosenAt?: Date | string | null
+  storageUsedBytes?: bigint | number
+  timezone: string
+  city: string
+  semesterEndDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userInstitutions?: Prisma.UserInstitutionUncheckedCreateNestedManyWithoutInstitutionInput
+  groups?: Prisma.GroupsUncheckedCreateNestedManyWithoutInstitutionInput
+  invitations?: Prisma.InstitutionInvitationUncheckedCreateNestedManyWithoutInstitutionInput
+  contentRequests?: Prisma.ContentRequestUncheckedCreateNestedManyWithoutInstitutionInput
+  events?: Prisma.EventsUncheckedCreateNestedManyWithoutInstitutionInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutInstitutionInput
+  products?: Prisma.ProductsUncheckedCreateNestedManyWithoutInstitutionInput
+  classes?: Prisma.ClassesUncheckedCreateNestedManyWithoutInstitutionInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutInstitutionInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutInstitutionInput
+  lessons?: Prisma.LessonsUncheckedCreateNestedManyWithoutInstitutionInput
+  chapters?: Prisma.ChaptersUncheckedCreateNestedManyWithoutInstitutionInput
+  books?: Prisma.BookUncheckedCreateNestedManyWithoutInstitutionInput
+  bookReviews?: Prisma.BookReviewUncheckedCreateNestedManyWithoutInstitutionInput
+  tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
+  venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
+  venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
+  venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
+}
+
+export type InstitutionCreateOrConnectWithoutEventInvitationsInput = {
+  where: Prisma.InstitutionWhereUniqueInput
+  create: Prisma.XOR<Prisma.InstitutionCreateWithoutEventInvitationsInput, Prisma.InstitutionUncheckedCreateWithoutEventInvitationsInput>
+}
+
+export type InstitutionUpsertWithoutEventInvitationsInput = {
+  update: Prisma.XOR<Prisma.InstitutionUpdateWithoutEventInvitationsInput, Prisma.InstitutionUncheckedUpdateWithoutEventInvitationsInput>
+  create: Prisma.XOR<Prisma.InstitutionCreateWithoutEventInvitationsInput, Prisma.InstitutionUncheckedCreateWithoutEventInvitationsInput>
+  where?: Prisma.InstitutionWhereInput
+}
+
+export type InstitutionUpdateToOneWithWhereWithoutEventInvitationsInput = {
+  where?: Prisma.InstitutionWhereInput
+  data: Prisma.XOR<Prisma.InstitutionUpdateWithoutEventInvitationsInput, Prisma.InstitutionUncheckedUpdateWithoutEventInvitationsInput>
+}
+
+export type InstitutionUpdateWithoutEventInvitationsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
+  status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subscriptionPlan?: Prisma.SubscriptionPlanUpdateOneRequiredWithoutInstitutionsNestedInput
+  userInstitutions?: Prisma.UserInstitutionUpdateManyWithoutInstitutionNestedInput
+  groups?: Prisma.GroupsUpdateManyWithoutInstitutionNestedInput
+  invitations?: Prisma.InstitutionInvitationUpdateManyWithoutInstitutionNestedInput
+  contentRequests?: Prisma.ContentRequestUpdateManyWithoutInstitutionNestedInput
+  events?: Prisma.EventsUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUpdateManyWithoutInstitutionNestedInput
+  products?: Prisma.ProductsUpdateManyWithoutInstitutionNestedInput
+  classes?: Prisma.ClassesUpdateManyWithoutInstitutionNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutInstitutionNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutInstitutionNestedInput
+  lessons?: Prisma.LessonsUpdateManyWithoutInstitutionNestedInput
+  chapters?: Prisma.ChaptersUpdateManyWithoutInstitutionNestedInput
+  books?: Prisma.BookUpdateManyWithoutInstitutionNestedInput
+  bookReviews?: Prisma.BookReviewUpdateManyWithoutInstitutionNestedInput
+  tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
+  venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
+  venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
+  venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
+}
+
+export type InstitutionUncheckedUpdateWithoutEventInvitationsInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumInstitutionTypeFieldUpdateOperationsInput | $Enums.InstitutionType
+  status?: Prisma.EnumInstitutionStatusFieldUpdateOperationsInput | $Enums.InstitutionStatus
+  reviewStatus?: Prisma.EnumInstitutionReviewStatusFieldUpdateOperationsInput | $Enums.InstitutionReviewStatus
+  subscriptionPlanId?: Prisma.StringFieldUpdateOperationsInput | string
+  trialEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userInstitutions?: Prisma.UserInstitutionUncheckedUpdateManyWithoutInstitutionNestedInput
+  groups?: Prisma.GroupsUncheckedUpdateManyWithoutInstitutionNestedInput
+  invitations?: Prisma.InstitutionInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
+  contentRequests?: Prisma.ContentRequestUncheckedUpdateManyWithoutInstitutionNestedInput
+  events?: Prisma.EventsUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventStatusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutInstitutionNestedInput
   products?: Prisma.ProductsUncheckedUpdateManyWithoutInstitutionNestedInput
   classes?: Prisma.ClassesUncheckedUpdateManyWithoutInstitutionNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutInstitutionNestedInput
@@ -1866,6 +2117,7 @@ export type InstitutionCreateWithoutSchedulesInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1887,6 +2139,7 @@ export type InstitutionCreateWithoutSchedulesInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1903,6 +2156,7 @@ export type InstitutionUncheckedCreateWithoutSchedulesInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1923,6 +2177,7 @@ export type InstitutionUncheckedCreateWithoutSchedulesInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1954,6 +2209,7 @@ export type InstitutionUpdateWithoutSchedulesInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1975,6 +2231,7 @@ export type InstitutionUpdateWithoutSchedulesInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1991,6 +2248,7 @@ export type InstitutionUncheckedUpdateWithoutSchedulesInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2011,6 +2269,7 @@ export type InstitutionUncheckedUpdateWithoutSchedulesInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2026,6 +2285,7 @@ export type InstitutionCreateWithoutClassesInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2047,6 +2307,7 @@ export type InstitutionCreateWithoutClassesInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2063,6 +2324,7 @@ export type InstitutionUncheckedCreateWithoutClassesInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2083,6 +2345,7 @@ export type InstitutionUncheckedCreateWithoutClassesInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2114,6 +2377,7 @@ export type InstitutionUpdateWithoutClassesInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2135,6 +2399,7 @@ export type InstitutionUpdateWithoutClassesInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2151,6 +2416,7 @@ export type InstitutionUncheckedUpdateWithoutClassesInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2171,6 +2437,7 @@ export type InstitutionUncheckedUpdateWithoutClassesInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2186,6 +2453,7 @@ export type InstitutionCreateWithoutAttendancesInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2207,6 +2475,7 @@ export type InstitutionCreateWithoutAttendancesInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2223,6 +2492,7 @@ export type InstitutionUncheckedCreateWithoutAttendancesInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2243,6 +2513,7 @@ export type InstitutionUncheckedCreateWithoutAttendancesInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2274,6 +2545,7 @@ export type InstitutionUpdateWithoutAttendancesInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2295,6 +2567,7 @@ export type InstitutionUpdateWithoutAttendancesInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2311,6 +2584,7 @@ export type InstitutionUncheckedUpdateWithoutAttendancesInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2331,6 +2605,7 @@ export type InstitutionUncheckedUpdateWithoutAttendancesInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2346,6 +2621,7 @@ export type InstitutionCreateWithoutSubscriptionPlanInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2367,6 +2643,7 @@ export type InstitutionCreateWithoutSubscriptionPlanInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2382,6 +2659,7 @@ export type InstitutionUncheckedCreateWithoutSubscriptionPlanInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2403,6 +2681,7 @@ export type InstitutionUncheckedCreateWithoutSubscriptionPlanInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2448,6 +2727,7 @@ export type InstitutionScalarWhereInput = {
   planChosenAt?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   storageUsedBytes?: Prisma.BigIntFilter<"Institution"> | bigint | number
   timezone?: Prisma.StringFilter<"Institution"> | string
+  city?: Prisma.StringFilter<"Institution"> | string
   semesterEndDate?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
@@ -2465,6 +2745,7 @@ export type InstitutionCreateWithoutUserInstitutionsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2486,6 +2767,7 @@ export type InstitutionCreateWithoutUserInstitutionsInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2502,6 +2784,7 @@ export type InstitutionUncheckedCreateWithoutUserInstitutionsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2522,6 +2805,7 @@ export type InstitutionUncheckedCreateWithoutUserInstitutionsInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2553,6 +2837,7 @@ export type InstitutionUpdateWithoutUserInstitutionsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2574,6 +2859,7 @@ export type InstitutionUpdateWithoutUserInstitutionsInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2590,6 +2876,7 @@ export type InstitutionUncheckedUpdateWithoutUserInstitutionsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2610,6 +2897,7 @@ export type InstitutionUncheckedUpdateWithoutUserInstitutionsInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2625,6 +2913,7 @@ export type InstitutionCreateWithoutInvitationsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2646,6 +2935,7 @@ export type InstitutionCreateWithoutInvitationsInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2662,6 +2952,7 @@ export type InstitutionUncheckedCreateWithoutInvitationsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2682,6 +2973,7 @@ export type InstitutionUncheckedCreateWithoutInvitationsInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2713,6 +3005,7 @@ export type InstitutionUpdateWithoutInvitationsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2734,6 +3027,7 @@ export type InstitutionUpdateWithoutInvitationsInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2750,6 +3044,7 @@ export type InstitutionUncheckedUpdateWithoutInvitationsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2770,6 +3065,7 @@ export type InstitutionUncheckedUpdateWithoutInvitationsInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2785,6 +3081,7 @@ export type InstitutionCreateWithoutContentRequestsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2806,6 +3103,7 @@ export type InstitutionCreateWithoutContentRequestsInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2822,6 +3120,7 @@ export type InstitutionUncheckedCreateWithoutContentRequestsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2842,6 +3141,7 @@ export type InstitutionUncheckedCreateWithoutContentRequestsInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2873,6 +3173,7 @@ export type InstitutionUpdateWithoutContentRequestsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2894,6 +3195,7 @@ export type InstitutionUpdateWithoutContentRequestsInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2910,6 +3212,7 @@ export type InstitutionUncheckedUpdateWithoutContentRequestsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2930,6 +3233,7 @@ export type InstitutionUncheckedUpdateWithoutContentRequestsInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -2945,6 +3249,7 @@ export type InstitutionCreateWithoutLessonsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2966,6 +3271,7 @@ export type InstitutionCreateWithoutLessonsInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -2982,6 +3288,7 @@ export type InstitutionUncheckedCreateWithoutLessonsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3002,6 +3309,7 @@ export type InstitutionUncheckedCreateWithoutLessonsInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3033,6 +3341,7 @@ export type InstitutionUpdateWithoutLessonsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3054,6 +3363,7 @@ export type InstitutionUpdateWithoutLessonsInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -3070,6 +3380,7 @@ export type InstitutionUncheckedUpdateWithoutLessonsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3090,6 +3401,7 @@ export type InstitutionUncheckedUpdateWithoutLessonsInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -3105,6 +3417,7 @@ export type InstitutionCreateWithoutChaptersInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3126,6 +3439,7 @@ export type InstitutionCreateWithoutChaptersInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3142,6 +3456,7 @@ export type InstitutionUncheckedCreateWithoutChaptersInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3162,6 +3477,7 @@ export type InstitutionUncheckedCreateWithoutChaptersInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3193,6 +3509,7 @@ export type InstitutionUpdateWithoutChaptersInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3214,6 +3531,7 @@ export type InstitutionUpdateWithoutChaptersInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -3230,6 +3548,7 @@ export type InstitutionUncheckedUpdateWithoutChaptersInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3250,6 +3569,7 @@ export type InstitutionUncheckedUpdateWithoutChaptersInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -3265,6 +3585,7 @@ export type InstitutionCreateWithoutBooksInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3286,6 +3607,7 @@ export type InstitutionCreateWithoutBooksInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3302,6 +3624,7 @@ export type InstitutionUncheckedCreateWithoutBooksInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3322,6 +3645,7 @@ export type InstitutionUncheckedCreateWithoutBooksInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3353,6 +3677,7 @@ export type InstitutionUpdateWithoutBooksInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3374,6 +3699,7 @@ export type InstitutionUpdateWithoutBooksInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -3390,6 +3716,7 @@ export type InstitutionUncheckedUpdateWithoutBooksInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3410,6 +3737,7 @@ export type InstitutionUncheckedUpdateWithoutBooksInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -3425,6 +3753,7 @@ export type InstitutionCreateWithoutBookReviewsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3446,6 +3775,7 @@ export type InstitutionCreateWithoutBookReviewsInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3462,6 +3792,7 @@ export type InstitutionUncheckedCreateWithoutBookReviewsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3482,6 +3813,7 @@ export type InstitutionUncheckedCreateWithoutBookReviewsInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3513,6 +3845,7 @@ export type InstitutionUpdateWithoutBookReviewsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3534,6 +3867,7 @@ export type InstitutionUpdateWithoutBookReviewsInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -3550,6 +3884,7 @@ export type InstitutionUncheckedUpdateWithoutBookReviewsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3570,6 +3905,7 @@ export type InstitutionUncheckedUpdateWithoutBookReviewsInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -3585,6 +3921,7 @@ export type InstitutionCreateWithoutNotificationsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3607,6 +3944,7 @@ export type InstitutionCreateWithoutNotificationsInput = {
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionUncheckedCreateWithoutNotificationsInput = {
@@ -3622,6 +3960,7 @@ export type InstitutionUncheckedCreateWithoutNotificationsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3643,6 +3982,7 @@ export type InstitutionUncheckedCreateWithoutNotificationsInput = {
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
 export type InstitutionCreateOrConnectWithoutNotificationsInput = {
@@ -3673,6 +4013,7 @@ export type InstitutionUpdateWithoutNotificationsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3695,6 +4036,7 @@ export type InstitutionUpdateWithoutNotificationsInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionUncheckedUpdateWithoutNotificationsInput = {
@@ -3710,6 +4052,7 @@ export type InstitutionUncheckedUpdateWithoutNotificationsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3731,6 +4074,7 @@ export type InstitutionUncheckedUpdateWithoutNotificationsInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
 export type InstitutionCreateWithoutVenuesInput = {
@@ -3745,6 +4089,7 @@ export type InstitutionCreateWithoutVenuesInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3766,6 +4111,7 @@ export type InstitutionCreateWithoutVenuesInput = {
   tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3782,6 +4128,7 @@ export type InstitutionUncheckedCreateWithoutVenuesInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3802,6 +4149,7 @@ export type InstitutionUncheckedCreateWithoutVenuesInput = {
   tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3833,6 +4181,7 @@ export type InstitutionUpdateWithoutVenuesInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3854,6 +4203,7 @@ export type InstitutionUpdateWithoutVenuesInput = {
   tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -3870,6 +4220,7 @@ export type InstitutionUncheckedUpdateWithoutVenuesInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3890,6 +4241,7 @@ export type InstitutionUncheckedUpdateWithoutVenuesInput = {
   tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -3905,6 +4257,7 @@ export type InstitutionCreateWithoutVenueBlocksInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3926,6 +4279,7 @@ export type InstitutionCreateWithoutVenueBlocksInput = {
   tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3942,6 +4296,7 @@ export type InstitutionUncheckedCreateWithoutVenueBlocksInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3962,6 +4317,7 @@ export type InstitutionUncheckedCreateWithoutVenueBlocksInput = {
   tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBookings?: Prisma.VenueBookingUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -3993,6 +4349,7 @@ export type InstitutionUpdateWithoutVenueBlocksInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4014,6 +4371,7 @@ export type InstitutionUpdateWithoutVenueBlocksInput = {
   tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -4030,6 +4388,7 @@ export type InstitutionUncheckedUpdateWithoutVenueBlocksInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4050,6 +4409,7 @@ export type InstitutionUncheckedUpdateWithoutVenueBlocksInput = {
   tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -4065,6 +4425,7 @@ export type InstitutionCreateWithoutVenueBookingsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4086,6 +4447,7 @@ export type InstitutionCreateWithoutVenueBookingsInput = {
   tracks?: Prisma.TrackCreateNestedManyWithoutInstitutionInput
   venues?: Prisma.VenueCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutInstitutionInput
 }
 
@@ -4102,6 +4464,7 @@ export type InstitutionUncheckedCreateWithoutVenueBookingsInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4122,6 +4485,7 @@ export type InstitutionUncheckedCreateWithoutVenueBookingsInput = {
   tracks?: Prisma.TrackUncheckedCreateNestedManyWithoutInstitutionInput
   venues?: Prisma.VenueUncheckedCreateNestedManyWithoutInstitutionInput
   venueBlocks?: Prisma.VenueBlockUncheckedCreateNestedManyWithoutInstitutionInput
+  eventInvitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -4153,6 +4517,7 @@ export type InstitutionUpdateWithoutVenueBookingsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4174,6 +4539,7 @@ export type InstitutionUpdateWithoutVenueBookingsInput = {
   tracks?: Prisma.TrackUpdateManyWithoutInstitutionNestedInput
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -4190,6 +4556,7 @@ export type InstitutionUncheckedUpdateWithoutVenueBookingsInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4210,6 +4577,7 @@ export type InstitutionUncheckedUpdateWithoutVenueBookingsInput = {
   tracks?: Prisma.TrackUncheckedUpdateManyWithoutInstitutionNestedInput
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -4225,6 +4593,7 @@ export type InstitutionCreateManySubscriptionPlanInput = {
   planChosenAt?: Date | string | null
   storageUsedBytes?: bigint | number
   timezone: string
+  city: string
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4242,6 +4611,7 @@ export type InstitutionUpdateWithoutSubscriptionPlanInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4263,6 +4633,7 @@ export type InstitutionUpdateWithoutSubscriptionPlanInput = {
   venues?: Prisma.VenueUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -4278,6 +4649,7 @@ export type InstitutionUncheckedUpdateWithoutSubscriptionPlanInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4299,6 +4671,7 @@ export type InstitutionUncheckedUpdateWithoutSubscriptionPlanInput = {
   venues?: Prisma.VenueUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBlocks?: Prisma.VenueBlockUncheckedUpdateManyWithoutInstitutionNestedInput
   venueBookings?: Prisma.VenueBookingUncheckedUpdateManyWithoutInstitutionNestedInput
+  eventInvitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -4314,6 +4687,7 @@ export type InstitutionUncheckedUpdateManyWithoutSubscriptionPlanInput = {
   planChosenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4343,6 +4717,7 @@ export type InstitutionCountOutputType = {
   venues: number
   venueBlocks: number
   venueBookings: number
+  eventInvitations: number
   notifications: number
 }
 
@@ -4365,6 +4740,7 @@ export type InstitutionCountOutputTypeSelect<ExtArgs extends runtime.Types.Exten
   venues?: boolean | InstitutionCountOutputTypeCountVenuesArgs
   venueBlocks?: boolean | InstitutionCountOutputTypeCountVenueBlocksArgs
   venueBookings?: boolean | InstitutionCountOutputTypeCountVenueBookingsArgs
+  eventInvitations?: boolean | InstitutionCountOutputTypeCountEventInvitationsArgs
   notifications?: boolean | InstitutionCountOutputTypeCountNotificationsArgs
 }
 
@@ -4507,6 +4883,13 @@ export type InstitutionCountOutputTypeCountVenueBookingsArgs<ExtArgs extends run
 /**
  * InstitutionCountOutputType without action
  */
+export type InstitutionCountOutputTypeCountEventInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventInvitationWhereInput
+}
+
+/**
+ * InstitutionCountOutputType without action
+ */
 export type InstitutionCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.NotificationWhereInput
 }
@@ -4525,6 +4908,7 @@ export type InstitutionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   planChosenAt?: boolean
   storageUsedBytes?: boolean
   timezone?: boolean
+  city?: boolean
   semesterEndDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4547,6 +4931,7 @@ export type InstitutionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   venues?: boolean | Prisma.Institution$venuesArgs<ExtArgs>
   venueBlocks?: boolean | Prisma.Institution$venueBlocksArgs<ExtArgs>
   venueBookings?: boolean | Prisma.Institution$venueBookingsArgs<ExtArgs>
+  eventInvitations?: boolean | Prisma.Institution$eventInvitationsArgs<ExtArgs>
   notifications?: boolean | Prisma.Institution$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.InstitutionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["institution"]>
@@ -4564,6 +4949,7 @@ export type InstitutionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   planChosenAt?: boolean
   storageUsedBytes?: boolean
   timezone?: boolean
+  city?: boolean
   semesterEndDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4583,6 +4969,7 @@ export type InstitutionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   planChosenAt?: boolean
   storageUsedBytes?: boolean
   timezone?: boolean
+  city?: boolean
   semesterEndDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4602,12 +4989,13 @@ export type InstitutionSelectScalar = {
   planChosenAt?: boolean
   storageUsedBytes?: boolean
   timezone?: boolean
+  city?: boolean
   semesterEndDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InstitutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "slug" | "type" | "status" | "reviewStatus" | "subscriptionPlanId" | "trialEndsAt" | "subscriptionEndsAt" | "planChosenAt" | "storageUsedBytes" | "timezone" | "semesterEndDate" | "createdAt" | "updatedAt", ExtArgs["result"]["institution"]>
+export type InstitutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "slug" | "type" | "status" | "reviewStatus" | "subscriptionPlanId" | "trialEndsAt" | "subscriptionEndsAt" | "planChosenAt" | "storageUsedBytes" | "timezone" | "city" | "semesterEndDate" | "createdAt" | "updatedAt", ExtArgs["result"]["institution"]>
 export type InstitutionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subscriptionPlan?: boolean | Prisma.SubscriptionPlanDefaultArgs<ExtArgs>
   userInstitutions?: boolean | Prisma.Institution$userInstitutionsArgs<ExtArgs>
@@ -4628,6 +5016,7 @@ export type InstitutionInclude<ExtArgs extends runtime.Types.Extensions.Internal
   venues?: boolean | Prisma.Institution$venuesArgs<ExtArgs>
   venueBlocks?: boolean | Prisma.Institution$venueBlocksArgs<ExtArgs>
   venueBookings?: boolean | Prisma.Institution$venueBookingsArgs<ExtArgs>
+  eventInvitations?: boolean | Prisma.Institution$eventInvitationsArgs<ExtArgs>
   notifications?: boolean | Prisma.Institution$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.InstitutionCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -4660,6 +5049,7 @@ export type $InstitutionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     venues: Prisma.$VenuePayload<ExtArgs>[]
     venueBlocks: Prisma.$VenueBlockPayload<ExtArgs>[]
     venueBookings: Prisma.$VenueBookingPayload<ExtArgs>[]
+    eventInvitations: Prisma.$EventInvitationPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -4708,6 +5098,10 @@ export type $InstitutionPayload<ExtArgs extends runtime.Types.Extensions.Interna
      * la crea. Ver obsidian/Raw/Planes/2026-10-12-ventana-de-clases.md.
      */
     timezone: string
+    /**
+     * Ciudad para buscar grupos y espacios. Obligatoria; vacía en las filas anteriores a E3.
+     */
+    city: string
     /**
      * Último día de clases que generan los horarios. Null = SEMESTER_END_DATE (AB#544).
      */
@@ -5127,6 +5521,7 @@ export interface Prisma__InstitutionClient<T, Null = never, ExtArgs extends runt
   venues<T extends Prisma.Institution$venuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$venuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VenuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   venueBlocks<T extends Prisma.Institution$venueBlocksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$venueBlocksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VenueBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   venueBookings<T extends Prisma.Institution$venueBookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$venueBookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VenueBookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  eventInvitations<T extends Prisma.Institution$eventInvitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$eventInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.Institution$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institution$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -5169,6 +5564,7 @@ export interface InstitutionFieldRefs {
   readonly planChosenAt: Prisma.FieldRef<"Institution", 'DateTime'>
   readonly storageUsedBytes: Prisma.FieldRef<"Institution", 'BigInt'>
   readonly timezone: Prisma.FieldRef<"Institution", 'String'>
+  readonly city: Prisma.FieldRef<"Institution", 'String'>
   readonly semesterEndDate: Prisma.FieldRef<"Institution", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Institution", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Institution", 'DateTime'>
@@ -5997,6 +6393,30 @@ export type Institution$venueBookingsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.VenueBookingScalarFieldEnum | Prisma.VenueBookingScalarFieldEnum[]
+}
+
+/**
+ * Institution.eventInvitations
+ */
+export type Institution$eventInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventInvitation
+   */
+  select?: Prisma.EventInvitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventInvitation
+   */
+  omit?: Prisma.EventInvitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventInvitationInclude<ExtArgs> | null
+  where?: Prisma.EventInvitationWhereInput
+  orderBy?: Prisma.EventInvitationOrderByWithRelationInput | Prisma.EventInvitationOrderByWithRelationInput[]
+  cursor?: Prisma.EventInvitationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventInvitationScalarFieldEnum | Prisma.EventInvitationScalarFieldEnum[]
 }
 
 /**

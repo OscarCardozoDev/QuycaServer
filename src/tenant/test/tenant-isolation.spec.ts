@@ -30,6 +30,7 @@ interface Fixtures {
   styleId: string;
   eventId: string;
   eventStatusChangeId: string;
+  eventInvitationId: string;
   scheduleId: string;
   classId: string;
   attendanceId: string;
@@ -145,6 +146,11 @@ async function createFixtures(institutionId: string, label: string): Promise<Fix
     select: { uid: true },
   });
 
+  const eventInvitation = await raw.eventInvitation.create({
+    data: { eventId: event.uid, groupId: group.uid, institutionId },
+    select: { uid: true },
+  });
+
   const schedule = await raw.schedule.create({
     data: {
       groupId: group.uid,
@@ -249,6 +255,7 @@ async function createFixtures(institutionId: string, label: string): Promise<Fix
     styleId: style.uid,
     eventId: event.uid,
     eventStatusChangeId: eventStatusChange.uid,
+    eventInvitationId: eventInvitation.uid,
     scheduleId: schedule.uid,
     classId: classRow.uid,
     attendanceId: attendance.uid,
@@ -277,6 +284,7 @@ beforeAll(async () => {
       slug: `iso-a-${SUFFIX}`,
       status: 'ACTIVE',
       timezone: 'UTC',
+      city: 'Tunja',
       subscriptionPlanId: planId,
     },
     select: { uid: true },
@@ -287,6 +295,7 @@ beforeAll(async () => {
       slug: `iso-b-${SUFFIX}`,
       status: 'ACTIVE',
       timezone: 'UTC',
+      city: 'Tunja',
       subscriptionPlanId: planId,
     },
     select: { uid: true },
@@ -317,6 +326,13 @@ afterAll(async () => {
     ['classes', () => raw.classes.deleteMany({ where: { institutionId: { in: ids } } })],
     ['schedule', () => raw.schedule.deleteMany({ where: { institutionId: { in: ids } } })],
     ['eventStatusChange', () => raw.eventStatusChange.deleteMany({ where: { institutionId: { in: ids } } })],
+    [
+      'eventInvitation',
+      () =>
+        raw.eventInvitation.deleteMany({
+          where: { institutionId: { in: ids } },
+        }),
+    ],
     ['events', () => raw.events.deleteMany({ where: { institutionId: { in: ids } } })],
     // Ya no cuelga de la institución: se borra por uid.
     ['styles', () => raw.styles.deleteMany({ where: { uid: { in: styleIds } } })],
@@ -387,6 +403,12 @@ const SCOPED_MODEL_CASES = [
   ),
   scopedCase('Lessons', prisma.lessons, () => fxA.lessonId, () => fxB.lessonId),
   scopedCase('Chapters', prisma.chapters, () => fxA.chapterId, () => fxB.chapterId),
+  scopedCase(
+    'EventInvitation',
+    prisma.eventInvitation,
+    () => fxA.eventInvitationId,
+    () => fxB.eventInvitationId,
+  ),
   scopedCase('Venue', prisma.venue, () => fxA.venueId, () => fxB.venueId),
   scopedCase('VenueBlock', prisma.venueBlock, () => fxA.venueBlockId, () => fxB.venueBlockId),
   scopedCase(

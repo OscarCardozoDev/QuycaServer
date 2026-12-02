@@ -1076,7 +1076,7 @@ export class EventService {
     const invitation = await this.prisma.eventInvitation.upsert({
       where: { eventId_groupId: { eventId, groupId } },
       update: { status: InvitationStatus.PENDING, respondedAt: null },
-      create: { eventId, groupId },
+      create: { eventId, groupId, institutionId: group.institutionId },
     });
     domainEvents.emit('event.group_invited', { eventId, groupId, actorId: actor.uid });
     return invitation;

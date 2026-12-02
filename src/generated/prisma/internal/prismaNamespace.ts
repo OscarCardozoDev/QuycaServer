@@ -4040,6 +4040,7 @@ export const GroupsScalarFieldEnum = {
   uid: 'uid',
   name: 'name',
   isActive: 'isActive',
+  acceptsExternalInvites: 'acceptsExternalInvites',
   description: 'description',
   rules: 'rules',
   coverPhotoId: 'coverPhotoId',
@@ -4217,8 +4218,10 @@ export const EventInvitationScalarFieldEnum = {
   eventId: 'eventId',
   groupId: 'groupId',
   status: 'status',
+  institutionId: 'institutionId',
   sentAt: 'sentAt',
   respondedAt: 'respondedAt',
+  remindedAt: 'remindedAt',
   updatedAt: 'updatedAt'
 } as const
 
@@ -4338,6 +4341,7 @@ export const InstitutionScalarFieldEnum = {
   planChosenAt: 'planChosenAt',
   storageUsedBytes: 'storageUsedBytes',
   timezone: 'timezone',
+  city: 'city',
   semesterEndDate: 'semesterEndDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

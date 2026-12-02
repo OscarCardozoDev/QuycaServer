@@ -206,6 +206,7 @@ async function main() {
         slug: 'quyca-platform',
         type: 'EDUCATIONAL',
         timezone: 'UTC', // plataforma: no dicta clases, la zona no se usa
+        city: '',
         status: 'ACTIVE',
         reviewStatus: 'APPROVED',
         subscriptionPlanId: empiricoUid,
