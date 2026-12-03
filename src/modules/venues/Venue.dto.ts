@@ -183,6 +183,20 @@ export class ListVenuesDto {
   amenities?: VenueAmenity[];
 }
 
+/** Selector de espacio de un evento: ciudad y franja en hora de pared de la institución activa. */
+export class VenueForEventDto {
+  @ApiProperty() @IsString() @MaxLength(80)
+  city: string;
+
+  @ApiProperty({ example: '2027-02-06T18:00' })
+  @Matches(WALL_TIME_RE, { message: 'startsAt debe ser YYYY-MM-DDTHH:mm' })
+  startsAt: string;
+
+  @ApiProperty({ example: '2027-02-06T20:00' })
+  @Matches(WALL_TIME_RE, { message: 'endsAt debe ser YYYY-MM-DDTHH:mm' })
+  endsAt: string;
+}
+
 export class VenueDirectoryDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80)
   city?: string;

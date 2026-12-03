@@ -141,3 +141,22 @@ export interface MineEventsQuery {
   page: number;
   pageSize: number;
 }
+
+/* =========================
+ * ESPACIOS (E5)
+ * ========================= */
+
+import type { PrismaService } from 'src/prisma/prisma.service';
+
+/** Cliente de una transacción interactiva del cliente extendido. */
+export type Tx = Omit<PrismaService, '$connect' | '$disconnect' | '$transaction' | '$extends'>;
+
+/** La solicitud al espacio que una decisión del gestor (o el vencimiento) resuelve. */
+export interface VenueBookingRef {
+  uid: string;
+  /** Tenant del espacio, dueño de la fila. */
+  institutionId: string;
+  eventId: string | null;
+}
+
+export type VenueDecision = 'ACCEPT' | 'REJECT' | 'EXPIRE' | 'CANCEL';

@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { EventService } from 'src/modules/events/Event.service';
 import { domainEvents } from 'src/events/domain-events';
 import { runAsTenant, runWithoutTenant } from 'src/tenant/tenant-context';
 import { wallTimeToUtc } from 'src/utils/institutionTime';
@@ -16,7 +17,13 @@ import type {
   MyVenueBookingsDto,
   VenueAvailabilityDto,
 } from './Venue.dto';
-import { MAX_AVAILABILITY_DAYS, bookingExpiresAt, fitsSchedule } from './venue-rules';
+import {
+  MAX_AVAILABILITY_DAYS,
+  bookingExpiresAt,
+  fitsSchedule,
+  hasVenueConflict,
+  isOverlapViolation,
+} from './venue-rules';
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
@@ -47,15 +54,6 @@ const BOOKING_SELECT = {
 } as const;
 
 type BookingRow = Prisma.VenueBookingGetPayload<{ select: typeof BOOKING_SELECT }>;
-type Db = Pick<PrismaService, 'venueBooking' | 'venueBlock'>;
-
-/** `venue_booking_no_overlap` (código 23P01) llega con formas distintas según el adaptador. */
-function isOverlapViolation(e: unknown): boolean {
-  const meta = (e as { meta?: unknown })?.meta;
-  return /23P01|venue_booking_no_overlap/.test(
-    `${(e as Error)?.message ?? ''} ${meta ? JSON.stringify(meta) : ''}`,
-  );
-}
 
 /** La solicitud con su vencimiento calculado; solo las `PENDING` vencen. */
 const withExpiry = <T extends BookingRow>(b: T) => ({
@@ -65,20 +63,10 @@ const withExpiry = <T extends BookingRow>(b: T) => ({
 
 @Injectable()
 export class VenueBookingService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
-
-  /** ¿Hay una aceptada o un bloqueo que se cruce con la franja? */
-  private async hasConflict(db: Db, venueId: string, startsAt: Date, endsAt: Date, exclude?: string) {
-    const range = { startsAt: { lt: endsAt }, endsAt: { gt: startsAt } };
-    const [booking, block] = await Promise.all([
-      db.venueBooking.findFirst({
-        where: { venueId, status: 'ACCEPTED', ...range, ...(exclude ? { uid: { not: exclude } } : {}) },
-        select: { uid: true },
-      }),
-      db.venueBlock.findFirst({ where: { venueId, ...range }, select: { uid: true } }),
-    ]);
-    return !!(booking || block);
-  }
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    private readonly events: EventService,
+  ) {}
 
   // ─── Solicitar (cualquier sesión; el espacio es de otro tenant) ────────────
 
@@ -107,7 +95,7 @@ export class VenueBookingService {
     }
 
     const created = await runAsTenant(venue.institutionId, async () => {
-      if (await this.hasConflict(this.prisma, venue.uid, startsAt, endsAt)) {
+      if (await hasVenueConflict(this.prisma, venue.uid, startsAt, endsAt)) {
         throw new BadRequestException('La franja ya está ocupada');
       }
       // ponytail: sin bloqueo; dos solicitudes simultáneas pueden pasar de 3. Se acepta.
@@ -191,11 +179,12 @@ export class VenueBookingService {
     return { venues, blocks, bookings };
   }
 
-  private async getManaged(bookingId: string): Promise<BookingRow> {
+  private async getManaged(bookingId: string) {
     // La extensión agrega la institución: una solicitud de otro tenant no existe (404).
+    // `institutionId` (el del espacio) solo sirve para escribir el evento; no sale en la respuesta.
     const b = await this.prisma.venueBooking.findFirst({
       where: { uid: bookingId },
-      select: BOOKING_SELECT,
+      select: { ...BOOKING_SELECT, institutionId: true },
     });
     if (!b) throw new NotFoundException('Solicitud no encontrada');
     return b;
@@ -207,20 +196,34 @@ export class VenueBookingService {
     const now = new Date();
     const stale = () => new ConflictException('La solicitud cambió; vuelve a cargarla');
 
+    // Avisos del evento, para después del commit.
+    let after: Array<() => void> = [];
     if (decision === 'ACCEPT' || decision === 'REJECT') {
       if (b.status !== 'PENDING') throw new ConflictException('La solicitud ya no está pendiente');
-      // E5: si `b.eventId` no es null, además mover el evento (APPROVED / de vuelta a PENDING).
       if (decision === 'REJECT') {
         if (!text) throw new BadRequestException('Indica el motivo del rechazo');
-        const { count } = await this.prisma.venueBooking.updateMany({
-          where: { uid: b.uid, status: 'PENDING' },
-          data: { status: 'REJECTED', responseNote: text, respondedAt: now },
-        });
-        if (!count) throw stale();
+        const reject = async (db: Pick<PrismaService, 'venueBooking'>) => {
+          const { count } = await db.venueBooking.updateMany({
+            where: { uid: b.uid, status: 'PENDING' },
+            data: { status: 'REJECTED', responseNote: text, respondedAt: now },
+          });
+          if (!count) throw stale();
+        };
+        if (b.eventId) {
+          // El evento vuelve a PENDING con el motivo, en la misma transacción.
+          after = await this.prisma.$transaction(async (tx) => {
+            const r = await this.events.resolveVenueDecision(tx, b, 'REJECT', actorId, text);
+            await reject(tx);
+            return r.after;
+          });
+        } else {
+          await reject(this.prisma);
+        }
         domainEvents.emit('venue.booking_rejected', { bookingId: b.uid, actorId }, null);
       } else {
-        await this.accept(b, now, stale);
-        domainEvents.emit('venue.booking_accepted', { bookingId: b.uid, actorId }, null);
+        const r = await this.accept(b, now, stale, actorId);
+        after = r.after;
+        if (r.applied) domainEvents.emit('venue.booking_accepted', { bookingId: b.uid, actorId }, null);
       }
     } else {
       if (b.status !== 'ACCEPTED') throw new ConflictException('Solo se cancela una solicitud aceptada');
@@ -233,30 +236,53 @@ export class VenueBookingService {
             : 'Faltan menos de 5 días: solo se cancela por fuerza mayor',
         );
       }
-      // E5: si `b.eventId` no es null, el evento vuelve a AWAITING_VENUE.
-      const { count } = await this.prisma.venueBooking.updateMany({
-        where: { uid: b.uid, status: 'ACCEPTED' },
-        data: { status: 'CANCELLED', cancelledBy: actorId, cancelReason: text, cancelledAt: now, isLate: force },
-      });
-      if (!count) throw stale();
+      const cancel = async (db: Pick<PrismaService, 'venueBooking'>) => {
+        const { count } = await db.venueBooking.updateMany({
+          where: { uid: b.uid, status: 'ACCEPTED' },
+          data: { status: 'CANCELLED', cancelledBy: actorId, cancelReason: text, cancelledAt: now, isLate: force },
+        });
+        if (!count) throw stale();
+      };
+      if (b.eventId) {
+        // El evento aprobado pierde su lugar: vuelve a PENDING con el motivo.
+        after = await this.prisma.$transaction(async (tx) => {
+          const r = await this.events.resolveVenueDecision(tx, b, 'CANCEL', actorId, text);
+          await cancel(tx);
+          return r.after;
+        });
+      } else {
+        await cancel(this.prisma);
+      }
       domainEvents.emit('venue.booking_cancelled', { bookingId: b.uid, actorId, by: 'manager' }, null);
     }
-    return withExpiry(await this.getManaged(b.uid));
+    after.forEach((emit) => emit());
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { institutionId: _tenant, ...row } = await this.getManaged(b.uid);
+    return withExpiry(row);
   }
 
   /** Candado del espacio + chequeo de cruce + cambio de estado, en una transacción. */
-  private async accept(b: BookingRow, now: Date, stale: () => Error) {
+  private async accept(b: BookingRow & { institutionId: string }, now: Date, stale: () => Error, actorId: string) {
     try {
-      await this.prisma.$transaction(async (tx) => {
+      return await this.prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT "uid" FROM "Venue" WHERE "uid" = ${b.venueId}::uuid FOR UPDATE`;
-        if (await this.hasConflict(tx, b.venueId, b.startsAt, b.endsAt, b.uid)) {
+        if (await hasVenueConflict(tx, b.venueId, b.startsAt, b.endsAt, b.uid)) {
           throw new ConflictException('La franja ya está ocupada por otra solicitud o un bloqueo');
+        }
+        // Primero el evento (mismo orden de bloqueo que el organizador). Si ya no espera
+        // el espacio, `resolveVenueDecision` deja la solicitud CANCELLED y no se acepta.
+        let after: Array<() => void> = [];
+        if (b.eventId) {
+          const r = await this.events.resolveVenueDecision(tx, b, 'ACCEPT', actorId);
+          if (!r.applied) return { applied: false, after: r.after };
+          after = r.after;
         }
         const { count } = await tx.venueBooking.updateMany({
           where: { uid: b.uid, status: 'PENDING' },
           data: { status: 'ACCEPTED', respondedAt: now },
         });
         if (!count) throw stale();
+        return { applied: true, after };
       });
     } catch (e) {
       if (isOverlapViolation(e)) throw new ConflictException('La franja ya está ocupada');
@@ -317,7 +343,6 @@ export class VenueBookingService {
       }),
     );
     if (!b) throw new NotFoundException('Solicitud no encontrada');
-    // E5: una solicitud de evento se cancela desde el evento, que luego cablea esta rama.
     if (b.eventId) throw new ConflictException('Se cancela desde el evento');
     if (b.status !== 'PENDING' && b.status !== 'ACCEPTED') {
       throw new ConflictException('La solicitud ya no se puede cancelar');

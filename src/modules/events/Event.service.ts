@@ -25,7 +25,12 @@ import {
   EventStatus,
   EventPhotoType,
   InvitationStatus,
+  LocationKind,
+  type Tx,
+  type VenueBookingRef,
+  type VenueDecision,
 } from './Event.interface';
+import { fitsSchedule, hasVenueConflict, isOverlapViolation } from 'src/modules/venues/venue-rules';
 import { GetEventsDto } from './Event.dto';
 import { toIcs, icsFileName } from './event-ics';
 import type { Prisma } from 'src/generated/prisma/client';
@@ -38,6 +43,7 @@ const MAX_GROUPS = 20;
 const GROUP_SEARCH_PAGE_SIZE = 20;
 const COPY_SUFFIX = ' (copia)';
 const NAME_MAX = 100;
+const HOUR_MS = 3_600_000;
 
 const GROUP_SEARCH_SELECT = {
   uid: true,
@@ -276,6 +282,156 @@ export class EventService {
     runAsTenant(institutionId, emit);
   }
 
+  /**
+   * El espacio de un evento: publicado, que recibe solicitudes y activo (si no, 400) y,
+   * con la franja completa, que quepa en su horario. El cruce se mira al aprobar.
+   * Lectura sin tenant con filtro explícito: el espacio suele ser de otra institución.
+   */
+  private async usableVenue(venueId: string, startsAt?: Date | null, endsAt?: Date | null) {
+    const venue = await runWithoutTenant(() =>
+      this.prisma.venue.findFirst({
+        where: { uid: venueId, isPublished: true, isBookable: true, isActive: true },
+        select: {
+          uid: true,
+          institutionId: true,
+          institution: { select: { timezone: true } },
+          schedule: { select: { dayOfWeek: true, opensMin: true, closesMin: true } },
+        },
+      }),
+    );
+    if (!venue) throw new BadRequestException('El espacio no recibe solicitudes');
+    if (startsAt && endsAt) {
+      if (!(startsAt < endsAt)) throw new BadRequestException('startDate debe ser anterior a endDate');
+      if (!fitsSchedule(venue.schedule, startsAt, endsAt, venue.institution.timezone)) {
+        throw new BadRequestException('La franja debe caber en un horario de atención del espacio');
+      }
+    }
+    return venue;
+  }
+
+  /**
+   * Cancela la solicitud viva del evento (`PENDING` o `ACCEPTED`) en la misma transacción
+   * que el cambio del evento. La fila es del tenant del espacio: se escribe con `runAsTenant`.
+   * Devuelve el aviso a emitir después del commit, o `null` si no había solicitud.
+   */
+  private async cancelLiveBooking(
+    tx: Tx,
+    eventId: string,
+    actorId: string,
+    reason: string,
+  ): Promise<(() => void) | null> {
+    const b = await runWithoutTenant(() =>
+      tx.venueBooking.findFirst({
+        where: { eventId, status: { in: ['PENDING', 'ACCEPTED'] } },
+        select: { uid: true, institutionId: true, status: true, startsAt: true },
+      }),
+    );
+    if (!b) return null;
+    const now = new Date();
+    const { count } = await runAsTenant(b.institutionId, () =>
+      tx.venueBooking.updateMany({
+        where: { uid: b.uid, status: b.status },
+        data: {
+          status: 'CANCELLED',
+          cancelledBy: actorId,
+          cancelReason: reason.slice(0, 500),
+          cancelledAt: now,
+          isLate: b.status === 'ACCEPTED' && b.startsAt.getTime() - now.getTime() < 48 * HOUR_MS,
+        },
+      }),
+    );
+    if (!count) throw new ConflictException('The venue request changed; reload it');
+    return () =>
+      domainEvents.emit(
+        'venue.booking_cancelled',
+        { bookingId: b.uid, actorId, by: 'requester' },
+        b.institutionId,
+      );
+  }
+
+  /**
+   * El evento se mueve cuando el espacio responde o la solicitud vence (operación 3 del
+   * diseño de datos). Lo llama el módulo de espacios DENTRO de su transacción: este servicio
+   * escribe el evento y su historial con el tenant del evento; la solicitud la escribe quien
+   * llama, salvo en `ACCEPT` con el evento ya movido, donde queda `CANCELLED` aquí.
+   * Devuelve `applied` (¿se movió el evento?) y los avisos para después del commit.
+   */
+  async resolveVenueDecision(
+    tx: Tx,
+    booking: VenueBookingRef,
+    decision: VenueDecision,
+    actorId: string | null,
+    note?: string,
+  ): Promise<{ applied: boolean; after: Array<() => void> }> {
+    const after: Array<() => void> = [];
+    const eventId = booking.eventId;
+    if (!eventId) return { applied: false, after };
+    const ev = await runWithoutTenant(() =>
+      tx.events.findFirst({ where: { uid: eventId }, select: { institutionId: true } }),
+    );
+    if (!ev) return { applied: false, after };
+
+    const S = EventStatus;
+    const table: Record<VenueDecision, [EventStatus, EventStatus, string, string | null]> = {
+      ACCEPT: [S.AWAITING_VENUE, S.APPROVED, 'venue.accepted', null],
+      REJECT: [S.AWAITING_VENUE, S.PENDING, 'venue.rejected', note ?? null],
+      EXPIRE: [S.AWAITING_VENUE, S.PENDING, 'venue.expired', 'El espacio no respondió a tiempo'],
+      CANCEL: [S.APPROVED, S.PENDING, 'venue.cancelled', note ?? null],
+    };
+    const [from, to, reason, feedback] = table[decision];
+
+    const { count } = await runAsTenant(ev.institutionId, async () => {
+      const r = await tx.events.updateMany({
+        where: { uid: eventId, status: from },
+        data: { status: to, feedback },
+      });
+      if (r.count) {
+        await tx.eventStatusChange.create({
+          data: {
+            eventId,
+            institutionId: ev.institutionId,
+            from,
+            to,
+            byUserId: decision === 'EXPIRE' ? null : actorId,
+            reason,
+            note: feedback,
+          },
+        });
+      }
+      return r;
+    });
+
+    if (count && decision === 'ACCEPT') {
+      after.push(() =>
+        this.emitInTenant(ev.institutionId, () =>
+          domainEvents.emit('event.approved', { eventId, actorId: actorId ?? '' }),
+        ),
+      );
+    }
+    if (!count && decision === 'ACCEPT') {
+      // El evento ya no espera el espacio: la aceptación se pierde y la franja sigue libre.
+      await runAsTenant(booking.institutionId, () =>
+        tx.venueBooking.updateMany({
+          where: { uid: booking.uid, status: 'PENDING' },
+          data: {
+            status: 'CANCELLED',
+            cancelledBy: actorId,
+            cancelReason: 'El evento ya no espera el espacio',
+            cancelledAt: new Date(),
+          },
+        }),
+      );
+      after.push(() =>
+        domainEvents.emit(
+          'venue.booking_cancelled',
+          { bookingId: booking.uid, actorId: actorId ?? '', by: 'requester' },
+          booking.institutionId,
+        ),
+      );
+    }
+    return { applied: count > 0, after };
+  }
+
   /* =========================
    * CREATE
    * ========================= */
@@ -289,6 +445,13 @@ export class EventService {
    */
   async createEventUseCase(data: CreateEventUseCase): Promise<{ uid: string }> {
     const { event, groupIds, productIds, coverPhoto, draft = false } = data;
+
+    if (event.locationKind === LocationKind.VENUE) {
+      if (!draft && (!event.startDate || !event.endDate)) {
+        throw new BadRequestException('startDate and endDate are required for a venue');
+      }
+      await this.usableVenue(event.venueId!, event.startDate, event.endDate);
+    }
 
     // FASE 0️⃣ — Resolver grupos y validar obras antes de escribir nada.
     const { direct, invited } = await this.resolveGroups(
@@ -434,6 +597,9 @@ export class EventService {
       throw new BadRequestException({ message: 'The draft is incomplete', missing });
     }
     assertTransition(EventStatus.DRAFT, EventStatus.PENDING, 'organizer');
+    if (event.locationKind === LocationKind.VENUE) {
+      await this.usableVenue(event.venueId!, event.startDate, event.endDate);
+    }
 
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.events.updateMany({
@@ -483,10 +649,9 @@ export class EventService {
     actor: ActorContext,
   ): Promise<{ uid: string; status: EventStatus }> {
     const event = await this.assertCanEditEvent(eventId, actor);
-    // E5 suma la cancelación de la solicitud al espacio cuando sale de AWAITING_VENUE.
     assertTransition(event.status, EventStatus.CANCELLED, 'organizer');
 
-    await this.prisma.$transaction(async (tx) => {
+    const notice = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.events.updateMany({
         where: { uid: eventId, status: event.status },
         data: { status: EventStatus.CANCELLED },
@@ -505,8 +670,13 @@ export class EventService {
           note: reason,
         },
       });
+      // AWAITING_VENUE y APPROVED con espacio: la solicitud sale en la misma transacción.
+      return event.locationKind === LocationKind.VENUE
+        ? this.cancelLiveBooking(tx, eventId, actor.uid, reason)
+        : null;
     });
 
+    notice?.();
     domainEvents.emit('event.cancelled', { eventId, actorId: actor.uid, feedback: reason });
     return { uid: eventId, status: EventStatus.CANCELLED };
   }
@@ -1278,11 +1448,20 @@ export class EventService {
       (event.status === EventStatus.APPROVED ||
         event.status === EventStatus.AWAITING_VENUE)
     ) {
-      // AWAITING_VENUE → PENDING retira la solicitud al espacio: lo suma E5.
       next = EventStatus.PENDING;
       reason = 'edit.location';
     }
 
+    const kind = patch.locationKind ?? event.locationKind;
+    if (substantive && kind === LocationKind.VENUE) {
+      await this.usableVenue(
+        (patch.venueId ?? event.venueId)!,
+        patch.startDate ?? event.startDate,
+        patch.endDate ?? event.endDate,
+      );
+    }
+
+    let notice: (() => void) | null = null;
     const updated = await this.prisma.$transaction(async (tx) => {
       if (next === event.status) {
         await tx.events.update({ where: { uid: eventId }, data: patch });
@@ -1305,6 +1484,15 @@ export class EventService {
             reason,
           },
         });
+        // Fecha, hora o lugar de un evento con espacio: la solicitud viva se cancela (flujo 10.3).
+        if (reason === 'edit.location' && event.locationKind === LocationKind.VENUE) {
+          notice = await this.cancelLiveBooking(
+            tx,
+            eventId,
+            actor.uid,
+            'El organizador cambió la fecha, la hora o el lugar del evento',
+          );
+        }
       }
       return tx.events.findUniqueOrThrow({
         where: { uid: eventId },
@@ -1312,6 +1500,7 @@ export class EventService {
       });
     });
 
+    (notice as (() => void) | null)?.();
     // Solo un evento ya publicado tiene participantes organizados con la fecha o el lugar de antes.
     if (event.status === EventStatus.APPROVED && substantive) {
       const dateChanged =
@@ -1325,13 +1514,31 @@ export class EventService {
   async updateStatus(data: UpdateEventStatusUseCase) {
     const event = await this.prisma.events.findFirst({
       where: { uid: data.uid },
-      select: { uid: true, status: true, institutionId: true },
+      select: {
+        uid: true,
+        status: true,
+        institutionId: true,
+        locationKind: true,
+        venueId: true,
+        name: true,
+        eventType: true,
+        description: true,
+        startDate: true,
+        endDate: true,
+        createdById: true,
+      },
     });
     if (!event) throw new NotFoundException('Event not found');
-    // E5: aprobar un evento con espacio de otra institución lo deja en AWAITING_VENUE,
-    // y salir de AWAITING_VENUE cancela la solicitud.
+    // AWAITING_VENUE lo pone solo la aprobación de un evento con espacio de otra institución.
+    if (data.status === EventStatus.AWAITING_VENUE) {
+      throw new ConflictException('AWAITING_VENUE is set by approving an event with a venue');
+    }
     assertTransition(event.status, data.status, 'review');
+    if (data.status === EventStatus.APPROVED && event.locationKind === LocationKind.VENUE) {
+      return this.approveWithVenue({ ...event, venueId: event.venueId! }, data);
+    }
 
+    let notice: (() => void) | null = null;
     const updated = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.events.updateMany({
         where: { uid: data.uid, status: event.status },
@@ -1351,11 +1558,20 @@ export class EventService {
           note: data.feedback ?? null,
         },
       });
+      if (data.status === EventStatus.CANCELLED && event.locationKind === LocationKind.VENUE) {
+        notice = await this.cancelLiveBooking(
+          tx,
+          data.uid,
+          data.actorId,
+          data.feedback ?? 'La institución canceló el evento',
+        );
+      }
       return tx.events.findUniqueOrThrow({
         where: { uid: data.uid },
         include: { institution: { select: { timezone: true } } },
       });
     });
+    (notice as (() => void) | null)?.();
     const base = { eventId: data.uid, actorId: data.actorId };
     if (data.status === EventStatus.APPROVED) {
       domainEvents.emit('event.approved', base);
@@ -1365,6 +1581,139 @@ export class EventService {
       domainEvents.emit('event.cancelled', { ...base, feedback: data.feedback });
     }
     return updated;
+  }
+
+  /**
+   * Aprobar un evento con espacio (operación 2). Propio: reserva aceptada y evento
+   * `APPROVED` de una vez, bajo `FOR UPDATE` del espacio. De otra institución: evento
+   * `AWAITING_VENUE` y solicitud `PENDING` en el tenant del espacio.
+   */
+  private async approveWithVenue(
+    event: {
+      uid: string;
+      institutionId: string;
+      venueId: string;
+      name: string;
+      eventType: Prisma.EventsGetPayload<object>['eventType'];
+      description: string | null;
+      startDate: Date | null;
+      endDate: Date | null;
+      createdById: string;
+    },
+    data: UpdateEventStatusUseCase,
+  ) {
+    const { startDate, endDate } = event;
+    if (!startDate || !endDate) throw new BadRequestException('The event needs start and end dates');
+    const venue = await this.usableVenue(event.venueId, startDate, endDate);
+    const own = venue.institutionId === event.institutionId;
+    const to = own ? EventStatus.APPROVED : EventStatus.AWAITING_VENUE;
+
+    const [user, cred] = await Promise.all([
+      this.prisma.users.findUnique({
+        where: { uid: event.createdById },
+        select: { name: true, lastName: true, telNumber: true },
+      }),
+      this.prisma.credentials.findUnique({ where: { uid: event.createdById }, select: { mail: true } }),
+    ]);
+    const now = new Date();
+
+    let bookingId = '';
+    const updated = await this.prisma
+      .$transaction(async (tx) => {
+        if (own) {
+          await tx.$queryRaw`SELECT "uid" FROM "Venue" WHERE "uid" = ${venue.uid}::uuid FOR UPDATE`;
+          if (await hasVenueConflict(tx, venue.uid, startDate, endDate)) {
+            throw new ConflictException('La franja ya está ocupada por otra solicitud o un bloqueo');
+          }
+        }
+        const { count } = await tx.events.updateMany({
+          where: { uid: event.uid, status: EventStatus.PENDING },
+          data: { status: to, feedback: data.feedback ?? null },
+        });
+        if (count === 0) throw new ConflictException('The event changed its status; reload it');
+        await tx.eventStatusChange.create({
+          data: {
+            eventId: event.uid,
+            institutionId: event.institutionId,
+            from: EventStatus.PENDING,
+            to,
+            byUserId: data.actorId,
+            reason: `review.${to.toLowerCase()}`,
+            note: data.feedback ?? null,
+          },
+        });
+        const booking = await runAsTenant(venue.institutionId, () =>
+          tx.venueBooking.create({
+            data: {
+              institutionId: venue.institutionId,
+              venueId: venue.uid,
+              requesterId: event.createdById,
+              eventId: event.uid,
+              title: event.name,
+              activityType: event.eventType,
+              description: event.description ?? '',
+              startsAt: startDate,
+              endsAt: endDate,
+              contactName: `${user?.name ?? ''} ${user?.lastName ?? ''}`.trim().slice(0, 80),
+              contactEmail: cred?.mail ?? '',
+              // Sin teléfono: aprobar no se bloquea por un dato del organizador.
+              contactPhone: user?.telNumber ?? '',
+              status: own ? 'ACCEPTED' : 'PENDING',
+              respondedAt: own ? now : null,
+            },
+            select: { uid: true },
+          }),
+        );
+        bookingId = booking.uid;
+        return tx.events.findUniqueOrThrow({
+          where: { uid: event.uid },
+          include: { institution: { select: { timezone: true } } },
+        });
+      })
+      .catch((e: unknown) => {
+        if (isOverlapViolation(e)) throw new ConflictException('La franja ya está ocupada');
+        throw e;
+      });
+
+    if (own) {
+      domainEvents.emit('event.approved', { eventId: event.uid, actorId: data.actorId });
+    } else {
+      // `event.approved` sale cuando el espacio acepta.
+      domainEvents.emit(
+        'venue.booking_requested',
+        { bookingId, actorId: event.createdById },
+        venue.institutionId,
+      );
+    }
+    return updated;
+  }
+
+  /** El creador retira la solicitud al espacio: el evento vuelve a PENDING. */
+  async withdrawVenueRequest(eventId: string, actor: ActorContext) {
+    const event = await this.assertCanEditEvent(eventId, actor);
+    if (event.status !== EventStatus.AWAITING_VENUE) {
+      throw new ConflictException('Only an event awaiting a venue can withdraw its request');
+    }
+    const notice = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.events.updateMany({
+        where: { uid: eventId, status: EventStatus.AWAITING_VENUE },
+        data: { status: EventStatus.PENDING, feedback: null },
+      });
+      if (count === 0) throw new ConflictException('The event changed its status; reload it');
+      await tx.eventStatusChange.create({
+        data: {
+          eventId,
+          institutionId: event.institutionId,
+          from: EventStatus.AWAITING_VENUE,
+          to: EventStatus.PENDING,
+          byUserId: actor.uid,
+          reason: 'venue.withdrawn',
+        },
+      });
+      return this.cancelLiveBooking(tx, eventId, actor.uid, 'El organizador retiró la solicitud');
+    });
+    notice?.();
+    return { uid: eventId, status: EventStatus.PENDING };
   }
 
   async deactivate(uid: string, actorId: string) {

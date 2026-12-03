@@ -118,10 +118,18 @@ describe('normalizeLocation', () => {
     });
   });
 
-  it('VENUE responde 400 hasta E5', () => {
-    expect(() =>
-      normalizeLocation({ locationKind: LocationKind.VENUE, venueId: 'v1' }),
-    ).toThrow(BadRequestException);
+  it('VENUE conserva el venueId y limpia el resto; sin venueId responde 400', () => {
+    expect(
+      normalizeLocation({ locationKind: LocationKind.VENUE, venueId: 'v1', placeName: 'x' }),
+    ).toEqual({
+      locationKind: 'VENUE',
+      venueId: 'v1',
+      placeName: null,
+      address: null,
+      locationUrl: null,
+      streamingUrl: null,
+    });
+    expect(() => normalizeLocation({ locationKind: LocationKind.VENUE })).toThrow(BadRequestException);
   });
 
   it('sin locationKind pero con un campo de lugar responde 400', () => {
@@ -162,7 +170,11 @@ describe('missingForSubmit', () => {
     const virtual = { ...complete, locationKind: LocationKind.VIRTUAL, placeName: null, address: null };
     expect(missingForSubmit(virtual)).toEqual(['streamingUrl']);
     expect(missingForSubmit({ ...virtual, streamingUrl: 'https://meet.google.com/abc' })).toEqual([]);
-    expect(missingForSubmit({ ...complete, locationKind: LocationKind.VENUE })).toEqual(['venueId']);
+    // El espacio pide además la hora de fin: la solicitud lleva la franja entera.
+    expect(missingForSubmit({ ...complete, locationKind: LocationKind.VENUE })).toEqual(['venueId', 'endDate']);
+    expect(
+      missingForSubmit({ ...complete, locationKind: LocationKind.VENUE, venueId: 'v1', endDate: new Date() }),
+    ).toEqual([]);
   });
 });
 

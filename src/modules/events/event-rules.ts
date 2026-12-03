@@ -85,6 +85,7 @@ export function substantiveChanged(
  */
 export function missingForSubmit(e: {
   startDate: Date | null;
+  endDate?: Date | null;
   description: string | null;
   locationKind: LocationKind;
   venueId: string | null;
@@ -100,8 +101,10 @@ export function missingForSubmit(e: {
     if (!e.address?.trim()) missing.push('address');
   } else if (e.locationKind === LocationKind.VIRTUAL) {
     if (!e.streamingUrl) missing.push('streamingUrl');
-  } else if (!e.venueId) {
-    missing.push('venueId');
+  } else {
+    if (!e.venueId) missing.push('venueId');
+    // La solicitud al espacio necesita la franja entera.
+    if (!e.endDate) missing.push('endDate');
   }
   return missing;
 }
@@ -130,14 +133,13 @@ export function normalizeLocation(input: LocationInput) {
     }
     return {};
   }
-  if (locationKind === LocationKind.VENUE) {
-    // E5 lo abre: valida el venueId contra Venue y crea la solicitud al aprobar.
-    throw new BadRequestException('Quyca venues are not available yet');
+  if (locationKind === LocationKind.VENUE && !venueId) {
+    throw new BadRequestException('venueId is required for a venue');
   }
   const external = locationKind === LocationKind.EXTERNAL;
   return {
     locationKind,
-    venueId: null,
+    venueId: locationKind === LocationKind.VENUE ? venueId : null,
     placeName: external ? (placeName ?? null) : null,
     address: external ? (address ?? null) : null,
     locationUrl: external ? (locationUrl ?? null) : null,

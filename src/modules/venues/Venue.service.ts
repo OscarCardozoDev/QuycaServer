@@ -14,6 +14,7 @@ import type {
   CreateVenueBlockUseCase,
   CreateVenueUseCase,
   UpdateVenueUseCase,
+  VenuesForEventUseCase,
 } from './Venue.interface';
 import type {
   ListVenuesDto,
@@ -26,6 +27,7 @@ import {
   MAX_PHOTOS,
   freeOnDay,
   missingForPublish,
+  fitsSchedule,
   nextFreeSlot,
   slugify,
   validateSchedule,
@@ -430,6 +432,37 @@ export class VenueService {
       out.push(this.card(v, nextFreeSlot(v.schedule, vb, tz, now)));
     }
     return out;
+  }
+
+  /**
+   * Selector de espacio de un evento (RF-EVE-18-C1): los de la ciudad cuyo horario cubre la
+   * franja, libres u ocupados. `busy` lleva solo horas: ni título ni solicitante.
+   */
+  async forEvent({ city, startsAt, endsAt }: VenuesForEventUseCase) {
+    if (!(startsAt < endsAt)) throw new BadRequestException('startsAt debe ser anterior a endsAt');
+    const venues = await runWithoutTenant(() =>
+      this.prisma.venue.findMany({
+        where: {
+          isPublished: true,
+          isBookable: true,
+          isActive: true,
+          city: { equals: city, mode: 'insensitive' },
+        },
+        orderBy: { name: 'asc' },
+        take: 100,
+        select: CARD_SELECT,
+      }),
+    );
+    const open = venues.filter((v) => fitsSchedule(v.schedule, startsAt, endsAt, v.institution.timezone));
+    const busy = await this.busyOf(open.map((v) => v.uid), startsAt, endsAt);
+    const free: ReturnType<VenueService['card']>[] = [];
+    const taken: { venue: ReturnType<VenueService['card']>; ranges: { startsAt: Date; endsAt: Date }[] }[] = [];
+    for (const v of open) {
+      const ranges = busy.get(v.uid);
+      if (ranges?.length) taken.push({ venue: this.card(v, null), ranges });
+      else free.push(this.card(v, null));
+    }
+    return { free, busy: taken };
   }
 
   async directory(city?: string) {

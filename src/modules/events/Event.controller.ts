@@ -449,6 +449,14 @@ export class EventController {
     return this.eventService.cancelByOrganizer(params.uid, body.reason, actorOf(req));
   }
 
+  @Post(':uid/venue-request/withdraw')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({ summary: 'Retirar la solicitud al espacio (creador, desde AWAITING_VENUE)' })
+  @RequirePermission('events.propose')
+  async withdrawVenueRequest(@Param() params: EventParamsDto, @Req() req: AuthenticatedRequest) {
+    return this.eventService.withdrawVenueRequest(params.uid, actorOf(req));
+  }
+
   @Post(':uid/duplicate')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard, FeatureGuard)
   @ApiOperation({ summary: 'Duplicar un evento como borrador nuevo (creador)' })

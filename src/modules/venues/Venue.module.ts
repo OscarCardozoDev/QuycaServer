@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { PhotosModule } from 'src/modules/photos/Photos.module';
+import { EventModule } from 'src/modules/events/Event.module';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { VenueController } from './Venue.controller';
@@ -15,6 +16,7 @@ import { VenueBookingExpirer } from './venue-booking-expirer';
   imports: [
     PrismaModule,
     PhotosModule,
+    EventModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (cfg: ConfigService) => ({

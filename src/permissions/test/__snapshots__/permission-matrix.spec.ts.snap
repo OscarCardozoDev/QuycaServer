@@ -1313,6 +1313,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "guards": [],
     "platformPermission": null,
   },
+  "GET /venues/for-event": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /venues/manage/:id": {
     "contextRoles": [
       "director",
@@ -1991,6 +2005,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "platformPermission": null,
   },
   "POST /events/:uid/submit": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /events/:uid/venue-request/withdraw": {
     "contextRoles": [
       "director",
       "institutional",

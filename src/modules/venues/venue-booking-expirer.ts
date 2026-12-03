@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { EventService } from 'src/modules/events/Event.service';
 import { domainEvents } from 'src/events/domain-events';
 import { runAsTenant, runWithoutTenant } from 'src/tenant/tenant-context';
 import { bookingExpiresAt } from './venue-rules';
@@ -25,6 +26,7 @@ export class VenueBookingExpirer implements OnModuleInit, OnModuleDestroy {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     private readonly config: ConfigService,
+    private readonly events: EventService,
   ) {}
 
   onModuleInit() {
@@ -34,6 +36,36 @@ export class VenueBookingExpirer implements OnModuleInit, OnModuleDestroy {
 
   onModuleDestroy() {
     if (this.timer) clearInterval(this.timer);
+  }
+
+  /**
+   * Vence una solicitud (`null` si otro la resolvió antes). La de un evento mueve el evento
+   * a PENDING en la misma transacción; si la solicitud ya no estaba `PENDING`, todo se revierte.
+   */
+  private async expire(b: {
+    uid: string;
+    institutionId: string;
+    eventId: string | null;
+  }): Promise<Array<() => void> | null> {
+    const write = (db: Pick<PrismaService, 'venueBooking'>) =>
+      runAsTenant(b.institutionId, () =>
+        db.venueBooking.updateMany({
+          where: { uid: b.uid, status: 'PENDING' },
+          data: { status: 'EXPIRED' },
+        }),
+      );
+    if (!b.eventId) return (await write(this.prisma)).count ? [] : null;
+    const stale = new Error('stale');
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const r = await this.events.resolveVenueDecision(tx, b, 'EXPIRE', null);
+        if (!(await write(tx)).count) throw stale;
+        return r.after;
+      });
+    } catch (e) {
+      if (e === stale) return null;
+      throw e;
+    }
   }
 
   /** Una pasada; devuelve cuántas solicitudes venció. */
@@ -59,14 +91,9 @@ export class VenueBookingExpirer implements OnModuleInit, OnModuleDestroy {
       );
       for (const b of candidates) {
         if (bookingExpiresAt(b) > now) continue;
-        const { count } = await runAsTenant(b.institutionId, () =>
-          this.prisma.venueBooking.updateMany({
-            where: { uid: b.uid, status: 'PENDING' },
-            data: { status: 'EXPIRED' },
-          }),
-        );
-        if (!count) continue;
-        // E5: si `b.eventId` no es null, devolver el evento a PENDING.
+        const after = await this.expire(b);
+        if (!after) continue;
+        after.forEach((emit) => emit());
         expired++;
         domainEvents.emit('venue.booking_expired', { bookingId: b.uid }, null);
       }

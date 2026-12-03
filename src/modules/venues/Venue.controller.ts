@@ -42,6 +42,7 @@ import {
   VenueBlockParamsDto,
   VenueDirectoryDto,
   VenueEventsDto,
+  VenueForEventDto,
   VenueIdParamDto,
   VenuePhotoParamsDto,
   VenueSlugParamDto,
@@ -99,6 +100,19 @@ export class VenueController {
   @ApiOperation({ summary: 'Horario, bloqueos y solicitudes de los espacios' })
   calendar(@Query() query: VenueAvailabilityDto) {
     return this.bookings.calendar(query);
+  }
+
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('events.propose')
+  @Get('for-event')
+  @ApiOperation({ summary: 'Espacios libres y ocupados para la franja de un evento' })
+  forEvent(@Query() q: VenueForEventDto, @Institution() institution: ActiveInstitution) {
+    // Hora de pared en la zona de la institución activa (la del organizador).
+    return this.venues.forEvent({
+      city: q.city,
+      startsAt: wallTimeToUtc(q.startsAt, institution.timezone),
+      endsAt: wallTimeToUtc(q.endsAt, institution.timezone),
+    });
   }
 
   @Review()

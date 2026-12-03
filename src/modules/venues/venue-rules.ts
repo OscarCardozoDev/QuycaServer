@@ -1,4 +1,5 @@
 import { addDays, todayIn, utcToWallTime, wallTimeToUtc } from 'src/utils/institutionTime';
+import type { PrismaService } from 'src/prisma/prisma.service';
 
 /** Franja de horario: minutos desde la medianoche en la zona del espacio. */
 export interface Slot {
@@ -189,4 +190,34 @@ export function bookingExpiresAt(b: { createdAt: Date; startsAt: Date; eventId: 
   const cap = b.createdAt.getTime() + 7 * DAY_MS;
   const limit = b.eventId ? b.startsAt.getTime() - 5 * DAY_MS : b.startsAt.getTime();
   return new Date(Math.min(cap, limit));
+}
+
+/** Lo mínimo de un cliente (o transacción) para mirar cruces. */
+export type ConflictDb = Pick<PrismaService, 'venueBooking' | 'venueBlock'>;
+
+/** ¿Hay una aceptada o un bloqueo que se cruce con la franja? */
+export async function hasVenueConflict(
+  db: ConflictDb,
+  venueId: string,
+  startsAt: Date,
+  endsAt: Date,
+  exclude?: string,
+): Promise<boolean> {
+  const range = { startsAt: { lt: endsAt }, endsAt: { gt: startsAt } };
+  const [booking, block] = await Promise.all([
+    db.venueBooking.findFirst({
+      where: { venueId, status: 'ACCEPTED', ...range, ...(exclude ? { uid: { not: exclude } } : {}) },
+      select: { uid: true },
+    }),
+    db.venueBlock.findFirst({ where: { venueId, ...range }, select: { uid: true } }),
+  ]);
+  return !!(booking || block);
+}
+
+/** `venue_booking_no_overlap` (código 23P01) llega con formas distintas según el adaptador. */
+export function isOverlapViolation(e: unknown): boolean {
+  const meta = (e as { meta?: unknown })?.meta;
+  return /23P01|venue_booking_no_overlap/.test(
+    `${(e as Error)?.message ?? ''} ${meta ? JSON.stringify(meta) : ''}`,
+  );
 }

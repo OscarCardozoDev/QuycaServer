@@ -12,6 +12,13 @@ export interface CreateVenueUseCase {
   data: CreateVenueDto;
 }
 
+/** Fechas ya convertidas de hora de pared (zona de la institución activa) a UTC. */
+export interface VenuesForEventUseCase {
+  city: string;
+  startsAt: Date;
+  endsAt: Date;
+}
+
 export interface UpdateVenueUseCase {
   venueId: string;
   data: UpdateVenueDto;
