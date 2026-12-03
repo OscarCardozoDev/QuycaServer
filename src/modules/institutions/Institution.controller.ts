@@ -1,5 +1,6 @@
 import {
   Controller, Post, Get, Patch, Delete, Body, Param, Query, UseGuards, Req, ForbiddenException,
+  HttpCode,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -38,6 +39,24 @@ export class InstitutionController {
   @ApiOperation({ summary: '¿Está libre la dirección en Quyca? (público)' })
   async slugAvailable(@Query() { slug }: SlugAvailableDto) {
     return this.institutionService.slugAvailable(slug);
+  }
+
+  // Antes de 'institutions/:slug' para que `venue-step` no matchee como slug.
+  @Get('institutions/venue-step')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('institution.edit')
+  @ApiOperation({ summary: 'Datos del paso del espacio del onboarding' })
+  async getVenueStep(@Institution() institution: ActiveInstitution) {
+    return this.institutionService.getVenueStep(institution.uid);
+  }
+
+  @Delete('institutions/venue-step')
+  @HttpCode(204)
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('institution.edit')
+  @ApiOperation({ summary: 'Saltar el paso del espacio ("Hacerlo después")' })
+  async skipVenueStep(@Institution() institution: ActiveInstitution) {
+    await this.institutionService.skipVenueStep(institution.uid);
   }
 
   @AnySession()

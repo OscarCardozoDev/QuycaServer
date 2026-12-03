@@ -25,3 +25,15 @@ describe('city en los DTO de institución', () => {
     expect(await errs(UpdateInstitutionDto, { city: 'Duitama' })).toEqual([]);
   });
 });
+
+describe('venueKind en el registro', () => {
+  const v = { ...base, city: 'Tunja' };
+  it('type VENUE exige un venueKind válido', async () => {
+    expect(await errs(CreateInstitutionDto, { ...v, type: 'VENUE' })).toContain('venueKind');
+    expect(await errs(CreateInstitutionDto, { ...v, type: 'VENUE', venueKind: 'PUB' })).toContain('venueKind');
+    expect(await errs(CreateInstitutionDto, { ...v, type: 'VENUE', venueKind: 'CAFE' })).toEqual([]);
+  });
+  it('los otros tipos no lo exigen', async () => {
+    expect(await errs(CreateInstitutionDto, v)).toEqual([]);
+  });
+});

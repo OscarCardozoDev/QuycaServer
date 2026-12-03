@@ -230,7 +230,11 @@ export class VenueService {
     );
     let n = 1;
     while (taken.has(withSuffix(base, n))) n++;
-    const created = await this.prisma.venue.create({
+    // Crear el primer espacio cierra el paso `venue` del onboarding. Institution es
+    // bootstrap: el filtro por uid va explícito.
+    const created = await this.prisma.$transaction(async (tx) => {
+      await tx.institution.update({ where: { uid: institutionId }, data: { pendingVenueKind: null } });
+      return tx.venue.create({
       data: {
         institutionId,
         name: data.name,
@@ -250,6 +254,7 @@ export class VenueService {
         contactEmail: data.contactEmail,
       },
       select: { uid: true },
+      });
     });
     return this.getForManage(created.uid);
   }

@@ -18,6 +18,8 @@ import { domainEvents } from 'src/events/domain-events';
 
 /** Plan por defecto de toda institución nueva. El director lo cambia después. */
 const DEFAULT_PLAN_SLUG = 'empirico';
+/** Plan gratuito de los establecimientos (type VENUE). */
+const VENUE_PLAN_SLUG = 'espacio';
 
 /**
  * Vida de una invitación, en días. Es un tope absoluto, no un valor por
@@ -46,12 +48,17 @@ export class InstitutionService {
     // El plan ya no viene del caller: la institución nace en el gratuito y el
     // director elige después, una vez verificado el correo. Ver el spec de
     // onboarding multi-institución.
+    const isVenue = data.type === 'VENUE';
+    if (!isVenue && data.venueKind) {
+      throw new BadRequestException('venueKind solo aplica a type VENUE');
+    }
+    const planSlug = isVenue ? VENUE_PLAN_SLUG : DEFAULT_PLAN_SLUG;
     const plan = await this.prismaService.subscriptionPlan.findUnique({
-      where: { slug: DEFAULT_PLAN_SLUG },
+      where: { slug: planSlug },
     });
     if (!plan) {
       throw new NotFoundException(
-        `Plan "${DEFAULT_PLAN_SLUG}" not found — run prisma:seed:static`,
+        `Plan "${planSlug}" not found — run prisma:seed:static`,
       );
     }
 
@@ -72,10 +79,12 @@ export class InstitutionService {
           timezone: data.timezone,
           city: data.city,
           type: data.type,
-          status: 'TRIAL',
+          // El plan Espacio es gratuito: no hay prueba ni pantalla de planes.
+          status: isVenue ? 'ACTIVE' : 'TRIAL',
           subscriptionPlanId: plan.uid,
-          trialEndsAt,
-          planChosenAt: null,
+          trialEndsAt: isVenue ? null : trialEndsAt,
+          planChosenAt: isVenue ? new Date() : null,
+          pendingVenueKind: isVenue ? data.venueKind : null,
         },
         select: { uid: true },
       });
@@ -108,6 +117,23 @@ export class InstitutionService {
     // Ruta pública, sin tenant: la institución va explícita.
     domainEvents.emit('institution.registered', {}, created.uid);
     return created;
+  }
+
+  /** Datos del paso `venue` del onboarding. Institution es bootstrap: filtro explícito. */
+  async getVenueStep(institutionId: string) {
+    const i = await this.prismaService.institution.findUnique({
+      where: { uid: institutionId },
+      select: { name: true, city: true, pendingVenueKind: true },
+    });
+    if (!i?.pendingVenueKind) throw new NotFoundException('No hay paso de espacio pendiente');
+    return { name: i.name, kind: i.pendingVenueKind, city: i.city };
+  }
+
+  async skipVenueStep(institutionId: string): Promise<void> {
+    await this.prismaService.institution.update({
+      where: { uid: institutionId },
+      data: { pendingVenueKind: null },
+    });
   }
 
   async getBySlug(slug: string, requesterUid: string) {

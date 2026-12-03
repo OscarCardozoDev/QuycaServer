@@ -133,6 +133,19 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "DELETE /institutions/venue-step": {
+    "contextRoles": [
+      "director",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "DELETE /lessons/:lessonId/chapters/:uid": {
     "contextRoles": [],
     "crossTenant": false,
@@ -792,6 +805,19 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "crossTenant": false,
     "feature": null,
     "guards": [],
+    "platformPermission": null,
+  },
+  "GET /institutions/venue-step": {
+    "contextRoles": [
+      "director",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
     "platformPermission": null,
   },
   "GET /invitations/:token": {

@@ -48,6 +48,7 @@ export type InstitutionMinAggregateOutputType = {
   storageUsedBytes: bigint | null
   timezone: string | null
   city: string | null
+  pendingVenueKind: $Enums.VenueKind | null
   semesterEndDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -67,6 +68,7 @@ export type InstitutionMaxAggregateOutputType = {
   storageUsedBytes: bigint | null
   timezone: string | null
   city: string | null
+  pendingVenueKind: $Enums.VenueKind | null
   semesterEndDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -86,6 +88,7 @@ export type InstitutionCountAggregateOutputType = {
   storageUsedBytes: number
   timezone: number
   city: number
+  pendingVenueKind: number
   semesterEndDate: number
   createdAt: number
   updatedAt: number
@@ -115,6 +118,7 @@ export type InstitutionMinAggregateInputType = {
   storageUsedBytes?: true
   timezone?: true
   city?: true
+  pendingVenueKind?: true
   semesterEndDate?: true
   createdAt?: true
   updatedAt?: true
@@ -134,6 +138,7 @@ export type InstitutionMaxAggregateInputType = {
   storageUsedBytes?: true
   timezone?: true
   city?: true
+  pendingVenueKind?: true
   semesterEndDate?: true
   createdAt?: true
   updatedAt?: true
@@ -153,6 +158,7 @@ export type InstitutionCountAggregateInputType = {
   storageUsedBytes?: true
   timezone?: true
   city?: true
+  pendingVenueKind?: true
   semesterEndDate?: true
   createdAt?: true
   updatedAt?: true
@@ -259,6 +265,7 @@ export type InstitutionGroupByOutputType = {
   storageUsedBytes: bigint
   timezone: string
   city: string
+  pendingVenueKind: $Enums.VenueKind | null
   semesterEndDate: Date | null
   createdAt: Date
   updatedAt: Date
@@ -301,6 +308,7 @@ export type InstitutionWhereInput = {
   storageUsedBytes?: Prisma.BigIntFilter<"Institution"> | bigint | number
   timezone?: Prisma.StringFilter<"Institution"> | string
   city?: Prisma.StringFilter<"Institution"> | string
+  pendingVenueKind?: Prisma.EnumVenueKindNullableFilter<"Institution"> | $Enums.VenueKind | null
   semesterEndDate?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
@@ -341,6 +349,7 @@ export type InstitutionOrderByWithRelationInput = {
   storageUsedBytes?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   city?: Prisma.SortOrder
+  pendingVenueKind?: Prisma.SortOrderInput | Prisma.SortOrder
   semesterEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -384,6 +393,7 @@ export type InstitutionWhereUniqueInput = Prisma.AtLeast<{
   storageUsedBytes?: Prisma.BigIntFilter<"Institution"> | bigint | number
   timezone?: Prisma.StringFilter<"Institution"> | string
   city?: Prisma.StringFilter<"Institution"> | string
+  pendingVenueKind?: Prisma.EnumVenueKindNullableFilter<"Institution"> | $Enums.VenueKind | null
   semesterEndDate?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
@@ -424,6 +434,7 @@ export type InstitutionOrderByWithAggregationInput = {
   storageUsedBytes?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   city?: Prisma.SortOrder
+  pendingVenueKind?: Prisma.SortOrderInput | Prisma.SortOrder
   semesterEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -451,6 +462,7 @@ export type InstitutionScalarWhereWithAggregatesInput = {
   storageUsedBytes?: Prisma.BigIntWithAggregatesFilter<"Institution"> | bigint | number
   timezone?: Prisma.StringWithAggregatesFilter<"Institution"> | string
   city?: Prisma.StringWithAggregatesFilter<"Institution"> | string
+  pendingVenueKind?: Prisma.EnumVenueKindNullableWithAggregatesFilter<"Institution"> | $Enums.VenueKind | null
   semesterEndDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Institution"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Institution"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Institution"> | Date | string
@@ -469,6 +481,7 @@ export type InstitutionCreateInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -509,6 +522,7 @@ export type InstitutionUncheckedCreateInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -547,6 +561,7 @@ export type InstitutionUpdateInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -587,6 +602,7 @@ export type InstitutionUncheckedUpdateInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -626,6 +642,7 @@ export type InstitutionCreateManyInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -644,6 +661,7 @@ export type InstitutionUpdateManyMutationInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -663,6 +681,7 @@ export type InstitutionUncheckedUpdateManyInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -697,6 +716,7 @@ export type InstitutionCountOrderByAggregateInput = {
   storageUsedBytes?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   city?: Prisma.SortOrder
+  pendingVenueKind?: Prisma.SortOrder
   semesterEndDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -720,6 +740,7 @@ export type InstitutionMaxOrderByAggregateInput = {
   storageUsedBytes?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   city?: Prisma.SortOrder
+  pendingVenueKind?: Prisma.SortOrder
   semesterEndDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -739,6 +760,7 @@ export type InstitutionMinOrderByAggregateInput = {
   storageUsedBytes?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   city?: Prisma.SortOrder
+  pendingVenueKind?: Prisma.SortOrder
   semesterEndDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -941,6 +963,10 @@ export type BigIntFieldUpdateOperationsInput = {
   divide?: bigint | number
 }
 
+export type NullableEnumVenueKindFieldUpdateOperationsInput = {
+  set?: $Enums.VenueKind | null
+}
+
 export type InstitutionCreateNestedOneWithoutUserInstitutionsInput = {
   create?: Prisma.XOR<Prisma.InstitutionCreateWithoutUserInstitutionsInput, Prisma.InstitutionUncheckedCreateWithoutUserInstitutionsInput>
   connectOrCreate?: Prisma.InstitutionCreateOrConnectWithoutUserInstitutionsInput
@@ -1110,6 +1136,7 @@ export type InstitutionCreateWithoutGroupsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1149,6 +1176,7 @@ export type InstitutionUncheckedCreateWithoutGroupsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1202,6 +1230,7 @@ export type InstitutionUpdateWithoutGroupsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1241,6 +1270,7 @@ export type InstitutionUncheckedUpdateWithoutGroupsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1278,6 +1308,7 @@ export type InstitutionCreateWithoutProductsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1317,6 +1348,7 @@ export type InstitutionUncheckedCreateWithoutProductsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1370,6 +1402,7 @@ export type InstitutionUpdateWithoutProductsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1409,6 +1442,7 @@ export type InstitutionUncheckedUpdateWithoutProductsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1446,6 +1480,7 @@ export type InstitutionCreateWithoutTracksInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1485,6 +1520,7 @@ export type InstitutionUncheckedCreateWithoutTracksInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1538,6 +1574,7 @@ export type InstitutionUpdateWithoutTracksInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1577,6 +1614,7 @@ export type InstitutionUncheckedUpdateWithoutTracksInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1614,6 +1652,7 @@ export type InstitutionCreateWithoutEventsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1653,6 +1692,7 @@ export type InstitutionUncheckedCreateWithoutEventsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1706,6 +1746,7 @@ export type InstitutionUpdateWithoutEventsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1745,6 +1786,7 @@ export type InstitutionUncheckedUpdateWithoutEventsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1782,6 +1824,7 @@ export type InstitutionCreateWithoutEventStatusChangesInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1821,6 +1864,7 @@ export type InstitutionUncheckedCreateWithoutEventStatusChangesInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1874,6 +1918,7 @@ export type InstitutionUpdateWithoutEventStatusChangesInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1913,6 +1958,7 @@ export type InstitutionUncheckedUpdateWithoutEventStatusChangesInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1950,6 +1996,7 @@ export type InstitutionCreateWithoutEventInvitationsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1989,6 +2036,7 @@ export type InstitutionUncheckedCreateWithoutEventInvitationsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2042,6 +2090,7 @@ export type InstitutionUpdateWithoutEventInvitationsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2081,6 +2130,7 @@ export type InstitutionUncheckedUpdateWithoutEventInvitationsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2118,6 +2168,7 @@ export type InstitutionCreateWithoutSchedulesInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2157,6 +2208,7 @@ export type InstitutionUncheckedCreateWithoutSchedulesInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2210,6 +2262,7 @@ export type InstitutionUpdateWithoutSchedulesInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2249,6 +2302,7 @@ export type InstitutionUncheckedUpdateWithoutSchedulesInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2286,6 +2340,7 @@ export type InstitutionCreateWithoutClassesInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2325,6 +2380,7 @@ export type InstitutionUncheckedCreateWithoutClassesInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2378,6 +2434,7 @@ export type InstitutionUpdateWithoutClassesInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2417,6 +2474,7 @@ export type InstitutionUncheckedUpdateWithoutClassesInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2454,6 +2512,7 @@ export type InstitutionCreateWithoutAttendancesInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2493,6 +2552,7 @@ export type InstitutionUncheckedCreateWithoutAttendancesInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2546,6 +2606,7 @@ export type InstitutionUpdateWithoutAttendancesInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2585,6 +2646,7 @@ export type InstitutionUncheckedUpdateWithoutAttendancesInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2622,6 +2684,7 @@ export type InstitutionCreateWithoutSubscriptionPlanInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2660,6 +2723,7 @@ export type InstitutionUncheckedCreateWithoutSubscriptionPlanInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2728,6 +2792,7 @@ export type InstitutionScalarWhereInput = {
   storageUsedBytes?: Prisma.BigIntFilter<"Institution"> | bigint | number
   timezone?: Prisma.StringFilter<"Institution"> | string
   city?: Prisma.StringFilter<"Institution"> | string
+  pendingVenueKind?: Prisma.EnumVenueKindNullableFilter<"Institution"> | $Enums.VenueKind | null
   semesterEndDate?: Prisma.DateTimeNullableFilter<"Institution"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
@@ -2746,6 +2811,7 @@ export type InstitutionCreateWithoutUserInstitutionsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2785,6 +2851,7 @@ export type InstitutionUncheckedCreateWithoutUserInstitutionsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2838,6 +2905,7 @@ export type InstitutionUpdateWithoutUserInstitutionsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2877,6 +2945,7 @@ export type InstitutionUncheckedUpdateWithoutUserInstitutionsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2914,6 +2983,7 @@ export type InstitutionCreateWithoutInvitationsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2953,6 +3023,7 @@ export type InstitutionUncheckedCreateWithoutInvitationsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3006,6 +3077,7 @@ export type InstitutionUpdateWithoutInvitationsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3045,6 +3117,7 @@ export type InstitutionUncheckedUpdateWithoutInvitationsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3082,6 +3155,7 @@ export type InstitutionCreateWithoutContentRequestsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3121,6 +3195,7 @@ export type InstitutionUncheckedCreateWithoutContentRequestsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3174,6 +3249,7 @@ export type InstitutionUpdateWithoutContentRequestsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3213,6 +3289,7 @@ export type InstitutionUncheckedUpdateWithoutContentRequestsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3250,6 +3327,7 @@ export type InstitutionCreateWithoutLessonsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3289,6 +3367,7 @@ export type InstitutionUncheckedCreateWithoutLessonsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3342,6 +3421,7 @@ export type InstitutionUpdateWithoutLessonsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3381,6 +3461,7 @@ export type InstitutionUncheckedUpdateWithoutLessonsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3418,6 +3499,7 @@ export type InstitutionCreateWithoutChaptersInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3457,6 +3539,7 @@ export type InstitutionUncheckedCreateWithoutChaptersInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3510,6 +3593,7 @@ export type InstitutionUpdateWithoutChaptersInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3549,6 +3633,7 @@ export type InstitutionUncheckedUpdateWithoutChaptersInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3586,6 +3671,7 @@ export type InstitutionCreateWithoutBooksInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3625,6 +3711,7 @@ export type InstitutionUncheckedCreateWithoutBooksInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3678,6 +3765,7 @@ export type InstitutionUpdateWithoutBooksInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3717,6 +3805,7 @@ export type InstitutionUncheckedUpdateWithoutBooksInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3754,6 +3843,7 @@ export type InstitutionCreateWithoutBookReviewsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3793,6 +3883,7 @@ export type InstitutionUncheckedCreateWithoutBookReviewsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3846,6 +3937,7 @@ export type InstitutionUpdateWithoutBookReviewsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3885,6 +3977,7 @@ export type InstitutionUncheckedUpdateWithoutBookReviewsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3922,6 +4015,7 @@ export type InstitutionCreateWithoutNotificationsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3961,6 +4055,7 @@ export type InstitutionUncheckedCreateWithoutNotificationsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4014,6 +4109,7 @@ export type InstitutionUpdateWithoutNotificationsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4053,6 +4149,7 @@ export type InstitutionUncheckedUpdateWithoutNotificationsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4090,6 +4187,7 @@ export type InstitutionCreateWithoutVenuesInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4129,6 +4227,7 @@ export type InstitutionUncheckedCreateWithoutVenuesInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4182,6 +4281,7 @@ export type InstitutionUpdateWithoutVenuesInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4221,6 +4321,7 @@ export type InstitutionUncheckedUpdateWithoutVenuesInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4258,6 +4359,7 @@ export type InstitutionCreateWithoutVenueBlocksInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4297,6 +4399,7 @@ export type InstitutionUncheckedCreateWithoutVenueBlocksInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4350,6 +4453,7 @@ export type InstitutionUpdateWithoutVenueBlocksInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4389,6 +4493,7 @@ export type InstitutionUncheckedUpdateWithoutVenueBlocksInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4426,6 +4531,7 @@ export type InstitutionCreateWithoutVenueBookingsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4465,6 +4571,7 @@ export type InstitutionUncheckedCreateWithoutVenueBookingsInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4518,6 +4625,7 @@ export type InstitutionUpdateWithoutVenueBookingsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4557,6 +4665,7 @@ export type InstitutionUncheckedUpdateWithoutVenueBookingsInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4594,6 +4703,7 @@ export type InstitutionCreateManySubscriptionPlanInput = {
   storageUsedBytes?: bigint | number
   timezone: string
   city: string
+  pendingVenueKind?: $Enums.VenueKind | null
   semesterEndDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4612,6 +4722,7 @@ export type InstitutionUpdateWithoutSubscriptionPlanInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4650,6 +4761,7 @@ export type InstitutionUncheckedUpdateWithoutSubscriptionPlanInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4688,6 +4800,7 @@ export type InstitutionUncheckedUpdateManyWithoutSubscriptionPlanInput = {
   storageUsedBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingVenueKind?: Prisma.NullableEnumVenueKindFieldUpdateOperationsInput | $Enums.VenueKind | null
   semesterEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4909,6 +5022,7 @@ export type InstitutionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   storageUsedBytes?: boolean
   timezone?: boolean
   city?: boolean
+  pendingVenueKind?: boolean
   semesterEndDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4950,6 +5064,7 @@ export type InstitutionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   storageUsedBytes?: boolean
   timezone?: boolean
   city?: boolean
+  pendingVenueKind?: boolean
   semesterEndDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4970,6 +5085,7 @@ export type InstitutionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   storageUsedBytes?: boolean
   timezone?: boolean
   city?: boolean
+  pendingVenueKind?: boolean
   semesterEndDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4990,12 +5106,13 @@ export type InstitutionSelectScalar = {
   storageUsedBytes?: boolean
   timezone?: boolean
   city?: boolean
+  pendingVenueKind?: boolean
   semesterEndDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InstitutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "slug" | "type" | "status" | "reviewStatus" | "subscriptionPlanId" | "trialEndsAt" | "subscriptionEndsAt" | "planChosenAt" | "storageUsedBytes" | "timezone" | "city" | "semesterEndDate" | "createdAt" | "updatedAt", ExtArgs["result"]["institution"]>
+export type InstitutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "slug" | "type" | "status" | "reviewStatus" | "subscriptionPlanId" | "trialEndsAt" | "subscriptionEndsAt" | "planChosenAt" | "storageUsedBytes" | "timezone" | "city" | "pendingVenueKind" | "semesterEndDate" | "createdAt" | "updatedAt", ExtArgs["result"]["institution"]>
 export type InstitutionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subscriptionPlan?: boolean | Prisma.SubscriptionPlanDefaultArgs<ExtArgs>
   userInstitutions?: boolean | Prisma.Institution$userInstitutionsArgs<ExtArgs>
@@ -5102,6 +5219,11 @@ export type $InstitutionPayload<ExtArgs extends runtime.Types.Extensions.Interna
      * Ciudad para buscar grupos y espacios. Obligatoria; vacía en las filas anteriores a E3.
      */
     city: string
+    /**
+     * Tipo de lugar elegido al registrar un VENUE. No nulo = el paso `venue` del onboarding sigue pendiente;
+     * crear el primer espacio o saltar el paso lo vuelve null.
+     */
+    pendingVenueKind: $Enums.VenueKind | null
     /**
      * Último día de clases que generan los horarios. Null = SEMESTER_END_DATE (AB#544).
      */
@@ -5565,6 +5687,7 @@ export interface InstitutionFieldRefs {
   readonly storageUsedBytes: Prisma.FieldRef<"Institution", 'BigInt'>
   readonly timezone: Prisma.FieldRef<"Institution", 'String'>
   readonly city: Prisma.FieldRef<"Institution", 'String'>
+  readonly pendingVenueKind: Prisma.FieldRef<"Institution", 'VenueKind'>
   readonly semesterEndDate: Prisma.FieldRef<"Institution", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Institution", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Institution", 'DateTime'>

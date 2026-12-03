@@ -553,6 +553,13 @@ export type BigIntFilter<$PrismaModel = never> = {
   not?: Prisma.NestedBigIntFilter<$PrismaModel> | bigint | number
 }
 
+export type EnumVenueKindNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenueKind | Prisma.EnumVenueKindFieldRefInput<$PrismaModel> | null
+  in?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumVenueKindNullableFilter<$PrismaModel> | $Enums.VenueKind | null
+}
+
 export type EnumInstitutionTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.InstitutionType | Prisma.EnumInstitutionTypeFieldRefInput<$PrismaModel>
   in?: $Enums.InstitutionType[] | Prisma.ListEnumInstitutionTypeFieldRefInput<$PrismaModel>
@@ -597,6 +604,16 @@ export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedBigIntFilter<$PrismaModel>
   _min?: Prisma.NestedBigIntFilter<$PrismaModel>
   _max?: Prisma.NestedBigIntFilter<$PrismaModel>
+}
+
+export type EnumVenueKindNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenueKind | Prisma.EnumVenueKindFieldRefInput<$PrismaModel> | null
+  in?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumVenueKindNullableWithAggregatesFilter<$PrismaModel> | $Enums.VenueKind | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVenueKindNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVenueKindNullableFilter<$PrismaModel>
 }
 
 export type EnumContentRequestTypeFilter<$PrismaModel = never> = {
@@ -1290,6 +1307,13 @@ export type NestedBigIntFilter<$PrismaModel = never> = {
   not?: Prisma.NestedBigIntFilter<$PrismaModel> | bigint | number
 }
 
+export type NestedEnumVenueKindNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenueKind | Prisma.EnumVenueKindFieldRefInput<$PrismaModel> | null
+  in?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumVenueKindNullableFilter<$PrismaModel> | $Enums.VenueKind | null
+}
+
 export type NestedEnumInstitutionTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.InstitutionType | Prisma.EnumInstitutionTypeFieldRefInput<$PrismaModel>
   in?: $Enums.InstitutionType[] | Prisma.ListEnumInstitutionTypeFieldRefInput<$PrismaModel>
@@ -1334,6 +1358,16 @@ export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedBigIntFilter<$PrismaModel>
   _min?: Prisma.NestedBigIntFilter<$PrismaModel>
   _max?: Prisma.NestedBigIntFilter<$PrismaModel>
+}
+
+export type NestedEnumVenueKindNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VenueKind | Prisma.EnumVenueKindFieldRefInput<$PrismaModel> | null
+  in?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.VenueKind[] | Prisma.ListEnumVenueKindFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumVenueKindNullableWithAggregatesFilter<$PrismaModel> | $Enums.VenueKind | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVenueKindNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVenueKindNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumContentRequestTypeFilter<$PrismaModel = never> = {

@@ -46,6 +46,16 @@ describe('AuthService.getCredentialByEmail — estado de onboarding', () => {
     expect(result?.nextSteps).toEqual(['choose-plan']);
   });
 
+  it('director de un espacio con pendingVenueKind recibe venue; sin él, nada', async () => {
+    const m = (pendingVenueKind: string | null) => [
+      { contextRole: 'director', institution: { planChosenAt: new Date(), pendingVenueKind } },
+    ];
+    prisma.userInstitution.findMany.mockResolvedValue(m('CAFE'));
+    expect((await service.getCredentialByEmail('a@b.com'))?.nextSteps).toEqual(['venue']);
+    prisma.userInstitution.findMany.mockResolvedValue(m(null));
+    expect((await service.getCredentialByEmail('a@b.com'))?.nextSteps).toEqual([]);
+  });
+
   it('una invitación pendiente gana', async () => {
     prisma.institutionInvitation.findFirst.mockResolvedValue({ uid: 'inv1' });
 

@@ -4342,6 +4342,7 @@ export const InstitutionScalarFieldEnum = {
   storageUsedBytes: 'storageUsedBytes',
   timezone: 'timezone',
   city: 'city',
+  pendingVenueKind: 'pendingVenueKind',
   semesterEndDate: 'semesterEndDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -4970,6 +4971,20 @@ export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
+ * Reference to a field of type 'VenueKind'
+ */
+export type EnumVenueKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VenueKind'>
+    
+
+
+/**
+ * Reference to a field of type 'VenueKind[]'
+ */
+export type ListEnumVenueKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VenueKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'MediaKind[]'
  */
 export type ListEnumMediaKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MediaKind[]'>
@@ -5078,20 +5093,6 @@ export type EnumNotificationEmailStatusFieldRefInput<$PrismaModel> = FieldRefInp
  * Reference to a field of type 'NotificationEmailStatus[]'
  */
 export type ListEnumNotificationEmailStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationEmailStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'VenueKind'
- */
-export type EnumVenueKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VenueKind'>
-    
-
-
-/**
- * Reference to a field of type 'VenueKind[]'
- */
-export type ListEnumVenueKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VenueKind[]'>
     
 
 

@@ -10,7 +10,9 @@ import {
   IsTimeZone,
   IsNotEmpty,
   IsDateString,
+  ValidateIf,
 } from 'class-validator';
+import { VenueKind } from 'src/generated/prisma/client';
 import {
   NOMBRE_PERSONA,
   NOMBRE_PERSONA_MSG,
@@ -43,9 +45,15 @@ export class CreateInstitutionDto {
   @Matches(SLUG, { message: SLUG_MSG })
   slug: string;
 
-  @ApiProperty({ enum: ['EDUCATIONAL', 'INDEPENDENT'] })
-  @IsIn(['EDUCATIONAL', 'INDEPENDENT'])
-  type: 'EDUCATIONAL' | 'INDEPENDENT';
+  @ApiProperty({ enum: ['EDUCATIONAL', 'INDEPENDENT', 'VENUE'] })
+  @IsIn(['EDUCATIONAL', 'INDEPENDENT', 'VENUE'])
+  type: 'EDUCATIONAL' | 'INDEPENDENT' | 'VENUE';
+
+  /** Obligatorio con `type = VENUE`; en los demás tipos el service lo rechaza con 400. */
+  @ApiProperty({ enum: VenueKind, required: false })
+  @ValidateIf((o) => o.type === 'VENUE')
+  @IsIn(Object.values(VenueKind))
+  venueKind?: VenueKind;
 
   @ApiProperty({ example: 'Tunja' })
   @Trim()

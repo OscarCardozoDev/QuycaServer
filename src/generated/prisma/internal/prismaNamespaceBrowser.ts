@@ -491,6 +491,7 @@ export const InstitutionScalarFieldEnum = {
   storageUsedBytes: 'storageUsedBytes',
   timezone: 'timezone',
   city: 'city',
+  pendingVenueKind: 'pendingVenueKind',
   semesterEndDate: 'semesterEndDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

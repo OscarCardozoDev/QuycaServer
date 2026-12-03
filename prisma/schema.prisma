@@ -799,6 +799,9 @@ model Institution {
   timezone           String                  @db.VarChar(64)
   /// Ciudad para buscar grupos y espacios. Obligatoria; vacía en las filas anteriores a E3.
   city               String                  @db.VarChar(80)
+  /// Tipo de lugar elegido al registrar un VENUE. No nulo = el paso `venue` del onboarding sigue pendiente;
+  /// crear el primer espacio o saltar el paso lo vuelve null.
+  pendingVenueKind   VenueKind?
   /// Último día de clases que generan los horarios. Null = SEMESTER_END_DATE (AB#544).
   semesterEndDate    DateTime?               @db.Date
 

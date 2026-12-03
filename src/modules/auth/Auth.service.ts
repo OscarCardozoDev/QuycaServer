@@ -86,7 +86,7 @@ export class AuthService {
     // extensión de Prisma, así que cada filtro va escrito a mano.
     const memberships = await this.prismaService.userInstitution.findMany({
       where: { userId: uid, isActive: true },
-      select: { contextRole: true, institution: { select: { planChosenAt: true } } },
+      select: { contextRole: true, institution: { select: { planChosenAt: true, pendingVenueKind: true } } },
     });
 
     // El paso `choose-plan` es de quien puede elegir el plan.
@@ -123,6 +123,7 @@ export class AuthService {
       hasPendingInvitation: Boolean(pendingInvitation),
       isRector: Boolean(planMembership),
       institutionNeedsPlan: planMembership?.institution.planChosenAt == null,
+      venueStepPending: planMembership?.institution.pendingVenueKind != null,
       hasPlatformGroup: Boolean(platformGroup),
     });
   }

@@ -15,6 +15,7 @@ export const ONBOARDING_STEPS = [
   'complete-profile',
   'choose-platform-group',
   'choose-plan',
+  'venue',
   'accept-invitation',
 ] as const;
 
@@ -30,6 +31,8 @@ export interface OnboardingState {
   isRector: boolean;
   /** Director cuya institución todavía no decidió plan (planChosenAt null). */
   institutionNeedsPlan: boolean;
+  /** Su institución VENUE todavía no tiene el primer espacio ni saltó el paso (`pendingVenueKind`). */
+  venueStepPending: boolean;
   /** Ya pertenece a algún grupo de quyca-platform. */
   hasPlatformGroup: boolean;
 }
@@ -52,6 +55,7 @@ export function resolveOnboardingSteps(
 
   if (state.isRector) {
     if (state.institutionNeedsPlan) steps.push('choose-plan');
+    if (state.venueStepPending) steps.push('venue');
     return steps;
   }
 

@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { InstitutionService } from '../Institution.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
@@ -81,6 +81,33 @@ describe('InstitutionService', () => {
       expect(prisma.userInstitution.create).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ contextRole: 'director' }) })
       );
+    });
+  });
+
+  describe('createInstitution VENUE', () => {
+    const venueDto = {
+      name: 'Café', slug: 'e7-cafe', type: 'VENUE' as const, venueKind: 'CAFE' as const, city: 'Tunja',
+      timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
+      email: 'a@b.com', password: 'Pass@1234!',
+    };
+
+    it('nace con plan espacio, ACTIVE, plan elegido, sin prueba y con el paso pendiente', async () => {
+      prisma.subscriptionPlan.findUnique.mockResolvedValue({ uid: 'espacio-uid', slug: 'espacio' });
+      prisma.institution.findUnique.mockResolvedValue(null);
+      prisma.institution.create.mockResolvedValue({ uid: 'inst-uid' });
+      prisma.credentials.create.mockResolvedValue({ uid: 'cred-uid' });
+      await service.createInstitution(venueDto);
+      expect(prisma.subscriptionPlan.findUnique).toHaveBeenCalledWith({ where: { slug: 'espacio' } });
+      const { data } = prisma.institution.create.mock.calls[0][0];
+      expect(data).toEqual(expect.objectContaining({
+        status: 'ACTIVE', trialEndsAt: null, pendingVenueKind: 'CAFE', subscriptionPlanId: 'espacio-uid',
+      }));
+      expect(data.planChosenAt).toBeInstanceOf(Date);
+    });
+
+    it('venueKind en una institución que no es VENUE responde 400 sin crear nada', async () => {
+      await expect(service.createInstitution({ ...venueDto, type: 'EDUCATIONAL' })).rejects.toThrow(BadRequestException);
+      expect(prisma.institution.create).not.toHaveBeenCalled();
     });
   });
 
