@@ -70,6 +70,13 @@ export interface DomainEventMap {
   'institution.reviewed': { status: 'APPROVED' | 'SUSPENDED'; actorId?: string };
   'membership.deactivated': { userId: string; actorId?: string };
   'membership.reactivated': { userId: string; actorId?: string };
+  'venue.booking_requested': { bookingId: string; actorId: string };
+  'venue.booking_accepted': { bookingId: string; actorId: string };
+  'venue.booking_rejected': { bookingId: string; actorId: string };
+  /** Sin actor: lo dispara el trabajador de vencimiento. */
+  'venue.booking_expired': { bookingId: string };
+  /** `by`: quién canceló; el aviso va a la otra parte. */
+  'venue.booking_cancelled': { bookingId: string; actorId: string; by: 'requester' | 'manager' };
   'lesson.submitted': { lessonId: string; actorId: string };
   'lesson.reviewed': {
     lessonId: string;

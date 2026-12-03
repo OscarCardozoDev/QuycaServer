@@ -20,7 +20,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { EventType, VenueAmenity, VenueKind, VenuePhotoKind } from 'src/generated/prisma/client';
+import { BookingStatus, EventType, VenueAmenity, VenueKind, VenuePhotoKind } from 'src/generated/prisma/client';
 import { WALL_TIME_RE } from 'src/utils/institutionTime';
 
 // ─── Params ──────────────────────────────────────────────────────────────────
@@ -207,4 +207,66 @@ export class VenueEventsDto {
 
   @ApiPropertyOptional({ enum: EventType }) @IsOptional() @IsEnum(EventType)
   type?: EventType;
+}
+
+// ─── Solicitudes ─────────────────────────────────────────────────────────────
+
+/** Sin `requesterId` ni `institutionId`: salen de la sesión y del espacio. */
+export class CreateVenueBookingDto {
+  @ApiProperty() @IsString() @MinLength(1) @MaxLength(100)
+  title: string;
+
+  @ApiProperty({ enum: EventType }) @IsEnum(EventType)
+  activityType: EventType;
+
+  @ApiProperty() @IsString() @MinLength(1) @MaxLength(1000)
+  description: string;
+
+  @ApiProperty({ example: '2027-02-06T18:00', description: 'Hora de pared en la zona del espacio' })
+  @Matches(WALL_TIME_RE, { message: 'startsAt debe ser YYYY-MM-DDTHH:mm' })
+  startsAt: string;
+
+  @ApiProperty({ example: '2027-02-06T20:00' })
+  @Matches(WALL_TIME_RE, { message: 'endsAt debe ser YYYY-MM-DDTHH:mm' })
+  endsAt: string;
+
+  @ApiProperty() @IsString() @MinLength(1) @MaxLength(80)
+  contactName: string;
+
+  @ApiProperty() @IsEmail() @MaxLength(120)
+  contactEmail: string;
+
+  @ApiProperty() @IsString() @MinLength(1) @MaxLength(30)
+  contactPhone: string;
+}
+
+export class ListVenueBookingsDto {
+  @ApiPropertyOptional({ enum: BookingStatus }) @IsOptional() @IsEnum(BookingStatus)
+  status?: BookingStatus;
+
+  @ApiPropertyOptional() @IsOptional() @IsUUID()
+  venueId?: string;
+}
+
+export const BOOKING_DECISIONS = ['ACCEPT', 'REJECT', 'CANCEL', 'CANCEL_FORCE_MAJEURE'] as const;
+export type BookingDecision = (typeof BOOKING_DECISIONS)[number];
+
+export class RespondVenueBookingDto {
+  @ApiProperty({ enum: BOOKING_DECISIONS }) @IsIn(BOOKING_DECISIONS)
+  decision: BookingDecision;
+
+  @ApiPropertyOptional({ description: 'Obligatoria al rechazar o cancelar' })
+  @IsOptional() @IsString() @MaxLength(500)
+  note?: string;
+}
+
+export class MyVenueBookingsDto {
+  @ApiPropertyOptional({ enum: ['active', 'closed'] })
+  @IsOptional() @IsIn(['active', 'closed'])
+  scope?: 'active' | 'closed';
+}
+
+export class CancelMyVenueBookingDto {
+  @ApiProperty() @IsString() @MinLength(1) @MaxLength(500)
+  reason: string;
 }

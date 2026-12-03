@@ -6,7 +6,10 @@ import { PhotosModule } from 'src/modules/photos/Photos.module';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { VenueController } from './Venue.controller';
+import { MeVenueBookingsController } from './MeVenueBookings.controller';
 import { VenueService } from './Venue.service';
+import { VenueBookingService } from './Venue-booking.service';
+import { VenueBookingExpirer } from './venue-booking-expirer';
 
 @Module({
   imports: [
@@ -20,8 +23,8 @@ import { VenueService } from './Venue.service';
       }),
     }),
   ],
-  controllers: [VenueController],
-  providers: [VenueService, TenantGuard, ContextRoleGuard],
+  controllers: [VenueController, MeVenueBookingsController],
+  providers: [VenueService, VenueBookingService, VenueBookingExpirer, TenantGuard, ContextRoleGuard],
   exports: [VenueService],
 })
 export class VenueModule {}

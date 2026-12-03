@@ -958,6 +958,15 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /me/venue-bookings": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /notifications": {
     "contextRoles": [],
     "crossTenant": false,
@@ -1269,6 +1278,34 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "guards": [],
     "platformPermission": null,
   },
+  "GET /venues/bookings": {
+    "contextRoles": [
+      "director",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /venues/calendar": {
+    "contextRoles": [
+      "director",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /venues/directory": {
     "contextRoles": [],
     "crossTenant": false,
@@ -1535,6 +1572,15 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": "platform.lessons.review",
   },
+  "PATCH /me/venue-bookings/:id/cancel": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "platformPermission": null,
+  },
   "PATCH /notifications/:uid/read": {
     "contextRoles": [],
     "crossTenant": false,
@@ -1690,6 +1736,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "platformPermission": null,
   },
   "PATCH /venues/:id/publish": {
+    "contextRoles": [
+      "director",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "PATCH /venues/bookings/:id": {
     "contextRoles": [
       "director",
     ],
@@ -2220,6 +2280,15 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
       "TenantGuard",
       "ContextRoleGuard",
       "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /venues/:id/bookings": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
     ],
     "platformPermission": null,
   },

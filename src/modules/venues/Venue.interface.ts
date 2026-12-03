@@ -1,5 +1,10 @@
 import type { VenuePhotoKind } from 'src/generated/prisma/client';
-import type { CreateVenueDto, UpdateVenueDto } from './Venue.dto';
+import type {
+  BookingDecision,
+  CreateVenueBookingDto,
+  CreateVenueDto,
+  UpdateVenueDto,
+} from './Venue.dto';
 
 /** El DTO más lo que pone el guard: la institución activa. */
 export interface CreateVenueUseCase {
@@ -28,4 +33,18 @@ export interface AddVenuePhotoUseCase {
   base64: string;
   name: string;
   kind: VenuePhotoKind;
+}
+
+/** El DTO más lo que pone la sesión: quién solicita. */
+export interface CreateVenueBookingUseCase {
+  venueId: string;
+  requesterId: string;
+  data: CreateVenueBookingDto;
+}
+
+export interface RespondVenueBookingUseCase {
+  bookingId: string;
+  actorId: string;
+  decision: BookingDecision;
+  note?: string;
 }

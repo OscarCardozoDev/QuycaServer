@@ -25,13 +25,17 @@ import type { ActiveInstitution } from 'src/interface/jwtPayload';
 import { AnySession, Public, RequirePermission } from 'src/permissions/permissions';
 import { wallTimeToUtc } from 'src/utils/institutionTime';
 import { VenueService } from './Venue.service';
+import { VenueBookingService } from './Venue-booking.service';
 import {
   AddVenuePhotoDto,
   BookableVenueDto,
   CreateVenueBlockDto,
+  CreateVenueBookingDto,
   CreateVenueDto,
+  ListVenueBookingsDto,
   ListVenuesDto,
   PublishVenueDto,
+  RespondVenueBookingDto,
   SetScheduleDto,
   UpdateVenueDto,
   VenueAvailabilityDto,
@@ -51,10 +55,21 @@ const Manage = () =>
     RequireFeature('venues'),
   );
 
+/** Responder solicitudes: sesión, institución activa, permiso y plan. */
+const Review = () =>
+  applyDecorators(
+    UseGuards(AuthGuard, TenantGuard, ContextRoleGuard, FeatureGuard),
+    RequirePermission('venues.bookings.review'),
+    RequireFeature('venues'),
+  );
+
 @ApiTags('venues')
 @Controller('venues')
 export class VenueController {
-  constructor(private readonly venues: VenueService) {}
+  constructor(
+    private readonly venues: VenueService,
+    private readonly bookings: VenueBookingService,
+  ) {}
 
   // Las rutas fijas van antes de `:slug`: Nest resuelve en orden de declaración.
 
@@ -70,6 +85,43 @@ export class VenueController {
   @ApiOperation({ summary: 'Un espacio para editarlo, con lo que falta para publicar' })
   getForManage(@Param() { id }: VenueIdParamDto) {
     return this.venues.getForManage(id);
+  }
+
+  @Review()
+  @Get('bookings')
+  @ApiOperation({ summary: 'Solicitudes de los espacios de la institución' })
+  listBookings(@Query() query: ListVenueBookingsDto) {
+    return this.bookings.list(query);
+  }
+
+  @Review()
+  @Get('calendar')
+  @ApiOperation({ summary: 'Horario, bloqueos y solicitudes de los espacios' })
+  calendar(@Query() query: VenueAvailabilityDto) {
+    return this.bookings.calendar(query);
+  }
+
+  @Review()
+  @Patch('bookings/:id')
+  @ApiOperation({ summary: 'Aceptar, rechazar o cancelar una solicitud' })
+  respond(
+    @Param() { id }: VenueIdParamDto,
+    @Body() { decision, note }: RespondVenueBookingDto,
+    @CurrentUser('uid') uid: string,
+  ) {
+    return this.bookings.respond({ bookingId: id, actorId: uid, decision, note });
+  }
+
+  @AnySession()
+  @UseGuards(AuthGuard)
+  @Post(':id/bookings')
+  @ApiOperation({ summary: 'Solicitar un espacio' })
+  requestBooking(
+    @Param() { id }: VenueIdParamDto,
+    @Body() data: CreateVenueBookingDto,
+    @CurrentUser('uid') uid: string,
+  ) {
+    return this.bookings.create({ venueId: id, requesterId: uid, data });
   }
 
   @AnySession()
