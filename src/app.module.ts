@@ -14,6 +14,7 @@ import { StylesModule } from 'src/modules/styles/Styles.module';
 import { GroupModule } from 'src/modules/groups/Group.module';
 import { ProductModule } from 'src/modules/products/Product.module';
 import { EventModule } from 'src/modules/events/Event.module';
+import { VenueModule } from 'src/modules/venues/Venue.module';
 import { ScheduleModule } from 'src/modules/schedule/Schedule.module';
 import { ClassesModule } from 'src/modules/classes/Classes.module';
 import { RolesModule } from 'src/modules/roles/Roles.module';
@@ -73,6 +74,7 @@ import configurationApp from 'config/configuration-app';
     GroupModule,
     ProductModule,
     EventModule,
+    VenueModule,
     ScheduleModule,
     ClassesModule,
     RolesModule,

@@ -26,6 +26,7 @@ import { TrackController } from 'src/modules/products/Track.controller';
 import { RolesController } from 'src/modules/roles/Roles.controller';
 import { ScheduleController } from 'src/modules/schedule/Schedule.controller';
 import { StylesController } from 'src/modules/styles/Styles.controller';
+import { VenueController } from 'src/modules/venues/Venue.controller';
 import { UserController } from 'src/modules/user/User.controller';
 import { PlatformController } from 'src/modules/platform/Platform.controller';
 import { NotificationsController } from 'src/modules/notifications/notifications.controller';
@@ -48,7 +49,7 @@ const CONTROLLERS = [
   ClassesController, EventController, GroupController, InstitutionController, PlansController,
   ChapterController, LessonController, PhotosController, ProductController, TrackController,
   RolesController, ScheduleController, StylesController, UserController, PlatformController,
-  NotificationsController, IdeaController, StudyController,
+  NotificationsController, IdeaController, StudyController, VenueController,
 ];
 
 const meta = <T>(key: string, target: object): T | undefined => Reflect.getMetadata(key, target);

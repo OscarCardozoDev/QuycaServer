@@ -1,5 +1,5 @@
 import {
-  Controller, Post, Get, Patch, Delete, Body, Param, UseGuards, Req, ForbiddenException,
+  Controller, Post, Get, Patch, Delete, Body, Param, Query, UseGuards, Req, ForbiddenException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -10,7 +10,7 @@ import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { Institution } from 'src/decorators/institution.decorator';
 import type { ActiveInstitution, AuthenticatedRequest } from 'src/interface/jwtPayload';
 import {
-  CreateInstitutionDto, UpdateInstitutionDto,
+  CreateInstitutionDto, UpdateInstitutionDto, SlugAvailableDto,
   CreateInvitationDto, RespondInvitationDto, ChangePlanDto,
 } from './Institution.dto';
 import { AnySession, Public, RequirePermission } from 'src/permissions/permissions';
@@ -29,6 +29,15 @@ export class InstitutionController {
   @ApiOperation({ summary: 'Registrar nueva institución (público)' })
   async create(@Body() dto: CreateInstitutionDto) {
     return this.institutionService.createInstitution(dto);
+  }
+
+  // Declarada antes de 'institutions/:slug': si no, `slug-available` matchea como slug.
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Public()
+  @Get('institutions/slug-available')
+  @ApiOperation({ summary: '¿Está libre la dirección en Quyca? (público)' })
+  async slugAvailable(@Query() { slug }: SlugAvailableDto) {
+    return this.institutionService.slugAvailable(slug);
   }
 
   @AnySession()

@@ -34,6 +34,14 @@ export class InstitutionService {
     private readonly configService: ConfigService,
   ) {}
 
+  async slugAvailable(slug: string): Promise<{ available: boolean }> {
+    const found = await this.prismaService.institution.findUnique({
+      where: { slug },
+      select: { uid: true },
+    });
+    return { available: !found };
+  }
+
   async createInstitution(data: CreateInstitutionDto): Promise<{ uid: string }> {
     // El plan ya no viene del caller: la institución nace en el gratuito y el
     // director elige después, una vez verificado el correo. Ver el spec de

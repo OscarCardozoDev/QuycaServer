@@ -23,6 +23,13 @@ import {
 } from 'src/common/validation';
 import { ApiProperty } from '@nestjs/swagger';
 
+export class SlugAvailableDto {
+  @ApiProperty({ example: 'esp-usta' })
+  @IsString()
+  @Matches(SLUG, { message: SLUG_MSG })
+  slug: string;
+}
+
 export class CreateInstitutionDto {
   @ApiProperty() @IsString() @MaxLength(100) name: string;
 

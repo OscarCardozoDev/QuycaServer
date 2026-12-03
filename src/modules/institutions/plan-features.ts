@@ -43,8 +43,6 @@ export const UNGATED_FEATURES: Record<string, string> = {
     'La recorta el tipo de institución (src/permissions/effective.ts), no el plan.',
   library:
     'La recorta el tipo de institución (src/permissions/effective.ts), no el plan.',
-  venues:
-    'Sus endpoints entran en E4 (plan 2026-12-02-e2-modelo-de-espacios); ahí se exige con @RequireFeature.',
 };
 
 export interface PlanFeature {
