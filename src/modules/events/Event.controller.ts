@@ -13,8 +13,10 @@ import {
   ParseUUIDPipe,
   UseGuards,
   Req,
+  Res,
   BadRequestException,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
@@ -47,6 +49,7 @@ import {
   SendInvitationDto,
   RespondInvitationDto,
   GetEventsDto,
+  MineEventsDto,
   EventCalendarRangeDto,
   EventParamsDto,
   EventPhotoParamsDto,
@@ -154,6 +157,21 @@ export class EventController {
     });
   }
 
+  @AnyMember()
+  @Get('mine')
+  @UseGuards(AuthGuard, TenantGuard)
+  @ApiOperation({
+    summary: 'Mis eventos: los que creé y aquellos donde participa un grupo mío',
+  })
+  async getMine(@Query() query: MineEventsDto, @CurrentUser('uid') uid: string) {
+    return this.eventService.getMine({
+      uid,
+      status: query.status,
+      page: query.page ?? 1,
+      pageSize: query.pageSize ?? 8,
+    });
+  }
+
   @Public()
   @Get('getByGroup/:uid')
   @ApiOperation({ summary: 'Obtener eventos de un grupo específico (público)' })
@@ -246,6 +264,52 @@ export class EventController {
   @ApiOperation({ summary: 'Obtener detalle de un evento publicado (público)' })
   async getById(@Param() params: EventParamsDto) {
     return this.eventService.getById(params.uid, 'public');
+  }
+
+  @AnyMember()
+  @Get(':uid/history')
+  @UseGuards(AuthGuard, TenantGuard)
+  @ApiOperation({ summary: 'Historial de estados de un evento de la institución activa' })
+  async getHistory(@Param() params: EventParamsDto) {
+    return this.eventService.getHistory(params.uid);
+  }
+
+  @Get(':uid/preview')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({ summary: 'Vista previa del evento como lo ve el público (creador)' })
+  @RequirePermission('events.propose')
+  async getPreview(@Param() params: EventParamsDto, @Req() req: AuthenticatedRequest) {
+    return this.eventService.getPreview(params.uid, actorOf(req));
+  }
+
+  @Public()
+  @Get(':uid/calendar.ics')
+  @ApiOperation({ summary: 'Archivo .ics de un evento publicado (público)' })
+  async getIcs(
+    @Param() params: EventParamsDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.sendIcs(res, await this.eventService.getIcs(params.uid));
+  }
+
+  @AnyMember()
+  @Get(':uid/manage/calendar.ics')
+  @UseGuards(AuthGuard, TenantGuard)
+  @ApiOperation({ summary: 'Archivo .ics de un evento sin publicar (creador o docente participante)' })
+  async getManageIcs(
+    @Param() params: EventParamsDto,
+    @Req() req: AuthenticatedRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.sendIcs(res, await this.eventService.getIcs(params.uid, actorOf(req)));
+  }
+
+  private sendIcs(res: Response, ics: { fileName: string; body: string }) {
+    res.set({
+      'Content-Type': 'text/calendar; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${ics.fileName}"`,
+    });
+    return ics.body;
   }
 
   @Get('manage/:uid')

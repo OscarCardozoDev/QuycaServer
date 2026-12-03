@@ -21,11 +21,13 @@ import {
   RespondEventInvitationUseCase,
   SearchGroupsUseCase,
   EventCalendarQuery,
+  MineEventsQuery,
   EventStatus,
   EventPhotoType,
   InvitationStatus,
 } from './Event.interface';
 import { GetEventsDto } from './Event.dto';
+import { toIcs, icsFileName } from './event-ics';
 import type { Prisma } from 'src/generated/prisma/client';
 import type { ActorContext } from 'src/interface/jwtPayload';
 import { assertTransition, missingForSubmit, substantiveChanged } from './event-rules';
@@ -68,13 +70,85 @@ const PUBLIC_CALENDAR_EVENT_SELECT = {
   institution: { select: { name: true, timezone: true } },
 } as const;
 
+const ICS_EVENT_SELECT = {
+  uid: true,
+  name: true,
+  description: true,
+  startDate: true,
+  endDate: true,
+  placeName: true,
+  address: true,
+  locationUrl: true,
+} as const;
+
 type CalendarEvent = Prisma.EventsGetPayload<{
   select: typeof CALENDAR_EVENT_SELECT;
 }>;
 type PublicCalendarEvent = Omit<
   Prisma.EventsGetPayload<{ select: typeof PUBLIC_CALENDAR_EVENT_SELECT }>,
   'institutionId'
->;
+> & { participatingGroups: string[] };
+
+const MINE_EVENT_SELECT = {
+  uid: true,
+  name: true,
+  eventType: true,
+  status: true,
+  startDate: true,
+  endDate: true,
+  locationKind: true,
+  placeName: true,
+  address: true,
+  createdById: true,
+  institution: { select: { name: true, timezone: true } },
+  groups: { select: { group: { select: { uid: true, name: true } } } },
+  photos: {
+    where: { photoType: EventPhotoType.HERO },
+    select: { photo: { select: { uid: true, url: true } } },
+    take: 1,
+  },
+} as const;
+
+/** Detalle del evento. `publicView` oculta las obras dadas de baja o escondidas por moderación (AB#64). */
+const detailInclude = (publicView: boolean) =>
+  ({
+    institution: { select: { timezone: true } },
+    groups: {
+      select: {
+        group: { select: { uid: true, name: true, categoryId: true } },
+      },
+    },
+    products: {
+      ...(publicView && {
+        where: { product: { isActive: true, hiddenAt: null } },
+      }),
+      select: {
+        product: {
+          select: {
+            uid: true,
+            name: true,
+            description: true,
+            photos: {
+              where: { isMain: true },
+              select: {
+                photo: { select: { uid: true, url: true } },
+              },
+              take: 1,
+            },
+          },
+        },
+      },
+    },
+    photos: {
+      select: {
+        photoType: true,
+        photo: { select: { uid: true, url: true } },
+      },
+    },
+    createdBy: {
+      select: { uid: true, name: true, lastName: true },
+    },
+  }) satisfies Prisma.EventsInclude;
 
 /* =========================
  * TIPOS AUXILIARES
@@ -571,11 +645,30 @@ export class EventService {
       orderBy: { startDate: 'asc' },
     });
 
+    // Participación: invitaciones ACCEPTED de la institución activa (la extensión filtra
+    // por la institución del grupo invitado).
+    const accepted = await this.prisma.eventInvitation.findMany({
+      where: { status: InvitationStatus.ACCEPTED },
+      select: { eventId: true, group: { select: { name: true } } },
+    });
+    const groupsByEvent = new Map<string, string[]>();
+    for (const a of accepted) {
+      groupsByEvent.set(a.eventId, [...(groupsByEvent.get(a.eventId) ?? []), a.group.name]);
+    }
+
     // Sin filtro de tenant a propósito; NO se escribe institutionId en el where
     // (regla 4). Los propios se descartan en memoria por el institutionId del select.
+    // Un evento donde participa un grupo de la institución sale también ya COMPLETED;
+    // AWAITING_VENUE nunca.
     const others = await runWithoutTenant(() =>
       this.prisma.events.findMany({
-        where: { ...inRange, status: EventStatus.APPROVED },
+        where: {
+          ...inRange,
+          OR: [
+            { status: EventStatus.APPROVED },
+            { status: EventStatus.COMPLETED, uid: { in: [...groupsByEvent.keys()] } },
+          ],
+        },
         select: PUBLIC_CALENDAR_EVENT_SELECT,
         orderBy: { startDate: 'asc' },
       }),
@@ -586,7 +679,190 @@ export class EventService {
       public: others
         .filter((e) => e.institutionId !== institutionId)
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        .map(({ institutionId: _omit, ...rest }) => rest),
+        .map(({ institutionId: _omit, ...rest }) => ({
+          ...rest,
+          participatingGroups: groupsByEvent.get(rest.uid) ?? [],
+        })),
+    };
+  }
+
+  /**
+   * "Mis eventos": los que creó en la institución activa (cualquier estado) y aquellos
+   * donde participa un grupo a su cargo, de cualquier institución, salvo borradores.
+   * Si está en los dos, gana `organizer`.
+   */
+  async getMine({ uid, status, page, pageSize }: MineEventsQuery) {
+    const myGroups = await this.prisma.groups.findMany({
+      where: { profesorId: uid, isActive: true },
+      select: { uid: true },
+    });
+    const myGroupIds = myGroups.map((g) => g.uid);
+
+    const created = await this.prisma.events.findMany({
+      where: { createdById: uid, isActive: true },
+      select: MINE_EVENT_SELECT,
+    });
+    // Eventos de otras instituciones: el filtro es explícito (por mis grupos), no por tenant.
+    const joined = myGroupIds.length
+      ? await runWithoutTenant(() =>
+          this.prisma.events.findMany({
+            where: {
+              isActive: true,
+              status: { not: EventStatus.DRAFT },
+              groups: { some: { groupId: { in: myGroupIds } } },
+            },
+            select: MINE_EVENT_SELECT,
+          }),
+        )
+      : [];
+
+    const toItem = (e: (typeof created)[number], role: 'organizer' | 'participant') => {
+      const { createdById, groups, photos, ...rest } = e;
+      return {
+        ...rest,
+        coverPhoto: photos[0]?.photo ?? null,
+        role,
+        participatingGroups: groups
+          .filter((g) => myGroupIds.includes(g.group.uid))
+          .map((g) => g.group.name),
+        // Solo al organizador: la lista de otros eventos no filtra quién los creó.
+        ...(role === 'organizer' && { createdById }),
+      };
+    };
+    const byUid = new Map<string, ReturnType<typeof toItem>>();
+    for (const e of joined) byUid.set(e.uid, toItem(e, 'participant'));
+    for (const e of created) byUid.set(e.uid, toItem(e, 'organizer'));
+    const all = [...byUid.values()];
+
+    const counts = Object.fromEntries(
+      Object.values(EventStatus).map((s) => [s, 0]),
+    ) as Record<EventStatus, number>;
+    for (const e of all) counts[e.status] += 1;
+
+    // Sin fecha primero (borradores), luego la más lejana.
+    // ponytail: filtra y pagina en memoria; un docente tiene decenas de eventos. Techo: ~1 000 filas
+    // por docente; pasado eso, paginar en la base con una consulta por conjunto.
+    const rows = all
+      .filter((e) => !status || e.status === status)
+      .sort((a, b) =>
+        a.startDate && b.startDate
+          ? b.startDate.getTime() - a.startDate.getTime()
+          : Number(!!a.startDate) - Number(!!b.startDate),
+      );
+
+    return {
+      items: rows.slice((page - 1) * pageSize, page * pageSize),
+      total: rows.length,
+      page,
+      pageSize,
+      counts,
+    };
+  }
+
+  /** Historial de estados del evento de la institución activa (404 si es de otra). */
+  async getHistory(eventId: string) {
+    const event = await this.prisma.events.findFirst({
+      where: { uid: eventId },
+      select: { uid: true },
+    });
+    if (!event) throw new NotFoundException('Event not found');
+
+    const changes = await this.prisma.eventStatusChange.findMany({
+      where: { eventId },
+      orderBy: { createdAt: 'asc' },
+    });
+    const userIds = [...new Set(changes.flatMap((c) => (c.byUserId ? [c.byUserId] : [])))];
+    const users = userIds.length
+      ? await this.prisma.users.findMany({
+          where: { uid: { in: userIds } },
+          select: { uid: true, name: true, lastName: true },
+        })
+      : [];
+    const byId = new Map(users.map((u) => [u.uid, { name: u.name, lastName: u.lastName }]));
+    return changes.map((c) => ({
+      from: c.from,
+      to: c.to,
+      reason: c.reason,
+      note: c.note,
+      createdAt: c.createdAt,
+      by: c.byUserId ? (byId.get(c.byUserId) ?? null) : null,
+    }));
+  }
+
+  /** Vista previa para el creador: la forma de `getById('public')` en cualquier estado. */
+  async getPreview(eventId: string, actor: ActorContext) {
+    const event = await this.prisma.events.findFirst({
+      where: { uid: eventId, isActive: true },
+      include: detailInclude(true),
+    });
+    if (!event) throw new NotFoundException('Event not found');
+    if (event.createdById !== actor.uid) {
+      throw new ForbiddenException('Only the creator previews this event');
+    }
+    return event;
+  }
+
+  /**
+   * `.ics` de un evento. Sin `actor`: la ruta pública, solo publicados. Con `actor`: el
+   * creador o el docente de un grupo participante, en cualquier estado.
+   */
+  async getIcs(eventId: string, actor?: ActorContext): Promise<{ fileName: string; body: string }> {
+    const select = { ...ICS_EVENT_SELECT, createdById: true } as const;
+    let event: Prisma.EventsGetPayload<{ select: typeof select }> | null;
+
+    if (!actor) {
+      event = await runWithoutTenant(() =>
+        this.prisma.events.findFirst({
+          where: {
+            uid: eventId,
+            isActive: true,
+            status: { in: [EventStatus.APPROVED, EventStatus.COMPLETED] },
+          },
+          select,
+        }),
+      );
+    } else {
+      event = await this.prisma.events.findFirst({
+        where: { uid: eventId, isActive: true },
+        select,
+      });
+      if (event?.createdById !== actor.uid) {
+        const mine = await this.prisma.groups.findMany({
+          where: { profesorId: actor.uid },
+          select: { uid: true },
+        });
+        const participates = mine.length
+          ? await runWithoutTenant(() =>
+              this.prisma.groupEvent.findFirst({
+                where: { eventId, groupId: { in: mine.map((g) => g.uid) } },
+                select: { eventId: true },
+              }),
+            )
+          : null;
+        if (!participates) {
+          if (event) throw new ForbiddenException('Only the creator or a participant gets this file');
+          event = null;
+        } else if (!event) {
+          event = await runWithoutTenant(() =>
+            this.prisma.events.findFirst({ where: { uid: eventId, isActive: true }, select }),
+          );
+        }
+      }
+    }
+
+    if (!event) throw new NotFoundException('Event not found');
+    if (!event.startDate) throw new BadRequestException('The event has no date yet');
+    return {
+      fileName: icsFileName(event.name),
+      body: toIcs({
+        uid: event.uid,
+        name: event.name,
+        description: event.description,
+        startDate: event.startDate,
+        endDate: event.endDate,
+        location:
+          [event.placeName, event.address].filter(Boolean).join(', ') || event.locationUrl,
+      }),
     };
   }
 
@@ -759,46 +1035,7 @@ export class EventService {
                 uid,
                 OR: [{ status: { not: EventStatus.DRAFT } }, { createdById: viewerId }],
               },
-        include: {
-          institution: { select: { timezone: true } },
-          groups: {
-            select: {
-              group: { select: { uid: true, name: true, categoryId: true } },
-            },
-          },
-          products: {
-            // Una obra oculta o dada de baja por moderación (AB#64) no se
-            // muestra en el evento publicado.
-            ...(scope === 'public' && {
-              where: { product: { isActive: true, hiddenAt: null } },
-            }),
-            select: {
-              product: {
-                select: {
-                  uid: true,
-                  name: true,
-                  description: true,
-                  photos: {
-                    where: { isMain: true },
-                    select: {
-                      photo: { select: { uid: true, url: true } },
-                    },
-                    take: 1,
-                  },
-                },
-              },
-            },
-          },
-          photos: {
-            select: {
-              photoType: true,
-              photo: { select: { uid: true, url: true } },
-            },
-          },
-          createdBy: {
-            select: { uid: true, name: true, lastName: true },
-          },
-        },
+        include: detailInclude(scope === 'public'),
       });
 
       if (!event) throw new NotFoundException('Event not found');

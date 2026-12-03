@@ -101,6 +101,29 @@ export class GetEventsDto {
   eventType?: EventType;
 }
 
+/** Tamaños de página de "Mis eventos". */
+export const MINE_PAGE_SIZES = [8, 16, 32] as const;
+
+export class MineEventsDto {
+  @ApiPropertyOptional({ enum: EventStatus })
+  @IsOptional()
+  @IsEnum(EventStatus)
+  status?: EventStatus;
+
+  @ApiPropertyOptional({ example: 1, default: 1 })
+  @IsOptional()
+  @Transform(({ value }) => Number(value))
+  @IsInt()
+  @Min(1)
+  page?: number = 1;
+
+  @ApiPropertyOptional({ enum: MINE_PAGE_SIZES, default: 8 })
+  @IsOptional()
+  @Transform(({ value }) => Number(value))
+  @IsIn(MINE_PAGE_SIZES)
+  pageSize?: (typeof MINE_PAGE_SIZES)[number] = 8;
+}
+
 // ─── Foto para eventos ────────────────────────────────────────────────────────
 
 export class EventPhotoDto {

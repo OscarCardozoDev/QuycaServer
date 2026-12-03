@@ -129,3 +129,15 @@ export interface AuthorEvent {
   worksCount: number;
   works: { uid: string; name: string }[];
 }
+
+/* =========================
+ * MIS EVENTOS
+ * ========================= */
+
+/** `uid` es del JWT; el resto, del DTO. */
+export interface MineEventsQuery {
+  uid: string;
+  status?: EventStatus;
+  page: number;
+  pageSize: number;
+}

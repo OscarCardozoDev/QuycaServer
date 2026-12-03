@@ -223,6 +223,7 @@ describe('EventService - getCalendar', () => {
     }).compile();
     service = module.get(EventService);
     jest.resetAllMocks();
+    mockPrisma.eventInvitation.findMany.mockResolvedValue([]);
   });
 
   it('own query is scoped (no bypass, no institutionId in where) and filters status/isActive/range', async () => {
@@ -243,8 +244,8 @@ describe('EventService - getCalendar', () => {
     });
     expect(pub.where.startDate).toEqual(own.where.startDate);
     expect(own.where).not.toHaveProperty('institutionId');
-    // public query: APPROVED only, bypass on, and still no institutionId filter
-    expect(pub.where.status).toBe('APPROVED');
+    // public query: APPROVED (COMPLETED solo de los aceptados), bypass on, sin institutionId
+    expect(pub.where.OR[0]).toEqual({ status: 'APPROVED' });
     expect(pub.where).not.toHaveProperty('institutionId');
     expect(bypassSeen).toEqual([undefined, true]);
   });
@@ -280,8 +281,9 @@ describe('EventService - getCalendar', () => {
   it('never asks for PENDING events in the public query', async () => {
     mockPrisma.events.findMany.mockResolvedValue([]);
     await service.getCalendar(range);
-    const statuses = mockPrisma.events.findMany.mock.calls.map((c) => c[0].where.status);
-    expect(JSON.stringify(statuses)).not.toContain('PENDING');
+    const wheres = mockPrisma.events.findMany.mock.calls.map((c) => c[0].where);
+    expect(JSON.stringify(wheres)).not.toContain('PENDING');
+    expect(JSON.stringify(wheres)).not.toContain('AWAITING_VENUE');
   });
 
   it.each([

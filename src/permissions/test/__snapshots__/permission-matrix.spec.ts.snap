@@ -472,7 +472,48 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /events/:uid/calendar.ics": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "platformPermission": null,
+  },
+  "GET /events/:uid/history": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /events/:uid/invitations": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /events/:uid/manage/calendar.ics": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /events/:uid/preview": {
     "contextRoles": [
       "director",
       "institutional",
@@ -601,6 +642,16 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
       "AuthGuard",
       "TenantGuard",
       "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /events/mine": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
     ],
     "platformPermission": null,
   },
