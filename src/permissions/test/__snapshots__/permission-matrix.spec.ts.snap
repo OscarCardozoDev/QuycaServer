@@ -1487,6 +1487,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": "platform.content.review",
   },
+  "PATCH /events/:uid/photos/:photoId": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "PATCH /events/deactivate/:uid": {
     "contextRoles": [
       "director",

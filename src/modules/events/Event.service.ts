@@ -1912,6 +1912,38 @@ export class EventService {
     return await this.photosService.deletePhotoUseCase(photoId);
   }
 
+  /**
+   * Cambia el tipo de una foto del evento. HERO es única por evento: si la
+   * nueva es HERO, la anterior baja a PROMO (mismo invariante que addPhoto).
+   */
+  async updatePhotoType(
+    eventId: string,
+    photoId: string,
+    photoType: EventPhotoType,
+    actor: ActorContext,
+  ) {
+    await this.assertCanEditEvent(eventId, actor);
+
+    const eventPhoto = await this.prisma.eventPhoto.findFirst({
+      where: { eventId, photoId },
+    });
+    if (!eventPhoto)
+      throw new NotFoundException('Photo not found in this event');
+
+    return this.prisma.$transaction(async (tx) => {
+      if (photoType === EventPhotoType.HERO) {
+        await tx.eventPhoto.updateMany({
+          where: { eventId, photoType: EventPhotoType.HERO, NOT: { uid: eventPhoto.uid } },
+          data: { photoType: EventPhotoType.PROMO },
+        });
+      }
+      return tx.eventPhoto.update({
+        where: { uid: eventPhoto.uid },
+        data: { photoType },
+      });
+    });
+  }
+
   /* =========================
    * BUSCAR GRUPOS PARA INVITAR
    * ========================= */

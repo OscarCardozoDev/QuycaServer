@@ -148,6 +148,12 @@ export class EventPhotoDto {
   photoType: EventPhotoType;
 }
 
+export class UpdateEventPhotoDto {
+  @ApiProperty({ enum: EventPhotoType, example: EventPhotoType.MEMORY })
+  @IsEnum(EventPhotoType)
+  photoType: EventPhotoType;
+}
+
 export class AddEventPhotoDto {
   @ApiProperty({ type: [EventPhotoDto] })
   @IsArray()

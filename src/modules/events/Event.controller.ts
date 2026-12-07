@@ -46,6 +46,7 @@ import {
   CancelEventDto,
   SearchGroupsDto,
   AddEventPhotoDto,
+  UpdateEventPhotoDto,
   SendInvitationDto,
   RespondInvitationDto,
   GetEventsDto,
@@ -505,6 +506,23 @@ export class EventController {
     return this.eventService.removePhoto(
       params.uid,
       params.photoId,
+      actorOf(req),
+    );
+  }
+
+  @Patch(':uid/photos/:photoId')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({ summary: 'Cambiar el tipo de una foto del evento (creador)' })
+  @RequirePermission('events.propose')
+  async updatePhotoType(
+    @Param() params: EventPhotoParamsDto,
+    @Body() body: UpdateEventPhotoDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.eventService.updatePhotoType(
+      params.uid,
+      params.photoId,
+      body.photoType,
       actorOf(req),
     );
   }
