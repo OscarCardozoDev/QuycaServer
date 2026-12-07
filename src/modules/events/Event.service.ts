@@ -87,6 +87,20 @@ const ICS_EVENT_SELECT = {
   locationUrl: true,
 } as const;
 
+const VENUE_REF_SELECT = {
+  uid: true,
+  name: true,
+  slug: true,
+  city: true,
+  address: true,
+  institution: { select: { name: true, slug: true } },
+} as const;
+
+type VenueRef = Omit<Prisma.VenueGetPayload<{ select: typeof VENUE_REF_SELECT }>, 'institution'> & {
+  institutionName: string;
+  institutionSlug: string;
+};
+
 type CalendarEvent = Prisma.EventsGetPayload<{
   select: typeof CALENDAR_EVENT_SELECT;
 }>;
@@ -106,6 +120,7 @@ const MINE_EVENT_SELECT = {
   placeName: true,
   address: true,
   createdById: true,
+  venueId: true,
   institution: { select: { name: true, timezone: true } },
   groups: { select: { group: { select: { uid: true, name: true } } } },
   photos: {
@@ -280,6 +295,28 @@ export class EventService {
   /** Emite un aviso en el tenant de quien lo recibe: ahí se leen grupos, docentes y estudiantes. */
   private emitInTenant(institutionId: string, emit: () => void) {
     runAsTenant(institutionId, emit);
+  }
+
+  /**
+   * Agrega `venue` a cada fila con `venueId`, en UNA consulta por lote. El espacio es
+   * scoped y puede ser de otra institución: lectura sin tenant, filtro explícito por uid.
+   */
+  private async attachVenues<T extends { venueId?: string | null }>(
+    rows: T[],
+  ): Promise<(T & { venue: VenueRef | null })[]> {
+    const ids = [...new Set(rows.flatMap((r) => (r.venueId ? [r.venueId] : [])))];
+    const found = ids.length
+      ? await runWithoutTenant(() =>
+          this.prisma.venue.findMany({ where: { uid: { in: ids } }, select: VENUE_REF_SELECT }),
+        )
+      : [];
+    const byId = new Map(
+      found.map(({ institution, ...v }) => [
+        v.uid,
+        { ...v, institutionName: institution.name, institutionSlug: institution.slug },
+      ]),
+    );
+    return rows.map((r) => ({ ...r, venue: (r.venueId && byId.get(r.venueId)) || null }));
   }
 
   /**
@@ -784,7 +821,7 @@ export class EventService {
     });
 
     // Lazy complete: marcar como COMPLETED los que ya pasaron
-    return Promise.all(events.map((e) => this.lazyComplete(e)));
+    return this.attachVenues(await Promise.all(events.map((e) => this.lazyComplete(e))));
   }
 
   // Calendario del dashboard. `own` = eventos de la institución activa (la
@@ -895,6 +932,7 @@ export class EventService {
         participatingGroups: groups
           .filter((g) => myGroupIds.includes(g.group.uid))
           .map((g) => g.group.name),
+        myGroupIds: groups.map((g) => g.group.uid).filter((id) => myGroupIds.includes(id)),
         // Solo al organizador: la lista de otros eventos no filtra quién los creó.
         ...(role === 'organizer' && { createdById }),
       };
@@ -921,7 +959,7 @@ export class EventService {
       );
 
     return {
-      items: rows.slice((page - 1) * pageSize, page * pageSize),
+      items: await this.attachVenues(rows.slice((page - 1) * pageSize, page * pageSize)),
       total: rows.length,
       page,
       pageSize,
@@ -1211,7 +1249,7 @@ export class EventService {
       if (!event) throw new NotFoundException('Event not found');
 
       // Variable separada para no reasignar `event` y mantener el tipo de Prisma intacto
-      return this.lazyComplete(event);
+      return (await this.attachVenues([await this.lazyComplete(event)]))[0];
     };
     return scope === 'public' ? runWithoutTenant(read) : read();
   }
