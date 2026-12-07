@@ -487,7 +487,11 @@ export class VenueService {
           venues: {
             where: venueWhere,
             orderBy: { name: 'asc' },
-            select: { name: true, slug: true, kind: true, city: true, ...COVER },
+            // Coordenadas y dirección: pines del mapa y "Cómo llegar" (ESP-30).
+            select: {
+              name: true, slug: true, kind: true, city: true,
+              address: true, latitude: true, longitude: true, ...COVER,
+            },
           },
         },
       }),
