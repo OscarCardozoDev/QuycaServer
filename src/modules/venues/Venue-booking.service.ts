@@ -316,7 +316,8 @@ export class VenueBookingService {
               city: true,
               contactPhone: true,
               contactEmail: true,
-              institution: { select: { name: true, slug: true } },
+              // La zona del espacio: las horas se muestran en hora de pared del lugar.
+              institution: { select: { name: true, slug: true, timezone: true } },
             },
           },
         },
