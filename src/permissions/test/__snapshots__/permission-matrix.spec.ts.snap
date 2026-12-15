@@ -1055,7 +1055,24 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /pending-counts": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /photos/get/:uid": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "platformPermission": null,
+  },
+  "GET /places": {
     "contextRoles": [],
     "crossTenant": false,
     "feature": null,

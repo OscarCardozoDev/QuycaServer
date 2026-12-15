@@ -2181,6 +2181,33 @@ export class EventService {
    * (la extensión filtra `EventInvitation` por el tenant del grupo). El evento llega por
    * el `include` y cruza tenants a propósito: el docente ve lo que lo invitaron a ver.
    */
+  /**
+   * Contador del sidebar (`GET /pending-counts`). Mismo filtro que
+   * `getPendingInvitations`, con `count`.
+   */
+  async countPendingInvitations(profesorId: string): Promise<number> {
+    const groups = await this.prisma.groups.findMany({
+      where: { profesorId },
+      select: { uid: true },
+    });
+    if (!groups.length) return 0;
+    return this.prisma.eventInvitation.count({
+      where: {
+        status: InvitationStatus.PENDING,
+        groupId: { in: groups.map((g) => g.uid) },
+        event: {
+          isActive: true,
+          status: { notIn: [EventStatus.CANCELLED, EventStatus.COMPLETED, EventStatus.DRAFT] },
+        },
+      },
+    });
+  }
+
+  /** Contador del sidebar: eventos de la institución activa por revisar. */
+  countPendingReview(): Promise<number> {
+    return this.prisma.events.count({ where: { status: EventStatus.PENDING } });
+  }
+
   async getPendingInvitations(profesorId: string) {
     // El filtro `group: { profesorId }` es una condición anidada que la extensión NO
     // reescribe. Groups sí está scoped: resolver los grupos primero acota al docente.
