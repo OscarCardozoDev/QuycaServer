@@ -12,7 +12,7 @@ import { TrackSearchBy } from '../Track.dto';
  * - Pública: `Track` está en SCOPED_MODELS (G1), así que sin
  *   `runWithoutTenant()` un visitante anónimo se lleva un 403 cerrado.
  * - Filtra `product: { status: 'APPROVED', isActive: true }` en el `where`:
- *   sin esto es obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
+ *   sin esto es documentacion/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
  *   otra vez, ahora publicando audio y letra de obra sin aprobar.
  */
 describe('TrackService.getPublicTracks — GET /tracks/public (guarda G9)', () => {

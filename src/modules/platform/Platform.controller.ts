@@ -30,7 +30,7 @@ import {
   ReviewInstitutionDto,
 } from './Platform.dto';
 
-/** Equipo de Quyca (AB#62): revisión de instituciones y asignación de roles. */
+/** Equipo de Quyca: revisión de instituciones y asignación de roles. */
 @ApiTags('platform')
 @Controller('platform')
 export class PlatformController {

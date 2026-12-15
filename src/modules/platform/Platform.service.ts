@@ -50,7 +50,7 @@ export type TeamMember = Prisma.UserInstitutionGetPayload<{
 }>;
 
 /**
- * Equipo de Quyca (AB#62). Todo acá es cross-tenant y sobre modelos
+ * Equipo de Quyca. Todo acá es cross-tenant y sobre modelos
  * bootstrap (`Institution`, `UserInstitution`): los filtros van explícitos.
  */
 @Injectable()

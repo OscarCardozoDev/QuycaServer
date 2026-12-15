@@ -45,7 +45,7 @@ describe('ProductService.getByIdForReview — el revisor ve la obra entera', () 
     expect(seenWhere?.status).toEqual({ not: 'DRAFT' });
   });
 
-  it('el docente solo abre obras de los grupos a su cargo (AB#63)', async () => {
+  it('el docente solo abre obras de los grupos a su cargo', async () => {
     await run(() => service.getByIdForReview('p-1', DOCENTE));
     expect(seenWhere?.group).toEqual({ profesorId: 'doc' });
   });

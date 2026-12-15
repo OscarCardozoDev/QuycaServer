@@ -149,7 +149,7 @@ describe('RefreshTokenService (Redis real, db 1)', () => {
     ).resolves.toBeUndefined();
   });
 
-  it('rotar con una cuenta desactivada responde 401 (AB#267)', async () => {
+  it('rotar con una cuenta desactivada responde 401', async () => {
     const { refreshToken } = await service.issuePair('u-inactiva', null);
     prismaMock.users.findUnique.mockResolvedValue({ isActive: false });
 

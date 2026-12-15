@@ -14,7 +14,7 @@ import {
  * se rechaza, nunca se guarda "por si acaso".
  *
  * A propósito NO usa el `discriminator` de `class-transformer`: el plan de
- * reseñas (guarda G2, `obsidian/Raw/Planes/2026-09-13-biblioteca-resenas.md`)
+ * reseñas (guarda G2, `documentacion/Raw/Planes/2026-09-13-biblioteca-resenas.md`)
  * ya lo descartó por fallar en silencio dentro de arreglos.
  *
  * El esquema no lo manda el cliente — lo resuelve `ProductService` desde

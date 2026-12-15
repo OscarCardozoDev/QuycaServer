@@ -2,7 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { ProductService } from '../Product.service';
 import { domainEvents } from 'src/events/domain-events';
 
-describe('ProductService.updateStatus y approveMany — solo obras pendientes de otro autor (AB#545)', () => {
+describe('ProductService.updateStatus y approveMany — solo obras pendientes de otro autor', () => {
   const prisma = {
     products: {
       updateMany: jest.fn(),
@@ -16,7 +16,7 @@ describe('ProductService.updateStatus y approveMany — solo obras pendientes de
 
   beforeEach(() => jest.resetAllMocks());
 
-  // El docente revisa solo las obras de los grupos a su cargo (AB#63).
+  // El docente revisa solo las obras de los grupos a su cargo.
   const reviewFilter = (uid: unknown, reviewer: string) => ({
     uid,
     status: 'PENDING',

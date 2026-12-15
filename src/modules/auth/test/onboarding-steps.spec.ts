@@ -7,11 +7,12 @@ const base: OnboardingState = {
   hasPendingInvitation: false,
   isRector: false,
   institutionNeedsPlan: false,
+  venueStepPending: false,
   hasPlatformGroup: true,
 };
 
 describe('resolveOnboardingSteps', () => {
-  it('director recién registrado: completar teléfono y género antes del plan (AB#218)', () => {
+  it('director recién registrado: completar teléfono y género antes del plan', () => {
     expect(
       resolveOnboardingSteps({ ...base, profileIncomplete: true, isRector: true, institutionNeedsPlan: true }),
     ).toEqual(['complete-profile', 'choose-plan']);
@@ -71,6 +72,16 @@ describe('resolveOnboardingSteps', () => {
 
   it('artista que ya eligió grupo: nada pendiente', () => {
     expect(resolveOnboardingSteps(base)).toEqual([]);
+  });
+
+  it('director de un espacio con el paso pendiente: venue; sin pendiente, nada', () => {
+    const venue = { ...base, isRector: true };
+    expect(resolveOnboardingSteps({ ...venue, venueStepPending: true })).toEqual(['venue']);
+    expect(resolveOnboardingSteps(venue)).toEqual([]);
+  });
+
+  it('el paso venue no le sale a quien no administra una institución', () => {
+    expect(resolveOnboardingSteps({ ...base, venueStepPending: true })).toEqual([]);
   });
 
   it('director que ya eligió plan: nada pendiente', () => {

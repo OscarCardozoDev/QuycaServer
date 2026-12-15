@@ -34,7 +34,10 @@ export type EventsMinAggregateOutputType = {
   startDate: Date | null
   endDate: Date | null
   locationUrl: string | null
-  isVirtual: boolean | null
+  locationKind: $Enums.LocationKind | null
+  venueId: string | null
+  placeName: string | null
+  address: string | null
   streamingUrl: string | null
   isActive: boolean | null
   createdById: string | null
@@ -53,7 +56,10 @@ export type EventsMaxAggregateOutputType = {
   startDate: Date | null
   endDate: Date | null
   locationUrl: string | null
-  isVirtual: boolean | null
+  locationKind: $Enums.LocationKind | null
+  venueId: string | null
+  placeName: string | null
+  address: string | null
   streamingUrl: string | null
   isActive: boolean | null
   createdById: string | null
@@ -72,7 +78,10 @@ export type EventsCountAggregateOutputType = {
   startDate: number
   endDate: number
   locationUrl: number
-  isVirtual: number
+  locationKind: number
+  venueId: number
+  placeName: number
+  address: number
   streamingUrl: number
   isActive: number
   createdById: number
@@ -93,7 +102,10 @@ export type EventsMinAggregateInputType = {
   startDate?: true
   endDate?: true
   locationUrl?: true
-  isVirtual?: true
+  locationKind?: true
+  venueId?: true
+  placeName?: true
+  address?: true
   streamingUrl?: true
   isActive?: true
   createdById?: true
@@ -112,7 +124,10 @@ export type EventsMaxAggregateInputType = {
   startDate?: true
   endDate?: true
   locationUrl?: true
-  isVirtual?: true
+  locationKind?: true
+  venueId?: true
+  placeName?: true
+  address?: true
   streamingUrl?: true
   isActive?: true
   createdById?: true
@@ -131,7 +146,10 @@ export type EventsCountAggregateInputType = {
   startDate?: true
   endDate?: true
   locationUrl?: true
-  isVirtual?: true
+  locationKind?: true
+  venueId?: true
+  placeName?: true
+  address?: true
   streamingUrl?: true
   isActive?: true
   createdById?: true
@@ -216,14 +234,17 @@ export type EventsGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 export type EventsGroupByOutputType = {
   uid: string
   name: string
-  description: string
+  description: string | null
   status: $Enums.EventStatus
   feedback: string | null
   eventType: $Enums.EventType
-  startDate: Date
+  startDate: Date | null
   endDate: Date | null
   locationUrl: string | null
-  isVirtual: boolean
+  locationKind: $Enums.LocationKind
+  venueId: string | null
+  placeName: string | null
+  address: string | null
   streamingUrl: string | null
   isActive: boolean
   createdById: string
@@ -256,14 +277,17 @@ export type EventsWhereInput = {
   NOT?: Prisma.EventsWhereInput | Prisma.EventsWhereInput[]
   uid?: Prisma.UuidFilter<"Events"> | string
   name?: Prisma.StringFilter<"Events"> | string
-  description?: Prisma.StringFilter<"Events"> | string
+  description?: Prisma.StringNullableFilter<"Events"> | string | null
   status?: Prisma.EnumEventStatusFilter<"Events"> | $Enums.EventStatus
   feedback?: Prisma.StringNullableFilter<"Events"> | string | null
   eventType?: Prisma.EnumEventTypeFilter<"Events"> | $Enums.EventType
-  startDate?: Prisma.DateTimeFilter<"Events"> | Date | string
+  startDate?: Prisma.DateTimeNullableFilter<"Events"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Events"> | Date | string | null
   locationUrl?: Prisma.StringNullableFilter<"Events"> | string | null
-  isVirtual?: Prisma.BoolFilter<"Events"> | boolean
+  locationKind?: Prisma.EnumLocationKindFilter<"Events"> | $Enums.LocationKind
+  venueId?: Prisma.UuidNullableFilter<"Events"> | string | null
+  placeName?: Prisma.StringNullableFilter<"Events"> | string | null
+  address?: Prisma.StringNullableFilter<"Events"> | string | null
   streamingUrl?: Prisma.StringNullableFilter<"Events"> | string | null
   isActive?: Prisma.BoolFilter<"Events"> | boolean
   createdById?: Prisma.UuidFilter<"Events"> | string
@@ -276,19 +300,23 @@ export type EventsWhereInput = {
   photos?: Prisma.EventPhotoListRelationFilter
   groups?: Prisma.GroupEventListRelationFilter
   invitations?: Prisma.EventInvitationListRelationFilter
+  statusChanges?: Prisma.EventStatusChangeListRelationFilter
 }
 
 export type EventsOrderByWithRelationInput = {
   uid?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  description?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   feedback?: Prisma.SortOrderInput | Prisma.SortOrder
   eventType?: Prisma.SortOrder
-  startDate?: Prisma.SortOrder
+  startDate?: Prisma.SortOrderInput | Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   locationUrl?: Prisma.SortOrderInput | Prisma.SortOrder
-  isVirtual?: Prisma.SortOrder
+  locationKind?: Prisma.SortOrder
+  venueId?: Prisma.SortOrderInput | Prisma.SortOrder
+  placeName?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
   streamingUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -301,6 +329,7 @@ export type EventsOrderByWithRelationInput = {
   photos?: Prisma.EventPhotoOrderByRelationAggregateInput
   groups?: Prisma.GroupEventOrderByRelationAggregateInput
   invitations?: Prisma.EventInvitationOrderByRelationAggregateInput
+  statusChanges?: Prisma.EventStatusChangeOrderByRelationAggregateInput
 }
 
 export type EventsWhereUniqueInput = Prisma.AtLeast<{
@@ -309,14 +338,17 @@ export type EventsWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.EventsWhereInput[]
   NOT?: Prisma.EventsWhereInput | Prisma.EventsWhereInput[]
   name?: Prisma.StringFilter<"Events"> | string
-  description?: Prisma.StringFilter<"Events"> | string
+  description?: Prisma.StringNullableFilter<"Events"> | string | null
   status?: Prisma.EnumEventStatusFilter<"Events"> | $Enums.EventStatus
   feedback?: Prisma.StringNullableFilter<"Events"> | string | null
   eventType?: Prisma.EnumEventTypeFilter<"Events"> | $Enums.EventType
-  startDate?: Prisma.DateTimeFilter<"Events"> | Date | string
+  startDate?: Prisma.DateTimeNullableFilter<"Events"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Events"> | Date | string | null
   locationUrl?: Prisma.StringNullableFilter<"Events"> | string | null
-  isVirtual?: Prisma.BoolFilter<"Events"> | boolean
+  locationKind?: Prisma.EnumLocationKindFilter<"Events"> | $Enums.LocationKind
+  venueId?: Prisma.UuidNullableFilter<"Events"> | string | null
+  placeName?: Prisma.StringNullableFilter<"Events"> | string | null
+  address?: Prisma.StringNullableFilter<"Events"> | string | null
   streamingUrl?: Prisma.StringNullableFilter<"Events"> | string | null
   isActive?: Prisma.BoolFilter<"Events"> | boolean
   createdById?: Prisma.UuidFilter<"Events"> | string
@@ -329,19 +361,23 @@ export type EventsWhereUniqueInput = Prisma.AtLeast<{
   photos?: Prisma.EventPhotoListRelationFilter
   groups?: Prisma.GroupEventListRelationFilter
   invitations?: Prisma.EventInvitationListRelationFilter
+  statusChanges?: Prisma.EventStatusChangeListRelationFilter
 }, "uid">
 
 export type EventsOrderByWithAggregationInput = {
   uid?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  description?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   feedback?: Prisma.SortOrderInput | Prisma.SortOrder
   eventType?: Prisma.SortOrder
-  startDate?: Prisma.SortOrder
+  startDate?: Prisma.SortOrderInput | Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   locationUrl?: Prisma.SortOrderInput | Prisma.SortOrder
-  isVirtual?: Prisma.SortOrder
+  locationKind?: Prisma.SortOrder
+  venueId?: Prisma.SortOrderInput | Prisma.SortOrder
+  placeName?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
   streamingUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -359,14 +395,17 @@ export type EventsScalarWhereWithAggregatesInput = {
   NOT?: Prisma.EventsScalarWhereWithAggregatesInput | Prisma.EventsScalarWhereWithAggregatesInput[]
   uid?: Prisma.UuidWithAggregatesFilter<"Events"> | string
   name?: Prisma.StringWithAggregatesFilter<"Events"> | string
-  description?: Prisma.StringWithAggregatesFilter<"Events"> | string
+  description?: Prisma.StringNullableWithAggregatesFilter<"Events"> | string | null
   status?: Prisma.EnumEventStatusWithAggregatesFilter<"Events"> | $Enums.EventStatus
   feedback?: Prisma.StringNullableWithAggregatesFilter<"Events"> | string | null
   eventType?: Prisma.EnumEventTypeWithAggregatesFilter<"Events"> | $Enums.EventType
-  startDate?: Prisma.DateTimeWithAggregatesFilter<"Events"> | Date | string
+  startDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Events"> | Date | string | null
   endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Events"> | Date | string | null
   locationUrl?: Prisma.StringNullableWithAggregatesFilter<"Events"> | string | null
-  isVirtual?: Prisma.BoolWithAggregatesFilter<"Events"> | boolean
+  locationKind?: Prisma.EnumLocationKindWithAggregatesFilter<"Events"> | $Enums.LocationKind
+  venueId?: Prisma.UuidNullableWithAggregatesFilter<"Events"> | string | null
+  placeName?: Prisma.StringNullableWithAggregatesFilter<"Events"> | string | null
+  address?: Prisma.StringNullableWithAggregatesFilter<"Events"> | string | null
   streamingUrl?: Prisma.StringNullableWithAggregatesFilter<"Events"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Events"> | boolean
   createdById?: Prisma.UuidWithAggregatesFilter<"Events"> | string
@@ -378,14 +417,17 @@ export type EventsScalarWhereWithAggregatesInput = {
 export type EventsCreateInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -396,19 +438,23 @@ export type EventsCreateInput = {
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutEventInput
 }
 
 export type EventsUncheckedCreateInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdById: string
@@ -419,19 +465,23 @@ export type EventsUncheckedCreateInput = {
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventUncheckedCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventsUpdateInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -442,19 +492,23 @@ export type EventsUpdateInput = {
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUpdateManyWithoutEventNestedInput
 }
 
 export type EventsUncheckedUpdateInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -465,19 +519,23 @@ export type EventsUncheckedUpdateInput = {
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUncheckedUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventsCreateManyInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdById: string
@@ -489,14 +547,17 @@ export type EventsCreateManyInput = {
 export type EventsUpdateManyMutationInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -506,14 +567,17 @@ export type EventsUpdateManyMutationInput = {
 export type EventsUncheckedUpdateManyInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -542,7 +606,10 @@ export type EventsCountOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   locationUrl?: Prisma.SortOrder
-  isVirtual?: Prisma.SortOrder
+  locationKind?: Prisma.SortOrder
+  venueId?: Prisma.SortOrder
+  placeName?: Prisma.SortOrder
+  address?: Prisma.SortOrder
   streamingUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -561,7 +628,10 @@ export type EventsMaxOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   locationUrl?: Prisma.SortOrder
-  isVirtual?: Prisma.SortOrder
+  locationKind?: Prisma.SortOrder
+  venueId?: Prisma.SortOrder
+  placeName?: Prisma.SortOrder
+  address?: Prisma.SortOrder
   streamingUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -580,7 +650,10 @@ export type EventsMinOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   locationUrl?: Prisma.SortOrder
-  isVirtual?: Prisma.SortOrder
+  locationKind?: Prisma.SortOrder
+  venueId?: Prisma.SortOrder
+  placeName?: Prisma.SortOrder
+  address?: Prisma.SortOrder
   streamingUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -642,6 +715,24 @@ export type EnumEventStatusFieldUpdateOperationsInput = {
 
 export type EnumEventTypeFieldUpdateOperationsInput = {
   set?: $Enums.EventType
+}
+
+export type EnumLocationKindFieldUpdateOperationsInput = {
+  set?: $Enums.LocationKind
+}
+
+export type EventsCreateNestedOneWithoutStatusChangesInput = {
+  create?: Prisma.XOR<Prisma.EventsCreateWithoutStatusChangesInput, Prisma.EventsUncheckedCreateWithoutStatusChangesInput>
+  connectOrCreate?: Prisma.EventsCreateOrConnectWithoutStatusChangesInput
+  connect?: Prisma.EventsWhereUniqueInput
+}
+
+export type EventsUpdateOneRequiredWithoutStatusChangesNestedInput = {
+  create?: Prisma.XOR<Prisma.EventsCreateWithoutStatusChangesInput, Prisma.EventsUncheckedCreateWithoutStatusChangesInput>
+  connectOrCreate?: Prisma.EventsCreateOrConnectWithoutStatusChangesInput
+  upsert?: Prisma.EventsUpsertWithoutStatusChangesInput
+  connect?: Prisma.EventsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EventsUpdateToOneWithWhereWithoutStatusChangesInput, Prisma.EventsUpdateWithoutStatusChangesInput>, Prisma.EventsUncheckedUpdateWithoutStatusChangesInput>
 }
 
 export type EventsCreateNestedOneWithoutProductsInput = {
@@ -745,14 +836,17 @@ export type EventsUncheckedUpdateManyWithoutInstitutionNestedInput = {
 export type EventsCreateWithoutCreatedByInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -762,19 +856,23 @@ export type EventsCreateWithoutCreatedByInput = {
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutEventInput
 }
 
 export type EventsUncheckedCreateWithoutCreatedByInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   institutionId: string
@@ -784,6 +882,7 @@ export type EventsUncheckedCreateWithoutCreatedByInput = {
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventUncheckedCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventsCreateOrConnectWithoutCreatedByInput = {
@@ -818,14 +917,17 @@ export type EventsScalarWhereInput = {
   NOT?: Prisma.EventsScalarWhereInput | Prisma.EventsScalarWhereInput[]
   uid?: Prisma.UuidFilter<"Events"> | string
   name?: Prisma.StringFilter<"Events"> | string
-  description?: Prisma.StringFilter<"Events"> | string
+  description?: Prisma.StringNullableFilter<"Events"> | string | null
   status?: Prisma.EnumEventStatusFilter<"Events"> | $Enums.EventStatus
   feedback?: Prisma.StringNullableFilter<"Events"> | string | null
   eventType?: Prisma.EnumEventTypeFilter<"Events"> | $Enums.EventType
-  startDate?: Prisma.DateTimeFilter<"Events"> | Date | string
+  startDate?: Prisma.DateTimeNullableFilter<"Events"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Events"> | Date | string | null
   locationUrl?: Prisma.StringNullableFilter<"Events"> | string | null
-  isVirtual?: Prisma.BoolFilter<"Events"> | boolean
+  locationKind?: Prisma.EnumLocationKindFilter<"Events"> | $Enums.LocationKind
+  venueId?: Prisma.UuidNullableFilter<"Events"> | string | null
+  placeName?: Prisma.StringNullableFilter<"Events"> | string | null
+  address?: Prisma.StringNullableFilter<"Events"> | string | null
   streamingUrl?: Prisma.StringNullableFilter<"Events"> | string | null
   isActive?: Prisma.BoolFilter<"Events"> | boolean
   createdById?: Prisma.UuidFilter<"Events"> | string
@@ -834,17 +936,140 @@ export type EventsScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Events"> | Date | string
 }
 
-export type EventsCreateWithoutProductsInput = {
+export type EventsCreateWithoutStatusChangesInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
+  streamingUrl?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UsersCreateNestedOneWithoutCreatedEventsInput
+  institution: Prisma.InstitutionCreateNestedOneWithoutEventsInput
+  products?: Prisma.EventProductCreateNestedManyWithoutEventInput
+  photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
+  groups?: Prisma.GroupEventCreateNestedManyWithoutEventInput
+  invitations?: Prisma.EventInvitationCreateNestedManyWithoutEventInput
+}
+
+export type EventsUncheckedCreateWithoutStatusChangesInput = {
+  uid?: string
+  name: string
+  description?: string | null
+  status?: $Enums.EventStatus
+  feedback?: string | null
+  eventType?: $Enums.EventType
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  locationUrl?: string | null
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
+  streamingUrl?: string | null
+  isActive?: boolean
+  createdById: string
+  institutionId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  products?: Prisma.EventProductUncheckedCreateNestedManyWithoutEventInput
+  photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
+  groups?: Prisma.GroupEventUncheckedCreateNestedManyWithoutEventInput
+  invitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutEventInput
+}
+
+export type EventsCreateOrConnectWithoutStatusChangesInput = {
+  where: Prisma.EventsWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventsCreateWithoutStatusChangesInput, Prisma.EventsUncheckedCreateWithoutStatusChangesInput>
+}
+
+export type EventsUpsertWithoutStatusChangesInput = {
+  update: Prisma.XOR<Prisma.EventsUpdateWithoutStatusChangesInput, Prisma.EventsUncheckedUpdateWithoutStatusChangesInput>
+  create: Prisma.XOR<Prisma.EventsCreateWithoutStatusChangesInput, Prisma.EventsUncheckedCreateWithoutStatusChangesInput>
+  where?: Prisma.EventsWhereInput
+}
+
+export type EventsUpdateToOneWithWhereWithoutStatusChangesInput = {
+  where?: Prisma.EventsWhereInput
+  data: Prisma.XOR<Prisma.EventsUpdateWithoutStatusChangesInput, Prisma.EventsUncheckedUpdateWithoutStatusChangesInput>
+}
+
+export type EventsUpdateWithoutStatusChangesInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UsersUpdateOneRequiredWithoutCreatedEventsNestedInput
+  institution?: Prisma.InstitutionUpdateOneRequiredWithoutEventsNestedInput
+  products?: Prisma.EventProductUpdateManyWithoutEventNestedInput
+  photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
+  groups?: Prisma.GroupEventUpdateManyWithoutEventNestedInput
+  invitations?: Prisma.EventInvitationUpdateManyWithoutEventNestedInput
+}
+
+export type EventsUncheckedUpdateWithoutStatusChangesInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  products?: Prisma.EventProductUncheckedUpdateManyWithoutEventNestedInput
+  photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
+  groups?: Prisma.GroupEventUncheckedUpdateManyWithoutEventNestedInput
+  invitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutEventNestedInput
+}
+
+export type EventsCreateWithoutProductsInput = {
+  uid?: string
+  name: string
+  description?: string | null
+  status?: $Enums.EventStatus
+  feedback?: string | null
+  eventType?: $Enums.EventType
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  locationUrl?: string | null
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -854,19 +1079,23 @@ export type EventsCreateWithoutProductsInput = {
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutEventInput
 }
 
 export type EventsUncheckedCreateWithoutProductsInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdById: string
@@ -876,6 +1105,7 @@ export type EventsUncheckedCreateWithoutProductsInput = {
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventUncheckedCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventsCreateOrConnectWithoutProductsInput = {
@@ -897,14 +1127,17 @@ export type EventsUpdateToOneWithWhereWithoutProductsInput = {
 export type EventsUpdateWithoutProductsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -914,19 +1147,23 @@ export type EventsUpdateWithoutProductsInput = {
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUpdateManyWithoutEventNestedInput
 }
 
 export type EventsUncheckedUpdateWithoutProductsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -936,19 +1173,23 @@ export type EventsUncheckedUpdateWithoutProductsInput = {
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUncheckedUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventsCreateWithoutInvitationsInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -958,19 +1199,23 @@ export type EventsCreateWithoutInvitationsInput = {
   products?: Prisma.EventProductCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutEventInput
 }
 
 export type EventsUncheckedCreateWithoutInvitationsInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdById: string
@@ -980,6 +1225,7 @@ export type EventsUncheckedCreateWithoutInvitationsInput = {
   products?: Prisma.EventProductUncheckedCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventUncheckedCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventsCreateOrConnectWithoutInvitationsInput = {
@@ -1001,14 +1247,17 @@ export type EventsUpdateToOneWithWhereWithoutInvitationsInput = {
 export type EventsUpdateWithoutInvitationsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1018,19 +1267,23 @@ export type EventsUpdateWithoutInvitationsInput = {
   products?: Prisma.EventProductUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUpdateManyWithoutEventNestedInput
 }
 
 export type EventsUncheckedUpdateWithoutInvitationsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1040,19 +1293,23 @@ export type EventsUncheckedUpdateWithoutInvitationsInput = {
   products?: Prisma.EventProductUncheckedUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUncheckedUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventsCreateWithoutPhotosInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -1062,19 +1319,23 @@ export type EventsCreateWithoutPhotosInput = {
   products?: Prisma.EventProductCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutEventInput
 }
 
 export type EventsUncheckedCreateWithoutPhotosInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdById: string
@@ -1084,6 +1345,7 @@ export type EventsUncheckedCreateWithoutPhotosInput = {
   products?: Prisma.EventProductUncheckedCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventUncheckedCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventsCreateOrConnectWithoutPhotosInput = {
@@ -1105,14 +1367,17 @@ export type EventsUpdateToOneWithWhereWithoutPhotosInput = {
 export type EventsUpdateWithoutPhotosInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1122,19 +1387,23 @@ export type EventsUpdateWithoutPhotosInput = {
   products?: Prisma.EventProductUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUpdateManyWithoutEventNestedInput
 }
 
 export type EventsUncheckedUpdateWithoutPhotosInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1144,19 +1413,23 @@ export type EventsUncheckedUpdateWithoutPhotosInput = {
   products?: Prisma.EventProductUncheckedUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUncheckedUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventsCreateWithoutGroupsInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -1166,19 +1439,23 @@ export type EventsCreateWithoutGroupsInput = {
   products?: Prisma.EventProductCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutEventInput
 }
 
 export type EventsUncheckedCreateWithoutGroupsInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdById: string
@@ -1188,6 +1465,7 @@ export type EventsUncheckedCreateWithoutGroupsInput = {
   products?: Prisma.EventProductUncheckedCreateNestedManyWithoutEventInput
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventsCreateOrConnectWithoutGroupsInput = {
@@ -1209,14 +1487,17 @@ export type EventsUpdateToOneWithWhereWithoutGroupsInput = {
 export type EventsUpdateWithoutGroupsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1226,19 +1507,23 @@ export type EventsUpdateWithoutGroupsInput = {
   products?: Prisma.EventProductUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUpdateManyWithoutEventNestedInput
 }
 
 export type EventsUncheckedUpdateWithoutGroupsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1248,19 +1533,23 @@ export type EventsUncheckedUpdateWithoutGroupsInput = {
   products?: Prisma.EventProductUncheckedUpdateManyWithoutEventNestedInput
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventsCreateWithoutInstitutionInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdAt?: Date | string
@@ -1270,19 +1559,23 @@ export type EventsCreateWithoutInstitutionInput = {
   photos?: Prisma.EventPhotoCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeCreateNestedManyWithoutEventInput
 }
 
 export type EventsUncheckedCreateWithoutInstitutionInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdById: string
@@ -1292,6 +1585,7 @@ export type EventsUncheckedCreateWithoutInstitutionInput = {
   photos?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutEventInput
   groups?: Prisma.GroupEventUncheckedCreateNestedManyWithoutEventInput
   invitations?: Prisma.EventInvitationUncheckedCreateNestedManyWithoutEventInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventsCreateOrConnectWithoutInstitutionInput = {
@@ -1323,14 +1617,17 @@ export type EventsUpdateManyWithWhereWithoutInstitutionInput = {
 export type EventsCreateManyCreatedByInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   institutionId: string
@@ -1341,14 +1638,17 @@ export type EventsCreateManyCreatedByInput = {
 export type EventsUpdateWithoutCreatedByInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1358,19 +1658,23 @@ export type EventsUpdateWithoutCreatedByInput = {
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUpdateManyWithoutEventNestedInput
 }
 
 export type EventsUncheckedUpdateWithoutCreatedByInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1380,19 +1684,23 @@ export type EventsUncheckedUpdateWithoutCreatedByInput = {
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUncheckedUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventsUncheckedUpdateManyWithoutCreatedByInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1403,14 +1711,17 @@ export type EventsUncheckedUpdateManyWithoutCreatedByInput = {
 export type EventsCreateManyInstitutionInput = {
   uid?: string
   name: string
-  description: string
+  description?: string | null
   status?: $Enums.EventStatus
   feedback?: string | null
   eventType?: $Enums.EventType
-  startDate: Date | string
+  startDate?: Date | string | null
   endDate?: Date | string | null
   locationUrl?: string | null
-  isVirtual?: boolean
+  locationKind?: $Enums.LocationKind
+  venueId?: string | null
+  placeName?: string | null
+  address?: string | null
   streamingUrl?: string | null
   isActive?: boolean
   createdById: string
@@ -1421,14 +1732,17 @@ export type EventsCreateManyInstitutionInput = {
 export type EventsUpdateWithoutInstitutionInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1438,19 +1752,23 @@ export type EventsUpdateWithoutInstitutionInput = {
   photos?: Prisma.EventPhotoUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUpdateManyWithoutEventNestedInput
 }
 
 export type EventsUncheckedUpdateWithoutInstitutionInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1460,19 +1778,23 @@ export type EventsUncheckedUpdateWithoutInstitutionInput = {
   photos?: Prisma.EventPhotoUncheckedUpdateManyWithoutEventNestedInput
   groups?: Prisma.GroupEventUncheckedUpdateManyWithoutEventNestedInput
   invitations?: Prisma.EventInvitationUncheckedUpdateManyWithoutEventNestedInput
+  statusChanges?: Prisma.EventStatusChangeUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventsUncheckedUpdateManyWithoutInstitutionInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
   feedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventType?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isVirtual?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  locationKind?: Prisma.EnumLocationKindFieldUpdateOperationsInput | $Enums.LocationKind
+  venueId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  placeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   streamingUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1490,6 +1812,7 @@ export type EventsCountOutputType = {
   photos: number
   groups: number
   invitations: number
+  statusChanges: number
 }
 
 export type EventsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1497,6 +1820,7 @@ export type EventsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   photos?: boolean | EventsCountOutputTypeCountPhotosArgs
   groups?: boolean | EventsCountOutputTypeCountGroupsArgs
   invitations?: boolean | EventsCountOutputTypeCountInvitationsArgs
+  statusChanges?: boolean | EventsCountOutputTypeCountStatusChangesArgs
 }
 
 /**
@@ -1537,6 +1861,13 @@ export type EventsCountOutputTypeCountInvitationsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.EventInvitationWhereInput
 }
 
+/**
+ * EventsCountOutputType without action
+ */
+export type EventsCountOutputTypeCountStatusChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventStatusChangeWhereInput
+}
+
 
 export type EventsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   uid?: boolean
@@ -1548,7 +1879,10 @@ export type EventsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   startDate?: boolean
   endDate?: boolean
   locationUrl?: boolean
-  isVirtual?: boolean
+  locationKind?: boolean
+  venueId?: boolean
+  placeName?: boolean
+  address?: boolean
   streamingUrl?: boolean
   isActive?: boolean
   createdById?: boolean
@@ -1561,6 +1895,7 @@ export type EventsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   photos?: boolean | Prisma.Events$photosArgs<ExtArgs>
   groups?: boolean | Prisma.Events$groupsArgs<ExtArgs>
   invitations?: boolean | Prisma.Events$invitationsArgs<ExtArgs>
+  statusChanges?: boolean | Prisma.Events$statusChangesArgs<ExtArgs>
   _count?: boolean | Prisma.EventsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["events"]>
 
@@ -1574,7 +1909,10 @@ export type EventsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   startDate?: boolean
   endDate?: boolean
   locationUrl?: boolean
-  isVirtual?: boolean
+  locationKind?: boolean
+  venueId?: boolean
+  placeName?: boolean
+  address?: boolean
   streamingUrl?: boolean
   isActive?: boolean
   createdById?: boolean
@@ -1595,7 +1933,10 @@ export type EventsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   startDate?: boolean
   endDate?: boolean
   locationUrl?: boolean
-  isVirtual?: boolean
+  locationKind?: boolean
+  venueId?: boolean
+  placeName?: boolean
+  address?: boolean
   streamingUrl?: boolean
   isActive?: boolean
   createdById?: boolean
@@ -1616,7 +1957,10 @@ export type EventsSelectScalar = {
   startDate?: boolean
   endDate?: boolean
   locationUrl?: boolean
-  isVirtual?: boolean
+  locationKind?: boolean
+  venueId?: boolean
+  placeName?: boolean
+  address?: boolean
   streamingUrl?: boolean
   isActive?: boolean
   createdById?: boolean
@@ -1625,7 +1969,7 @@ export type EventsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EventsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "description" | "status" | "feedback" | "eventType" | "startDate" | "endDate" | "locationUrl" | "isVirtual" | "streamingUrl" | "isActive" | "createdById" | "institutionId" | "createdAt" | "updatedAt", ExtArgs["result"]["events"]>
+export type EventsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "description" | "status" | "feedback" | "eventType" | "startDate" | "endDate" | "locationUrl" | "locationKind" | "venueId" | "placeName" | "address" | "streamingUrl" | "isActive" | "createdById" | "institutionId" | "createdAt" | "updatedAt", ExtArgs["result"]["events"]>
 export type EventsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
@@ -1633,6 +1977,7 @@ export type EventsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   photos?: boolean | Prisma.Events$photosArgs<ExtArgs>
   groups?: boolean | Prisma.Events$groupsArgs<ExtArgs>
   invitations?: boolean | Prisma.Events$invitationsArgs<ExtArgs>
+  statusChanges?: boolean | Prisma.Events$statusChangesArgs<ExtArgs>
   _count?: boolean | Prisma.EventsCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EventsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1653,18 +1998,22 @@ export type $EventsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     photos: Prisma.$EventPhotoPayload<ExtArgs>[]
     groups: Prisma.$GroupEventPayload<ExtArgs>[]
     invitations: Prisma.$EventInvitationPayload<ExtArgs>[]
+    statusChanges: Prisma.$EventStatusChangePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     uid: string
     name: string
-    description: string
+    description: string | null
     status: $Enums.EventStatus
     feedback: string | null
     eventType: $Enums.EventType
-    startDate: Date
+    startDate: Date | null
     endDate: Date | null
     locationUrl: string | null
-    isVirtual: boolean
+    locationKind: $Enums.LocationKind
+    venueId: string | null
+    placeName: string | null
+    address: string | null
     streamingUrl: string | null
     isActive: boolean
     createdById: string
@@ -2071,6 +2420,7 @@ export interface Prisma__EventsClient<T, Null = never, ExtArgs extends runtime.T
   photos<T extends Prisma.Events$photosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Events$photosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   groups<T extends Prisma.Events$groupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Events$groupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GroupEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitations<T extends Prisma.Events$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Events$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  statusChanges<T extends Prisma.Events$statusChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Events$statusChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventStatusChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2109,7 +2459,10 @@ export interface EventsFieldRefs {
   readonly startDate: Prisma.FieldRef<"Events", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"Events", 'DateTime'>
   readonly locationUrl: Prisma.FieldRef<"Events", 'String'>
-  readonly isVirtual: Prisma.FieldRef<"Events", 'Boolean'>
+  readonly locationKind: Prisma.FieldRef<"Events", 'LocationKind'>
+  readonly venueId: Prisma.FieldRef<"Events", 'String'>
+  readonly placeName: Prisma.FieldRef<"Events", 'String'>
+  readonly address: Prisma.FieldRef<"Events", 'String'>
   readonly streamingUrl: Prisma.FieldRef<"Events", 'String'>
   readonly isActive: Prisma.FieldRef<"Events", 'Boolean'>
   readonly createdById: Prisma.FieldRef<"Events", 'String'>
@@ -2605,6 +2958,30 @@ export type Events$invitationsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.EventInvitationScalarFieldEnum | Prisma.EventInvitationScalarFieldEnum[]
+}
+
+/**
+ * Events.statusChanges
+ */
+export type Events$statusChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventStatusChange
+   */
+  select?: Prisma.EventStatusChangeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventStatusChange
+   */
+  omit?: Prisma.EventStatusChangeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventStatusChangeInclude<ExtArgs> | null
+  where?: Prisma.EventStatusChangeWhereInput
+  orderBy?: Prisma.EventStatusChangeOrderByWithRelationInput | Prisma.EventStatusChangeOrderByWithRelationInput[]
+  cursor?: Prisma.EventStatusChangeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventStatusChangeScalarFieldEnum | Prisma.EventStatusChangeScalarFieldEnum[]
 }
 
 /**

@@ -20,7 +20,9 @@ export type ProductStatus = (typeof ProductStatus)[keyof typeof ProductStatus]
 
 
 export const EventStatus = {
+  DRAFT: 'DRAFT',
   PENDING: 'PENDING',
+  AWAITING_VENUE: 'AWAITING_VENUE',
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',
   CANCELLED: 'CANCELLED',
@@ -35,10 +37,68 @@ export const EventType = {
   WORKSHOP: 'WORKSHOP',
   PERFORMANCE: 'PERFORMANCE',
   CONFERENCE: 'CONFERENCE',
+  LAUNCH: 'LAUNCH',
   OTHER: 'OTHER'
 } as const
 
 export type EventType = (typeof EventType)[keyof typeof EventType]
+
+
+export const LocationKind = {
+  VENUE: 'VENUE',
+  EXTERNAL: 'EXTERNAL',
+  VIRTUAL: 'VIRTUAL'
+} as const
+
+export type LocationKind = (typeof LocationKind)[keyof typeof LocationKind]
+
+
+export const VenueKind = {
+  AUDITORIUM: 'AUDITORIUM',
+  CAFE: 'CAFE',
+  MUSEUM: 'MUSEUM',
+  GALLERY: 'GALLERY',
+  THEATER: 'THEATER',
+  HALL: 'HALL',
+  OTHER: 'OTHER'
+} as const
+
+export type VenueKind = (typeof VenueKind)[keyof typeof VenueKind]
+
+
+export const VenueAmenity = {
+  SOUND: 'SOUND',
+  LIGHTING: 'LIGHTING',
+  PROJECTOR: 'PROJECTOR',
+  STAGE: 'STAGE',
+  DRESSING_ROOM: 'DRESSING_ROOM',
+  PIANO: 'PIANO',
+  ACCESSIBILITY: 'ACCESSIBILITY',
+  ACCESSIBLE_RESTROOM: 'ACCESSIBLE_RESTROOM',
+  PARKING: 'PARKING',
+  WIFI: 'WIFI'
+} as const
+
+export type VenueAmenity = (typeof VenueAmenity)[keyof typeof VenueAmenity]
+
+
+export const VenuePhotoKind = {
+  PHOTO: 'PHOTO',
+  FLOOR_PLAN: 'FLOOR_PLAN'
+} as const
+
+export type VenuePhotoKind = (typeof VenuePhotoKind)[keyof typeof VenuePhotoKind]
+
+
+export const BookingStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus]
 
 
 export const EventPhotoType = {
@@ -61,7 +121,8 @@ export type InvitationStatus = (typeof InvitationStatus)[keyof typeof Invitation
 
 export const InstitutionType = {
   EDUCATIONAL: 'EDUCATIONAL',
-  INDEPENDENT: 'INDEPENDENT'
+  INDEPENDENT: 'INDEPENDENT',
+  VENUE: 'VENUE'
 } as const
 
 export type InstitutionType = (typeof InstitutionType)[keyof typeof InstitutionType]

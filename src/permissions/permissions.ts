@@ -1,12 +1,13 @@
 import { applyDecorators, SetMetadata } from '@nestjs/common';
 import { CONTEXT_ROLE_KEY } from 'src/decorators/context-role.decorator';
+import type { InstitutionType } from 'src/generated/prisma/client';
 
 /**
  * El único mapa de permisos de Quyca: qué `contextRole` puede qué.
- * Catálogo y porqués: obsidian/Decisiones/Permisos.md.
+ * Catálogo y porqués: documentacion/Decisiones/Permisos.md.
  *
- * `director` reemplazó a `rector` y `coordinator` (AB#60). El equipo de Quyca
- * (AB#62) cambia este archivo, no los controladores. La matriz congelada
+ * `director` reemplazó a `rector` y `coordinator`. El equipo de Quyca
+ * cambia este archivo, no los controladores. La matriz congelada
  * (test/permission-matrix.spec.ts) muestra cada cambio como diff.
  *
  * El frontend nunca lee este mapa: recibe la lista ya calculada para su rol
@@ -16,6 +17,8 @@ export const PERMISSIONS = {
   'institution.edit': ['director'],
   'institution.plan': ['director'],
   'members.invite': ['director', 'institutional'],
+  // Invitar Gerentes de espacio: dar acceso a los espacios es decisión del director.
+  'members.invite.managers': ['director'],
   'members.invitations.view': ['director'],
   'members.list': ['director'],
   'members.deactivate': ['director'],
@@ -23,7 +26,7 @@ export const PERMISSIONS = {
   // En quyca-platform, el Gestor cultural crea los grupos de la plataforma.
   'groups.manage': ['director', 'quyca_manager'],
   'groups.edit': ['director', 'institutional'],
-  // Quedar a cargo de un grupo (`Groups.profesorId`, AB#542).
+  // Quedar a cargo de un grupo (`Groups.profesorId`).
   'groups.teach': ['institutional'],
   // Unirse uno mismo a un grupo: solo en quyca-platform (el independiente vive
   // ahí hasta tener su tenant). En una institución, al estudiante lo agregan.
@@ -32,7 +35,7 @@ export const PERMISSIONS = {
   'classes.attend': ['student', 'self-taught', 'independent'],
   'attendance.summary': ['director', 'institutional', 'independent'],
   'products.author': ['student', 'institutional', 'self-taught', 'independent'],
-  // El docente aprueba las obras de los grupos a su cargo (AB#63); el
+  // El docente aprueba las obras de los grupos a su cargo; el
   // director no aprueba, modera lo publicado. En quyca-platform, el Curador
   // revisa las obras de los autodidactas.
   'products.review': ['institutional', 'quyca_curator'],
@@ -40,11 +43,15 @@ export const PERMISSIONS = {
   'products.review.all': ['quyca_curator'],
   // La obra se publica al enviarla, sin revisión.
   'products.publish': ['institutional'],
-  // Ocultar o dar de baja una obra publicada (AB#64).
+  // Ocultar o dar de baja una obra publicada.
   'products.moderate': ['director', 'quyca_curator'],
-  'events.propose': ['institutional', 'director'],
+  'events.propose': ['institutional', 'director', 'venue_manager'],
   'events.review': ['director', 'quyca_manager'],
   'events.respond': ['institutional'],
+  // Espacios culturales: crear y editar espacios, horario y bloqueos (ESP-01 a 04).
+  'venues.manage': ['director', 'venue_manager'],
+  // Aceptar, rechazar y cancelar solicitudes de los espacios propios (ESP-10).
+  'venues.bookings.review': ['director', 'venue_manager'],
   'lessons.create': ['director', 'institutional'],
   'lessons.review': ['director'],
   'reviews.write': ['student', 'self-taught'],
@@ -65,6 +72,27 @@ export type Permission = keyof typeof PERMISSIONS;
  * se asigna al registrar la institución y el que no puede quedar vacante.
  */
 export const DIRECTOR_ROLE = 'director';
+
+/** Gerente de espacio: maneja los espacios culturales de la institución. */
+export const VENUE_MANAGER_ROLE = 'venue_manager';
+
+/** Los roles que se invitan, según el tipo de institución. Un espacio no tiene docentes ni estudiantes. */
+export const INVITABLE_ROLES = {
+  EDUCATIONAL: ['institutional', 'student', VENUE_MANAGER_ROLE],
+  INDEPENDENT: ['institutional', 'student'],
+  VENUE: [VENUE_MANAGER_ROLE],
+} as const satisfies Record<InstitutionType, readonly string[]>;
+
+export type InvitableRole = (typeof INVITABLE_ROLES)[InstitutionType][number];
+export const ALL_INVITABLE_ROLES: InvitableRole[] = ['institutional', 'student', VENUE_MANAGER_ROLE];
+
+/** Qué roles puede invitar `contextRole` en una institución de tipo `type`. */
+export function invitableRoles(type: InstitutionType, contextRole: string | null | undefined): InvitableRole[] {
+  if (!can(contextRole, 'members.invite')) return [];
+  return (INVITABLE_ROLES[type] as readonly InvitableRole[]).filter(
+    (r) => r !== VENUE_MANAGER_ROLE || can(contextRole, 'members.invite.managers'),
+  );
+}
 
 /** ¿El rol de la institución activa tiene el permiso? */
 export function can(
@@ -92,7 +120,7 @@ export function permissionsOf(
 }
 
 /**
- * Permisos del equipo de Quyca (AB#62). Se resuelven contra la membresía en
+ * Permisos del equipo de Quyca. Se resuelven contra la membresía en
  * `quyca-platform`, no contra la institución activa: las rutas que los piden
  * son de plataforma (catálogos, colas globales) y casi todas cross-tenant.
  */
@@ -100,7 +128,7 @@ export const PLATFORM_PERMISSIONS = {
   'platform.lessons.review': ['quyca_curator'],
   'platform.content.review': ['quyca_curator'],
   'platform.institutions.review': ['quyca_manager'],
-  // Asignar un plan pago, cobrado por fuera mientras no haya pasarela (AB#219).
+  // Asignar un plan pago, cobrado por fuera mientras no haya pasarela.
   'platform.plans': ['quyca_admin'],
   'platform.catalog': ['quyca_admin'],
   'platform.accounts': ['quyca_admin'],

@@ -31,7 +31,13 @@ import {
 } from './Auth.dto';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import type { AuthenticatedRequest } from 'src/interface/jwtPayload';
-import { AnyMember, AnySession, Public, permissionsOf, RequirePlatformPermission } from 'src/permissions/permissions';
+import {
+  AnyMember,
+  AnySession,
+  Public,
+  RequirePlatformPermission,
+} from 'src/permissions/permissions';
+import { effectivePermissionsOf } from 'src/permissions/effective';
 import { TenantGuard } from 'src/tenant/tenant.guard';
 
 @ApiTags('auth')
@@ -134,7 +140,7 @@ export class AuthController {
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    // Después de la contraseña, para no revelar qué cuentas existen (AB#267).
+    // Después de la contraseña, para no revelar qué cuentas existen.
     if (credential.isActive === false) {
       throw new ForbiddenException('La cuenta está desactivada');
     }
@@ -272,14 +278,19 @@ export class AuthController {
 
   // Los permisos del rol en la institución activa (header X-Institution-Slug).
   // El backend sigue validando cada petición: esto solo le dice al frontend
-  // qué mostrar (AB#61).
+  // qué mostrar.
   @AnyMember()
   @Get('permissions')
   @UseGuards(AuthGuard, TenantGuard)
   @ApiOperation({ summary: 'Permisos del usuario en la institución activa' })
   @ApiResponse({ status: 200, type: PermissionsResponseDto })
   getPermissions(@Req() req: AuthenticatedRequest): PermissionsResponseDto {
-    return { permissions: permissionsOf(req.contextRole) };
+    return {
+      permissions: effectivePermissionsOf(
+        req.contextRole,
+        req.institution?.type,
+      ),
+    };
   }
 
   @Get('without-profile')

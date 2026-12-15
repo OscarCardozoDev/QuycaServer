@@ -9,7 +9,7 @@ import Redis from 'ioredis';
 
 /**
  * Cliente de la instancia `redis-auth` (refresh tokens, Fase 1 del plan en
- * obsidian/Raw/Planes/2026-08-31-refresh-tokens.md). Deliberadamente fino:
+ * documentacion/Raw/Planes/2026-08-31-refresh-tokens.md). Deliberadamente fino:
  * la lógica de rotación/reuso la agrega la tarea 3 (RefreshTokenService +
  * rotate.lua), esto solo deja el cliente conectado e inyectable.
  *

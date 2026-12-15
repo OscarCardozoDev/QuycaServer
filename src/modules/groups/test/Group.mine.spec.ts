@@ -27,7 +27,7 @@ describe('GroupService.getMyGroups', () => {
 
   it('pide solo los grupos del usuario en la institución activa', async () => {
     // El `select` anidado hacia `group` no lo filtra la extensión de tenant
-    // (ver Task 6B / obsidian/errors/multitenant/2026-08-07-...): se
+    // (ver Task 6B / documentacion/errors/multitenant/2026-08-07-...): se
     // verificó en vivo que sin este filtro explícito el método devolvía
     // grupos de otras instituciones. Por eso el where lleva institutionId
     // además de userId, y este test lo fija para que no vuelva a romperse.

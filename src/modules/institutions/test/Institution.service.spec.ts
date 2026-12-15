@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { InstitutionService } from '../Institution.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
@@ -42,7 +42,7 @@ describe('InstitutionService', () => {
       prisma.subscriptionPlan.findUnique.mockResolvedValue(mockPlan);
       prisma.institution.findUnique.mockResolvedValue(mockInstitution);
       await expect(service.createInstitution({
-        name: 'Test', slug: 'test-uni', type: 'EDUCATIONAL',
+        name: 'Test', slug: 'test-uni', type: 'EDUCATIONAL', city: 'Tunja',
         timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
         email: 'a@b.com', password: 'Pass@1234!',
       })).rejects.toThrow(ConflictException);
@@ -54,7 +54,7 @@ describe('InstitutionService', () => {
     it('throws NotFoundException when default plan is not seeded', async () => {
       prisma.subscriptionPlan.findUnique.mockResolvedValue(null);
       await expect(service.createInstitution({
-        name: 'Test', slug: 'new-slug', type: 'EDUCATIONAL',
+        name: 'Test', slug: 'new-slug', type: 'EDUCATIONAL', city: 'Tunja',
         timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
         email: 'a@b.com', password: 'Pass@1234!',
       })).rejects.toThrow(NotFoundException);
@@ -69,18 +69,45 @@ describe('InstitutionService', () => {
       prisma.userInstitution.create.mockResolvedValue({});
 
       const result = await service.createInstitution({
-        name: 'Test Uni', slug: 'test-uni', type: 'EDUCATIONAL',
+        name: 'Test Uni', slug: 'test-uni', type: 'EDUCATIONAL', city: 'Tunja',
         timezone: 'UTC', representativeName: 'John', representativeLastName: 'Doe',
         email: 'director@test.edu', password: 'Pass@1234!',
       });
 
       expect(result).toEqual({ uid: 'inst-uid' });
       expect(prisma.institution.create).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining({ slug: 'test-uni', type: 'EDUCATIONAL', timezone: 'UTC' }) })
+        expect.objectContaining({ data: expect.objectContaining({ slug: 'test-uni', type: 'EDUCATIONAL', timezone: 'UTC', city: 'Tunja' }) })
       );
       expect(prisma.userInstitution.create).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ contextRole: 'director' }) })
       );
+    });
+  });
+
+  describe('createInstitution VENUE', () => {
+    const venueDto = {
+      name: 'Café', slug: 'e7-cafe', type: 'VENUE' as const, venueKind: 'CAFE' as const, city: 'Tunja',
+      timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
+      email: 'a@b.com', password: 'Pass@1234!',
+    };
+
+    it('nace con plan espacio, ACTIVE, plan elegido, sin prueba y con el paso pendiente', async () => {
+      prisma.subscriptionPlan.findUnique.mockResolvedValue({ uid: 'espacio-uid', slug: 'espacio' });
+      prisma.institution.findUnique.mockResolvedValue(null);
+      prisma.institution.create.mockResolvedValue({ uid: 'inst-uid' });
+      prisma.credentials.create.mockResolvedValue({ uid: 'cred-uid' });
+      await service.createInstitution(venueDto);
+      expect(prisma.subscriptionPlan.findUnique).toHaveBeenCalledWith({ where: { slug: 'espacio' } });
+      const { data } = prisma.institution.create.mock.calls[0][0];
+      expect(data).toEqual(expect.objectContaining({
+        status: 'ACTIVE', trialEndsAt: null, pendingVenueKind: 'CAFE', subscriptionPlanId: 'espacio-uid',
+      }));
+      expect(data.planChosenAt).toBeInstanceOf(Date);
+    });
+
+    it('venueKind en una institución que no es VENUE responde 400 sin crear nada', async () => {
+      await expect(service.createInstitution({ ...venueDto, type: 'EDUCATIONAL' })).rejects.toThrow(BadRequestException);
+      expect(prisma.institution.create).not.toHaveBeenCalled();
     });
   });
 
@@ -121,7 +148,7 @@ describe('InstitutionService', () => {
       expect(prisma.userInstitution.upsert.mock.calls[0][0].create).toMatchObject({ contextRole: 'student' });
     });
 
-    it('quien salió vuelve activo, con el rol nuevo y sin leftAt (AB#225)', async () => {
+    it('quien salió vuelve activo, con el rol nuevo y sin leftAt', async () => {
       pending();
       prisma.userInstitution.findUnique.mockResolvedValue({ isActive: false });
 
@@ -139,7 +166,7 @@ describe('InstitutionService', () => {
       expect(prisma.userInstitution.upsert).not.toHaveBeenCalled();
     });
 
-    it('con el plan lleno responde 402 y no crea la membresía (AB#220)', async () => {
+    it('con el plan lleno responde 402 y no crea la membresía', async () => {
       pending();
       prisma.userInstitution.findUnique.mockResolvedValue(null);
       prisma.institution.findUnique.mockResolvedValue({ subscriptionPlan: { name: 'Independiente', maxUsers: 50 } });
@@ -151,9 +178,9 @@ describe('InstitutionService', () => {
     });
   });
 
-  describe('createInvitation (AB#222)', () => {
+  describe('createInvitation', () => {
     const invite = () =>
-      service.createInvitation({ institutionId: 'inst-uid', toEmail: 'a@b.com', targetRole: 'student' } as never);
+      service.createInvitation({ institutionId: 'inst-uid', institutionType: 'EDUCATIONAL', contextRole: 'director', toEmail: 'a@b.com', targetRole: 'student' } as never);
 
     it('a un miembro activo responde 409', async () => {
       prisma.credentials.findUnique.mockResolvedValue({ uid: 'user-uid' });

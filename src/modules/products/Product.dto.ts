@@ -63,7 +63,7 @@ export class ProductImageDto {
  * externo de video: `@IsUrl` por sí solo acepta cualquier `https://` válido,
  * y sin la lista un `javascript:` pasa disfrazado de "otro protocolo" o un
  * host cualquiera queda embebido en el iframe del frontend. Ver
- * obsidian/Decisiones/Validacion-de-Entradas.md.
+ * documentacion/Decisiones/Validacion-de-Entradas.md.
  */
 const ALLOWED_VIDEO_HOSTS = new Set([
   'youtube.com',
@@ -255,7 +255,7 @@ export class CreateProductDto {
 
 export class UpdateProductStatusDto {
   // Solo el resultado de una revisión: aceptar cualquier `ProductStatus`
-  // dejaba devolver una obra a DRAFT o aprobar un borrador (AB#545).
+  // dejaba devolver una obra a DRAFT o aprobar un borrador.
   @ApiProperty({ enum: [ProductStatus.APPROVED, ProductStatus.REJECTED], example: ProductStatus.APPROVED })
   @IsIn([ProductStatus.APPROVED, ProductStatus.REJECTED])
   status: ProductStatus;
@@ -267,7 +267,7 @@ export class UpdateProductStatusDto {
   feedback: string;
 }
 
-// ─── Moderación (AB#64) ──────────────────────────────────────────────────────
+// ─── Moderación ──────────────────────────────────────────────────────
 
 export class SetProductVisibilityDto {
   @ApiProperty({

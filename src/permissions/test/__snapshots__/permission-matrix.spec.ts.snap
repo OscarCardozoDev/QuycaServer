@@ -30,10 +30,26 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "DELETE /events/:uid": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "DELETE /events/:uid/groups/:groupId": {
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": null,
@@ -48,6 +64,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": null,
@@ -62,6 +79,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": null,
@@ -116,6 +134,19 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "feature": null,
     "guards": [
       "AuthGuard",
+    ],
+    "platformPermission": null,
+  },
+  "DELETE /institutions/venue-step": {
+    "contextRoles": [
+      "director",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
     ],
     "platformPermission": null,
   },
@@ -301,6 +332,36 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "DELETE /venues/:id/blocks/:blockId": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "DELETE /venues/:id/photos/:photoId": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /auth/permissions": {
     "contextRoles": [],
     "crossTenant": false,
@@ -458,6 +519,63 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /events/:uid/calendar.ics": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "platformPermission": null,
+  },
+  "GET /events/:uid/history": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /events/:uid/invitations": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /events/:uid/manage/calendar.ics": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /events/:uid/preview": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /events/author/:uid": {
     "contextRoles": [],
     "crossTenant": false,
@@ -469,6 +587,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": null,
@@ -527,6 +646,21 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /events/groups/search": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /events/home": {
     "contextRoles": [],
     "crossTenant": false,
@@ -538,6 +672,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": null,
@@ -552,6 +687,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": null,
@@ -559,6 +695,16 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
       "AuthGuard",
       "TenantGuard",
       "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /events/mine": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
     ],
     "platformPermission": null,
   },
@@ -657,12 +803,46 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /institutions/:id/invitations/roles": {
+    "contextRoles": [
+      "director",
+      "institutional",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /institutions/:slug": {
     "contextRoles": [],
     "crossTenant": false,
     "feature": null,
     "guards": [
       "AuthGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /institutions/slug-available": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "platformPermission": null,
+  },
+  "GET /institutions/venue-step": {
+    "contextRoles": [
+      "director",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
     ],
     "platformPermission": null,
   },
@@ -827,6 +1007,15 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "guards": [
       "AuthGuard",
       "TenantGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /me/venue-bookings": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
     ],
     "platformPermission": null,
   },
@@ -1111,6 +1300,133 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /venues": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /venues/:slug": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "platformPermission": null,
+  },
+  "GET /venues/:slug/availability": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "platformPermission": null,
+  },
+  "GET /venues/:slug/events": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "platformPermission": null,
+  },
+  "GET /venues/bookings": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /venues/calendar": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /venues/directory": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [],
+    "platformPermission": null,
+  },
+  "GET /venues/for-event": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /venues/manage/:id": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /venues/mine": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "GET /venues/setup": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
   "PATCH /books/:uid": {
     "contextRoles": [
       "self-taught",
@@ -1216,6 +1532,21 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
       "PlatformPermissionGuard",
     ],
     "platformPermission": "platform.content.review",
+  },
+  "PATCH /events/:uid/photos/:photoId": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
   },
   "PATCH /events/deactivate/:uid": {
     "contextRoles": [
@@ -1342,6 +1673,15 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": "platform.lessons.review",
   },
+  "PATCH /me/venue-bookings/:id/cancel": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "platformPermission": null,
+  },
   "PATCH /notifications/:uid/read": {
     "contextRoles": [],
     "crossTenant": false,
@@ -1465,6 +1805,66 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "feature": null,
     "guards": [
       "AuthGuard",
+    ],
+    "platformPermission": null,
+  },
+  "PATCH /venues/:id": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "PATCH /venues/:id/bookable": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "PATCH /venues/:id/publish": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "PATCH /venues/bookings/:id": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
     ],
     "platformPermission": null,
   },
@@ -1624,10 +2024,57 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "POST /events/:uid/cancel": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /events/:uid/duplicate": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "events_create",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /events/:uid/invitations/:groupId/remind": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "POST /events/:uid/invite": {
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1642,6 +2089,37 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /events/:uid/submit": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /events/:uid/venue-request/withdraw": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1656,6 +2134,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": "events_create",
@@ -1903,6 +2382,60 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "POST /venues": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /venues/:id/blocks": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /venues/:id/bookings": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "platformPermission": null,
+  },
+  "POST /venues/:id/photos": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
+    ],
+    "platformPermission": null,
+  },
   "PUT /book-reviews/:uid": {
     "contextRoles": [
       "self-taught",
@@ -1917,10 +2450,41 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "PUT /events/:uid/draft-participants": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "PUT /events/:uid/groups/:groupId/products": {
+    "contextRoles": [
+      "director",
+      "institutional",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "PUT /events/:uid/products": {
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1935,6 +2499,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "venue_manager",
     ],
     "crossTenant": false,
     "feature": null,
@@ -2158,6 +2723,21 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "feature": null,
     "guards": [
       "AuthGuard",
+    ],
+    "platformPermission": null,
+  },
+  "PUT /venues/:id/schedule": {
+    "contextRoles": [
+      "director",
+      "venue_manager",
+    ],
+    "crossTenant": false,
+    "feature": "venues",
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+      "FeatureGuard",
     ],
     "platformPermission": null,
   },

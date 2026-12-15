@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { InstitutionService, INVITATION_EXPIRY_DAYS } from '../Institution.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -48,7 +48,7 @@ describe('InstitutionService — invitaciones', () => {
 
       const antes = Date.now();
       await service.createInvitation({
-        institutionId: 'inst-1', toEmail: 'a@b.com', targetRole: 'student',
+        institutionId: 'inst-1', institutionType: 'EDUCATIONAL', contextRole: 'director', toEmail: 'a@b.com', targetRole: 'student',
       });
       const despues = Date.now();
 
@@ -64,12 +64,40 @@ describe('InstitutionService — invitaciones', () => {
     it('ignora cualquier duración que venga del caller', async () => {
       const antes = Date.now();
       await service.createInvitation({
-        institutionId: 'inst-1', toEmail: 'a@b.com', targetRole: 'student',
+        institutionId: 'inst-1', institutionType: 'EDUCATIONAL', contextRole: 'director', toEmail: 'a@b.com', targetRole: 'student',
         expiresInDays: 30,
       } as any);
 
       const { expiresAt } = prisma.institutionInvitation.create.mock.calls[0][0].data;
       expect(expiresAt.getTime()).toBeLessThan(antes + 4 * DAY_IN_MS);
+    });
+  });
+
+  describe('createInvitation — roles por tipo de institución', () => {
+    const invitar = (institutionType: any, contextRole: string, targetRole: any) =>
+      service.createInvitation({ institutionId: 'inst-1', institutionType, contextRole, toEmail: 'a@b.com', targetRole });
+
+    it('un espacio invita Gerentes', async () => {
+      await invitar('VENUE', 'director', 'venue_manager');
+      expect(prisma.institutionInvitation.create.mock.calls[0][0].data.targetRole).toBe('venue_manager');
+    });
+
+    it.each([['VENUE', 'student'], ['VENUE', 'institutional'], ['INDEPENDENT', 'venue_manager']])(
+      '%s no admite %s → 400',
+      async (type, role) => {
+        await expect(invitar(type, 'director', role)).rejects.toBeInstanceOf(BadRequestException);
+        expect(prisma.institutionInvitation.create).not.toHaveBeenCalled();
+      },
+    );
+
+    it('el docente no invita Gerentes → 403', async () => {
+      await expect(invitar('EDUCATIONAL', 'institutional', 'venue_manager')).rejects.toBeInstanceOf(ForbiddenException);
+      expect(prisma.institutionInvitation.create).not.toHaveBeenCalled();
+    });
+
+    it('el docente sigue invitando estudiantes', async () => {
+      await invitar('EDUCATIONAL', 'institutional', 'student');
+      expect(prisma.institutionInvitation.create).toHaveBeenCalled();
     });
   });
 

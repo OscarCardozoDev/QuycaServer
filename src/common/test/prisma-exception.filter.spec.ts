@@ -33,7 +33,7 @@ describe('PrismaExceptionFilter', () => {
     expect(parent.mock.calls[0][0]).toBeInstanceOf(NotFoundException);
   });
 
-  it('P2002 sale como 409 y nombra el campo (AB#217)', () => {
+  it('P2002 sale como 409 y nombra el campo', () => {
     new PrismaExceptionFilter().catch(
       err('P2002', 'Unique constraint failed on the fields: (`mail`)'),
       host,
@@ -43,7 +43,7 @@ describe('PrismaExceptionFilter', () => {
     expect(sent.message).toContain('correo');
   });
 
-  it('P2023 (uid mal formado) sale como 400 (AB#275)', () => {
+  it('P2023 (uid mal formado) sale como 400', () => {
     new PrismaExceptionFilter().catch(err('P2023'), host);
     expect(parent.mock.calls[0][0]).toBeInstanceOf(BadRequestException);
   });

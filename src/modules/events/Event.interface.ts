@@ -2,8 +2,8 @@
  * ENUMS
  * ========================= */
 
-import { EventStatus, EventType, EventPhotoType, InvitationStatus } from 'src/generated/prisma/client';
-export { EventStatus, EventType, EventPhotoType, InvitationStatus };
+import { EventStatus, EventType, EventPhotoType, InvitationStatus, LocationKind } from 'src/generated/prisma/client';
+export { EventStatus, EventType, EventPhotoType, InvitationStatus, LocationKind };
 
 /* =========================
  * CASOS DE USO
@@ -12,17 +12,24 @@ export { EventStatus, EventType, EventPhotoType, InvitationStatus };
 export interface CreateEventUseCase {
   event: {
     name: string;
-    description: string;
+    // En un borrador, descripción, fecha y lugar pueden faltar.
+    description?: string;
     eventType: EventType;
-    startDate: Date;
+    startDate?: Date;
     endDate?: Date;
-    locationUrl?: string;
-    isVirtual: boolean;
-    streamingUrl?: string;
+    locationUrl?: string | null;
+    locationKind?: LocationKind;
+    venueId?: string | null;
+    placeName?: string | null;
+    address?: string | null;
+    streamingUrl?: string | null;
     createdById: string;
     institutionId: string;
   };
-  // Grupos propios del director (entran directo a GroupEvent, sin invitación)
+  /** Nace DRAFT (privado, sin revisión) en vez de PENDING. */
+  draft?: boolean;
+  // Grupos que participan, de cualquier institución. Los que el creador tiene a cargo
+  // entran directo (GroupEvent); los demás, por EventInvitation en el tenant del grupo.
   groupIds: string[];
   productIds?: string[];
   coverPhoto?: {
@@ -40,9 +47,12 @@ export interface UpdateEventUseCase {
     eventType?: EventType;
     startDate?: Date;
     endDate?: Date;
-    locationUrl?: string;
-    isVirtual?: boolean;
-    streamingUrl?: string;
+    locationUrl?: string | null;
+    locationKind?: LocationKind;
+    venueId?: string | null;
+    placeName?: string | null;
+    address?: string | null;
+    streamingUrl?: string | null;
   };
 }
 
@@ -77,6 +87,19 @@ export interface RespondEventInvitationUseCase {
   status: Exclude<InvitationStatus, 'PENDING'>;
   /** Docente que responde, del JWT. */
   actorId: string;
+  /** Al aceptar: obras del grupo que entran al evento. */
+  productIds?: string[];
+}
+
+/** Búsqueda de grupos para invitar: el DTO más la institución activa (guard). */
+export interface SearchGroupsUseCase {
+  scope: 'own' | 'others';
+  q?: string;
+  city?: string;
+  institutionId?: string;
+  page?: number;
+  /** La institución activa, de TenantGuard. */
+  activeInstitutionId: string;
 }
 
 // Rango del DTO + la institución activa (TenantGuard): sirve para descartar
@@ -97,10 +120,43 @@ export interface AuthorEvent {
   uid: string;
   name: string;
   eventType: EventType;
-  startDate: Date;
+  startDate: Date | null;
   endDate: Date | null;
-  isVirtual: boolean;
+  locationKind: LocationKind;
+  placeName: string | null;
+  address: string | null;
   locationUrl: string | null;
   worksCount: number;
   works: { uid: string; name: string }[];
 }
+
+/* =========================
+ * MIS EVENTOS
+ * ========================= */
+
+/** `uid` es del JWT; el resto, del DTO. */
+export interface MineEventsQuery {
+  uid: string;
+  status?: EventStatus;
+  page: number;
+  pageSize: number;
+}
+
+/* =========================
+ * ESPACIOS (E5)
+ * ========================= */
+
+import type { PrismaService } from 'src/prisma/prisma.service';
+
+/** Cliente de una transacción interactiva del cliente extendido. */
+export type Tx = Omit<PrismaService, '$connect' | '$disconnect' | '$transaction' | '$extends'>;
+
+/** La solicitud al espacio que una decisión del gestor (o el vencimiento) resuelve. */
+export interface VenueBookingRef {
+  uid: string;
+  /** Tenant del espacio, dueño de la fila. */
+  institutionId: string;
+  eventId: string | null;
+}
+
+export type VenueDecision = 'ACCEPT' | 'REJECT' | 'EXPIRE' | 'CANCEL';

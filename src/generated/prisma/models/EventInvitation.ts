@@ -29,8 +29,10 @@ export type EventInvitationMinAggregateOutputType = {
   eventId: string | null
   groupId: string | null
   status: $Enums.InvitationStatus | null
+  institutionId: string | null
   sentAt: Date | null
   respondedAt: Date | null
+  remindedAt: Date | null
   updatedAt: Date | null
 }
 
@@ -39,8 +41,10 @@ export type EventInvitationMaxAggregateOutputType = {
   eventId: string | null
   groupId: string | null
   status: $Enums.InvitationStatus | null
+  institutionId: string | null
   sentAt: Date | null
   respondedAt: Date | null
+  remindedAt: Date | null
   updatedAt: Date | null
 }
 
@@ -49,8 +53,10 @@ export type EventInvitationCountAggregateOutputType = {
   eventId: number
   groupId: number
   status: number
+  institutionId: number
   sentAt: number
   respondedAt: number
+  remindedAt: number
   updatedAt: number
   _all: number
 }
@@ -61,8 +67,10 @@ export type EventInvitationMinAggregateInputType = {
   eventId?: true
   groupId?: true
   status?: true
+  institutionId?: true
   sentAt?: true
   respondedAt?: true
+  remindedAt?: true
   updatedAt?: true
 }
 
@@ -71,8 +79,10 @@ export type EventInvitationMaxAggregateInputType = {
   eventId?: true
   groupId?: true
   status?: true
+  institutionId?: true
   sentAt?: true
   respondedAt?: true
+  remindedAt?: true
   updatedAt?: true
 }
 
@@ -81,8 +91,10 @@ export type EventInvitationCountAggregateInputType = {
   eventId?: true
   groupId?: true
   status?: true
+  institutionId?: true
   sentAt?: true
   respondedAt?: true
+  remindedAt?: true
   updatedAt?: true
   _all?: true
 }
@@ -164,8 +176,10 @@ export type EventInvitationGroupByOutputType = {
   eventId: string
   groupId: string
   status: $Enums.InvitationStatus
+  institutionId: string
   sentAt: Date
   respondedAt: Date | null
+  remindedAt: Date | null
   updatedAt: Date
   _count: EventInvitationCountAggregateOutputType | null
   _min: EventInvitationMinAggregateOutputType | null
@@ -195,11 +209,14 @@ export type EventInvitationWhereInput = {
   eventId?: Prisma.UuidFilter<"EventInvitation"> | string
   groupId?: Prisma.UuidFilter<"EventInvitation"> | string
   status?: Prisma.EnumInvitationStatusFilter<"EventInvitation"> | $Enums.InvitationStatus
+  institutionId?: Prisma.UuidFilter<"EventInvitation"> | string
   sentAt?: Prisma.DateTimeFilter<"EventInvitation"> | Date | string
   respondedAt?: Prisma.DateTimeNullableFilter<"EventInvitation"> | Date | string | null
+  remindedAt?: Prisma.DateTimeNullableFilter<"EventInvitation"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"EventInvitation"> | Date | string
   event?: Prisma.XOR<Prisma.EventsScalarRelationFilter, Prisma.EventsWhereInput>
   group?: Prisma.XOR<Prisma.GroupsScalarRelationFilter, Prisma.GroupsWhereInput>
+  institution?: Prisma.XOR<Prisma.InstitutionScalarRelationFilter, Prisma.InstitutionWhereInput>
 }
 
 export type EventInvitationOrderByWithRelationInput = {
@@ -207,11 +224,14 @@ export type EventInvitationOrderByWithRelationInput = {
   eventId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  institutionId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  remindedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   event?: Prisma.EventsOrderByWithRelationInput
   group?: Prisma.GroupsOrderByWithRelationInput
+  institution?: Prisma.InstitutionOrderByWithRelationInput
 }
 
 export type EventInvitationWhereUniqueInput = Prisma.AtLeast<{
@@ -223,11 +243,14 @@ export type EventInvitationWhereUniqueInput = Prisma.AtLeast<{
   eventId?: Prisma.UuidFilter<"EventInvitation"> | string
   groupId?: Prisma.UuidFilter<"EventInvitation"> | string
   status?: Prisma.EnumInvitationStatusFilter<"EventInvitation"> | $Enums.InvitationStatus
+  institutionId?: Prisma.UuidFilter<"EventInvitation"> | string
   sentAt?: Prisma.DateTimeFilter<"EventInvitation"> | Date | string
   respondedAt?: Prisma.DateTimeNullableFilter<"EventInvitation"> | Date | string | null
+  remindedAt?: Prisma.DateTimeNullableFilter<"EventInvitation"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"EventInvitation"> | Date | string
   event?: Prisma.XOR<Prisma.EventsScalarRelationFilter, Prisma.EventsWhereInput>
   group?: Prisma.XOR<Prisma.GroupsScalarRelationFilter, Prisma.GroupsWhereInput>
+  institution?: Prisma.XOR<Prisma.InstitutionScalarRelationFilter, Prisma.InstitutionWhereInput>
 }, "uid" | "eventId_groupId">
 
 export type EventInvitationOrderByWithAggregationInput = {
@@ -235,8 +258,10 @@ export type EventInvitationOrderByWithAggregationInput = {
   eventId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  institutionId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  remindedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EventInvitationCountOrderByAggregateInput
   _max?: Prisma.EventInvitationMaxOrderByAggregateInput
@@ -251,8 +276,10 @@ export type EventInvitationScalarWhereWithAggregatesInput = {
   eventId?: Prisma.UuidWithAggregatesFilter<"EventInvitation"> | string
   groupId?: Prisma.UuidWithAggregatesFilter<"EventInvitation"> | string
   status?: Prisma.EnumInvitationStatusWithAggregatesFilter<"EventInvitation"> | $Enums.InvitationStatus
+  institutionId?: Prisma.UuidWithAggregatesFilter<"EventInvitation"> | string
   sentAt?: Prisma.DateTimeWithAggregatesFilter<"EventInvitation"> | Date | string
   respondedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EventInvitation"> | Date | string | null
+  remindedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EventInvitation"> | Date | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EventInvitation"> | Date | string
 }
 
@@ -261,9 +288,11 @@ export type EventInvitationCreateInput = {
   status?: $Enums.InvitationStatus
   sentAt?: Date | string
   respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
   updatedAt?: Date | string
   event: Prisma.EventsCreateNestedOneWithoutInvitationsInput
   group: Prisma.GroupsCreateNestedOneWithoutInvitationsInput
+  institution: Prisma.InstitutionCreateNestedOneWithoutEventInvitationsInput
 }
 
 export type EventInvitationUncheckedCreateInput = {
@@ -271,8 +300,10 @@ export type EventInvitationUncheckedCreateInput = {
   eventId: string
   groupId: string
   status?: $Enums.InvitationStatus
+  institutionId: string
   sentAt?: Date | string
   respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -281,9 +312,11 @@ export type EventInvitationUpdateInput = {
   status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventsUpdateOneRequiredWithoutInvitationsNestedInput
   group?: Prisma.GroupsUpdateOneRequiredWithoutInvitationsNestedInput
+  institution?: Prisma.InstitutionUpdateOneRequiredWithoutEventInvitationsNestedInput
 }
 
 export type EventInvitationUncheckedUpdateInput = {
@@ -291,8 +324,10 @@ export type EventInvitationUncheckedUpdateInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -301,8 +336,10 @@ export type EventInvitationCreateManyInput = {
   eventId: string
   groupId: string
   status?: $Enums.InvitationStatus
+  institutionId: string
   sentAt?: Date | string
   respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -311,6 +348,7 @@ export type EventInvitationUpdateManyMutationInput = {
   status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -319,8 +357,10 @@ export type EventInvitationUncheckedUpdateManyInput = {
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -344,8 +384,10 @@ export type EventInvitationCountOrderByAggregateInput = {
   eventId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  institutionId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
+  remindedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -354,8 +396,10 @@ export type EventInvitationMaxOrderByAggregateInput = {
   eventId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  institutionId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
+  remindedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -364,8 +408,10 @@ export type EventInvitationMinOrderByAggregateInput = {
   eventId?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  institutionId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
+  remindedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -457,21 +503,67 @@ export type EnumInvitationStatusFieldUpdateOperationsInput = {
   set?: $Enums.InvitationStatus
 }
 
+export type EventInvitationCreateNestedManyWithoutInstitutionInput = {
+  create?: Prisma.XOR<Prisma.EventInvitationCreateWithoutInstitutionInput, Prisma.EventInvitationUncheckedCreateWithoutInstitutionInput> | Prisma.EventInvitationCreateWithoutInstitutionInput[] | Prisma.EventInvitationUncheckedCreateWithoutInstitutionInput[]
+  connectOrCreate?: Prisma.EventInvitationCreateOrConnectWithoutInstitutionInput | Prisma.EventInvitationCreateOrConnectWithoutInstitutionInput[]
+  createMany?: Prisma.EventInvitationCreateManyInstitutionInputEnvelope
+  connect?: Prisma.EventInvitationWhereUniqueInput | Prisma.EventInvitationWhereUniqueInput[]
+}
+
+export type EventInvitationUncheckedCreateNestedManyWithoutInstitutionInput = {
+  create?: Prisma.XOR<Prisma.EventInvitationCreateWithoutInstitutionInput, Prisma.EventInvitationUncheckedCreateWithoutInstitutionInput> | Prisma.EventInvitationCreateWithoutInstitutionInput[] | Prisma.EventInvitationUncheckedCreateWithoutInstitutionInput[]
+  connectOrCreate?: Prisma.EventInvitationCreateOrConnectWithoutInstitutionInput | Prisma.EventInvitationCreateOrConnectWithoutInstitutionInput[]
+  createMany?: Prisma.EventInvitationCreateManyInstitutionInputEnvelope
+  connect?: Prisma.EventInvitationWhereUniqueInput | Prisma.EventInvitationWhereUniqueInput[]
+}
+
+export type EventInvitationUpdateManyWithoutInstitutionNestedInput = {
+  create?: Prisma.XOR<Prisma.EventInvitationCreateWithoutInstitutionInput, Prisma.EventInvitationUncheckedCreateWithoutInstitutionInput> | Prisma.EventInvitationCreateWithoutInstitutionInput[] | Prisma.EventInvitationUncheckedCreateWithoutInstitutionInput[]
+  connectOrCreate?: Prisma.EventInvitationCreateOrConnectWithoutInstitutionInput | Prisma.EventInvitationCreateOrConnectWithoutInstitutionInput[]
+  upsert?: Prisma.EventInvitationUpsertWithWhereUniqueWithoutInstitutionInput | Prisma.EventInvitationUpsertWithWhereUniqueWithoutInstitutionInput[]
+  createMany?: Prisma.EventInvitationCreateManyInstitutionInputEnvelope
+  set?: Prisma.EventInvitationWhereUniqueInput | Prisma.EventInvitationWhereUniqueInput[]
+  disconnect?: Prisma.EventInvitationWhereUniqueInput | Prisma.EventInvitationWhereUniqueInput[]
+  delete?: Prisma.EventInvitationWhereUniqueInput | Prisma.EventInvitationWhereUniqueInput[]
+  connect?: Prisma.EventInvitationWhereUniqueInput | Prisma.EventInvitationWhereUniqueInput[]
+  update?: Prisma.EventInvitationUpdateWithWhereUniqueWithoutInstitutionInput | Prisma.EventInvitationUpdateWithWhereUniqueWithoutInstitutionInput[]
+  updateMany?: Prisma.EventInvitationUpdateManyWithWhereWithoutInstitutionInput | Prisma.EventInvitationUpdateManyWithWhereWithoutInstitutionInput[]
+  deleteMany?: Prisma.EventInvitationScalarWhereInput | Prisma.EventInvitationScalarWhereInput[]
+}
+
+export type EventInvitationUncheckedUpdateManyWithoutInstitutionNestedInput = {
+  create?: Prisma.XOR<Prisma.EventInvitationCreateWithoutInstitutionInput, Prisma.EventInvitationUncheckedCreateWithoutInstitutionInput> | Prisma.EventInvitationCreateWithoutInstitutionInput[] | Prisma.EventInvitationUncheckedCreateWithoutInstitutionInput[]
+  connectOrCreate?: Prisma.EventInvitationCreateOrConnectWithoutInstitutionInput | Prisma.EventInvitationCreateOrConnectWithoutInstitutionInput[]
+  upsert?: Prisma.EventInvitationUpsertWithWhereUniqueWithoutInstitutionInput | Prisma.EventInvitationUpsertWithWhereUniqueWithoutInstitutionInput[]
+  createMany?: Prisma.EventInvitationCreateManyInstitutionInputEnvelope
+  set?: Prisma.EventInvitationWhereUniqueInput | Prisma.EventInvitationWhereUniqueInput[]
+  disconnect?: Prisma.EventInvitationWhereUniqueInput | Prisma.EventInvitationWhereUniqueInput[]
+  delete?: Prisma.EventInvitationWhereUniqueInput | Prisma.EventInvitationWhereUniqueInput[]
+  connect?: Prisma.EventInvitationWhereUniqueInput | Prisma.EventInvitationWhereUniqueInput[]
+  update?: Prisma.EventInvitationUpdateWithWhereUniqueWithoutInstitutionInput | Prisma.EventInvitationUpdateWithWhereUniqueWithoutInstitutionInput[]
+  updateMany?: Prisma.EventInvitationUpdateManyWithWhereWithoutInstitutionInput | Prisma.EventInvitationUpdateManyWithWhereWithoutInstitutionInput[]
+  deleteMany?: Prisma.EventInvitationScalarWhereInput | Prisma.EventInvitationScalarWhereInput[]
+}
+
 export type EventInvitationCreateWithoutGroupInput = {
   uid?: string
   status?: $Enums.InvitationStatus
   sentAt?: Date | string
   respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
   updatedAt?: Date | string
   event: Prisma.EventsCreateNestedOneWithoutInvitationsInput
+  institution: Prisma.InstitutionCreateNestedOneWithoutEventInvitationsInput
 }
 
 export type EventInvitationUncheckedCreateWithoutGroupInput = {
   uid?: string
   eventId: string
   status?: $Enums.InvitationStatus
+  institutionId: string
   sentAt?: Date | string
   respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -509,8 +601,10 @@ export type EventInvitationScalarWhereInput = {
   eventId?: Prisma.UuidFilter<"EventInvitation"> | string
   groupId?: Prisma.UuidFilter<"EventInvitation"> | string
   status?: Prisma.EnumInvitationStatusFilter<"EventInvitation"> | $Enums.InvitationStatus
+  institutionId?: Prisma.UuidFilter<"EventInvitation"> | string
   sentAt?: Prisma.DateTimeFilter<"EventInvitation"> | Date | string
   respondedAt?: Prisma.DateTimeNullableFilter<"EventInvitation"> | Date | string | null
+  remindedAt?: Prisma.DateTimeNullableFilter<"EventInvitation"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"EventInvitation"> | Date | string
 }
 
@@ -519,16 +613,20 @@ export type EventInvitationCreateWithoutEventInput = {
   status?: $Enums.InvitationStatus
   sentAt?: Date | string
   respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
   updatedAt?: Date | string
   group: Prisma.GroupsCreateNestedOneWithoutInvitationsInput
+  institution: Prisma.InstitutionCreateNestedOneWithoutEventInvitationsInput
 }
 
 export type EventInvitationUncheckedCreateWithoutEventInput = {
   uid?: string
   groupId: string
   status?: $Enums.InvitationStatus
+  institutionId: string
   sentAt?: Date | string
   respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -558,12 +656,62 @@ export type EventInvitationUpdateManyWithWhereWithoutEventInput = {
   data: Prisma.XOR<Prisma.EventInvitationUpdateManyMutationInput, Prisma.EventInvitationUncheckedUpdateManyWithoutEventInput>
 }
 
+export type EventInvitationCreateWithoutInstitutionInput = {
+  uid?: string
+  status?: $Enums.InvitationStatus
+  sentAt?: Date | string
+  respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
+  updatedAt?: Date | string
+  event: Prisma.EventsCreateNestedOneWithoutInvitationsInput
+  group: Prisma.GroupsCreateNestedOneWithoutInvitationsInput
+}
+
+export type EventInvitationUncheckedCreateWithoutInstitutionInput = {
+  uid?: string
+  eventId: string
+  groupId: string
+  status?: $Enums.InvitationStatus
+  sentAt?: Date | string
+  respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
+  updatedAt?: Date | string
+}
+
+export type EventInvitationCreateOrConnectWithoutInstitutionInput = {
+  where: Prisma.EventInvitationWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventInvitationCreateWithoutInstitutionInput, Prisma.EventInvitationUncheckedCreateWithoutInstitutionInput>
+}
+
+export type EventInvitationCreateManyInstitutionInputEnvelope = {
+  data: Prisma.EventInvitationCreateManyInstitutionInput | Prisma.EventInvitationCreateManyInstitutionInput[]
+  skipDuplicates?: boolean
+}
+
+export type EventInvitationUpsertWithWhereUniqueWithoutInstitutionInput = {
+  where: Prisma.EventInvitationWhereUniqueInput
+  update: Prisma.XOR<Prisma.EventInvitationUpdateWithoutInstitutionInput, Prisma.EventInvitationUncheckedUpdateWithoutInstitutionInput>
+  create: Prisma.XOR<Prisma.EventInvitationCreateWithoutInstitutionInput, Prisma.EventInvitationUncheckedCreateWithoutInstitutionInput>
+}
+
+export type EventInvitationUpdateWithWhereUniqueWithoutInstitutionInput = {
+  where: Prisma.EventInvitationWhereUniqueInput
+  data: Prisma.XOR<Prisma.EventInvitationUpdateWithoutInstitutionInput, Prisma.EventInvitationUncheckedUpdateWithoutInstitutionInput>
+}
+
+export type EventInvitationUpdateManyWithWhereWithoutInstitutionInput = {
+  where: Prisma.EventInvitationScalarWhereInput
+  data: Prisma.XOR<Prisma.EventInvitationUpdateManyMutationInput, Prisma.EventInvitationUncheckedUpdateManyWithoutInstitutionInput>
+}
+
 export type EventInvitationCreateManyGroupInput = {
   uid?: string
   eventId: string
   status?: $Enums.InvitationStatus
+  institutionId: string
   sentAt?: Date | string
   respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -572,16 +720,20 @@ export type EventInvitationUpdateWithoutGroupInput = {
   status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventsUpdateOneRequiredWithoutInvitationsNestedInput
+  institution?: Prisma.InstitutionUpdateOneRequiredWithoutEventInvitationsNestedInput
 }
 
 export type EventInvitationUncheckedUpdateWithoutGroupInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -589,8 +741,10 @@ export type EventInvitationUncheckedUpdateManyWithoutGroupInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -598,8 +752,10 @@ export type EventInvitationCreateManyEventInput = {
   uid?: string
   groupId: string
   status?: $Enums.InvitationStatus
+  institutionId: string
   sentAt?: Date | string
   respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -608,16 +764,20 @@ export type EventInvitationUpdateWithoutEventInput = {
   status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.GroupsUpdateOneRequiredWithoutInvitationsNestedInput
+  institution?: Prisma.InstitutionUpdateOneRequiredWithoutEventInvitationsNestedInput
 }
 
 export type EventInvitationUncheckedUpdateWithoutEventInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -625,8 +785,54 @@ export type EventInvitationUncheckedUpdateManyWithoutEventInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  institutionId?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EventInvitationCreateManyInstitutionInput = {
+  uid?: string
+  eventId: string
+  groupId: string
+  status?: $Enums.InvitationStatus
+  sentAt?: Date | string
+  respondedAt?: Date | string | null
+  remindedAt?: Date | string | null
+  updatedAt?: Date | string
+}
+
+export type EventInvitationUpdateWithoutInstitutionInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  event?: Prisma.EventsUpdateOneRequiredWithoutInvitationsNestedInput
+  group?: Prisma.GroupsUpdateOneRequiredWithoutInvitationsNestedInput
+}
+
+export type EventInvitationUncheckedUpdateWithoutInstitutionInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EventInvitationUncheckedUpdateManyWithoutInstitutionInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -637,11 +843,14 @@ export type EventInvitationSelect<ExtArgs extends runtime.Types.Extensions.Inter
   eventId?: boolean
   groupId?: boolean
   status?: boolean
+  institutionId?: boolean
   sentAt?: boolean
   respondedAt?: boolean
+  remindedAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventsDefaultArgs<ExtArgs>
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
+  institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["eventInvitation"]>
 
 export type EventInvitationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -649,11 +858,14 @@ export type EventInvitationSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   eventId?: boolean
   groupId?: boolean
   status?: boolean
+  institutionId?: boolean
   sentAt?: boolean
   respondedAt?: boolean
+  remindedAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventsDefaultArgs<ExtArgs>
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
+  institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["eventInvitation"]>
 
 export type EventInvitationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -661,11 +873,14 @@ export type EventInvitationSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   eventId?: boolean
   groupId?: boolean
   status?: boolean
+  institutionId?: boolean
   sentAt?: boolean
   respondedAt?: boolean
+  remindedAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventsDefaultArgs<ExtArgs>
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
+  institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["eventInvitation"]>
 
 export type EventInvitationSelectScalar = {
@@ -673,23 +888,28 @@ export type EventInvitationSelectScalar = {
   eventId?: boolean
   groupId?: boolean
   status?: boolean
+  institutionId?: boolean
   sentAt?: boolean
   respondedAt?: boolean
+  remindedAt?: boolean
   updatedAt?: boolean
 }
 
-export type EventInvitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "eventId" | "groupId" | "status" | "sentAt" | "respondedAt" | "updatedAt", ExtArgs["result"]["eventInvitation"]>
+export type EventInvitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "eventId" | "groupId" | "status" | "institutionId" | "sentAt" | "respondedAt" | "remindedAt" | "updatedAt", ExtArgs["result"]["eventInvitation"]>
 export type EventInvitationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventsDefaultArgs<ExtArgs>
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
+  institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
 }
 export type EventInvitationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventsDefaultArgs<ExtArgs>
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
+  institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
 }
 export type EventInvitationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventsDefaultArgs<ExtArgs>
   group?: boolean | Prisma.GroupsDefaultArgs<ExtArgs>
+  institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
 }
 
 export type $EventInvitationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -697,14 +917,21 @@ export type $EventInvitationPayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     event: Prisma.$EventsPayload<ExtArgs>
     group: Prisma.$GroupsPayload<ExtArgs>
+    institution: Prisma.$InstitutionPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     uid: string
     eventId: string
     groupId: string
     status: $Enums.InvitationStatus
+    /**
+     * La institución del GRUPO invitado (no la del organizador). Es el tenant
+     * donde vive la invitación; el organizador la lee con filtro explícito por eventId.
+     */
+    institutionId: string
     sentAt: Date
     respondedAt: Date | null
+    remindedAt: Date | null
     updatedAt: Date
   }, ExtArgs["result"]["eventInvitation"]>
   composites: {}
@@ -1102,6 +1329,7 @@ export interface Prisma__EventInvitationClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   event<T extends Prisma.EventsDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EventsDefaultArgs<ExtArgs>>): Prisma.Prisma__EventsClient<runtime.Types.Result.GetResult<Prisma.$EventsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   group<T extends Prisma.GroupsDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GroupsDefaultArgs<ExtArgs>>): Prisma.Prisma__GroupsClient<runtime.Types.Result.GetResult<Prisma.$GroupsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  institution<T extends Prisma.InstitutionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InstitutionDefaultArgs<ExtArgs>>): Prisma.Prisma__InstitutionClient<runtime.Types.Result.GetResult<Prisma.$InstitutionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1135,8 +1363,10 @@ export interface EventInvitationFieldRefs {
   readonly eventId: Prisma.FieldRef<"EventInvitation", 'String'>
   readonly groupId: Prisma.FieldRef<"EventInvitation", 'String'>
   readonly status: Prisma.FieldRef<"EventInvitation", 'InvitationStatus'>
+  readonly institutionId: Prisma.FieldRef<"EventInvitation", 'String'>
   readonly sentAt: Prisma.FieldRef<"EventInvitation", 'DateTime'>
   readonly respondedAt: Prisma.FieldRef<"EventInvitation", 'DateTime'>
+  readonly remindedAt: Prisma.FieldRef<"EventInvitation", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EventInvitation", 'DateTime'>
 }
     

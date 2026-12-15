@@ -17,7 +17,7 @@ import { CreateStyleDto, UpdateStyleDto } from './Styles.dto';
  * Antes cada estilo colgaba de un grupo, así que el catálogo existía repetido
  * una vez por grupo de artes —tres filas "Acuarela"— y las lecturas públicas
  * tenían que colapsarlas por nombre. Ver
- * obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
+ * documentacion/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
  */
 
 @Injectable()

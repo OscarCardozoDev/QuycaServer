@@ -4,7 +4,7 @@ import { tenantStorage } from 'src/tenant/tenant-context';
  * Eventos de dominio que hoy escucha el módulo de notificaciones. Un módulo
  * que dispara un aviso solo emite: no depende de `NotificationsModule`
  * (decisión "Cómo se engancha un módulo" de
- * obsidian/Raw/Planes/2026-11-13-notificaciones.md § 3).
+ * documentacion/Raw/Planes/2026-11-13-notificaciones.md § 3).
  *
  * Reglas:
  *   - Se emite DESPUÉS del commit, nunca dentro de `$transaction`: el listener
@@ -27,6 +27,8 @@ export interface DomainEventMap {
     accepted: boolean;
     actorId: string;
   };
+  'event.group_joined_external': { eventId: string; groupId: string; actorId: string };
+  'event.invitation_reminded': { eventId: string; groupId: string; actorId: string };
   'event.group_joined': { eventId: string; groupIds: string[]; actorId: string };
   'event.cancelled': { eventId: string; actorId: string; feedback?: string | null };
   'class.cancelled': { classId: string; actorId: string; reason: string };
@@ -68,6 +70,13 @@ export interface DomainEventMap {
   'institution.reviewed': { status: 'APPROVED' | 'SUSPENDED'; actorId?: string };
   'membership.deactivated': { userId: string; actorId?: string };
   'membership.reactivated': { userId: string; actorId?: string };
+  'venue.booking_requested': { bookingId: string; actorId: string };
+  'venue.booking_accepted': { bookingId: string; actorId: string };
+  'venue.booking_rejected': { bookingId: string; actorId: string };
+  /** Sin actor: lo dispara el trabajador de vencimiento. */
+  'venue.booking_expired': { bookingId: string };
+  /** `by`: quién canceló; el aviso va a la otra parte. */
+  'venue.booking_cancelled': { bookingId: string; actorId: string; by: 'requester' | 'manager' };
   'lesson.submitted': { lessonId: string; actorId: string };
   'lesson.reviewed': {
     lessonId: string;

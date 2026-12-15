@@ -26,6 +26,8 @@ import { TrackController } from 'src/modules/products/Track.controller';
 import { RolesController } from 'src/modules/roles/Roles.controller';
 import { ScheduleController } from 'src/modules/schedule/Schedule.controller';
 import { StylesController } from 'src/modules/styles/Styles.controller';
+import { VenueController } from 'src/modules/venues/Venue.controller';
+import { MeVenueBookingsController } from 'src/modules/venues/MeVenueBookings.controller';
 import { UserController } from 'src/modules/user/User.controller';
 import { PlatformController } from 'src/modules/platform/Platform.controller';
 import { NotificationsController } from 'src/modules/notifications/notifications.controller';
@@ -34,7 +36,7 @@ import { FEATURE_LABELS, UNGATED_FEATURES } from 'src/modules/institutions/plan-
 
 /**
  * Matriz congelada de quién puede llamar a cada ruta (F2.0 de
- * obsidian/Raw/Planes/2026-11-06-roles-y-permisos.md).
+ * documentacion/Raw/Planes/2026-11-06-roles-y-permisos.md).
  *
  * Lee los metadatos que dejan los decoradores —guards, `@RequireContextRole`,
  * `@Roles`, `@AllowCrossTenant`, `@RequireFeature`— y los compara contra el
@@ -48,7 +50,7 @@ const CONTROLLERS = [
   ClassesController, EventController, GroupController, InstitutionController, PlansController,
   ChapterController, LessonController, PhotosController, ProductController, TrackController,
   RolesController, ScheduleController, StylesController, UserController, PlatformController,
-  NotificationsController, IdeaController, StudyController,
+  NotificationsController, IdeaController, StudyController, VenueController, MeVenueBookingsController,
 ];
 
 const meta = <T>(key: string, target: object): T | undefined => Reflect.getMetadata(key, target);
@@ -109,7 +111,7 @@ describe('matriz de permisos por ruta (F2.0)', () => {
   });
 
   // Cada función del plan se exige en algún endpoint o declara por qué no
-  // (AB#221). Una función nueva sin ninguna de las dos es una promesa
+  //. Una función nueva sin ninguna de las dos es una promesa
   // comercial que nadie cumple.
   it('toda función del plan tiene su @RequireFeature o su porqué', () => {
     const gated = new Set(Object.values(routes()).map((r) => r.feature).filter(Boolean));
@@ -125,7 +127,7 @@ describe('matriz de permisos por ruta (F2.0)', () => {
     expect(problems).toEqual([]);
   });
 
-  // Denegar por defecto (obsidian/Decisiones/Permisos.md): toda ruta declara
+  // Denegar por defecto (documentacion/Decisiones/Permisos.md): toda ruta declara
   // quién la usa, y lo que declara tiene que coincidir con sus guards.
   it('ninguna ruta queda sin declarar quién la usa', () => {
     const rows = routes();

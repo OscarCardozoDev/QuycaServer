@@ -6,7 +6,7 @@ import { SetVideoDto } from '../Product.dto';
  * Fase 6, tarea 6.1 — guarda G11. Un `javascript:` o un host fuera de
  * YouTube/Vimeo se rechaza acá, en el DTO — antes de que el servicio o el
  * frontend lleguen a embeber el link en un iframe.
- * Ver obsidian/Decisiones/Validacion-de-Entradas.md.
+ * Ver documentacion/Decisiones/Validacion-de-Entradas.md.
  */
 async function errorsFor(videoUrl: unknown) {
   const dto = plainToInstance(SetVideoDto, { videoUrl });

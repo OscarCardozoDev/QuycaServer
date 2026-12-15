@@ -36,7 +36,7 @@ export const PLATFORM_SLUG = 'quyca-platform';
  * NO cuentan: los paga el plan de esa institución.
  *
  * Cuando exista pasarela de pago, esta constante se reemplaza por el cupo
- * comprado por el usuario. Ver obsidian/Tareas/Ideas Futuras.md § Pasarela de pago.
+ * comprado por el usuario. Ver documentacion/Tareas/Ideas Futuras.md § Pasarela de pago.
  */
 export const FREE_PLATFORM_GROUPS = 5;
 
@@ -76,7 +76,7 @@ export class GroupService {
   /**
    * El docente a cargo tiene que tener un rol que enseñe (`groups.teach`) en
    * esta institución, no solo ser miembro: antes se podía poner a un
-   * estudiante a cargo de un grupo (AB#542).
+   * estudiante a cargo de un grupo.
    */
   private async assertCanTeach(profesorId: string, institutionId: string) {
     const teacher = await this.prisma.userInstitution.findFirst({
@@ -121,7 +121,7 @@ export class GroupService {
 
   /**
    * Modificar: gestión, o el profesor a cargo. Única regla: la usan el assert
-   * y la bandera `canEdit` que recibe el frontend (obsidian/Decisiones/Permisos.md).
+   * y la bandera `canEdit` que recibe el frontend (documentacion/Decisiones/Permisos.md).
    */
   private canEditGroup(profesorId: string | null, uid: string, contextRole: string): boolean {
     return can(contextRole, 'groups.manage') || profesorId === uid;
@@ -414,7 +414,7 @@ export class GroupService {
    * instituciones recibía en una sola respuesta los grupos de ambas, sin
    * importar qué institución pedía el header X-Institution-Slug. Por eso acá
    * el institutionId va explícito, tomado del tenant activo resuelto por
-   * TenantGuard (ver obsidian/errors/multitenant/2026-08-07-la-extension-no-filtra-relaciones-anidadas).
+   * TenantGuard (ver documentacion/errors/multitenant/2026-08-07-la-extension-no-filtra-relaciones-anidadas).
    */
   async getMyGroups(userId: string, institutionId: string): Promise<MyGroup[]> {
     const rows = await this.prisma.usersGroups.findMany({
@@ -482,7 +482,7 @@ export class GroupService {
     }
 
     // Agregar a otra persona: el director o el docente a cargo de CADA grupo.
-    // Antes bastaba `groups.edit`, y un docente llenaba el grupo de otro (AB#543).
+    // Antes bastaba `groups.edit`, y un docente llenaba el grupo de otro.
     if (
       addedBy &&
       groups.some(
@@ -707,7 +707,7 @@ export class GroupService {
    *
    * La pantalla existía desde antes y llamaba a este endpoint y al de miembros,
    * pero ninguno de los dos existía en el backend: 404 para los seis roles.
-   * Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.12.
+   * Ver documentacion/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.12.
    *
    * `Products` y `Events` son scoped, así que el `groupBy` ya sale filtrado por
    * `institutionId` --`groupBy` está en WHERE_OPERATIONS de la extensión--. El

@@ -1,5 +1,6 @@
 import {
-  Controller, Post, Get, Patch, Delete, Body, Param, UseGuards, Req, ForbiddenException,
+  Controller, Post, Get, Patch, Delete, Body, Param, Query, UseGuards, Req, ForbiddenException,
+  HttpCode,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -10,10 +11,16 @@ import { ContextRoleGuard } from 'src/guards/context-role.guard';
 import { Institution } from 'src/decorators/institution.decorator';
 import type { ActiveInstitution, AuthenticatedRequest } from 'src/interface/jwtPayload';
 import {
-  CreateInstitutionDto, UpdateInstitutionDto,
+  CreateInstitutionDto, UpdateInstitutionDto, SlugAvailableDto,
   CreateInvitationDto, RespondInvitationDto, ChangePlanDto,
 } from './Institution.dto';
-import { AnySession, Public, RequirePermission } from 'src/permissions/permissions';
+import {
+  AnySession,
+  invitableRoles,
+  Public,
+  RequirePermission,
+  type InvitableRole,
+} from 'src/permissions/permissions';
 
 @ApiTags('institutions')
 @Controller()
@@ -29,6 +36,33 @@ export class InstitutionController {
   @ApiOperation({ summary: 'Registrar nueva institución (público)' })
   async create(@Body() dto: CreateInstitutionDto) {
     return this.institutionService.createInstitution(dto);
+  }
+
+  // Declarada antes de 'institutions/:slug': si no, `slug-available` matchea como slug.
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Public()
+  @Get('institutions/slug-available')
+  @ApiOperation({ summary: '¿Está libre la dirección en Quyca? (público)' })
+  async slugAvailable(@Query() { slug }: SlugAvailableDto) {
+    return this.institutionService.slugAvailable(slug);
+  }
+
+  // Antes de 'institutions/:slug' para que `venue-step` no matchee como slug.
+  @Get('institutions/venue-step')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('institution.edit')
+  @ApiOperation({ summary: 'Datos del paso del espacio del onboarding' })
+  async getVenueStep(@Institution() institution: ActiveInstitution) {
+    return this.institutionService.getVenueStep(institution.uid);
+  }
+
+  @Delete('institutions/venue-step')
+  @HttpCode(204)
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('institution.edit')
+  @ApiOperation({ summary: 'Saltar el paso del espacio ("Hacerlo después")' })
+  async skipVenueStep(@Institution() institution: ActiveInstitution) {
+    await this.institutionService.skipVenueStep(institution.uid);
   }
 
   @AnySession()
@@ -50,6 +84,7 @@ export class InstitutionController {
   ) {
     return this.institutionService.update(institution.uid, {
       name: dto.name,
+      city: dto.city,
       semesterEndDate: dto.semesterEndDate ? new Date(dto.semesterEndDate) : undefined,
     });
   }
@@ -89,17 +124,32 @@ export class InstitutionController {
   @Post('institutions/:id/invitations')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('members.invite')
-  @ApiOperation({ summary: 'Enviar invitación a profesor o estudiante' })
+  @ApiOperation({ summary: 'Enviar invitación a un rol que admite la institución' })
   async createInvitation(
     @Param('id') _id: string,
     @Body() dto: CreateInvitationDto,
     @Institution() institution: ActiveInstitution,
+    @Req() req: AuthenticatedRequest,
   ) {
     return this.institutionService.createInvitation({
       institutionId: institution.uid,
+      institutionType: institution.type,
+      contextRole: req.contextRole ?? '',
       toEmail: dto.toEmail,
       targetRole: dto.targetRole,
     });
+  }
+
+  @Get('institutions/:id/invitations/roles')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('members.invite')
+  @ApiOperation({ summary: 'Roles que la sesión puede invitar en la institución activa' })
+  getInvitableRoles(
+    @Param('id') _id: string,
+    @Institution() institution: ActiveInstitution,
+    @Req() req: AuthenticatedRequest,
+  ): InvitableRole[] {
+    return invitableRoles(institution.type, req.contextRole);
   }
 
   @Get('institutions/:id/invitations')

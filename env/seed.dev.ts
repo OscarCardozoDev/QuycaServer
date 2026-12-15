@@ -3,7 +3,7 @@
  * `super_admin` y `quyca_admin` de quyca-platform, más curador@gmail.com
  * (`quyca_curator`) y gestor@gmail.com (`quyca_manager`), todas con la misma
  * contraseña de prueba cuyo hash está en el repo. Vivía en seed.static.ts, que se corre en producción
- * (AB#549). Se niega a correr fuera de `development` o `test`.
+ *. Se niega a correr fuera de `development` o `test`.
  *
  * `Credentials` y `Users` son tablas separadas que comparten el MISMO uid: el
  * de `Credentials` manda, y la fila de `Users` se crea con ese uid a mano. El
@@ -32,6 +32,9 @@ async function main(prisma: PrismaClient) {
     select: { uid: true },
   });
   if (!platform) throw new Error('Falta quyca-platform: correr antes prisma:seed:static');
+
+  // Las instituciones anteriores a E3 quedan con ciudad vacía; en desarrollo, Tunja.
+  await prisma.institution.updateMany({ where: { city: '' }, data: { city: 'Tunja' } });
 
   const ADMIN_MAIL = 'admin@gmail.com';
   const ADMIN_PASSWORD_HASH =

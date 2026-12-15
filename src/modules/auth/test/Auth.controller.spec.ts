@@ -102,7 +102,7 @@ describe('AuthController', () => {
     });
   });
 
-  describe('login — cuenta desactivada (AB#267)', () => {
+  describe('login — cuenta desactivada', () => {
     const body = { mail: 'x@test.com', password: 'pass123' };
     const inactive = { uid: 'u1', password: 'hashed', userTypeId: 'type-1', isActive: false, nextSteps: [] };
 

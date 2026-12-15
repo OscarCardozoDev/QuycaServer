@@ -1,7 +1,12 @@
+import type { InstitutionType } from 'src/generated/prisma/client';
+import type { InvitableRole } from 'src/permissions/permissions';
+
 export interface CreateInvitationUseCase {
   institutionId: string;
+  institutionType: InstitutionType;
+  contextRole: string;
   toEmail: string;
-  targetRole: 'institutional' | 'student';
+  targetRole: InvitableRole;
 }
 
 export interface RespondInvitationUseCase {

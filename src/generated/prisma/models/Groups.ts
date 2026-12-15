@@ -28,6 +28,7 @@ export type GroupsMinAggregateOutputType = {
   uid: string | null
   name: string | null
   isActive: boolean | null
+  acceptsExternalInvites: boolean | null
   description: string | null
   rules: string | null
   coverPhotoId: string | null
@@ -42,6 +43,7 @@ export type GroupsMaxAggregateOutputType = {
   uid: string | null
   name: string | null
   isActive: boolean | null
+  acceptsExternalInvites: boolean | null
   description: string | null
   rules: string | null
   coverPhotoId: string | null
@@ -56,6 +58,7 @@ export type GroupsCountAggregateOutputType = {
   uid: number
   name: number
   isActive: number
+  acceptsExternalInvites: number
   description: number
   rules: number
   coverPhotoId: number
@@ -72,6 +75,7 @@ export type GroupsMinAggregateInputType = {
   uid?: true
   name?: true
   isActive?: true
+  acceptsExternalInvites?: true
   description?: true
   rules?: true
   coverPhotoId?: true
@@ -86,6 +90,7 @@ export type GroupsMaxAggregateInputType = {
   uid?: true
   name?: true
   isActive?: true
+  acceptsExternalInvites?: true
   description?: true
   rules?: true
   coverPhotoId?: true
@@ -100,6 +105,7 @@ export type GroupsCountAggregateInputType = {
   uid?: true
   name?: true
   isActive?: true
+  acceptsExternalInvites?: true
   description?: true
   rules?: true
   coverPhotoId?: true
@@ -187,6 +193,7 @@ export type GroupsGroupByOutputType = {
   uid: string
   name: string
   isActive: boolean
+  acceptsExternalInvites: boolean
   description: string | null
   rules: string | null
   coverPhotoId: string | null
@@ -222,6 +229,7 @@ export type GroupsWhereInput = {
   uid?: Prisma.UuidFilter<"Groups"> | string
   name?: Prisma.StringFilter<"Groups"> | string
   isActive?: Prisma.BoolFilter<"Groups"> | boolean
+  acceptsExternalInvites?: Prisma.BoolFilter<"Groups"> | boolean
   description?: Prisma.StringNullableFilter<"Groups"> | string | null
   rules?: Prisma.StringNullableFilter<"Groups"> | string | null
   coverPhotoId?: Prisma.UuidNullableFilter<"Groups"> | string | null
@@ -247,6 +255,7 @@ export type GroupsOrderByWithRelationInput = {
   uid?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  acceptsExternalInvites?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   rules?: Prisma.SortOrderInput | Prisma.SortOrder
   coverPhotoId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -275,6 +284,7 @@ export type GroupsWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.GroupsWhereInput | Prisma.GroupsWhereInput[]
   name?: Prisma.StringFilter<"Groups"> | string
   isActive?: Prisma.BoolFilter<"Groups"> | boolean
+  acceptsExternalInvites?: Prisma.BoolFilter<"Groups"> | boolean
   description?: Prisma.StringNullableFilter<"Groups"> | string | null
   rules?: Prisma.StringNullableFilter<"Groups"> | string | null
   coverPhotoId?: Prisma.UuidNullableFilter<"Groups"> | string | null
@@ -300,6 +310,7 @@ export type GroupsOrderByWithAggregationInput = {
   uid?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  acceptsExternalInvites?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   rules?: Prisma.SortOrderInput | Prisma.SortOrder
   coverPhotoId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -320,6 +331,7 @@ export type GroupsScalarWhereWithAggregatesInput = {
   uid?: Prisma.UuidWithAggregatesFilter<"Groups"> | string
   name?: Prisma.StringWithAggregatesFilter<"Groups"> | string
   isActive?: Prisma.BoolWithAggregatesFilter<"Groups"> | boolean
+  acceptsExternalInvites?: Prisma.BoolWithAggregatesFilter<"Groups"> | boolean
   description?: Prisma.StringNullableWithAggregatesFilter<"Groups"> | string | null
   rules?: Prisma.StringNullableWithAggregatesFilter<"Groups"> | string | null
   coverPhotoId?: Prisma.UuidNullableWithAggregatesFilter<"Groups"> | string | null
@@ -334,6 +346,7 @@ export type GroupsCreateInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -355,6 +368,7 @@ export type GroupsUncheckedCreateInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -376,6 +390,7 @@ export type GroupsUpdateInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -397,6 +412,7 @@ export type GroupsUncheckedUpdateInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -418,6 +434,7 @@ export type GroupsCreateManyInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -432,6 +449,7 @@ export type GroupsUpdateManyMutationInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -442,6 +460,7 @@ export type GroupsUncheckedUpdateManyInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -466,6 +485,7 @@ export type GroupsCountOrderByAggregateInput = {
   uid?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  acceptsExternalInvites?: Prisma.SortOrder
   description?: Prisma.SortOrder
   rules?: Prisma.SortOrder
   coverPhotoId?: Prisma.SortOrder
@@ -480,6 +500,7 @@ export type GroupsMaxOrderByAggregateInput = {
   uid?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  acceptsExternalInvites?: Prisma.SortOrder
   description?: Prisma.SortOrder
   rules?: Prisma.SortOrder
   coverPhotoId?: Prisma.SortOrder
@@ -494,6 +515,7 @@ export type GroupsMinOrderByAggregateInput = {
   uid?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  acceptsExternalInvites?: Prisma.SortOrder
   description?: Prisma.SortOrder
   rules?: Prisma.SortOrder
   coverPhotoId?: Prisma.SortOrder
@@ -786,6 +808,7 @@ export type GroupsCreateWithoutProfesorInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -806,6 +829,7 @@ export type GroupsUncheckedCreateWithoutProfesorInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -855,6 +879,7 @@ export type GroupsScalarWhereInput = {
   uid?: Prisma.UuidFilter<"Groups"> | string
   name?: Prisma.StringFilter<"Groups"> | string
   isActive?: Prisma.BoolFilter<"Groups"> | boolean
+  acceptsExternalInvites?: Prisma.BoolFilter<"Groups"> | boolean
   description?: Prisma.StringNullableFilter<"Groups"> | string | null
   rules?: Prisma.StringNullableFilter<"Groups"> | string | null
   coverPhotoId?: Prisma.UuidNullableFilter<"Groups"> | string | null
@@ -869,6 +894,7 @@ export type GroupsCreateWithoutUsersInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -889,6 +915,7 @@ export type GroupsUncheckedCreateWithoutUsersInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -925,6 +952,7 @@ export type GroupsUpdateWithoutUsersInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -945,6 +973,7 @@ export type GroupsUncheckedUpdateWithoutUsersInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -965,6 +994,7 @@ export type GroupsCreateWithoutProductsInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -985,6 +1015,7 @@ export type GroupsUncheckedCreateWithoutProductsInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1021,6 +1052,7 @@ export type GroupsUpdateWithoutProductsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1041,6 +1073,7 @@ export type GroupsUncheckedUpdateWithoutProductsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1061,6 +1094,7 @@ export type GroupsCreateWithoutCoverPhotoInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -1081,6 +1115,7 @@ export type GroupsUncheckedCreateWithoutCoverPhotoInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   institutionId: string
@@ -1127,6 +1162,7 @@ export type GroupsCreateWithoutInvitationsInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -1147,6 +1183,7 @@ export type GroupsUncheckedCreateWithoutInvitationsInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1183,6 +1220,7 @@ export type GroupsUpdateWithoutInvitationsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1203,6 +1241,7 @@ export type GroupsUncheckedUpdateWithoutInvitationsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1223,6 +1262,7 @@ export type GroupsCreateWithoutEventsInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -1243,6 +1283,7 @@ export type GroupsUncheckedCreateWithoutEventsInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1279,6 +1320,7 @@ export type GroupsUpdateWithoutEventsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1299,6 +1341,7 @@ export type GroupsUncheckedUpdateWithoutEventsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1319,6 +1362,7 @@ export type GroupsCreateWithoutSchedulesInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -1339,6 +1383,7 @@ export type GroupsUncheckedCreateWithoutSchedulesInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1375,6 +1420,7 @@ export type GroupsUpdateWithoutSchedulesInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1395,6 +1441,7 @@ export type GroupsUncheckedUpdateWithoutSchedulesInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1415,6 +1462,7 @@ export type GroupsCreateWithoutClassesInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -1435,6 +1483,7 @@ export type GroupsUncheckedCreateWithoutClassesInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1471,6 +1520,7 @@ export type GroupsUpdateWithoutClassesInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1491,6 +1541,7 @@ export type GroupsUncheckedUpdateWithoutClassesInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1511,6 +1562,7 @@ export type GroupsCreateWithoutInstitutionInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -1531,6 +1583,7 @@ export type GroupsUncheckedCreateWithoutInstitutionInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1577,6 +1630,7 @@ export type GroupsCreateWithoutGroupCategoryInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -1597,6 +1651,7 @@ export type GroupsUncheckedCreateWithoutGroupCategoryInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1643,6 +1698,7 @@ export type GroupsCreateWithoutLessonsInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   createdAt?: Date | string
@@ -1663,6 +1719,7 @@ export type GroupsUncheckedCreateWithoutLessonsInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1699,6 +1756,7 @@ export type GroupsUpdateWithoutLessonsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1719,6 +1777,7 @@ export type GroupsUncheckedUpdateWithoutLessonsInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1739,6 +1798,7 @@ export type GroupsCreateManyProfesorInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1752,6 +1812,7 @@ export type GroupsUpdateWithoutProfesorInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1772,6 +1833,7 @@ export type GroupsUncheckedUpdateWithoutProfesorInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1792,6 +1854,7 @@ export type GroupsUncheckedUpdateManyWithoutProfesorInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1805,6 +1868,7 @@ export type GroupsCreateManyCoverPhotoInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   institutionId: string
@@ -1818,6 +1882,7 @@ export type GroupsUpdateWithoutCoverPhotoInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1838,6 +1903,7 @@ export type GroupsUncheckedUpdateWithoutCoverPhotoInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1858,6 +1924,7 @@ export type GroupsUncheckedUpdateManyWithoutCoverPhotoInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1871,6 +1938,7 @@ export type GroupsCreateManyInstitutionInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1884,6 +1952,7 @@ export type GroupsUpdateWithoutInstitutionInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1904,6 +1973,7 @@ export type GroupsUncheckedUpdateWithoutInstitutionInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1924,6 +1994,7 @@ export type GroupsUncheckedUpdateManyWithoutInstitutionInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1937,6 +2008,7 @@ export type GroupsCreateManyGroupCategoryInput = {
   uid?: string
   name: string
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: string | null
   rules?: string | null
   coverPhotoId?: string | null
@@ -1950,6 +2022,7 @@ export type GroupsUpdateWithoutGroupCategoryInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1970,6 +2043,7 @@ export type GroupsUncheckedUpdateWithoutGroupCategoryInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1990,6 +2064,7 @@ export type GroupsUncheckedUpdateManyWithoutGroupCategoryInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acceptsExternalInvites?: Prisma.BoolFieldUpdateOperationsInput | boolean
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rules?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverPhotoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2088,6 +2163,7 @@ export type GroupsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   uid?: boolean
   name?: boolean
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: boolean
   rules?: boolean
   coverPhotoId?: boolean
@@ -2114,6 +2190,7 @@ export type GroupsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   uid?: boolean
   name?: boolean
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: boolean
   rules?: boolean
   coverPhotoId?: boolean
@@ -2132,6 +2209,7 @@ export type GroupsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   uid?: boolean
   name?: boolean
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: boolean
   rules?: boolean
   coverPhotoId?: boolean
@@ -2150,6 +2228,7 @@ export type GroupsSelectScalar = {
   uid?: boolean
   name?: boolean
   isActive?: boolean
+  acceptsExternalInvites?: boolean
   description?: boolean
   rules?: boolean
   coverPhotoId?: boolean
@@ -2160,7 +2239,7 @@ export type GroupsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type GroupsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "isActive" | "description" | "rules" | "coverPhotoId" | "institutionId" | "categoryId" | "profesorId" | "createdAt" | "updatedAt", ExtArgs["result"]["groups"]>
+export type GroupsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "name" | "isActive" | "acceptsExternalInvites" | "description" | "rules" | "coverPhotoId" | "institutionId" | "categoryId" | "profesorId" | "createdAt" | "updatedAt", ExtArgs["result"]["groups"]>
 export type GroupsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   coverPhoto?: boolean | Prisma.Groups$coverPhotoArgs<ExtArgs>
   institution?: boolean | Prisma.InstitutionDefaultArgs<ExtArgs>
@@ -2207,6 +2286,10 @@ export type $GroupsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     uid: string
     name: string
     isActive: boolean
+    /**
+     * "Recibe invitaciones de otras instituciones"; la apagan su docente o su director.
+     */
+    acceptsExternalInvites: boolean
     /**
      * Descripción pública del grupo. La escribe el docente a cargo.
      */
@@ -2664,6 +2747,7 @@ export interface GroupsFieldRefs {
   readonly uid: Prisma.FieldRef<"Groups", 'String'>
   readonly name: Prisma.FieldRef<"Groups", 'String'>
   readonly isActive: Prisma.FieldRef<"Groups", 'Boolean'>
+  readonly acceptsExternalInvites: Prisma.FieldRef<"Groups", 'Boolean'>
   readonly description: Prisma.FieldRef<"Groups", 'String'>
   readonly rules: Prisma.FieldRef<"Groups", 'String'>
   readonly coverPhotoId: Prisma.FieldRef<"Groups", 'String'>

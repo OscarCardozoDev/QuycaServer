@@ -1,13 +1,14 @@
 import type { PrismaService } from 'src/prisma/prisma.service';
 import type { DomainEventMap, DomainEventName } from 'src/events/domain-events';
-import { dateKey } from 'src/utils/institutionTime';
+import { dateKey, utcToWallTime } from 'src/utils/institutionTime';
+import { runWithoutTenant } from 'src/tenant/tenant-context';
 import type { NotificationRecipients } from './notification-recipients';
 
 /**
  * Catálogo de notificaciones: qué tipos existen, a quién llegan, qué guardan
  * en `data` y cuándo salen por correo. Contrato con el frontend: cada tipo
  * tiene su texto en `QuycaClient/src/lib/notifications/catalog.ts`.
- * Casos y prioridades: obsidian/Raw/Planes/2026-11-13-notificaciones.md § 4.
+ * Casos y prioridades: documentacion/Raw/Planes/2026-11-13-notificaciones.md § 4.
  */
 
 export const NOTIFICATION_CATEGORIES = [
@@ -46,7 +47,7 @@ interface CatalogEntry<P> {
   category: NotificationCategory;
   /** Una función cuando la política depende de la entrega (p. ej. el docente nuevo). */
   email: EmailPolicy | ((data: Delivery['data']) => EmailPolicy);
-  entityType: 'product' | 'event' | 'class' | 'group' | 'institution' | 'lesson';
+  entityType: 'product' | 'event' | 'class' | 'group' | 'institution' | 'lesson' | 'venue_booking';
   /**
    * `account`: el destinatario puede no ser miembro activo de la institución
    * del aviso (el invitado, el desactivado, el equipo de Quyca). Solo se exige
@@ -97,11 +98,19 @@ async function perAuthor(
   }));
 }
 
+/**
+ * El evento puede ser de otra institución que la del aviso (una invitación entre
+ * instituciones: el docente invitado y el organizador viven en tenants distintos).
+ * Se lee sin filtro de tenant, por uid, solo para armar el aviso: el emisor es el
+ * servidor, nunca una petición del cliente.
+ */
 async function eventSnapshot(prisma: PrismaService, eventId: string) {
-  return prisma.events.findUnique({
-    where: { uid: eventId },
-    select: { uid: true, name: true, createdById: true },
-  });
+  return runWithoutTenant(() =>
+    prisma.events.findUnique({
+      where: { uid: eventId },
+      select: { uid: true, name: true, createdById: true, institution: { select: { name: true } } },
+    }),
+  );
 }
 
 async function groupName(prisma: PrismaService, groupId: string) {
@@ -168,6 +177,43 @@ async function lessonSnapshot(prisma: PrismaService, lessonId: string) {
     where: { uid: lessonId },
     select: { uid: true, title: true, authorId: true },
   });
+}
+
+/**
+ * La solicitud y su espacio, sin filtro de tenant: quien la pidió y quien gestiona
+ * el espacio viven en tenants distintos. Solo para armar el aviso (lo emite el servidor).
+ */
+async function bookingSnapshot(prisma: PrismaService, bookingId: string) {
+  const b = await runWithoutTenant(() =>
+    prisma.venueBooking.findUnique({
+      where: { uid: bookingId },
+      select: {
+        uid: true,
+        requesterId: true,
+        title: true,
+        startsAt: true,
+        responseNote: true,
+        cancelReason: true,
+        isLate: true,
+        venue: {
+          select: { name: true, institutionId: true, institution: { select: { timezone: true } } },
+        },
+      },
+    }),
+  );
+  if (!b) return null;
+  return {
+    uid: b.uid,
+    requesterId: b.requesterId,
+    institutionId: b.venue.institutionId,
+    data: {
+      venueName: b.venue.name,
+      title: b.title,
+      startsAt: utcToWallTime(b.startsAt, b.venue.institution.timezone),
+      note: b.responseNote ?? b.cancelReason,
+      isLate: b.isLate,
+    },
+  };
 }
 
 const when = (d: Delivery['data']) => `${String(d.date)} a las ${String(d.startTime)}`;
@@ -305,6 +351,47 @@ export const CATALOG: Catalog = {
       ];
     },
   },
+  'event.group_joined_external': {
+    category: 'eventos',
+    email: 'never',
+    entityType: 'event',
+    async build({ eventId, groupId }, ctx) {
+      const e = await eventSnapshot(ctx.prisma, eventId);
+      if (!e) return [];
+      const group = await ctx.prisma.groups.findUnique({
+        where: { uid: groupId },
+        select: { name: true, institutionId: true },
+      });
+      if (!group) return [];
+      return [
+        {
+          userIds: await ctx.r.usersWithPermission(group.institutionId, 'events.review'),
+          entityId: e.uid,
+          data: {
+            eventName: e.name,
+            groupName: group.name,
+            institutionName: e.institution?.name ?? null,
+          },
+        },
+      ];
+    },
+  },
+  'event.invitation_reminded': {
+    category: 'eventos',
+    email: 'never',
+    entityType: 'event',
+    async build({ eventId, groupId }, ctx) {
+      const e = await eventSnapshot(ctx.prisma, eventId);
+      if (!e) return [];
+      return [
+        {
+          userIds: await ctx.r.groupTeacher(groupId),
+          entityId: e.uid,
+          data: { eventName: e.name, groupName: await groupName(ctx.prisma, groupId) },
+        },
+      ];
+    },
+  },
   'event.group_joined': {
     category: 'eventos',
     email: 'never',
@@ -437,7 +524,7 @@ export const CATALOG: Catalog = {
         {
           userIds: await ctx.r.eventParticipants(eventId),
           entityId: e.uid,
-          data: { eventName: e.name, dateChanged, startDate: e.startDate.toISOString() },
+          data: { eventName: e.name, dateChanged, startDate: e.startDate?.toISOString() ?? null },
         },
       ];
     },
@@ -661,6 +748,79 @@ export const CATALOG: Catalog = {
       subject: `Volviste a tener acceso a ${String(d.institutionName)}`,
       line: 'La dirección de la institución reactivó tu membresía.',
     }),
+  },
+
+  // ─── Espacios ─────────────────────────────────────────────────────────────
+  // `audience: 'account'`: quien pide el espacio no es miembro de la institución dueña.
+  'venue.booking_requested': {
+    category: 'eventos',
+    email: 'if-unread',
+    entityType: 'venue_booking',
+    audience: 'account',
+    mail: (d) => ({
+      subject: `Nueva solicitud para ${String(d.venueName)}`,
+      line: `Piden «${String(d.title)}» el ${String(d.startsAt).replace('T', ' a las ')}. Responde en Quyca.`,
+    }),
+    async build({ bookingId }, ctx) {
+      const b = await bookingSnapshot(ctx.prisma, bookingId);
+      if (!b) return [];
+      return [
+        {
+          userIds: await ctx.r.usersWithPermission(b.institutionId, 'venues.bookings.review'),
+          entityId: b.uid,
+          data: b.data,
+        },
+      ];
+    },
+  },
+  'venue.booking_accepted': {
+    category: 'eventos',
+    email: 'if-unread',
+    entityType: 'venue_booking',
+    audience: 'account',
+    mail: (d) => ({
+      subject: `${String(d.venueName)} aceptó tu solicitud`,
+      line: `«${String(d.title)}» quedó confirmada para el ${String(d.startsAt).replace('T', ' a las ')}.`,
+    }),
+    async build({ bookingId }, ctx) {
+      const b = await bookingSnapshot(ctx.prisma, bookingId);
+      return b ? [{ userIds: [b.requesterId], entityId: b.uid, data: b.data }] : [];
+    },
+  },
+  'venue.booking_rejected': {
+    category: 'eventos',
+    email: 'never',
+    entityType: 'venue_booking',
+    audience: 'account',
+    async build({ bookingId }, ctx) {
+      const b = await bookingSnapshot(ctx.prisma, bookingId);
+      return b ? [{ userIds: [b.requesterId], entityId: b.uid, data: b.data }] : [];
+    },
+  },
+  'venue.booking_expired': {
+    category: 'eventos',
+    email: 'never',
+    entityType: 'venue_booking',
+    audience: 'account',
+    async build({ bookingId }, ctx) {
+      const b = await bookingSnapshot(ctx.prisma, bookingId);
+      return b ? [{ userIds: [b.requesterId], entityId: b.uid, data: b.data }] : [];
+    },
+  },
+  'venue.booking_cancelled': {
+    category: 'eventos',
+    email: 'never',
+    entityType: 'venue_booking',
+    audience: 'account',
+    async build({ bookingId, by }, ctx) {
+      const b = await bookingSnapshot(ctx.prisma, bookingId);
+      if (!b) return [];
+      const userIds =
+        by === 'requester'
+          ? await ctx.r.usersWithPermission(b.institutionId, 'venues.bookings.review')
+          : [b.requesterId];
+      return [{ userIds, entityId: b.uid, data: { ...b.data, by } }];
+    },
   },
 
   // ─── P2: lecciones ────────────────────────────────────────────────────────

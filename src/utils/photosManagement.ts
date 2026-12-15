@@ -31,14 +31,14 @@ export const IMAGES_ROOT: MediaRoot = { dir: 'images', urlPrefix: '/images' };
  * El plan que desarrollaba esto (`docs/superpowers/plans/2026-08-25-pagina-musica.md`
  * §2.2) **se perdió**: `docs/` entero está gitignoreado y ese archivo no está
  * en ningún repo. No lo busques. El razonamiento completo que quedó es el de arriba,
- * más `obsidian/Tareas/Musica-Lo-que-falta.md`. Desde 2026-09-01 los planes van a
- * `obsidian/Raw/Planes/`, dentro del vault, justamente por esto.
+ * más `documentacion/Tareas/Musica-Lo-que-falta.md`. Desde 2026-09-01 los planes van a
+ * `documentacion/Raw/Planes/`, dentro del vault, justamente por esto.
  */
 export const AUDIO_ROOT: MediaRoot = { dir: 'audio', urlPrefix: '/audio' };
 
 /**
  * Video — agregado para productos por categoría
- * (`obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md`).
+ * (`documentacion/Raw/Planes/2026-09-14-productos-por-categoria.md`).
  *
  * Va en su propia carpeta y no en `public/images/video/`, por la misma razón
  * que `AUDIO_ROOT`: la URL que sale de acá **se persiste** en `Products.videoUrl`,
@@ -62,6 +62,7 @@ export const MEDIA_FOLDERS = [
   'events',
   'lessons',
   'books', // portadas de libros, módulo de reseñas
+  'venues', // fotos y planos de los espacios (ESP-02)
 ] as const;
 
 export interface SavePhotoParams {

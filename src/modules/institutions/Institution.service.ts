@@ -13,11 +13,13 @@ import {
 import { CreateInstitutionDto } from './Institution.dto';
 import { toPlanFeatures } from './plan-features';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
-import { DIRECTOR_ROLE } from 'src/permissions/permissions';
+import { DIRECTOR_ROLE, INVITABLE_ROLES, invitableRoles } from 'src/permissions/permissions';
 import { domainEvents } from 'src/events/domain-events';
 
 /** Plan por defecto de toda institución nueva. El director lo cambia después. */
 const DEFAULT_PLAN_SLUG = 'empirico';
+/** Plan gratuito de los establecimientos (type VENUE). */
+const VENUE_PLAN_SLUG = 'espacio';
 
 /**
  * Vida de una invitación, en días. Es un tope absoluto, no un valor por
@@ -34,16 +36,29 @@ export class InstitutionService {
     private readonly configService: ConfigService,
   ) {}
 
+  async slugAvailable(slug: string): Promise<{ available: boolean }> {
+    const found = await this.prismaService.institution.findUnique({
+      where: { slug },
+      select: { uid: true },
+    });
+    return { available: !found };
+  }
+
   async createInstitution(data: CreateInstitutionDto): Promise<{ uid: string }> {
     // El plan ya no viene del caller: la institución nace en el gratuito y el
     // director elige después, una vez verificado el correo. Ver el spec de
     // onboarding multi-institución.
+    const isVenue = data.type === 'VENUE';
+    if (!isVenue && data.venueKind) {
+      throw new BadRequestException('venueKind solo aplica a type VENUE');
+    }
+    const planSlug = isVenue ? VENUE_PLAN_SLUG : DEFAULT_PLAN_SLUG;
     const plan = await this.prismaService.subscriptionPlan.findUnique({
-      where: { slug: DEFAULT_PLAN_SLUG },
+      where: { slug: planSlug },
     });
     if (!plan) {
       throw new NotFoundException(
-        `Plan "${DEFAULT_PLAN_SLUG}" not found — run prisma:seed:static`,
+        `Plan "${planSlug}" not found — run prisma:seed:static`,
       );
     }
 
@@ -62,11 +77,14 @@ export class InstitutionService {
           name: data.name,
           slug: data.slug,
           timezone: data.timezone,
+          city: data.city,
           type: data.type,
-          status: 'TRIAL',
+          // El plan Espacio es gratuito: no hay prueba ni pantalla de planes.
+          status: isVenue ? 'ACTIVE' : 'TRIAL',
           subscriptionPlanId: plan.uid,
-          trialEndsAt,
-          planChosenAt: null,
+          trialEndsAt: isVenue ? null : trialEndsAt,
+          planChosenAt: isVenue ? new Date() : null,
+          pendingVenueKind: isVenue ? data.venueKind : null,
         },
         select: { uid: true },
       });
@@ -101,6 +119,23 @@ export class InstitutionService {
     return created;
   }
 
+  /** Datos del paso `venue` del onboarding. Institution es bootstrap: filtro explícito. */
+  async getVenueStep(institutionId: string) {
+    const i = await this.prismaService.institution.findUnique({
+      where: { uid: institutionId },
+      select: { name: true, city: true, pendingVenueKind: true },
+    });
+    if (!i?.pendingVenueKind) throw new NotFoundException('No hay paso de espacio pendiente');
+    return { name: i.name, kind: i.pendingVenueKind, city: i.city };
+  }
+
+  async skipVenueStep(institutionId: string): Promise<void> {
+    await this.prismaService.institution.update({
+      where: { uid: institutionId },
+      data: { pendingVenueKind: null },
+    });
+  }
+
   async getBySlug(slug: string, requesterUid: string) {
     const institution = await this.prismaService.institution.findUnique({
       where: { slug },
@@ -119,7 +154,7 @@ export class InstitutionService {
     return institution;
   }
 
-  async update(id: string, data: { name?: string; semesterEndDate?: Date }): Promise<{ uid: string }> {
+  async update(id: string, data: { name?: string; city?: string; semesterEndDate?: Date }): Promise<{ uid: string }> {
     const institution = await this.prismaService.institution.findUnique({ where: { uid: id } });
     if (!institution) throw new NotFoundException('Institution not found');
     await this.prismaService.institution.update({ where: { uid: id }, data });
@@ -146,6 +181,13 @@ export class InstitutionService {
   async createInvitation(
     data: CreateInvitationUseCase,
   ): Promise<{ uid: string; token: string; emailSent: boolean }> {
+    const allowed = INVITABLE_ROLES[data.institutionType] as readonly string[];
+    if (!allowed.includes(data.targetRole)) {
+      throw new BadRequestException('Esta institución no admite ese rol');
+    }
+    if (!invitableRoles(data.institutionType, data.contextRole).includes(data.targetRole)) {
+      throw new ForbiddenException('Solo el director invita Gerentes de espacio');
+    }
     await this.assertCanInvite(data.institutionId, data.toEmail);
     const token = randomBytes(32).toString('hex');
     // La expiración se calcula acá y solo acá: no depende de nada que mande el
@@ -178,7 +220,7 @@ export class InstitutionService {
 
   /**
    * Una invitación sobra si la persona ya es miembro activo o si ya tiene una
-   * pendiente y vigente: la segunda duplicaba el correo y el registro (AB#222).
+   * pendiente y vigente: la segunda duplicaba el correo y el registro.
    * `Credentials` e `InstitutionInvitation` son bootstrap: el filtro va explícito.
    */
   private async assertCanInvite(institutionId: string, toEmail: string) {
@@ -397,7 +439,7 @@ export class InstitutionService {
 
     // Quien ya es miembro activo no cambia de rol por aceptar. Quien no lo es
     // —nuevo, desactivado o que salió— entra con el rol de la invitación
-    // (AB#225), siempre que el plan tenga lugar (AB#220).
+    //, siempre que el plan tenga lugar.
     if (!current?.isActive) {
       await this.assertPlanHasRoomForMember(invitation.institutionId);
       await this.prismaService.userInstitution.upsert({
@@ -484,7 +526,7 @@ export class InstitutionService {
    * explícito. El institutionId lo resuelve el TenantGuard desde el header.
    *
    * Solo los planes gratuitos: no hay pasarela, y un plan pago activado sin
-   * cobrar es peor que no tenerlo (AB#219). Un plan pago lo asigna el
+   * cobrar es peor que no tenerlo. Un plan pago lo asigna el
    * Superadministrador con `assignPlan`, después de cobrarlo por fuera.
    */
   async changePlan(
@@ -520,7 +562,7 @@ export class InstitutionService {
 
   /**
    * El Superadministrador asigna cualquier plan, pago incluido, una vez
-   * cobrado por fuera. La institución deja el período de prueba (AB#219).
+   * cobrado por fuera. La institución deja el período de prueba.
    */
   async assignPlan(institutionId: string, planSlug: string): Promise<{ uid: string }> {
     const plan = await this.prismaService.subscriptionPlan.findUnique({ where: { slug: planSlug } });

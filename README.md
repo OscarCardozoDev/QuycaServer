@@ -10,10 +10,10 @@ en cada consulta; la 2.0 no puede asumir ninguna, y ese cambio toca el 80% del b
 > ⚠️ **Esta versión NO se despliega con un `migrate deploy` sobre la base de la 1.x.**
 > El historial de migraciones fue reemplazado por un `init` squasheado. Ver [Despliegue](#3-despliegue).
 
-> **Las dos mitades, en una sola página:** `obsidian/versions/2.0.0.md` del repo raíz
+> **Las dos mitades, en una sola página:** `documentacion/versions/2.0.0.md` del repo raíz
 > (`ProyectoGrado`) junta lo de server y client, los 14 breaking changes, la migración desde una
 > base 1.x y las correcciones posteriores al tag. El despliegue real está en
-> `obsidian/Configuracion/Despliegue-Produccion.md`.
+> `documentacion/Configuracion/Despliegue-Produccion.md`.
 
 ---
 
@@ -42,7 +42,7 @@ servicio**: lo inyecta una extensión del cliente de Prisma en cada consulta.
 - Modelos de bootstrap (**filtro explícito obligatorio**): `Institution`, `UserInstitution`,
   `InstitutionInvitation` — son los que resuelven el tenant, no pueden depender de él.
 
-Reglas completas en `obsidian/Arquitectura/Multitenancy.md`; los internos, en `obsidian/learn/`.
+Reglas completas en `documentacion/Arquitectura/Multitenancy.md`; los internos, en `documentacion/learn/`.
 
 ### Módulos nuevos
 
@@ -205,4 +205,4 @@ docker-compose -f docker-compose.prod.yml up -d
   a tablas puente ni seeds. RLS es el cierre real de ese hueco.
 - **`AuthContext.isAuthenticated()`** del frontend compara contra una clave literal en vez de
   la de sesión: siempre devuelve `false`.
-- Álbumes con varias pistas (hoy: una canción por obra) — `obsidian/Tareas/Musica-Lo-que-falta.md`.
+- Álbumes con varias pistas (hoy: una canción por obra) — `documentacion/Tareas/Musica-Lo-que-falta.md`.

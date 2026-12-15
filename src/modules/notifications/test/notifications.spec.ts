@@ -5,6 +5,7 @@ import { NotificationRecipients } from '../notification-recipients';
 import { NotificationBus, MAX_STREAMS_PER_USER } from '../notification-bus';
 import { CATALOG, NOTIFICATION_TYPES } from '../notification-catalog';
 import type { DomainEvent } from 'src/events/domain-events';
+import { tenantStorage } from 'src/tenant/tenant-context';
 
 const INST = 'inst-a';
 const config = { get: () => undefined };
@@ -296,5 +297,108 @@ describe('catálogo', () => {
       (t) => CATALOG[t].email !== 'never' && !CATALOG[t].mail,
     );
     expect(sinPlantilla).toEqual([]);
+  });
+});
+
+describe('avisos entre instituciones', () => {
+  it('el evento del aviso se lee sin filtro de tenant: puede ser de otra institución que la del aviso', async () => {
+    const { prisma, service } = setup();
+    allActive(prisma);
+    let store: { bypass: boolean } | undefined;
+    prisma.events.findUnique.mockImplementation(async () => {
+      store = tenantStorage.getStore();
+      return { uid: 'e1', name: 'Muestra', createdById: 'organizador' };
+    });
+    prisma.groups.findUnique.mockResolvedValue({ name: 'Dibujo' });
+
+    // El aviso lo recibe el organizador (otro tenant que el del docente que responde).
+    const rows = await tenantStorage.run({ institutionId: 'inst-docente', bypass: false }, () =>
+      service.notify(
+        event('event.invitation_answered', { eventId: 'e1', groupId: 'g1', accepted: true, actorId: 'docente' }),
+      ),
+    );
+
+    expect(store?.bypass).toBe(true);
+    expect(rows.map((r) => r.userId)).toEqual(['organizador']);
+    expect(rows[0].data).toMatchObject({ eventName: 'Muestra', groupName: 'Dibujo', accepted: true });
+  });
+
+  it('la invitación a un grupo de otra institución llega al docente de ESE grupo, con el evento ajeno', async () => {
+    const { prisma, service } = setup();
+    allActive(prisma);
+    prisma.events.findUnique.mockResolvedValue({ uid: 'e1', name: 'Muestra', createdById: 'organizador' });
+    prisma.groups.findUnique
+      .mockResolvedValueOnce({ profesorId: 'docente-b' })
+      .mockResolvedValueOnce({ name: 'Dibujo B' });
+
+    const rows = await service.notify({
+      name: 'event.group_invited',
+      payload: { eventId: 'e1', groupId: 'g-b', actorId: 'organizador' },
+      institutionId: 'inst-b',
+    } as DomainEvent);
+
+    expect(rows.map((r) => [r.userId, r.institutionId])).toEqual([['docente-b', 'inst-b']]);
+    expect(prisma.userInstitution.findMany.mock.calls[0][0].where).toMatchObject({ institutionId: 'inst-b' });
+  });
+
+  it('group_joined_external: a quienes revisan eventos en la institución del GRUPO, con la organizadora', async () => {
+    const { prisma, service } = setup();
+    allActive(prisma);
+    prisma.events.findUnique.mockResolvedValue({
+      uid: 'e1',
+      name: 'Muestra',
+      createdById: 'organizador',
+      institution: { name: 'Galería A' },
+    });
+    prisma.groups.findUnique.mockResolvedValue({ name: 'Dibujo B', institutionId: 'inst-b' });
+
+    const rows = await service.notify({
+      name: 'event.group_joined_external',
+      payload: { eventId: 'e1', groupId: 'g-b', actorId: 'docente-b' },
+      institutionId: 'inst-b',
+    } as DomainEvent);
+
+    // Primera lectura de UserInstitution: quienes tienen el permiso en inst-b.
+    expect(prisma.userInstitution.findMany.mock.calls[0][0].where.institutionId).toBe('inst-b');
+    expect(CATALOG['event.group_joined_external'].entityType).toBe('event');
+    expect(rows).toEqual([]); // el mock no devuelve miembros con el permiso
+  });
+
+  it('group_joined_external arma su texto con grupo, evento e institución organizadora', async () => {
+    const { prisma } = setup();
+    prisma.events.findUnique.mockResolvedValue({
+      uid: 'e1',
+      name: 'Muestra',
+      createdById: 'o',
+      institution: { name: 'Galería A' },
+    });
+    prisma.groups.findUnique.mockResolvedValue({ name: 'Dibujo B', institutionId: 'inst-b' });
+    prisma.userInstitution.findMany.mockResolvedValue([{ userId: 'director-b' }]);
+    const r = new NotificationRecipients(prisma);
+
+    const [d] = await CATALOG['event.group_joined_external'].build(
+      { eventId: 'e1', groupId: 'g-b', actorId: 'x' },
+      { prisma, r, institutionId: 'inst-b' },
+    );
+
+    expect(d.userIds).toEqual(['director-b']);
+    expect(d.data).toEqual({ eventName: 'Muestra', groupName: 'Dibujo B', institutionName: 'Galería A' });
+  });
+
+  it('invitation_reminded arma su texto y va al docente del grupo', async () => {
+    const { prisma } = setup();
+    prisma.events.findUnique.mockResolvedValue({ uid: 'e1', name: 'Muestra', createdById: 'o' });
+    prisma.groups.findUnique
+      .mockResolvedValueOnce({ profesorId: 'docente-b' })
+      .mockResolvedValueOnce({ name: 'Dibujo B' });
+    const r = new NotificationRecipients(prisma);
+
+    const [d] = await CATALOG['event.invitation_reminded'].build(
+      { eventId: 'e1', groupId: 'g-b', actorId: 'o' },
+      { prisma, r, institutionId: 'inst-b' },
+    );
+
+    expect(d.userIds).toEqual(['docente-b']);
+    expect(d.data).toEqual({ eventName: 'Muestra', groupName: 'Dibujo B' });
   });
 });

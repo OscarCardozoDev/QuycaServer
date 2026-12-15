@@ -27,7 +27,7 @@ export const USER_SELECT = {
 
 /**
  * Lo que cualquier sesión puede ver de otra persona: lo mismo que su perfil
- * público. Sin teléfono, género, datos de rol ni grupos (AB#264).
+ * público. Sin teléfono, género, datos de rol ni grupos.
  */
 export const USER_PUBLIC_SELECT = {
   uid: true,
@@ -70,7 +70,7 @@ export type UserWithMembership = Prisma.UsersGetPayload<{
   select: typeof USER_WITH_MEMBERSHIP_SELECT;
 }>;
 
-/** Un miembro con el estado de su membresía (`GET /user/members`, AB#268). */
+/** Un miembro con el estado de su membresía (`GET /user/members`). */
 export const USER_WITH_MEMBERSHIP_STATUS_SELECT = {
   ...USER_SELECT,
   userInstitutions: { select: { contextRole: true, joinedAt: true, isActive: true } },

@@ -71,6 +71,7 @@ beforeAll(async () => {
       slug: `iso-reviews-${SUFFIX}`,
       status: 'ACTIVE',
       timezone: 'UTC',
+      city: 'Tunja',
       subscriptionPlanId: plan.uid,
     },
     select: { uid: true },

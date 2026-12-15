@@ -256,7 +256,9 @@ describe('ClassesService', () => {
         ({
           getHandler: () => ClassesController.prototype.getAttendanceSummary,
           getClass: () => ClassesController,
-          switchToHttp: () => ({ getRequest: () => ({ contextRole }) }),
+          switchToHttp: () => ({
+            getRequest: () => ({ contextRole, institution: { type: 'EDUCATIONAL' } }),
+          }),
         }) as unknown as ExecutionContext;
 
       expect(() => guard.canActivate(ctx('student'))).toThrow(ForbiddenException);
@@ -437,7 +439,9 @@ describe('ClassesService', () => {
         ({
           getHandler: () => handler,
           getClass: () => ClassesController,
-          switchToHttp: () => ({ getRequest: () => ({ contextRole }) }),
+          switchToHttp: () => ({
+            getRequest: () => ({ contextRole, institution: { type: 'EDUCATIONAL' } }),
+          }),
         }) as unknown as ExecutionContext;
       const proto = ClassesController.prototype;
       for (const h of [

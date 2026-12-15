@@ -25,7 +25,7 @@ export class PhotosService {
     let fileResult: { url: string };
     // El tipo sale de los bytes y el nombre lo genera el servidor: el `name`
     // del cliente se descarta. Con él se colaban extensiones servibles como
-    // página (`x.html`, AB#263) y rutas que se comían el prefijo uuid (AB#274).
+    // página (`x.html`) y rutas que se comían el prefijo uuid.
     const { buffer, extension } = decodeImageBase64(base64);
     const fileName = buildFileName(extension);
 

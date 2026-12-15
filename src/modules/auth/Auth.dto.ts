@@ -14,7 +14,7 @@ import { PERMISSIONS, Permission } from 'src/permissions/permissions';
 /**
  * Lo que el usuario puede hacer en la institución activa, ya calculado. El
  * frontend decide con esto qué mostrar; nunca recibe el mapa ni compara roles.
- * Ver obsidian/Decisiones/Permisos.md.
+ * Ver documentacion/Decisiones/Permisos.md.
  */
 export class PermissionsResponseDto {
   @ApiProperty({

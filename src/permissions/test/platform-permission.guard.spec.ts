@@ -1,7 +1,7 @@
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { PlatformPermissionGuard } from 'src/permissions/platform-permission.guard';
 
-describe('PlatformPermissionGuard (AB#62)', () => {
+describe('PlatformPermissionGuard', () => {
   const reflector = { getAllAndOverride: jest.fn() };
   const prisma = { userInstitution: { findFirst: jest.fn() } };
   const guard = new PlatformPermissionGuard(reflector as any, prisma as any);

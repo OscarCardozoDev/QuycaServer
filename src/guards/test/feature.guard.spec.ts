@@ -36,7 +36,7 @@ describe('FeatureGuard', () => {
     subscriptionPlan: { name, features },
   });
 
-  describe('quyca-platform (AB#62)', () => {
+  describe('quyca-platform', () => {
     const platform = { ...plan('Empírico', []), slug: 'quyca-platform' };
     const as = (institution: unknown, contextRole: string) =>
       ({
@@ -49,7 +49,7 @@ describe('FeatureGuard', () => {
       expect(guardFor('groups_create').canActivate(as(platform, 'quyca_manager'))).toBe(true);
     });
 
-    it('el autodidacta de la plataforma tampoco: la plataforma no es cliente (AB#221)', () => {
+    it('el autodidacta de la plataforma tampoco: la plataforma no es cliente', () => {
       expect(guardFor('products_submit').canActivate(as(platform, 'self-taught'))).toBe(true);
     });
 

@@ -8,6 +8,7 @@ import type { Prisma } from 'src/generated/prisma/client';
 export const MY_GROUP_SELECT = {
   uid: true,
   name: true,
+  profesorId: true,
   groupCategory: {
     select: { slug: true, name: true, mediaKinds: true, metadataSchema: true },
   },
@@ -49,6 +50,7 @@ export interface UpdateGroupUseCase {
     description?: string;
     rules?: string;
     coverPhotoId?: string;
+    acceptsExternalInvites?: boolean;
   };
 }
 
@@ -64,7 +66,7 @@ export interface AddStudentToGroupsUseCase {
   userId: string;
   groupIds: string[];
   institutionId: string;
-  /** Quien agrega a otra persona: tiene que poder editar cada grupo (AB#543). */
+  /** Quien agrega a otra persona: tiene que poder editar cada grupo. */
   addedBy?: { uid: string; contextRole: string };
 }
 

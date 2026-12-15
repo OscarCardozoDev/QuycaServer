@@ -12,8 +12,8 @@ import { RedisService } from 'src/redis/redis.service';
 
 /**
  * Refresh tokens con rotación y detección de reuso sobre `redis-auth`.
- * Diseño completo: obsidian/Decisiones/Almacenamiento-de-Refresh-Tokens.md
- * Plan:   obsidian/Raw/Planes/2026-08-31-refresh-tokens.md
+ * Diseño completo: documentacion/Decisiones/Almacenamiento-de-Refresh-Tokens.md
+ * Plan:   documentacion/Raw/Planes/2026-08-31-refresh-tokens.md
  *
  * Modelo de datos en Redis (TTL = REFRESH_TTL_SECONDS en las tres):
  *   rt:<sha256>       -> JSON RefreshPayload             (token vivo)
@@ -216,7 +216,7 @@ export class RefreshTokenService {
         );
       }
 
-      // Una cuenta desactivada no renueva su sesión (AB#267).
+      // Una cuenta desactivada no renueva su sesión.
       const user = await this.prismaService.users.findUnique({
         where: { uid: old.uid },
         select: { isActive: true },

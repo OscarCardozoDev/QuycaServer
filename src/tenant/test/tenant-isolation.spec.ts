@@ -29,12 +29,17 @@ interface Fixtures {
   productId: string;
   styleId: string;
   eventId: string;
+  eventStatusChangeId: string;
+  eventInvitationId: string;
   scheduleId: string;
   classId: string;
   attendanceId: string;
   contentRequestId: string;
   lessonId: string;
   chapterId: string;
+  venueId: string;
+  venueBlockId: string;
+  venueBookingId: string;
 }
 
 let fxA: Fixtures;
@@ -76,7 +81,7 @@ function asTenant<T>(institutionId: string, fn: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Crea una fila para cada uno de los 8 modelos scoped, todas apuntando a
+ * Crea una fila para cada modelo scoped, todas apuntando a
  * `institutionId`. Se crean con `raw` (cliente sin extender) porque no hay
  * store de tenant activo durante el setup — usar `prisma` aquí sería
  * equivalente, pero `raw` deja explícito que estas filas son fixtures, no
@@ -136,6 +141,16 @@ async function createFixtures(institutionId: string, label: string): Promise<Fix
     select: { uid: true },
   });
 
+  const eventStatusChange = await raw.eventStatusChange.create({
+    data: { eventId: event.uid, institutionId, from: null, to: 'PENDING', reason: 'created' },
+    select: { uid: true },
+  });
+
+  const eventInvitation = await raw.eventInvitation.create({
+    data: { eventId: event.uid, groupId: group.uid, institutionId },
+    select: { uid: true },
+  });
+
   const schedule = await raw.schedule.create({
     data: {
       groupId: group.uid,
@@ -189,18 +204,67 @@ async function createFixtures(institutionId: string, label: string): Promise<Fix
     select: { uid: true },
   });
 
+  const venue = await raw.venue.create({
+    data: {
+      institutionId,
+      name: `Espacio ${label} ${SUFFIX}`,
+      slug: `iso-venue-${label.toLowerCase()}-${SUFFIX}`.slice(0, 60),
+      kind: 'HALL',
+      description: 'desc',
+      city: 'Tunja',
+      address: 'Calle 20, centro',
+      latitude: 5.53,
+      longitude: -73.36,
+      contactPhone: '3000000000',
+    },
+    select: { uid: true },
+  });
+
+  const venueBlock = await raw.venueBlock.create({
+    data: {
+      institutionId,
+      venueId: venue.uid,
+      startsAt: new Date('2030-01-01T15:00:00Z'),
+      endsAt: new Date('2030-01-01T17:00:00Z'),
+      createdById: user.uid,
+    },
+    select: { uid: true },
+  });
+
+  const venueBooking = await raw.venueBooking.create({
+    data: {
+      institutionId,
+      venueId: venue.uid,
+      requesterId: user.uid,
+      title: `Solicitud ${label}`,
+      activityType: 'EXHIBITION',
+      description: 'desc',
+      startsAt: new Date('2030-01-02T15:00:00Z'),
+      endsAt: new Date('2030-01-02T17:00:00Z'),
+      contactName: 'Contacto',
+      contactEmail: 'contacto@example.com',
+      contactPhone: '3000000000',
+    },
+    select: { uid: true },
+  });
+
   return {
     userId: user.uid,
     groupId: group.uid,
     productId: product.uid,
     styleId: style.uid,
     eventId: event.uid,
+    eventStatusChangeId: eventStatusChange.uid,
+    eventInvitationId: eventInvitation.uid,
     scheduleId: schedule.uid,
     classId: classRow.uid,
     attendanceId: attendance.uid,
     contentRequestId: contentRequest.uid,
     lessonId: lesson.uid,
     chapterId: chapter.uid,
+    venueId: venue.uid,
+    venueBlockId: venueBlock.uid,
+    venueBookingId: venueBooking.uid,
   };
 }
 
@@ -220,6 +284,7 @@ beforeAll(async () => {
       slug: `iso-a-${SUFFIX}`,
       status: 'ACTIVE',
       timezone: 'UTC',
+      city: 'Tunja',
       subscriptionPlanId: planId,
     },
     select: { uid: true },
@@ -230,6 +295,7 @@ beforeAll(async () => {
       slug: `iso-b-${SUFFIX}`,
       status: 'ACTIVE',
       timezone: 'UTC',
+      city: 'Tunja',
       subscriptionPlanId: planId,
     },
     select: { uid: true },
@@ -259,11 +325,22 @@ afterAll(async () => {
     ['lessons', () => raw.lessons.deleteMany({ where: { institutionId: { in: ids } } })],
     ['classes', () => raw.classes.deleteMany({ where: { institutionId: { in: ids } } })],
     ['schedule', () => raw.schedule.deleteMany({ where: { institutionId: { in: ids } } })],
+    ['eventStatusChange', () => raw.eventStatusChange.deleteMany({ where: { institutionId: { in: ids } } })],
+    [
+      'eventInvitation',
+      () =>
+        raw.eventInvitation.deleteMany({
+          where: { institutionId: { in: ids } },
+        }),
+    ],
     ['events', () => raw.events.deleteMany({ where: { institutionId: { in: ids } } })],
     // Ya no cuelga de la institución: se borra por uid.
     ['styles', () => raw.styles.deleteMany({ where: { uid: { in: styleIds } } })],
     ['products', () => raw.products.deleteMany({ where: { institutionId: { in: ids } } })],
     ['groups', () => raw.groups.deleteMany({ where: { institutionId: { in: ids } } })],
+    ['venueBooking', () => raw.venueBooking.deleteMany({ where: { institutionId: { in: ids } } })],
+    ['venueBlock', () => raw.venueBlock.deleteMany({ where: { institutionId: { in: ids } } })],
+    ['venue', () => raw.venue.deleteMany({ where: { institutionId: { in: ids } } })],
     ['users', () => raw.users.deleteMany({ where: { uid: { in: userIds } } })],
     ['institution', () => raw.institution.deleteMany({ where: { uid: { in: ids } } })],
   ];
@@ -285,7 +362,7 @@ afterAll(async () => {
   }
 });
 
-// Un caso por cada uno de los 8 modelos scoped, referenciando la fila propia
+// Un caso por cada modelo scoped, referenciando la fila propia
 // (A) y la del otro tenant (B) creadas en el setup. `client` se castea porque
 // cada modelo de Prisma tiene un tipo distinto, pero todos comparten la
 // forma findMany/findUnique que necesitamos para las aserciones genéricas.
@@ -309,6 +386,12 @@ const SCOPED_MODEL_CASES = [
   scopedCase('Groups', prisma.groups, () => fxA.groupId, () => fxB.groupId),
   scopedCase('Products', prisma.products, () => fxA.productId, () => fxB.productId),
   scopedCase('Events', prisma.events, () => fxA.eventId, () => fxB.eventId),
+  scopedCase(
+    'EventStatusChange',
+    prisma.eventStatusChange,
+    () => fxA.eventStatusChangeId,
+    () => fxB.eventStatusChangeId,
+  ),
   scopedCase('Schedule', prisma.schedule, () => fxA.scheduleId, () => fxB.scheduleId),
   scopedCase('Classes', prisma.classes, () => fxA.classId, () => fxB.classId),
   scopedCase('Attendance', prisma.attendance, () => fxA.attendanceId, () => fxB.attendanceId),
@@ -320,9 +403,23 @@ const SCOPED_MODEL_CASES = [
   ),
   scopedCase('Lessons', prisma.lessons, () => fxA.lessonId, () => fxB.lessonId),
   scopedCase('Chapters', prisma.chapters, () => fxA.chapterId, () => fxB.chapterId),
+  scopedCase(
+    'EventInvitation',
+    prisma.eventInvitation,
+    () => fxA.eventInvitationId,
+    () => fxB.eventInvitationId,
+  ),
+  scopedCase('Venue', prisma.venue, () => fxA.venueId, () => fxB.venueId),
+  scopedCase('VenueBlock', prisma.venueBlock, () => fxA.venueBlockId, () => fxB.venueBlockId),
+  scopedCase(
+    'VenueBooking',
+    prisma.venueBooking,
+    () => fxA.venueBookingId,
+    () => fxB.venueBookingId,
+  ),
 ];
 
-describe('aislamiento cruzado — los 10 modelos scoped', () => {
+describe('aislamiento cruzado — modelos scoped', () => {
   it.each(SCOPED_MODEL_CASES)(
     '$name: findMany bajo el tenant A no devuelve filas de B',
     async ({ client, ownUid, otherUid }) => {

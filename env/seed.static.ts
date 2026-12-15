@@ -37,7 +37,8 @@ async function main() {
     { name: 'Docente institucional',   slug: 'institutional' },
     { name: 'Docente independiente',   slug: 'independent' },
     { name: 'Director',                slug: 'director' },
-    // Equipo de Quyca: contextRole en quyca-platform (AB#62).
+    { name: 'Gerente de espacio',      slug: 'venue_manager' },
+    // Equipo de Quyca: contextRole en quyca-platform.
     { name: 'Curador',                 slug: 'quyca_curator' },
     { name: 'Gestor cultural',         slug: 'quyca_manager' },
     { name: 'Superadministrador',      slug: 'quyca_admin' },
@@ -76,7 +77,7 @@ async function main() {
     {
       name: 'Empírico',
       slug: 'empirico',
-      features: ['profile', 'public_gallery', 'portfolio', 'events_view'],
+      features: ['profile', 'public_gallery', 'portfolio', 'events_view', 'venues'],
       maxUsers: null,
       maxGroups: null,
       maxStorageMb: 512,
@@ -89,6 +90,7 @@ async function main() {
         'profile', 'public_gallery', 'portfolio',
         'groups_join', 'groups_create', 'products_submit',
         'events_view', 'events_create', 'classes_attend', 'schedule_view',
+        'lessons', 'library', 'venues',
       ],
       maxUsers: 50,
       maxGroups: 5,
@@ -103,11 +105,24 @@ async function main() {
         'groups_join', 'groups_create', 'products_submit',
         'events_view', 'events_create', 'classes_attend',
         'schedule_view', 'certificates_receive', 'analytics', 'content_requests',
+        'lessons', 'library', 'venues',
       ],
       maxUsers: null,
       maxGroups: null,
       maxStorageMb: 10240,
       priceUsd: 49,
+    },
+    {
+      // Establecimiento cultural (InstitutionType.VENUE): solo presta su
+      // espacio. Gratuito; el pago de las reservas va por fuera de Quyca
+      // (plan 2026-12-01-espacios-culturales, filas 9 y 12).
+      name: 'Espacio',
+      slug: 'espacio',
+      features: ['profile', 'public_gallery', 'events_view', 'events_create', 'venues'],
+      maxUsers: null,
+      maxGroups: null,
+      maxStorageMb: 512,
+      priceUsd: 0,
     },
   ];
 
@@ -192,6 +207,7 @@ async function main() {
         slug: 'quyca-platform',
         type: 'EDUCATIONAL',
         timezone: 'UTC', // plataforma: no dicta clases, la zona no se usa
+        city: '',
         status: 'ACTIVE',
         reviewStatus: 'APPROVED',
         subscriptionPlanId: empiricoUid,
@@ -251,7 +267,7 @@ async function main() {
 
   // La cuenta admin de desarrollo vive en `env/seed.dev.ts`, no acá: este seed
   // se corre en producción y sembraba un superadministrador con contraseña
-  // versionada en el repo (AB#549).
+  // versionada en el repo.
 
   console.log('\n🎉 Seed complete.');
 }

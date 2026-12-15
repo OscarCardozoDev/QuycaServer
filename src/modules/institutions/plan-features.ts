@@ -9,7 +9,7 @@
  * que ve el usuario se cambia la etiqueta, nunca la clave.
  *
  * Cada slug tiene su @RequireFeature o está en UNGATED_FEATURES con su porqué;
- * el spec de la matriz falla si aparece uno sin ninguna de las dos (AB#221).
+ * el spec de la matriz falla si aparece uno sin ninguna de las dos.
  */
 export const FEATURE_LABELS: Record<string, string> = {
   profile: 'Perfil de artista',
@@ -25,6 +25,9 @@ export const FEATURE_LABELS: Record<string, string> = {
   certificates_receive: 'Certificados de participación',
   analytics: 'Estadísticas y reportes',
   content_requests: 'Solicitudes de contenido',
+  lessons: 'Lecciones',
+  library: 'Biblioteca de reseñas',
+  venues: 'Espacios culturales',
 };
 
 /** Funciones del plan que no se exigen en ningún endpoint, y por qué. */
@@ -36,6 +39,10 @@ export const UNGATED_FEATURES: Record<string, string> = {
   groups_join: 'Unirse uno mismo solo existe en quyca-platform, que no pasa por el plan.',
   schedule_view: 'Lectura del calendario: cortarla rompe la pantalla de cualquier miembro.',
   certificates_receive: 'Todavía no existe el endpoint de certificados.',
+  lessons:
+    'La recorta el tipo de institución (src/permissions/effective.ts), no el plan.',
+  library:
+    'La recorta el tipo de institución (src/permissions/effective.ts), no el plan.',
 };
 
 export interface PlanFeature {

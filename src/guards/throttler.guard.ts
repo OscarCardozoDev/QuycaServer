@@ -11,13 +11,13 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 // a los treinta estudiantes, cada uno con su propio contador. El hueco que
 // deja esto — un atacante rociando 1000 emails distintos desde una sola IP —
 // lo tapa la zona `auth` de nginx (Fase 2), que sí cuenta por IP. Ver
-// obsidian/Raw/Planes/2026-09-01-rate-limiting.md, sección 2.2.
+// documentacion/Raw/Planes/2026-09-01-rate-limiting.md, sección 2.2.
 //
 // ponytail: el contador vive en memoria (storage default del módulo) y hoy
 // hay un solo contenedor backend, así que es exacto. El día que haya N
 // réplicas el límite efectivo se multiplica por N y hay que mover el storage
 // a un `redis-cache` SEPARADO de `redis-auth` (ver 2.3 del plan y
-// obsidian/Decisiones/Almacenamiento-de-Refresh-Tokens.md).
+// documentacion/Decisiones/Almacenamiento-de-Refresh-Tokens.md).
 @Injectable()
 export class AccountThrottlerGuard extends ThrottlerGuard {
   protected getTracker(req: Record<string, any>): Promise<string> {

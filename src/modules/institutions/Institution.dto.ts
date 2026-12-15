@@ -10,7 +10,9 @@ import {
   IsTimeZone,
   IsNotEmpty,
   IsDateString,
+  ValidateIf,
 } from 'class-validator';
+import { VenueKind } from 'src/generated/prisma/client';
 import {
   NOMBRE_PERSONA,
   NOMBRE_PERSONA_MSG,
@@ -22,6 +24,14 @@ import {
   Trim,
 } from 'src/common/validation';
 import { ApiProperty } from '@nestjs/swagger';
+import { ALL_INVITABLE_ROLES, type InvitableRole } from 'src/permissions/permissions';
+
+export class SlugAvailableDto {
+  @ApiProperty({ example: 'esp-usta' })
+  @IsString()
+  @Matches(SLUG, { message: SLUG_MSG })
+  slug: string;
+}
 
 export class CreateInstitutionDto {
   @ApiProperty() @IsString() @MaxLength(100) name: string;
@@ -36,9 +46,22 @@ export class CreateInstitutionDto {
   @Matches(SLUG, { message: SLUG_MSG })
   slug: string;
 
-  @ApiProperty({ enum: ['EDUCATIONAL', 'INDEPENDENT'] })
-  @IsIn(['EDUCATIONAL', 'INDEPENDENT'])
-  type: 'EDUCATIONAL' | 'INDEPENDENT';
+  @ApiProperty({ enum: ['EDUCATIONAL', 'INDEPENDENT', 'VENUE'] })
+  @IsIn(['EDUCATIONAL', 'INDEPENDENT', 'VENUE'])
+  type: 'EDUCATIONAL' | 'INDEPENDENT' | 'VENUE';
+
+  /** Obligatorio con `type = VENUE`; en los demás tipos el service lo rechaza con 400. */
+  @ApiProperty({ enum: VenueKind, required: false })
+  @ValidateIf((o) => o.type === 'VENUE')
+  @IsIn(Object.values(VenueKind))
+  venueKind?: VenueKind;
+
+  @ApiProperty({ example: 'Tunja' })
+  @Trim()
+  @IsString()
+  @IsNotEmpty({ message: 'La ciudad es obligatoria' })
+  @MaxLength(80)
+  city: string;
 
   @ApiProperty({ example: 'Maria' })
   @IsString()
@@ -72,7 +95,15 @@ export class UpdateInstitutionDto {
   @MaxLength(100)
   name?: string;
 
-  /** Último día de clases que generan los horarios (AB#544). */
+  @ApiProperty({ required: false, example: 'Tunja' })
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @IsNotEmpty({ message: 'La ciudad no puede quedar vacía' })
+  @MaxLength(80)
+  city?: string;
+
+  /** Último día de clases que generan los horarios. */
   @ApiProperty({ required: false, example: '2026-12-11' })
   @IsOptional()
   @IsDateString({ strict: true }, { message: 'Fecha en formato AAAA-MM-DD' })
@@ -91,9 +122,10 @@ export class UpdateInstitutionDto {
  */
 export class CreateInvitationDto {
   @ApiProperty() @NormalizeEmail() @IsEmail() @MaxLength(MAX_EMAIL) toEmail: string;
-  @ApiProperty({ enum: ['institutional', 'student'] })
-  @IsIn(['institutional', 'student'])
-  targetRole: 'institutional' | 'student';
+  /** Que el tipo de institución lo admita lo decide el service (`INVITABLE_ROLES`). */
+  @ApiProperty({ enum: ALL_INVITABLE_ROLES })
+  @IsIn(ALL_INVITABLE_ROLES)
+  targetRole: InvitableRole;
 }
 
 export class RespondInvitationDto {

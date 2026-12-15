@@ -1,6 +1,6 @@
 /**
  * Datos de prueba de Inicio y navegación (INI), solo para el stack de test.
- * Siembra lo que describe Documentacion/03-Modulos/INI/pruebas.md § Datos de prueba:
+ * Siembra lo que describe documentacion/03-Modulos/INI/pruebas.md § Datos de prueba:
  * dos instituciones, cinco cuentas, tres grupos, obras, clases de hoy y un evento.
  *
  * Idempotente: cada corrida deja el dataset en su estado de partida (reinicia
@@ -277,7 +277,7 @@ async function main(prisma: PrismaClient) {
   await prisma.eventInvitation.upsert({
     where: { eventId_groupId: { eventId: ev.uid, groupId: gMusica } },
     update: { status: 'PENDING', respondedAt: null, sentAt: new Date() },
-    create: { eventId: ev.uid, groupId: gMusica },
+    create: { eventId: ev.uid, groupId: gMusica, institutionId: inst.uid },
   });
 
   console.log('ini-test-data: listo');

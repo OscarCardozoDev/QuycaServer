@@ -50,7 +50,7 @@ export class AuthGuard implements CanActivate {
     // Una cuenta desactivada pierde la sesión en el acto, no cuando vence el
     // access token (hasta 15 min). Es un lookup por clave primaria por
     // request; `TenantGuard` ya hace otro. Sin fila en `Users` (onboarding,
-    // antes del perfil) no hay nada que revisar (AB#267).
+    // antes del perfil) no hay nada que revisar.
     const user = await this.prisma.users.findUnique({
       where: { uid: payload.uid },
       select: { isActive: true },
@@ -61,7 +61,7 @@ export class AuthGuard implements CanActivate {
 
     // Autorizar no es trabajo de este guard: el rol de la institución lo
     // revisa `ContextRoleGuard` y el del equipo de Quyca,
-    // `PlatformPermissionGuard`. El `userType` no da permisos (AB#62).
+    // `PlatformPermissionGuard`. El `userType` no da permisos.
     return true;
   }
 

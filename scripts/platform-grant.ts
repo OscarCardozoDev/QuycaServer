@@ -1,5 +1,5 @@
 /**
- * Da un rol del equipo de Quyca a una cuenta existente (AB#62). Es el arranque:
+ * Da un rol del equipo de Quyca a una cuenta existente. Es el arranque:
  * el primer `quyca_admin` no tiene a nadie que se lo asigne desde la pantalla.
  *
  *   bun run platform:grant -- <correo> <quyca_admin|quyca_manager|quyca_curator>

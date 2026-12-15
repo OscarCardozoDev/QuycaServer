@@ -127,6 +127,11 @@ export type ProductPhoto = Prisma.ProductPhotoModel
  */
 export type Events = Prisma.EventsModel
 /**
+ * Model EventStatusChange
+ * Scoped al tenant del evento. Una fila por cambio de estado, en la misma transacción.
+ */
+export type EventStatusChange = Prisma.EventStatusChangeModel
+/**
  * Model EventProduct
  * 
  */
@@ -297,3 +302,41 @@ export type Notification = Prisma.NotificationModel
  * Correo por categoría. Ausencia de fila = activo, así que no se siembra.
  */
 export type NotificationPreference = Prisma.NotificationPreferenceModel
+/**
+ * Model Venue
+ * Scoped. Un espacio de una institución (Auditorio Mayor, Café Hunza).
+ */
+export type Venue = Prisma.VenueModel
+/**
+ * Model VenuePhoto
+ * Puente: se llega por el Venue. La foto de `order = 0` es la portada.
+ */
+export type VenuePhoto = Prisma.VenuePhotoModel
+/**
+ * Model VenueSchedule
+ * Puente. Varias franjas por día; minutos desde la medianoche en la zona de la institución.
+ */
+export type VenueSchedule = Prisma.VenueScheduleModel
+/**
+ * Model VenueBlock
+ * Scoped. Franja que el gestor cierra por fuera de Quyca.
+ */
+export type VenueBlock = Prisma.VenueBlockModel
+/**
+ * Model VenueBooking
+ * Scoped al tenant del ESPACIO. `institutionId` y `requesterId` los pone el
+ * servicio, nunca el DTO. `eventId` apunta a otro tenant: sin relación Prisma.
+ */
+export type VenueBooking = Prisma.VenueBookingModel
+/**
+ * Model Department
+ * Catálogo de plataforma (global, sin `institutionId`): departamentos de Colombia
+ * con su código DANE. Datos de `scripts/dml_departments.sql`.
+ */
+export type Department = Prisma.DepartmentModel
+/**
+ * Model Township
+ * Municipios de cada departamento (código DANE dentro del departamento).
+ * El nombre viene en mayúsculas y sin tildes; `PlaceService` lo devuelve en tipo título.
+ */
+export type Township = Prisma.TownshipModel

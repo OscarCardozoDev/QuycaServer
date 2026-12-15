@@ -3,7 +3,7 @@ import { join } from 'path';
 import { NotFoundException } from '@nestjs/common';
 import { ProductService } from '../Product.service';
 
-describe('ProductService — moderación de obras publicadas (AB#64)', () => {
+describe('ProductService — moderación de obras publicadas', () => {
   const prisma = { products: { updateMany: jest.fn(), findUnique: jest.fn() } };
   const service = new ProductService(prisma as any, {} as any);
   const PUBLISHED = { uid: 'p1', status: 'APPROVED', isActive: true };

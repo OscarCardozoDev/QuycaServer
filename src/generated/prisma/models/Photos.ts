@@ -189,6 +189,7 @@ export type PhotosWhereInput = {
   lessonCovers?: Prisma.LessonsListRelationFilter
   chapterPhotos?: Prisma.ChapterPhotoListRelationFilter
   bookCovers?: Prisma.BookListRelationFilter
+  venuePhotos?: Prisma.VenuePhotoListRelationFilter
 }
 
 export type PhotosOrderByWithRelationInput = {
@@ -204,6 +205,7 @@ export type PhotosOrderByWithRelationInput = {
   lessonCovers?: Prisma.LessonsOrderByRelationAggregateInput
   chapterPhotos?: Prisma.ChapterPhotoOrderByRelationAggregateInput
   bookCovers?: Prisma.BookOrderByRelationAggregateInput
+  venuePhotos?: Prisma.VenuePhotoOrderByRelationAggregateInput
 }
 
 export type PhotosWhereUniqueInput = Prisma.AtLeast<{
@@ -222,6 +224,7 @@ export type PhotosWhereUniqueInput = Prisma.AtLeast<{
   lessonCovers?: Prisma.LessonsListRelationFilter
   chapterPhotos?: Prisma.ChapterPhotoListRelationFilter
   bookCovers?: Prisma.BookListRelationFilter
+  venuePhotos?: Prisma.VenuePhotoListRelationFilter
 }, "uid">
 
 export type PhotosOrderByWithAggregationInput = {
@@ -259,6 +262,7 @@ export type PhotosCreateInput = {
   lessonCovers?: Prisma.LessonsCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosUncheckedCreateInput = {
@@ -274,6 +278,7 @@ export type PhotosUncheckedCreateInput = {
   lessonCovers?: Prisma.LessonsUncheckedCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookUncheckedCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosUpdateInput = {
@@ -289,6 +294,7 @@ export type PhotosUpdateInput = {
   lessonCovers?: Prisma.LessonsUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosUncheckedUpdateInput = {
@@ -304,6 +310,7 @@ export type PhotosUncheckedUpdateInput = {
   lessonCovers?: Prisma.LessonsUncheckedUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUncheckedUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosCreateManyInput = {
@@ -470,6 +477,20 @@ export type PhotosUpdateOneWithoutBookCoversNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PhotosUpdateToOneWithWhereWithoutBookCoversInput, Prisma.PhotosUpdateWithoutBookCoversInput>, Prisma.PhotosUncheckedUpdateWithoutBookCoversInput>
 }
 
+export type PhotosCreateNestedOneWithoutVenuePhotosInput = {
+  create?: Prisma.XOR<Prisma.PhotosCreateWithoutVenuePhotosInput, Prisma.PhotosUncheckedCreateWithoutVenuePhotosInput>
+  connectOrCreate?: Prisma.PhotosCreateOrConnectWithoutVenuePhotosInput
+  connect?: Prisma.PhotosWhereUniqueInput
+}
+
+export type PhotosUpdateOneRequiredWithoutVenuePhotosNestedInput = {
+  create?: Prisma.XOR<Prisma.PhotosCreateWithoutVenuePhotosInput, Prisma.PhotosUncheckedCreateWithoutVenuePhotosInput>
+  connectOrCreate?: Prisma.PhotosCreateOrConnectWithoutVenuePhotosInput
+  upsert?: Prisma.PhotosUpsertWithoutVenuePhotosInput
+  connect?: Prisma.PhotosWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PhotosUpdateToOneWithWhereWithoutVenuePhotosInput, Prisma.PhotosUpdateWithoutVenuePhotosInput>, Prisma.PhotosUncheckedUpdateWithoutVenuePhotosInput>
+}
+
 export type PhotosCreateWithoutUserInput = {
   uid?: string
   name: string
@@ -482,6 +503,7 @@ export type PhotosCreateWithoutUserInput = {
   lessonCovers?: Prisma.LessonsCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosUncheckedCreateWithoutUserInput = {
@@ -496,6 +518,7 @@ export type PhotosUncheckedCreateWithoutUserInput = {
   lessonCovers?: Prisma.LessonsUncheckedCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookUncheckedCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosCreateOrConnectWithoutUserInput = {
@@ -526,6 +549,7 @@ export type PhotosUpdateWithoutUserInput = {
   lessonCovers?: Prisma.LessonsUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosUncheckedUpdateWithoutUserInput = {
@@ -540,6 +564,7 @@ export type PhotosUncheckedUpdateWithoutUserInput = {
   lessonCovers?: Prisma.LessonsUncheckedUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUncheckedUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosCreateWithoutGroupCoversInput = {
@@ -554,6 +579,7 @@ export type PhotosCreateWithoutGroupCoversInput = {
   lessonCovers?: Prisma.LessonsCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosUncheckedCreateWithoutGroupCoversInput = {
@@ -568,6 +594,7 @@ export type PhotosUncheckedCreateWithoutGroupCoversInput = {
   lessonCovers?: Prisma.LessonsUncheckedCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookUncheckedCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosCreateOrConnectWithoutGroupCoversInput = {
@@ -598,6 +625,7 @@ export type PhotosUpdateWithoutGroupCoversInput = {
   lessonCovers?: Prisma.LessonsUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosUncheckedUpdateWithoutGroupCoversInput = {
@@ -612,6 +640,7 @@ export type PhotosUncheckedUpdateWithoutGroupCoversInput = {
   lessonCovers?: Prisma.LessonsUncheckedUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUncheckedUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosCreateWithoutProductsInput = {
@@ -626,6 +655,7 @@ export type PhotosCreateWithoutProductsInput = {
   lessonCovers?: Prisma.LessonsCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosUncheckedCreateWithoutProductsInput = {
@@ -640,6 +670,7 @@ export type PhotosUncheckedCreateWithoutProductsInput = {
   lessonCovers?: Prisma.LessonsUncheckedCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookUncheckedCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosCreateOrConnectWithoutProductsInput = {
@@ -670,6 +701,7 @@ export type PhotosUpdateWithoutProductsInput = {
   lessonCovers?: Prisma.LessonsUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosUncheckedUpdateWithoutProductsInput = {
@@ -684,6 +716,7 @@ export type PhotosUncheckedUpdateWithoutProductsInput = {
   lessonCovers?: Prisma.LessonsUncheckedUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUncheckedUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosCreateWithoutEventsInput = {
@@ -698,6 +731,7 @@ export type PhotosCreateWithoutEventsInput = {
   lessonCovers?: Prisma.LessonsCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosUncheckedCreateWithoutEventsInput = {
@@ -712,6 +746,7 @@ export type PhotosUncheckedCreateWithoutEventsInput = {
   lessonCovers?: Prisma.LessonsUncheckedCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookUncheckedCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosCreateOrConnectWithoutEventsInput = {
@@ -742,6 +777,7 @@ export type PhotosUpdateWithoutEventsInput = {
   lessonCovers?: Prisma.LessonsUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosUncheckedUpdateWithoutEventsInput = {
@@ -756,6 +792,7 @@ export type PhotosUncheckedUpdateWithoutEventsInput = {
   lessonCovers?: Prisma.LessonsUncheckedUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUncheckedUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosCreateWithoutLessonCoversInput = {
@@ -770,6 +807,7 @@ export type PhotosCreateWithoutLessonCoversInput = {
   groupCovers?: Prisma.GroupsCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosUncheckedCreateWithoutLessonCoversInput = {
@@ -784,6 +822,7 @@ export type PhotosUncheckedCreateWithoutLessonCoversInput = {
   groupCovers?: Prisma.GroupsUncheckedCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutPhotoInput
   bookCovers?: Prisma.BookUncheckedCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosCreateOrConnectWithoutLessonCoversInput = {
@@ -814,6 +853,7 @@ export type PhotosUpdateWithoutLessonCoversInput = {
   groupCovers?: Prisma.GroupsUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosUncheckedUpdateWithoutLessonCoversInput = {
@@ -828,6 +868,7 @@ export type PhotosUncheckedUpdateWithoutLessonCoversInput = {
   groupCovers?: Prisma.GroupsUncheckedUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutPhotoNestedInput
   bookCovers?: Prisma.BookUncheckedUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosCreateWithoutChapterPhotosInput = {
@@ -842,6 +883,7 @@ export type PhotosCreateWithoutChapterPhotosInput = {
   groupCovers?: Prisma.GroupsCreateNestedManyWithoutCoverPhotoInput
   lessonCovers?: Prisma.LessonsCreateNestedManyWithoutCoverPhotoInput
   bookCovers?: Prisma.BookCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosUncheckedCreateWithoutChapterPhotosInput = {
@@ -856,6 +898,7 @@ export type PhotosUncheckedCreateWithoutChapterPhotosInput = {
   groupCovers?: Prisma.GroupsUncheckedCreateNestedManyWithoutCoverPhotoInput
   lessonCovers?: Prisma.LessonsUncheckedCreateNestedManyWithoutCoverPhotoInput
   bookCovers?: Prisma.BookUncheckedCreateNestedManyWithoutCoverPhotoInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosCreateOrConnectWithoutChapterPhotosInput = {
@@ -886,6 +929,7 @@ export type PhotosUpdateWithoutChapterPhotosInput = {
   groupCovers?: Prisma.GroupsUpdateManyWithoutCoverPhotoNestedInput
   lessonCovers?: Prisma.LessonsUpdateManyWithoutCoverPhotoNestedInput
   bookCovers?: Prisma.BookUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosUncheckedUpdateWithoutChapterPhotosInput = {
@@ -900,6 +944,7 @@ export type PhotosUncheckedUpdateWithoutChapterPhotosInput = {
   groupCovers?: Prisma.GroupsUncheckedUpdateManyWithoutCoverPhotoNestedInput
   lessonCovers?: Prisma.LessonsUncheckedUpdateManyWithoutCoverPhotoNestedInput
   bookCovers?: Prisma.BookUncheckedUpdateManyWithoutCoverPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosCreateWithoutBookCoversInput = {
@@ -914,6 +959,7 @@ export type PhotosCreateWithoutBookCoversInput = {
   groupCovers?: Prisma.GroupsCreateNestedManyWithoutCoverPhotoInput
   lessonCovers?: Prisma.LessonsCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoCreateNestedManyWithoutPhotoInput
+  venuePhotos?: Prisma.VenuePhotoCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosUncheckedCreateWithoutBookCoversInput = {
@@ -928,6 +974,7 @@ export type PhotosUncheckedCreateWithoutBookCoversInput = {
   groupCovers?: Prisma.GroupsUncheckedCreateNestedManyWithoutCoverPhotoInput
   lessonCovers?: Prisma.LessonsUncheckedCreateNestedManyWithoutCoverPhotoInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutPhotoInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedCreateNestedManyWithoutPhotoInput
 }
 
 export type PhotosCreateOrConnectWithoutBookCoversInput = {
@@ -958,6 +1005,7 @@ export type PhotosUpdateWithoutBookCoversInput = {
   groupCovers?: Prisma.GroupsUpdateManyWithoutCoverPhotoNestedInput
   lessonCovers?: Prisma.LessonsUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUpdateManyWithoutPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUpdateManyWithoutPhotoNestedInput
 }
 
 export type PhotosUncheckedUpdateWithoutBookCoversInput = {
@@ -972,6 +1020,83 @@ export type PhotosUncheckedUpdateWithoutBookCoversInput = {
   groupCovers?: Prisma.GroupsUncheckedUpdateManyWithoutCoverPhotoNestedInput
   lessonCovers?: Prisma.LessonsUncheckedUpdateManyWithoutCoverPhotoNestedInput
   chapterPhotos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutPhotoNestedInput
+  venuePhotos?: Prisma.VenuePhotoUncheckedUpdateManyWithoutPhotoNestedInput
+}
+
+export type PhotosCreateWithoutVenuePhotosInput = {
+  uid?: string
+  name: string
+  url: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  products?: Prisma.ProductPhotoCreateNestedManyWithoutPhotoInput
+  events?: Prisma.EventPhotoCreateNestedManyWithoutPhotoInput
+  user?: Prisma.UsersCreateNestedOneWithoutPhotoInput
+  groupCovers?: Prisma.GroupsCreateNestedManyWithoutCoverPhotoInput
+  lessonCovers?: Prisma.LessonsCreateNestedManyWithoutCoverPhotoInput
+  chapterPhotos?: Prisma.ChapterPhotoCreateNestedManyWithoutPhotoInput
+  bookCovers?: Prisma.BookCreateNestedManyWithoutCoverPhotoInput
+}
+
+export type PhotosUncheckedCreateWithoutVenuePhotosInput = {
+  uid?: string
+  name: string
+  url: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  products?: Prisma.ProductPhotoUncheckedCreateNestedManyWithoutPhotoInput
+  events?: Prisma.EventPhotoUncheckedCreateNestedManyWithoutPhotoInput
+  user?: Prisma.UsersUncheckedCreateNestedOneWithoutPhotoInput
+  groupCovers?: Prisma.GroupsUncheckedCreateNestedManyWithoutCoverPhotoInput
+  lessonCovers?: Prisma.LessonsUncheckedCreateNestedManyWithoutCoverPhotoInput
+  chapterPhotos?: Prisma.ChapterPhotoUncheckedCreateNestedManyWithoutPhotoInput
+  bookCovers?: Prisma.BookUncheckedCreateNestedManyWithoutCoverPhotoInput
+}
+
+export type PhotosCreateOrConnectWithoutVenuePhotosInput = {
+  where: Prisma.PhotosWhereUniqueInput
+  create: Prisma.XOR<Prisma.PhotosCreateWithoutVenuePhotosInput, Prisma.PhotosUncheckedCreateWithoutVenuePhotosInput>
+}
+
+export type PhotosUpsertWithoutVenuePhotosInput = {
+  update: Prisma.XOR<Prisma.PhotosUpdateWithoutVenuePhotosInput, Prisma.PhotosUncheckedUpdateWithoutVenuePhotosInput>
+  create: Prisma.XOR<Prisma.PhotosCreateWithoutVenuePhotosInput, Prisma.PhotosUncheckedCreateWithoutVenuePhotosInput>
+  where?: Prisma.PhotosWhereInput
+}
+
+export type PhotosUpdateToOneWithWhereWithoutVenuePhotosInput = {
+  where?: Prisma.PhotosWhereInput
+  data: Prisma.XOR<Prisma.PhotosUpdateWithoutVenuePhotosInput, Prisma.PhotosUncheckedUpdateWithoutVenuePhotosInput>
+}
+
+export type PhotosUpdateWithoutVenuePhotosInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  products?: Prisma.ProductPhotoUpdateManyWithoutPhotoNestedInput
+  events?: Prisma.EventPhotoUpdateManyWithoutPhotoNestedInput
+  user?: Prisma.UsersUpdateOneWithoutPhotoNestedInput
+  groupCovers?: Prisma.GroupsUpdateManyWithoutCoverPhotoNestedInput
+  lessonCovers?: Prisma.LessonsUpdateManyWithoutCoverPhotoNestedInput
+  chapterPhotos?: Prisma.ChapterPhotoUpdateManyWithoutPhotoNestedInput
+  bookCovers?: Prisma.BookUpdateManyWithoutCoverPhotoNestedInput
+}
+
+export type PhotosUncheckedUpdateWithoutVenuePhotosInput = {
+  uid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  products?: Prisma.ProductPhotoUncheckedUpdateManyWithoutPhotoNestedInput
+  events?: Prisma.EventPhotoUncheckedUpdateManyWithoutPhotoNestedInput
+  user?: Prisma.UsersUncheckedUpdateOneWithoutPhotoNestedInput
+  groupCovers?: Prisma.GroupsUncheckedUpdateManyWithoutCoverPhotoNestedInput
+  lessonCovers?: Prisma.LessonsUncheckedUpdateManyWithoutCoverPhotoNestedInput
+  chapterPhotos?: Prisma.ChapterPhotoUncheckedUpdateManyWithoutPhotoNestedInput
+  bookCovers?: Prisma.BookUncheckedUpdateManyWithoutCoverPhotoNestedInput
 }
 
 
@@ -986,6 +1111,7 @@ export type PhotosCountOutputType = {
   lessonCovers: number
   chapterPhotos: number
   bookCovers: number
+  venuePhotos: number
 }
 
 export type PhotosCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -995,6 +1121,7 @@ export type PhotosCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   lessonCovers?: boolean | PhotosCountOutputTypeCountLessonCoversArgs
   chapterPhotos?: boolean | PhotosCountOutputTypeCountChapterPhotosArgs
   bookCovers?: boolean | PhotosCountOutputTypeCountBookCoversArgs
+  venuePhotos?: boolean | PhotosCountOutputTypeCountVenuePhotosArgs
 }
 
 /**
@@ -1049,6 +1176,13 @@ export type PhotosCountOutputTypeCountBookCoversArgs<ExtArgs extends runtime.Typ
   where?: Prisma.BookWhereInput
 }
 
+/**
+ * PhotosCountOutputType without action
+ */
+export type PhotosCountOutputTypeCountVenuePhotosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.VenuePhotoWhereInput
+}
+
 
 export type PhotosSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   uid?: boolean
@@ -1063,6 +1197,7 @@ export type PhotosSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   lessonCovers?: boolean | Prisma.Photos$lessonCoversArgs<ExtArgs>
   chapterPhotos?: boolean | Prisma.Photos$chapterPhotosArgs<ExtArgs>
   bookCovers?: boolean | Prisma.Photos$bookCoversArgs<ExtArgs>
+  venuePhotos?: boolean | Prisma.Photos$venuePhotosArgs<ExtArgs>
   _count?: boolean | Prisma.PhotosCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["photos"]>
 
@@ -1099,6 +1234,7 @@ export type PhotosInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   lessonCovers?: boolean | Prisma.Photos$lessonCoversArgs<ExtArgs>
   chapterPhotos?: boolean | Prisma.Photos$chapterPhotosArgs<ExtArgs>
   bookCovers?: boolean | Prisma.Photos$bookCoversArgs<ExtArgs>
+  venuePhotos?: boolean | Prisma.Photos$venuePhotosArgs<ExtArgs>
   _count?: boolean | Prisma.PhotosCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PhotosIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1114,6 +1250,7 @@ export type $PhotosPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     lessonCovers: Prisma.$LessonsPayload<ExtArgs>[]
     chapterPhotos: Prisma.$ChapterPhotoPayload<ExtArgs>[]
     bookCovers: Prisma.$BookPayload<ExtArgs>[]
+    venuePhotos: Prisma.$VenuePhotoPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     uid: string
@@ -1522,6 +1659,7 @@ export interface Prisma__PhotosClient<T, Null = never, ExtArgs extends runtime.T
   lessonCovers<T extends Prisma.Photos$lessonCoversArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Photos$lessonCoversArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   chapterPhotos<T extends Prisma.Photos$chapterPhotosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Photos$chapterPhotosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChapterPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookCovers<T extends Prisma.Photos$bookCoversArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Photos$bookCoversArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  venuePhotos<T extends Prisma.Photos$venuePhotosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Photos$venuePhotosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VenuePhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2104,6 +2242,30 @@ export type Photos$bookCoversArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.BookScalarFieldEnum | Prisma.BookScalarFieldEnum[]
+}
+
+/**
+ * Photos.venuePhotos
+ */
+export type Photos$venuePhotosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the VenuePhoto
+   */
+  select?: Prisma.VenuePhotoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the VenuePhoto
+   */
+  omit?: Prisma.VenuePhotoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VenuePhotoInclude<ExtArgs> | null
+  where?: Prisma.VenuePhotoWhereInput
+  orderBy?: Prisma.VenuePhotoOrderByWithRelationInput | Prisma.VenuePhotoOrderByWithRelationInput[]
+  cursor?: Prisma.VenuePhotoWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.VenuePhotoScalarFieldEnum | Prisma.VenuePhotoScalarFieldEnum[]
 }
 
 /**

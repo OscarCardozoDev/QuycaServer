@@ -45,13 +45,13 @@ export class FeatureGuard implements CanActivate {
     // artista suelto, "solo vitrina: ni crea ni gestiona"— y con 30 días de
     // TRIAL. Sin esta rama, esos 30 días son una prueba de nada: el director no
     // puede crear ni un grupo, que es lo primero que hace una institución.
-    // Ver obsidian/errors/multitenant/2026-08-24-el-trial-que-no-probaba-nada.md
+    // Ver documentacion/errors/multitenant/2026-08-24-el-trial-que-no-probaba-nada.md
     //
     // Se compara `trialEndsAt` a propósito: un TRIAL vencido que nadie pasó a
     // ACTIVE no puede seguir dando acceso gratis para siempre.
     // El plan es facturación de las instituciones cliente. quyca-platform no
     // es cliente: ni su equipo ni sus autodidactas pasan por el plan, y lo
-    // que cada uno puede hacer ahí lo deciden sus permisos (AB#62, AB#221).
+    // que cada uno puede hacer ahí lo deciden sus permisos.
     if (institution?.slug === PLATFORM_SLUG) {
       return true;
     }

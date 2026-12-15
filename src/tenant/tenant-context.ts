@@ -58,3 +58,22 @@ export function runWithoutTenant<T>(fn: () => T): T {
     return result;
   });
 }
+
+/**
+ * Presta el tenant `institutionId` a `fn` sin apagar el filtro: las consultas de
+ * `fn` se filtran por esa institución, no por la de la sesión. Es más estrecho
+ * que `runWithoutTenant`. Solo para las escrituras entre instituciones del
+ * inventario de documentacion/Raw/Specs/2026-12-01-modelo-de-datos-espacios-y-eventos-design.md § 6.
+ * Mismo cuidado que runWithoutTenant: el thenable se engancha adentro para que
+ * el PrismaPromise perezoso herede el store.
+ */
+export function runAsTenant<T>(institutionId: string, fn: () => T): T {
+  const store: TenantStore = { institutionId, bypass: false };
+  return tenantStorage.run(store, () => {
+    const result = fn();
+    if (isThenable(result)) {
+      return new Promise((resolve, reject) => result.then(resolve, reject)) as T;
+    }
+    return result;
+  });
+}
