@@ -430,7 +430,9 @@ export const ModelName = {
   VenuePhoto: 'VenuePhoto',
   VenueSchedule: 'VenueSchedule',
   VenueBlock: 'VenueBlock',
-  VenueBooking: 'VenueBooking'
+  VenueBooking: 'VenueBooking',
+  Department: 'Department',
+  Township: 'Township'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -446,7 +448,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "userTypes" | "roles" | "users" | "credentials" | "verificationCodes" | "groups" | "usersGroups" | "products" | "track" | "trackAuthor" | "styles" | "productStyle" | "photos" | "productPhoto" | "events" | "eventStatusChange" | "eventProduct" | "eventInvitation" | "eventPhoto" | "userProduct" | "groupEvent" | "schedule" | "classes" | "attendance" | "subscriptionPlan" | "institution" | "userInstitution" | "groupCategory" | "institutionInvitation" | "contentRequest" | "lessons" | "chapters" | "chapterPhoto" | "lessonProgress" | "lessonChecklistMark" | "lessonStudyItem" | "lessonIdea" | "lessonIdeaHeart" | "book" | "bookReview" | "notification" | "notificationPreference" | "venue" | "venuePhoto" | "venueSchedule" | "venueBlock" | "venueBooking"
+    modelProps: "userTypes" | "roles" | "users" | "credentials" | "verificationCodes" | "groups" | "usersGroups" | "products" | "track" | "trackAuthor" | "styles" | "productStyle" | "photos" | "productPhoto" | "events" | "eventStatusChange" | "eventProduct" | "eventInvitation" | "eventPhoto" | "userProduct" | "groupEvent" | "schedule" | "classes" | "attendance" | "subscriptionPlan" | "institution" | "userInstitution" | "groupCategory" | "institutionInvitation" | "contentRequest" | "lessons" | "chapters" | "chapterPhoto" | "lessonProgress" | "lessonChecklistMark" | "lessonStudyItem" | "lessonIdea" | "lessonIdeaHeart" | "book" | "bookReview" | "notification" | "notificationPreference" | "venue" | "venuePhoto" | "venueSchedule" | "venueBlock" | "venueBooking" | "department" | "township"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3928,6 +3930,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Department: {
+      payload: Prisma.$DepartmentPayload<ExtArgs>
+      fields: Prisma.DepartmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DepartmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DepartmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload>
+        }
+        findFirst: {
+          args: Prisma.DepartmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DepartmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload>
+        }
+        findMany: {
+          args: Prisma.DepartmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload>[]
+        }
+        create: {
+          args: Prisma.DepartmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload>
+        }
+        createMany: {
+          args: Prisma.DepartmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DepartmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload>[]
+        }
+        delete: {
+          args: Prisma.DepartmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload>
+        }
+        update: {
+          args: Prisma.DepartmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.DepartmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DepartmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DepartmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.DepartmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentPayload>
+        }
+        aggregate: {
+          args: Prisma.DepartmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDepartment>
+        }
+        groupBy: {
+          args: Prisma.DepartmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepartmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DepartmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepartmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    Township: {
+      payload: Prisma.$TownshipPayload<ExtArgs>
+      fields: Prisma.TownshipFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TownshipFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TownshipFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload>
+        }
+        findFirst: {
+          args: Prisma.TownshipFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TownshipFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload>
+        }
+        findMany: {
+          args: Prisma.TownshipFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload>[]
+        }
+        create: {
+          args: Prisma.TownshipCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload>
+        }
+        createMany: {
+          args: Prisma.TownshipCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TownshipCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload>[]
+        }
+        delete: {
+          args: Prisma.TownshipDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload>
+        }
+        update: {
+          args: Prisma.TownshipUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload>
+        }
+        deleteMany: {
+          args: Prisma.TownshipDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TownshipUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TownshipUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload>[]
+        }
+        upsert: {
+          args: Prisma.TownshipUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TownshipPayload>
+        }
+        aggregate: {
+          args: Prisma.TownshipAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTownship>
+        }
+        groupBy: {
+          args: Prisma.TownshipGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TownshipGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TownshipCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TownshipCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4685,6 +4835,25 @@ export const VenueBookingScalarFieldEnum = {
 export type VenueBookingScalarFieldEnum = (typeof VenueBookingScalarFieldEnum)[keyof typeof VenueBookingScalarFieldEnum]
 
 
+export const DepartmentScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  code: 'code'
+} as const
+
+export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof typeof DepartmentScalarFieldEnum]
+
+
+export const TownshipScalarFieldEnum = {
+  id: 'id',
+  departmentId: 'departmentId',
+  code: 'code',
+  name: 'name'
+} as const
+
+export type TownshipScalarFieldEnum = (typeof TownshipScalarFieldEnum)[keyof typeof TownshipScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5293,6 +5462,8 @@ export type GlobalOmitConfig = {
   venueSchedule?: Prisma.VenueScheduleOmit
   venueBlock?: Prisma.VenueBlockOmit
   venueBooking?: Prisma.VenueBookingOmit
+  department?: Prisma.DepartmentOmit
+  township?: Prisma.TownshipOmit
 }
 
 /* Types for Logging */

@@ -24,6 +24,7 @@ import {
   Trim,
 } from 'src/common/validation';
 import { ApiProperty } from '@nestjs/swagger';
+import { ALL_INVITABLE_ROLES, type InvitableRole } from 'src/permissions/permissions';
 
 export class SlugAvailableDto {
   @ApiProperty({ example: 'esp-usta' })
@@ -102,7 +103,7 @@ export class UpdateInstitutionDto {
   @MaxLength(80)
   city?: string;
 
-  /** Último día de clases que generan los horarios (AB#544). */
+  /** Último día de clases que generan los horarios. */
   @ApiProperty({ required: false, example: '2026-12-11' })
   @IsOptional()
   @IsDateString({ strict: true }, { message: 'Fecha en formato AAAA-MM-DD' })
@@ -121,9 +122,10 @@ export class UpdateInstitutionDto {
  */
 export class CreateInvitationDto {
   @ApiProperty() @NormalizeEmail() @IsEmail() @MaxLength(MAX_EMAIL) toEmail: string;
-  @ApiProperty({ enum: ['institutional', 'student'] })
-  @IsIn(['institutional', 'student'])
-  targetRole: 'institutional' | 'student';
+  /** Que el tipo de institución lo admita lo decide el service (`INVITABLE_ROLES`). */
+  @ApiProperty({ enum: ALL_INVITABLE_ROLES })
+  @IsIn(ALL_INVITABLE_ROLES)
+  targetRole: InvitableRole;
 }
 
 export class RespondInvitationDto {

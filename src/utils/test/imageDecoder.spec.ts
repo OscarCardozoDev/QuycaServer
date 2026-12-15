@@ -6,7 +6,7 @@ const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0
 const WEBP = Buffer.concat([Buffer.from('RIFF'), Buffer.from([0, 0, 0, 0]), Buffer.from('WEBPVP8 ')]);
 const b64 = (b: Buffer) => b.toString('base64');
 
-describe('decodeImageBase64 (AB#263)', () => {
+describe('decodeImageBase64', () => {
   it.each([
     ['jpeg', JPEG],
     ['png', PNG],

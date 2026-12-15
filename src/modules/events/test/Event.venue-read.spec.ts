@@ -6,6 +6,8 @@ const VENUE = {
   slug: 'sala',
   city: 'Bogota',
   address: 'Cra 1',
+  latitude: 4.6,
+  longitude: -74.07,
   institution: { name: 'Org', slug: 'org' },
 };
 const ev = (uid: string, venueId: string | null, over: object = {}) => ({
@@ -39,7 +41,7 @@ describe('EventService: venue en las lecturas', () => {
     prisma.events.findMany.mockResolvedValue([ev('a', 'v1'), ev('b', 'v1'), ev('c', null)]);
     const out: any[] = await service.getAll({});
     expect(out[0].venue).toEqual({
-      uid: 'v1', name: 'Sala', slug: 'sala', city: 'Bogota', address: 'Cra 1',
+      uid: 'v1', name: 'Sala', slug: 'sala', city: 'Bogota', address: 'Cra 1', latitude: 4.6, longitude: -74.07,
       institutionName: 'Org', institutionSlug: 'org',
     });
     expect(out[1].venue.uid).toBe('v1');

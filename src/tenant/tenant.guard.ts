@@ -32,7 +32,7 @@ export class TenantGuard implements CanActivate {
       throw new NotFoundException(`Institution "${slug}" not found`);
     }
 
-    // La suspensión la decide el Gestor cultural (AB#62), no la facturación.
+    // La suspensión la decide el Gestor cultural, no la facturación.
     if (institution.reviewStatus === 'SUSPENDED') {
       throw new ForbiddenException('Institution is suspended');
     }

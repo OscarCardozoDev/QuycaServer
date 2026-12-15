@@ -44,7 +44,7 @@ jobs:
       # producción la instancia SÍ pide contraseña, y además lleva
       # `appendonly yes` y `maxmemory-policy noeviction`, que son condiciones de
       # la garantía de seguridad — ver
-      # obsidian/Decisiones/Almacenamiento-de-Refresh-Tokens.md.
+      # documentacion/Decisiones/Almacenamiento-de-Refresh-Tokens.md.
       redis:
         image: redis:7-alpine
         ports:
@@ -88,7 +88,7 @@ jobs:
         run: bun run prisma:seed:static
 
       # La cuenta admin@gmail.com de las colecciones de Newman. Vive aparte del
-      # seed estático porque ese se corre en producción (AB#549).
+      # seed estático porque ese se corre en producción.
       - name: Sembrar la cuenta de desarrollo
         run: bun run prisma:seed:dev
         env:

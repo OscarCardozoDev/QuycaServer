@@ -3,6 +3,7 @@ import {
   fitsSchedule,
   freeOnDay,
   missingForPublish,
+  nextByVenue,
   nextFreeSlot,
   overlaps,
   slugify,
@@ -138,5 +139,20 @@ describe('bookingExpiresAt', () => {
   });
   it('de evento: 5 días antes del inicio', () => {
     expect(bookingExpiresAt({ createdAt, startsAt: d('2027-01-06T00:00:00Z'), eventId: 'e' }).toISOString()).toBe('2027-01-01T00:00:00.000Z');
+  });
+});
+
+describe('nextByVenue', () => {
+  it('se queda con el primero de cada espacio e ignora los que no tienen', () => {
+    const next = nextByVenue([
+      { venueId: 'a', name: 'Primero' },
+      { venueId: null, name: 'Sin espacio' },
+      { venueId: 'b', name: 'Otro' },
+      { venueId: 'a', name: 'Segundo' },
+    ]);
+    expect([...next]).toEqual([
+      ['a', { name: 'Primero' }],
+      ['b', { name: 'Otro' }],
+    ]);
   });
 });

@@ -317,6 +317,21 @@ describe('submitDraft', () => {
     expect(emitted.map((e) => e.name)).toContain('event.proposed');
   });
 
+  it('quien puede revisar: su envío se aprueba por el mismo camino de la revisión, sin event.proposed', async () => {
+    const { service, prisma, emitted } = setup();
+    prisma.events.findFirst.mockResolvedValue(event({ status: 'DRAFT' }));
+    const approve = jest
+      .spyOn(service, 'updateStatus')
+      .mockResolvedValue({ status: 'AWAITING_VENUE' } as never);
+
+    await expect(
+      service.submitDraft('e1', { uid: 'doc', contextRole: 'director' }),
+    ).resolves.toEqual({ uid: 'e1', status: 'AWAITING_VENUE' });
+
+    expect(approve).toHaveBeenCalledWith({ uid: 'e1', status: 'APPROVED', actorId: 'doc' });
+    expect(emitted.map((e) => e.name)).not.toContain('event.proposed');
+  });
+
   it('enviar un borrador emite group_invited por cada invitación PENDING, en el tenant de cada una', async () => {
     const { service, prisma, stores, emitted } = setup();
     prisma.events.findFirst.mockResolvedValue(event({ status: 'DRAFT' }));

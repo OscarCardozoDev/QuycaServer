@@ -13,7 +13,7 @@ import {
 import { CreateInstitutionDto } from './Institution.dto';
 import { toPlanFeatures } from './plan-features';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
-import { DIRECTOR_ROLE } from 'src/permissions/permissions';
+import { DIRECTOR_ROLE, INVITABLE_ROLES, invitableRoles } from 'src/permissions/permissions';
 import { domainEvents } from 'src/events/domain-events';
 
 /** Plan por defecto de toda institución nueva. El director lo cambia después. */
@@ -181,6 +181,13 @@ export class InstitutionService {
   async createInvitation(
     data: CreateInvitationUseCase,
   ): Promise<{ uid: string; token: string; emailSent: boolean }> {
+    const allowed = INVITABLE_ROLES[data.institutionType] as readonly string[];
+    if (!allowed.includes(data.targetRole)) {
+      throw new BadRequestException('Esta institución no admite ese rol');
+    }
+    if (!invitableRoles(data.institutionType, data.contextRole).includes(data.targetRole)) {
+      throw new ForbiddenException('Solo el director invita Gerentes de espacio');
+    }
     await this.assertCanInvite(data.institutionId, data.toEmail);
     const token = randomBytes(32).toString('hex');
     // La expiración se calcula acá y solo acá: no depende de nada que mande el
@@ -213,7 +220,7 @@ export class InstitutionService {
 
   /**
    * Una invitación sobra si la persona ya es miembro activo o si ya tiene una
-   * pendiente y vigente: la segunda duplicaba el correo y el registro (AB#222).
+   * pendiente y vigente: la segunda duplicaba el correo y el registro.
    * `Credentials` e `InstitutionInvitation` son bootstrap: el filtro va explícito.
    */
   private async assertCanInvite(institutionId: string, toEmail: string) {
@@ -432,7 +439,7 @@ export class InstitutionService {
 
     // Quien ya es miembro activo no cambia de rol por aceptar. Quien no lo es
     // —nuevo, desactivado o que salió— entra con el rol de la invitación
-    // (AB#225), siempre que el plan tenga lugar (AB#220).
+    //, siempre que el plan tenga lugar.
     if (!current?.isActive) {
       await this.assertPlanHasRoomForMember(invitation.institutionId);
       await this.prismaService.userInstitution.upsert({
@@ -519,7 +526,7 @@ export class InstitutionService {
    * explícito. El institutionId lo resuelve el TenantGuard desde el header.
    *
    * Solo los planes gratuitos: no hay pasarela, y un plan pago activado sin
-   * cobrar es peor que no tenerlo (AB#219). Un plan pago lo asigna el
+   * cobrar es peor que no tenerlo. Un plan pago lo asigna el
    * Superadministrador con `assignPlan`, después de cobrarlo por fuera.
    */
   async changePlan(
@@ -555,7 +562,7 @@ export class InstitutionService {
 
   /**
    * El Superadministrador asigna cualquier plan, pago incluido, una vez
-   * cobrado por fuera. La institución deja el período de prueba (AB#219).
+   * cobrado por fuera. La institución deja el período de prueba.
    */
   async assignPlan(institutionId: string, planSlug: string): Promise<{ uid: string }> {
     const plan = await this.prismaService.subscriptionPlan.findUnique({ where: { slug: planSlug } });

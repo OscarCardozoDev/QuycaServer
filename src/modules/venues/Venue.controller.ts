@@ -82,6 +82,13 @@ export class VenueController {
   }
 
   @Manage()
+  @Get('setup')
+  @ApiOperation({ summary: '¿El Establecimiento tiene que terminar la ficha de su espacio?' })
+  setup(@Institution() institution: ActiveInstitution) {
+    return this.venues.setup(institution.type);
+  }
+
+  @Manage()
   @Get('manage/:id')
   @ApiOperation({ summary: 'Un espacio para editarlo, con lo que falta para publicar' })
   getForManage(@Param() { id }: VenueIdParamDto) {

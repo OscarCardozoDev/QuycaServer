@@ -9,7 +9,7 @@ import { ProductService } from '../Product.service';
  * estado con solo tener el uid. Se partió en `getByIdPublic` (APPROVED +
  * isActive, nunca feedback/status) y `getByIdPrivate` (autoría en el
  * where, cualquier estado, con feedback). Ver
- * obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md.
+ * documentacion/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md.
  */
 describe('ProductService — partición de GET /products/get/:uid', () => {
   let service: ProductService;

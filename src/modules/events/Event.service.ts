@@ -37,6 +37,7 @@ import type { Prisma } from 'src/generated/prisma/client';
 import type { ActorContext } from 'src/interface/jwtPayload';
 import { assertTransition, missingForSubmit, substantiveChanged } from './event-rules';
 import { domainEvents } from 'src/events/domain-events';
+import { can } from 'src/permissions/permissions';
 
 /** Grupos por evento al crearlo; la misma cota del DTO. */
 const MAX_GROUPS = 20;
@@ -93,6 +94,9 @@ const VENUE_REF_SELECT = {
   slug: true,
   city: true,
   address: true,
+  // Las mismas que ya publica la ficha del espacio: el mapa de "Ver el evento".
+  latitude: true,
+  longitude: true,
   institution: { select: { name: true, slug: true } },
 } as const;
 
@@ -130,7 +134,7 @@ const MINE_EVENT_SELECT = {
   },
 } as const;
 
-/** Detalle del evento. `publicView` oculta las obras dadas de baja o escondidas por moderación (AB#64). */
+/** Detalle del evento. `publicView` oculta las obras dadas de baja o escondidas por moderación. */
 const detailInclude = (publicView: boolean) =>
   ({
     institution: { select: { timezone: true } },
@@ -658,7 +662,11 @@ export class EventService {
       });
     });
 
-    domainEvents.emit('event.proposed', { eventId, actorId: actor.uid });
+    // Quien revisa no se avisa a sí mismo: su envío se aprueba abajo.
+    const selfReview = can(actor.contextRole, 'events.review');
+    if (!selfReview) {
+      domainEvents.emit('event.proposed', { eventId, actorId: actor.uid });
+    }
     // Los estudiantes de los grupos directos se enteran ahora, no al guardar el borrador.
     const direct = await this.directGroupIds(eventId);
     if (direct.length) {
@@ -675,6 +683,16 @@ export class EventService {
       this.emitInTenant(institutionId, () =>
         domainEvents.emit('event.group_invited', { eventId, groupId, actorId: actor.uid }),
       );
+    }
+    if (selfReview) {
+      // Mismo camino que aprobar desde la revisión: con espacio de otra institución
+      // queda AWAITING_VENUE y la solicitud sale al gestor del espacio.
+      const approved = await this.updateStatus({
+        uid: eventId,
+        status: EventStatus.APPROVED,
+        actorId: actor.uid,
+      });
+      return { uid: eventId, status: approved.status };
     }
     return { uid: eventId, status: EventStatus.PENDING };
   }
@@ -1214,7 +1232,7 @@ export class EventService {
   // de grupos expositores, obras, fotos del evento, nombre del organizador
   // — sin datos de contacto).
   //
-  // `scope` decide qué se puede leer (AB#272):
+  // `scope` decide qué se puede leer:
   //   - 'public': sin sesión y entre instituciones. Solo eventos publicados
   //     (APPROVED o COMPLETED) y activos; antes devolvía también los
   //     pendientes y rechazados de cualquier institución.
@@ -1490,8 +1508,20 @@ export class EventService {
       reason = 'edit.location';
     }
 
+    // El DTO de edición admite un lugar a medias para el borrador; un evento
+    // enviado que cambia de lugar tiene que quedar con el lugar completo.
+    if (event.status !== EventStatus.DRAFT && patch.locationKind !== undefined) {
+      const defined = Object.fromEntries(
+        Object.entries(patch).filter(([, v]) => v !== undefined),
+      );
+      const missing = missingForSubmit({ ...event, ...defined });
+      if (missing.length) {
+        throw new BadRequestException({ message: 'The event would be incomplete', missing });
+      }
+    }
+
     const kind = patch.locationKind ?? event.locationKind;
-    if (substantive && kind === LocationKind.VENUE) {
+    if (substantive && kind === LocationKind.VENUE && (patch.venueId ?? event.venueId)) {
       await this.usableVenue(
         (patch.venueId ?? event.venueId)!,
         patch.startDate ?? event.startDate,
@@ -1765,6 +1795,51 @@ export class EventService {
     });
     if (event.isActive) domainEvents.emit('event.cancelled', { eventId: uid, actorId });
     return updated;
+  }
+
+  /**
+   * `PUT /events/:uid/draft-participants`: reemplaza grupos, invitaciones y obras de un
+   * borrador con las mismas reglas que al crear. Un borrador no ha avisado a nadie, así que
+   * borrar y volver a crear no deja invitaciones ni avisos colgando.
+   */
+  async setDraftParticipants(
+    eventId: string,
+    groupIds: string[],
+    productIds: string[],
+    actor: ActorContext,
+  ): Promise<{ uid: string }> {
+    const event = await this.assertCanEditEvent(eventId, actor);
+    if (event.status !== EventStatus.DRAFT) {
+      throw new ConflictException('Only a draft changes its groups here');
+    }
+    const { direct, invited } = await this.resolveGroups(groupIds, event.institutionId, actor.uid);
+    const products = [...new Set(productIds)];
+    if (products.length) {
+      const valid = await this.prisma.products.count({
+        where: { uid: { in: products }, groupId: { in: direct }, status: 'APPROVED', isActive: true, hiddenAt: null },
+      });
+      if (valid !== products.length) {
+        throw new BadRequestException('Some products are not APPROVED or are not from the groups you lead');
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.groupEvent.deleteMany({ where: { eventId } });
+      await tx.eventProduct.deleteMany({ where: { eventId } });
+      await runWithoutTenant(() => tx.eventInvitation.deleteMany({ where: { eventId } }));
+      if (direct.length) {
+        await tx.groupEvent.createMany({ data: direct.map((groupId) => ({ groupId, eventId })) });
+      }
+      if (products.length) {
+        await tx.eventProduct.createMany({ data: products.map((productId) => ({ productId, eventId })) });
+      }
+      for (const group of invited) {
+        await runAsTenant(group.institutionId, () =>
+          tx.eventInvitation.create({ data: { eventId, groupId: group.uid, institutionId: group.institutionId } }),
+        );
+      }
+    });
+    return { uid: eventId };
   }
 
   /* =========================

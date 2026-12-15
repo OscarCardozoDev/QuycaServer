@@ -21,10 +21,10 @@ const FIELD_LABELS: Record<string, string> = {
  * filtro salían como 500:
  *   - P2025, `update` o `delete` sobre una fila que no existe. Con la extensión
  *     de tenant también pasa con la fila de otra institución, porque el `where`
- *     lleva su `institutionId`: 404 (AB#551).
+ *     lleva su `institutionId`: 404.
  *   - P2002, un valor único repetido (correo, usuario, slug): 409 que nombra el
- *     campo (AB#172, AB#217, AB#270).
- *   - P2023, un identificador mal formado contra una columna uuid: 400 (AB#275).
+ *     campo.
+ *   - P2023, un identificador mal formado contra una columna uuid: 400.
  *     Las rutas públicas además validan con `ParseUUIDPipe`; las de subida no,
  *     porque el archivo ya está en disco cuando corre el pipe y su limpieza vive
  *     en el servicio.

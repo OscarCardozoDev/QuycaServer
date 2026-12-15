@@ -14,7 +14,13 @@ import {
   CreateInstitutionDto, UpdateInstitutionDto, SlugAvailableDto,
   CreateInvitationDto, RespondInvitationDto, ChangePlanDto,
 } from './Institution.dto';
-import { AnySession, Public, RequirePermission } from 'src/permissions/permissions';
+import {
+  AnySession,
+  invitableRoles,
+  Public,
+  RequirePermission,
+  type InvitableRole,
+} from 'src/permissions/permissions';
 
 @ApiTags('institutions')
 @Controller()
@@ -118,17 +124,32 @@ export class InstitutionController {
   @Post('institutions/:id/invitations')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('members.invite')
-  @ApiOperation({ summary: 'Enviar invitación a profesor o estudiante' })
+  @ApiOperation({ summary: 'Enviar invitación a un rol que admite la institución' })
   async createInvitation(
     @Param('id') _id: string,
     @Body() dto: CreateInvitationDto,
     @Institution() institution: ActiveInstitution,
+    @Req() req: AuthenticatedRequest,
   ) {
     return this.institutionService.createInvitation({
       institutionId: institution.uid,
+      institutionType: institution.type,
+      contextRole: req.contextRole ?? '',
       toEmail: dto.toEmail,
       targetRole: dto.targetRole,
     });
+  }
+
+  @Get('institutions/:id/invitations/roles')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('members.invite')
+  @ApiOperation({ summary: 'Roles que la sesión puede invitar en la institución activa' })
+  getInvitableRoles(
+    @Param('id') _id: string,
+    @Institution() institution: ActiveInstitution,
+    @Req() req: AuthenticatedRequest,
+  ): InvitableRole[] {
+    return invitableRoles(institution.type, req.contextRole);
   }
 
   @Get('institutions/:id/invitations')

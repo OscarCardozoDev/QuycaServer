@@ -10,7 +10,7 @@ import { Transform } from 'class-transformer';
  * desincroniza.
  *
  * Regla del proyecto: **lista blanca, nunca lista negra**. Una lista negra se
- * rodea; una blanca no. Ver `obsidian/Decisiones/Validacion-de-Entradas.md`.
+ * rodea; una blanca no. Ver `documentacion/Decisiones/Validacion-de-Entradas.md`.
  */
 
 /**
@@ -60,7 +60,7 @@ export const SLUG_MSG =
 /**
  * Los valores de `Users.gender`. La columna es `VarChar(3)`.
  *
- * `N/A` es una respuesta real ("prefiero no decirlo"), no relleno. Hasta AB#218
+ * `N/A` es una respuesta real ("prefiero no decirlo"), no relleno. Hasta la migración `perfil_sin_datos_ficticios`
  * el servidor la escribía, junto con el teléfono `0000000000`, en el perfil del
  * director recién registrado; ahora los dos nacen vacíos y el onboarding los pide.
  */
@@ -103,7 +103,7 @@ export const MAX_EMAIL = 100;
 
 /**
  * Correo en minúsculas y sin espacios antes de validar y de tocar la base: con
- * mayúsculas, `Ana@x.com` y `ana@x.com` eran dos cuentas (AB#173). Va en todo
+ * mayúsculas, `Ana@x.com` y `ana@x.com` eran dos cuentas. Va en todo
  * DTO con un correo; los guardados ya se normalizaron en una migración.
  */
 export const NormalizeEmail = () =>

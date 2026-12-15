@@ -108,7 +108,7 @@ enum InstitutionStatus {
   SUSPENDED
 }
 
-// Revisión del Gestor cultural (AB#62). Aparte de `status`, que es la
+// Revisión del Gestor cultural. Aparte de `status`, que es la
 // facturación: un cambio de pago nunca reactiva una institución suspendida.
 enum InstitutionReviewStatus {
   PENDING
@@ -180,7 +180,7 @@ model Users {
   username       String    @db.VarChar(30) @unique
   description    String?   @db.VarChar(500)
 
-  /// Null hasta que la persona lo cargue: el alta de una institución no lo pide (AB#218).
+  /// Null hasta que la persona lo cargue: el alta de una institución no lo pide.
   gender         String?   @db.VarChar(3)
   telNumber      String?   @db.VarChar(12)
 
@@ -227,7 +227,7 @@ model Credentials {
   /// Se reescribe en el mismo `update` que `password` (reset-password), nunca
   /// en un `update` separado. La tarea de rotación de refresh tokens compara
   /// el `iat` del token contra esta columna para revocar los emitidos antes
-  /// del cambio de contraseña. Ver obsidian/Decisiones/Almacenamiento-de-Refresh-Tokens.md
+  /// del cambio de contraseña. Ver documentacion/Decisiones/Almacenamiento-de-Refresh-Tokens.md
   passwordChangedAt  DateTime  @default(now())
 
   createdAt          DateTime  @default(now())
@@ -243,7 +243,7 @@ model VerificationCodes {
   usedAt        DateTime?
   /// Intentos fallidos contra este código. Al llegar al tope
   /// (`MAX_CODE_ATTEMPTS` en Auth.service.ts) el código se anula: sin esto los
-  /// 6 dígitos se adivinaban probando (AB#83).
+  /// 6 dígitos se adivinaban probando.
   attempts      Int       @default(0)
 
   createdAt     DateTime  @default(now())
@@ -268,7 +268,7 @@ model Groups {
 
   /// Reglas del grupo, texto libre escrito por el docente. Son informativas:
   /// el sistema NO las hace cumplir. Ver
-  /// obsidian/Raw/Specs/2026-08-11-modelo-de-grupos-design.md § 3.
+  /// documentacion/Raw/Specs/2026-08-11-modelo-de-grupos-design.md § 3.
   rules        String?  @db.Text
 
   /// Portada del grupo, subida por el docente. Si es null, el frontend cae en
@@ -323,7 +323,7 @@ model Products {
   status       ProductStatus @default(PENDING)
   feedback     String?       @db.VarChar(300)
   isActive     Boolean       @default(true)
-  /// Moderación (AB#64): oculta de lo público sin tocar el estado de revisión.
+  /// Moderación: oculta de lo público sin tocar el estado de revisión.
   hiddenAt     DateTime?
   hiddenBy     String?       @db.Uuid
   /// Cuándo entró a la cola de revisión. null fuera de PENDING. Editar una
@@ -430,7 +430,7 @@ model TrackAuthor {
 /// una por institución. La galería pública tenía que colapsarlas por nombre
 /// para no mostrar el filtro triplicado, y el filtro tenía que buscar por
 /// nombre en vez de por uid para no esconder las obras de las otras.
-/// Ver obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
+/// Ver documentacion/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
 ///
 /// Un estilo pertenece a una categoría y a nada más. El nombre puede repetirse
 /// **entre** categorías —"Contemporáneo" existe en Danzas y en Música— pero no
@@ -736,7 +736,7 @@ model SubscriptionPlan {
   maxGroups     Int?
   /// Tope de almacenamiento en disco (audio + video propios), en MB. `null` =
   /// sin límite, mismo criterio que `maxGroups`. Fase 8, tarea 8.1
-  /// (obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md): sin esto,
+  /// (documentacion/Raw/Planes/2026-09-14-productos-por-categoria.md): sin esto,
   /// el endpoint de video es un formulario para llenar los 29 GB de la VM,
   /// compartidos con la base de datos.
   maxStorageMb  Int?
@@ -795,14 +795,14 @@ model Institution {
 
   /// Zona horaria IANA ("America/Bogota"). Define qué es "hoy" y "ahora" para
   /// las clases de la institución. Sin default a propósito: la declara quien
-  /// la crea. Ver obsidian/Raw/Planes/2026-10-12-ventana-de-clases.md.
+  /// la crea. Ver documentacion/Raw/Planes/2026-10-12-ventana-de-clases.md.
   timezone           String                  @db.VarChar(64)
   /// Ciudad para buscar grupos y espacios. Obligatoria; vacía en las filas anteriores a E3.
   city               String                  @db.VarChar(80)
   /// Tipo de lugar elegido al registrar un VENUE. No nulo = el paso `venue` del onboarding sigue pendiente;
   /// crear el primer espacio o saltar el paso lo vuelve null.
   pendingVenueKind   VenueKind?
-  /// Último día de clases que generan los horarios. Null = SEMESTER_END_DATE (AB#544).
+  /// Último día de clases que generan los horarios. Null = SEMESTER_END_DATE.
   semesterEndDate    DateTime?               @db.Date
 
   subscriptionPlan  SubscriptionPlan       @relation(fields: [subscriptionPlanId], references: [uid])
@@ -1315,7 +1315,7 @@ model BookReview {
   @@unique([authorId, bookId])
 }
 
-// ─── Notificaciones (obsidian/Raw/Planes/2026-11-13-notificaciones.md) ─────
+// ─── Notificaciones (documentacion/Raw/Planes/2026-11-13-notificaciones.md) ─────
 
 enum NotificationEmailStatus {
   NONE      // el tipo no manda correo
@@ -1484,4 +1484,29 @@ model VenueBooking {
   @@index([eventId])
   @@index([status, startsAt])
   @@index([status, createdAt])
+}
+
+/// Catálogo de plataforma (global, sin `institutionId`): departamentos de Colombia
+/// con su código DANE. Datos de `scripts/dml_departments.sql`.
+model Department {
+  id        Int        @id
+  name      String     @db.VarChar(60)
+  code      Int        @unique
+  townships Township[]
+
+  @@map("departments")
+}
+
+/// Municipios de cada departamento (código DANE dentro del departamento).
+/// El nombre viene en mayúsculas y sin tildes; `PlaceService` lo devuelve en tipo título.
+model Township {
+  id           Int        @id
+  departmentId Int        @map("department_id")
+  code         Int
+  name         String     @db.VarChar(80)
+  department   Department @relation(fields: [departmentId], references: [id])
+
+  // Sin @@unique([departmentId, code]): en Bogotá, "Bogotá" y "Usaquén" comparten el código 1.
+  @@index([departmentId])
+  @@map("townships")
 }

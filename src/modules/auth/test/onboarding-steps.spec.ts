@@ -12,7 +12,7 @@ const base: OnboardingState = {
 };
 
 describe('resolveOnboardingSteps', () => {
-  it('director recién registrado: completar teléfono y género antes del plan (AB#218)', () => {
+  it('director recién registrado: completar teléfono y género antes del plan', () => {
     expect(
       resolveOnboardingSteps({ ...base, profileIncomplete: true, isRector: true, institutionNeedsPlan: true }),
     ).toEqual(['complete-profile', 'choose-plan']);

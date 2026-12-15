@@ -10,7 +10,7 @@ describe('GroupController.addStudent', () => {
     controller = new GroupController(groupService as any);
   });
 
-  it('en una institución, el estudiante no se suma solo a un grupo (AB#543)', async () => {
+  it('en una institución, el estudiante no se suma solo a un grupo', async () => {
     const body = { groupIds: ['g1'] };
     const req = { contextRole: 'student' } as any;
 
@@ -55,7 +55,7 @@ describe('GroupController.addStudent', () => {
       userId: 'u2',
       groupIds: ['g1'],
       institutionId: 'inst-1',
-      // El servicio revisa que pueda editar cada grupo (AB#543).
+      // El servicio revisa que pueda editar cada grupo.
       addedBy: { uid: 'u1', contextRole: 'director' },
     });
   });

@@ -5,7 +5,7 @@ import { ProductService } from '../Product.service';
 /**
  * `PUT /products/update/:uid` lo pueden llamar los cuatro roles que producen
  * obra, así que el rol no alcanza para decidir: la obra tiene que ser del que
- * edita. Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.11.
+ * edita. Ver documentacion/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.11.
  */
 describe('ProductService.updateProductUseCase — solo el autor edita', () => {
   let service: ProductService;

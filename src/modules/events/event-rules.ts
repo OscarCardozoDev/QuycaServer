@@ -121,9 +121,10 @@ export interface LocationInput {
 /**
  * Deja solo los campos del tipo de lugar y pone en null los demás, para que
  * cambiar de presencial a virtual no deje una dirección vieja. Sin
- * `locationKind` no se toca el lugar.
+ * `locationKind` no se toca el lugar. `partial` admite un lugar a medias (un
+ * borrador); lo completo se exige al enviar o al editar un evento enviado.
  */
-export function normalizeLocation(input: LocationInput) {
+export function normalizeLocation(input: LocationInput, partial = false) {
   const { locationKind, venueId, placeName, address, locationUrl, streamingUrl } =
     input;
   const rest = { venueId, placeName, address, locationUrl, streamingUrl };
@@ -133,7 +134,7 @@ export function normalizeLocation(input: LocationInput) {
     }
     return {};
   }
-  if (locationKind === LocationKind.VENUE && !venueId) {
+  if (locationKind === LocationKind.VENUE && !venueId && !partial) {
     throw new BadRequestException('venueId is required for a venue');
   }
   const external = locationKind === LocationKind.EXTERNAL;

@@ -4,7 +4,7 @@ import { tenantStorage } from 'src/tenant/tenant-context';
  * Eventos de dominio que hoy escucha el módulo de notificaciones. Un módulo
  * que dispara un aviso solo emite: no depende de `NotificationsModule`
  * (decisión "Cómo se engancha un módulo" de
- * obsidian/Raw/Planes/2026-11-13-notificaciones.md § 3).
+ * documentacion/Raw/Planes/2026-11-13-notificaciones.md § 3).
  *
  * Reglas:
  *   - Se emite DESPUÉS del commit, nunca dentro de `$transaction`: el listener

@@ -7,7 +7,7 @@
  * Reemplazan a los booleanos hasProfile/hasGroup/isEmailVerified, que ya eran
  * una lista de pasos disfrazada y encima incompleta — por eso el director caía
  * en "crear perfil" teniendo perfil. Ver
- * obsidian/Decisiones/Pasos-de-Onboarding-desde-el-Backend.md
+ * documentacion/Decisiones/Pasos-de-Onboarding-desde-el-Backend.md
  */
 export const ONBOARDING_STEPS = [
   'verify-email',
@@ -24,7 +24,7 @@ export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 export interface OnboardingState {
   isEmailVerified: boolean;
   hasProfile: boolean;
-  /** El perfil existe pero le falta teléfono o género (el director recién registrado, AB#218). */
+  /** El perfil existe pero le falta teléfono o género (el director recién registrado). */
   profileIncomplete: boolean;
   hasPendingInvitation: boolean;
   /** Tiene alguna membresía activa con el permiso `institution.plan`. */

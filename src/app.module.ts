@@ -15,6 +15,7 @@ import { GroupModule } from 'src/modules/groups/Group.module';
 import { ProductModule } from 'src/modules/products/Product.module';
 import { EventModule } from 'src/modules/events/Event.module';
 import { VenueModule } from 'src/modules/venues/Venue.module';
+import { PlaceModule } from 'src/modules/places/Place.module';
 import { ScheduleModule } from 'src/modules/schedule/Schedule.module';
 import { ClassesModule } from 'src/modules/classes/Classes.module';
 import { RolesModule } from 'src/modules/roles/Roles.module';
@@ -64,7 +65,7 @@ import configurationApp from 'config/configuration-app';
     // de la galería dispara más que eso. Los límites que importan van
     // `@Throttle()` ruta por ruta, solo donde hay costo real: credenciales,
     // correo saliente y creación pública de recursos. Ver
-    // obsidian/Raw/Planes/2026-09-01-rate-limiting.md, sección 2.5.
+    // documentacion/Raw/Planes/2026-09-01-rate-limiting.md, sección 2.5.
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 1000 }]),
     RedisModule,
     AuthModule,
@@ -75,6 +76,7 @@ import configurationApp from 'config/configuration-app';
     ProductModule,
     EventModule,
     VenueModule,
+    PlaceModule,
     ScheduleModule,
     ClassesModule,
     RolesModule,

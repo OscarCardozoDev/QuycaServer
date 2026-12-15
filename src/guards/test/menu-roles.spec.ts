@@ -14,7 +14,7 @@ import { BookReviewController } from 'src/modules/book-reviews/BookReview.contro
  * matriz, el menú queda ofreciendo pantallas que devuelven 403 --que es
  * exactamente el bug que la matriz vino a cerrar.
  *
- * Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §6.
+ * Ver documentacion/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §6.
  */
 const rolesOf = (handler: unknown) =>
   (Reflect.getMetadata(CONTEXT_ROLE_KEY, handler as object) as string[]) ?? [];
@@ -33,9 +33,9 @@ describe('contrato de roles del menú', () => {
     it.each([
       ['approveManyProducts', ProductController.prototype.approveManyProducts],
       ['updateProductStatus', ProductController.prototype.updateProductStatus],
-    ])('%s lo hace el docente, no el alumno ni el director (AB#63)', (_name, handler) => {
+    ])('%s lo hace el docente, no el alumno ni el director', (_name, handler) => {
       const roles = rolesOf(handler);
-      // `quyca_curator`: en quyca-platform revisa las obras de los autodidactas (AB#62).
+      // `quyca_curator`: en quyca-platform revisa las obras de los autodidactas.
       // El director no aprueba: modera lo publicado (`products.moderate`).
       expect(roles.sort()).toEqual(['institutional', 'quyca_curator'].sort());
       expect(roles).not.toContain('student');
@@ -111,15 +111,15 @@ describe('contrato de roles del menú', () => {
 
   describe('eventos', () => {
     it('la cola de revisión es de la institución: el docente crea, no audita', () => {
-      // `quyca_manager`: los eventos de quyca-platform los revisa el Gestor cultural (AB#62).
+      // `quyca_manager`: los eventos de quyca-platform los revisa el Gestor cultural.
       expect(rolesOf(EventController.prototype.getAll).sort()).toEqual(
         ['director', 'quyca_manager'].sort(),
       );
     });
 
-    it('crear evento lo pueden los tres roles con institución', () => {
+    it('crear evento: director, docente y Gerente de espacio', () => {
       expect(rolesOf(EventController.prototype.create).sort()).toEqual(
-        ['director', 'institutional'].sort(),
+        ['director', 'institutional', 'venue_manager'].sort(),
       );
     });
   });

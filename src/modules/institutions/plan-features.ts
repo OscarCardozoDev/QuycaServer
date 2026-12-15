@@ -9,7 +9,7 @@
  * que ve el usuario se cambia la etiqueta, nunca la clave.
  *
  * Cada slug tiene su @RequireFeature o está en UNGATED_FEATURES con su porqué;
- * el spec de la matriz falla si aparece uno sin ninguna de las dos (AB#221).
+ * el spec de la matriz falla si aparece uno sin ninguna de las dos.
  */
 export const FEATURE_LABELS: Record<string, string> = {
   profile: 'Perfil de artista',

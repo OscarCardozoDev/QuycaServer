@@ -8,7 +8,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { PhotosService } from 'src/modules/photos/Photos.service';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
 import { wallTimeToUtc } from 'src/utils/institutionTime';
-import type { Prisma } from 'src/generated/prisma/client';
+import type { InstitutionType, Prisma } from 'src/generated/prisma/client';
 import type {
   AddVenuePhotoUseCase,
   CreateVenueBlockUseCase,
@@ -28,6 +28,7 @@ import {
   freeOnDay,
   missingForPublish,
   fitsSchedule,
+  nextByVenue,
   nextFreeSlot,
   slugify,
   validateSchedule,
@@ -189,6 +190,17 @@ export class VenueService {
       select: MANAGE_SELECT,
     });
     return rows.map((v) => this.withMissing(v));
+  }
+
+  /**
+   * Un Establecimiento (`VENUE`) sin ningún espacio publicado no aparece en
+   * Buscar: el cliente lo manda a terminar la ficha al iniciar sesión. Una
+   * institución educativa puede no tener espacios, así que nunca queda pendiente.
+   */
+  async setup(type: InstitutionType): Promise<{ pending: boolean }> {
+    if (type !== 'VENUE') return { pending: false };
+    const published = await this.prisma.venue.count({ where: { isActive: true, isPublished: true } });
+    return { pending: published === 0 };
   }
 
   async getForManage(venueId: string) {
@@ -459,6 +471,8 @@ export class VenueService {
       }),
     );
     const open = venues.filter((v) => fitsSchedule(v.schedule, startsAt, endsAt, v.institution.timezone));
+    // Los que no abren en esa franja también salen: si no, quien organiza no sabe por qué no aparecen.
+    const closed = venues.filter((v) => !open.includes(v)).map((v) => this.card(v, null));
     const busy = await this.busyOf(open.map((v) => v.uid), startsAt, endsAt);
     const free: ReturnType<VenueService['card']>[] = [];
     const taken: { venue: ReturnType<VenueService['card']>; ranges: { startsAt: Date; endsAt: Date }[] }[] = [];
@@ -467,7 +481,7 @@ export class VenueService {
       if (ranges?.length) taken.push({ venue: this.card(v, null), ranges });
       else free.push(this.card(v, null));
     }
-    return { free, busy: taken };
+    return { free, busy: taken, closed };
   }
 
   async directory(city?: string) {
@@ -476,7 +490,7 @@ export class VenueService {
       isActive: true,
       ...(city ? { city: { equals: city, mode: 'insensitive' } } : {}),
     };
-    return runWithoutTenant(() =>
+    const rows = await runWithoutTenant(() =>
       this.prisma.institution.findMany({
         where: { venues: { some: venueWhere } },
         orderBy: { name: 'asc' },
@@ -484,23 +498,53 @@ export class VenueService {
           name: true,
           slug: true,
           city: true,
+          // "Hoy" en la pastilla del próximo evento es el día de la institución.
+          timezone: true,
           venues: {
             where: venueWhere,
             orderBy: { name: 'asc' },
             // Coordenadas y dirección: pines del mapa y "Cómo llegar" (ESP-30).
             select: {
-              name: true, slug: true, kind: true, city: true,
-              address: true, latitude: true, longitude: true, ...COVER,
+              uid: true,
+              name: true,
+              slug: true,
+              kind: true,
+              city: true,
+              address: true,
+              latitude: true,
+              longitude: true,
+              seats: true,
+              standingCapacity: true,
+              ...COVER,
             },
           },
         },
       }),
-    ).then((rows) =>
-      rows.map((i) => ({
-        ...i,
-        venues: i.venues.map(({ photos, ...v }) => ({ ...v, coverUrl: photos[0]?.photo.url ?? null })),
-      })),
     );
+    const ids = rows.flatMap((i) => i.venues.map((v) => v.uid));
+    const upcoming = ids.length
+      ? await runWithoutTenant(() =>
+          this.prisma.events.findMany({
+            where: {
+              venueId: { in: ids },
+              isActive: true,
+              status: 'APPROVED',
+              endDate: { gte: new Date() },
+            },
+            orderBy: { startDate: 'asc' },
+            select: { uid: true, name: true, startDate: true, venueId: true },
+          }),
+        )
+      : [];
+    const next = nextByVenue(upcoming);
+    return rows.map((i) => ({
+      ...i,
+      venues: i.venues.map(({ photos, uid, ...v }) => ({
+        ...v,
+        coverUrl: photos[0]?.photo.url ?? null,
+        nextEvent: next.get(uid) ?? null,
+      })),
+    }));
   }
 
   private async getPublic(slug: string): Promise<PublicVenue> {
@@ -565,7 +609,7 @@ export class VenueService {
         lt: wallTimeToUtc(`${next}-01T00:00`, tz),
       };
     }
-    return runWithoutTenant(() =>
+    const rows = await runWithoutTenant(() =>
       this.prisma.events.findMany({
         where,
         orderBy: { startDate: past ? 'desc' : 'asc' },
@@ -578,8 +622,20 @@ export class VenueService {
           startDate: true,
           endDate: true,
           institution: { select: { name: true, slug: true } },
+          // Portada de la cartelera: HERO antes que PROMO y MEMORY (orden del enum).
+          photos: {
+            orderBy: [{ photoType: 'asc' }, { createdAt: 'asc' }],
+            take: 1,
+            select: { photo: { select: { url: true } } },
+          },
+          _count: { select: { photos: true } },
         },
       }),
     );
+    return rows.map(({ photos, _count, ...e }) => ({
+      ...e,
+      coverUrl: photos[0]?.photo.url ?? null,
+      photoCount: _count.photos,
+    }));
   }
 }

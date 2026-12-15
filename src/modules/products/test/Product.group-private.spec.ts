@@ -70,7 +70,7 @@ describe('ProductService — la lectura privada por grupo no lleva bypass', () =
     );
   });
 
-  it('pendientes y rechazadas solo para el docente a cargo; el resto ve lo publicado (AB#63)', async () => {
+  it('pendientes y rechazadas solo para el docente a cargo; el resto ve lo publicado', async () => {
     for (const contextRole of ['institutional', 'student']) {
       prismaMock.products.findMany.mockClear();
       await service.getAllByGroupPrivate(GROUP, { uid: 'u1', contextRole }, {});

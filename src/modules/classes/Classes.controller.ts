@@ -85,7 +85,7 @@ export class ClassesController {
   // asistencia, no la marca.
   // La membresía la sigue verificando el servicio (usersGroups), así que el rol
   // no es lo único que separa a una persona de la clase de otro grupo.
-  // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.5.
+  // Ver documentacion/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.5.
   @RequirePermission('classes.attend')
   @ApiOperation({ summary: 'Registrar asistencia del estudiante autenticado' })
   async attend(

@@ -53,7 +53,7 @@ export const BLOCK_LIMITS = {
  * Vivían dentro de los services con el sufijo `*Input`. Los tres ganan su
  * existencia (contexto de guards y conversión `string` -> `Date`), pero el
  * lugar y el nombre ahora son los mismos que en el resto del backend.
- * Ver obsidian/Decisiones/Tipos-DTO-Interface-y-Prisma.md
+ * Ver documentacion/Decisiones/Tipos-DTO-Interface-y-Prisma.md
  * ========================= */
 
 export type CreateBookReviewUseCase = {

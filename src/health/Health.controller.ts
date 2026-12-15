@@ -32,7 +32,7 @@ const REDIS_PING_TIMEOUT_MS = 1500;
  * verde con la aplicacion rota: el proceso vive, la aplicacion no.
  *
  * Tambien hace PING a `redis-auth`. Sin Redis no se puede refrescar la sesion
- * ni iniciar una nueva (obsidian/Raw/Planes/2026-08-31-refresh-tokens.md):
+ * ni iniciar una nueva (documentacion/Raw/Planes/2026-08-31-refresh-tokens.md):
  * un deploy que se pone verde mientras nadie puede loguearse es la misma
  * falla que el comentario de arriba describe para Postgres.
  *

@@ -63,7 +63,7 @@ export function runWithoutTenant<T>(fn: () => T): T {
  * Presta el tenant `institutionId` a `fn` sin apagar el filtro: las consultas de
  * `fn` se filtran por esa institución, no por la de la sesión. Es más estrecho
  * que `runWithoutTenant`. Solo para las escrituras entre instituciones del
- * inventario de obsidian/Raw/Specs/2026-12-01-modelo-de-datos-espacios-y-eventos-design.md § 6.
+ * inventario de documentacion/Raw/Specs/2026-12-01-modelo-de-datos-espacios-y-eventos-design.md § 6.
  * Mismo cuidado que runWithoutTenant: el thenable se engancha adentro para que
  * el PrismaPromise perezoso herede el store.
  */

@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { PlatformService } from 'src/modules/platform/Platform.service';
 
-describe('PlatformService (AB#62)', () => {
+describe('PlatformService', () => {
   const prisma = {
     credentials: { findUnique: jest.fn() },
     users: { findUnique: jest.fn() },

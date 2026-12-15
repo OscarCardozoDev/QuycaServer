@@ -221,3 +221,14 @@ export function isOverlapViolation(e: unknown): boolean {
     `${(e as Error)?.message ?? ''} ${meta ? JSON.stringify(meta) : ''}`,
   );
 }
+
+/** Primer evento de cada espacio, de una lista ya ordenada por fecha de inicio (directorio). */
+export function nextByVenue<E extends { venueId: string | null }>(
+  sorted: E[],
+): Map<string, Omit<E, 'venueId'>> {
+  const out = new Map<string, Omit<E, 'venueId'>>();
+  for (const { venueId, ...rest } of sorted) {
+    if (venueId && !out.has(venueId)) out.set(venueId, rest);
+  }
+  return out;
+}

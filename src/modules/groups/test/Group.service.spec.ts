@@ -30,7 +30,7 @@ describe('GroupService — tenant & membership enforcement', () => {
         delete: jest.fn(),
       },
       users: { findUnique: jest.fn() },
-      // findFirst: el rol docente del profesor a cargo (AB#542). Por defecto lo es.
+      // findFirst: el rol docente del profesor a cargo. Por defecto lo es.
       userInstitution: {
         findMany: jest.fn(),
         findFirst: jest.fn().mockResolvedValue({ userId: 'prof' }),
@@ -142,7 +142,7 @@ describe('GroupService — tenant & membership enforcement', () => {
     });
   });
 
-  describe('addStudentToGroups — agregar a otra persona (AB#543)', () => {
+  describe('addStudentToGroups — agregar a otra persona', () => {
     it('un docente no agrega estudiantes al grupo de otro docente', async () => {
       prisma.groups.findMany.mockResolvedValue([{ uid: 'g1', profesorId: 'otro-docente' }]);
 
@@ -245,7 +245,7 @@ describe('GroupService — tenant & membership enforcement', () => {
     });
   });
 
-  describe('el docente a cargo tiene que ser docente (AB#542)', () => {
+  describe('el docente a cargo tiene que ser docente', () => {
     it('crear un grupo con un estudiante a cargo responde 400 y no abre la transacción', async () => {
       prisma.userInstitution.findMany.mockResolvedValue([{ userId: 'student-1' }]);
       prisma.userInstitution.findFirst.mockResolvedValue(null);

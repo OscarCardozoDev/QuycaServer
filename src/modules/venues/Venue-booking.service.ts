@@ -162,6 +162,7 @@ export class VenueBookingService {
         select: {
           uid: true,
           name: true,
+          isBookable: true,
           schedule: { select: { dayOfWeek: true, opensMin: true, closesMin: true } },
         },
       }),
@@ -173,10 +174,40 @@ export class VenueBookingService {
       this.prisma.venueBooking.findMany({
         where: { status: { in: ['PENDING', 'ACCEPTED'] }, ...range },
         orderBy: { startsAt: 'asc' },
-        select: { uid: true, venueId: true, title: true, status: true, startsAt: true, endsAt: true },
+        select: {
+          uid: true,
+          venueId: true,
+          eventId: true,
+          title: true,
+          contactName: true,
+          status: true,
+          startsAt: true,
+          endsAt: true,
+        },
       }),
     ]);
-    return { venues, blocks, bookings };
+    // Eventos aprobados de la institución en sus espacios, sin solicitud propia:
+    // los que llegaron por solicitud ya salen como reserva.
+    const booked = bookings.flatMap((b) => (b.eventId ? [b.eventId] : []));
+    const events = await this.prisma.events.findMany({
+      where: {
+        venueId: { in: venues.map((v) => v.uid) },
+        uid: { notIn: booked },
+        isActive: true,
+        status: 'APPROVED',
+        startDate: { lt: to },
+        endDate: { gt: from },
+      },
+      orderBy: { startDate: 'asc' },
+      select: {
+        uid: true,
+        venueId: true,
+        name: true,
+        startDate: true,
+        endDate: true,
+      },
+    });
+    return { venues, blocks, bookings, events };
   }
 
   private async getManaged(bookingId: string) {

@@ -150,7 +150,7 @@ export class GroupController {
       throw new ForbiddenException('Solo un director o un docente puede agregar a otra persona a un grupo');
     }
     // Unirse uno mismo solo en quyca-platform: en una institución, al
-    // estudiante lo agrega el director o el docente (AB#543).
+    // estudiante lo agrega el director o el docente.
     if (targetUserId === uid && !can(req.contextRole, 'groups.join')) {
       throw new ForbiddenException('En esta institución, al grupo te agrega el director o tu docente');
     }
@@ -167,7 +167,7 @@ export class GroupController {
   // ─── PANEL DE CONTROL ─────────────────────────────────────────────────────
   // Las dos rutas que `/dashboard/panel-control` llamaba desde siempre y que no
   // existían: la pantalla daba 404 para los seis roles.
-  // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.12.
+  // Ver documentacion/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.12.
   //
   // Van con dos segmentos y sufijo literal, así que no compiten con 'get/:uid'
   // ni con 'student/get/:groupId'. Sin ContextRoleGuard a propósito: quien

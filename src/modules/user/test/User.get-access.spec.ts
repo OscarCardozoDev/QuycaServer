@@ -10,7 +10,7 @@ const mockPrisma = {
   userInstitution: { findFirst: jest.fn() },
 };
 
-describe('UserService.getUser: quién ve el perfil completo (AB#264)', () => {
+describe('UserService.getUser: quién ve el perfil completo', () => {
   let service: UserService;
 
   beforeEach(async () => {

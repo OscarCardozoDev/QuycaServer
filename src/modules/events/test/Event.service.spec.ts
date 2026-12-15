@@ -157,7 +157,7 @@ describe('EventService - lazyComplete', () => {
     expect(result.status).toBe('CANCELLED');
   });
 
-  it('public scope only reads active APPROVED or COMPLETED events (AB#272)', async () => {
+  it('public scope only reads active APPROVED or COMPLETED events', async () => {
     mockPrisma.events.findFirst.mockResolvedValue(null);
 
     await expect(service.getById('event-5')).rejects.toThrow(NotFoundException);
@@ -410,6 +410,29 @@ describe('EventService - estados y edición', () => {
           reason: 'edit.location',
         },
       });
+    });
+
+    it('un evento enviado no puede quedar con el lugar a medias', async () => {
+      mockPrisma.events.findFirst.mockResolvedValue(approved);
+
+      await expect(
+        service.updateEventUseCase(
+          { eventId: 'event-9', data: { locationKind: 'EXTERNAL', placeName: 'Sala', address: null } as any },
+          CREATOR,
+        ),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockPrisma.events.update).not.toHaveBeenCalled();
+    });
+
+    it('un borrador sí guarda el lugar a medias', async () => {
+      mockPrisma.events.findFirst.mockResolvedValue({ ...approved, status: 'DRAFT' });
+
+      await service.updateEventUseCase(
+        { eventId: 'event-9', data: { locationKind: 'VENUE', venueId: undefined, placeName: null } as any },
+        CREATOR,
+      );
+
+      expect(mockPrisma.events.update).toHaveBeenCalled();
     });
 
     it('mandar la misma fecha no cuenta como cambio', async () => {

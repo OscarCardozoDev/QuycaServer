@@ -8,7 +8,7 @@ import type { NotificationRecipients } from './notification-recipients';
  * Catálogo de notificaciones: qué tipos existen, a quién llegan, qué guardan
  * en `data` y cuándo salen por correo. Contrato con el frontend: cada tipo
  * tiene su texto en `QuycaClient/src/lib/notifications/catalog.ts`.
- * Casos y prioridades: obsidian/Raw/Planes/2026-11-13-notificaciones.md § 4.
+ * Casos y prioridades: documentacion/Raw/Planes/2026-11-13-notificaciones.md § 4.
  */
 
 export const NOTIFICATION_CATEGORIES = [

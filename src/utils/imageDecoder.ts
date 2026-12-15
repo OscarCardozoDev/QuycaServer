@@ -8,7 +8,7 @@ import { BadRequestException } from '@nestjs/common';
  * Antes `Photos.service.base64ToBuffer` aceptaba cualquier contenido y la
  * extensión salía del `name` del cliente: un `x.html` quedaba en
  * `public/images/` y `ServeStaticModule` lo servía como `text/html` en el
- * mismo origen de la app — XSS almacenado (AB#263).
+ * mismo origen de la app — XSS almacenado.
  */
 
 /** Tope del archivo ya decodificado. Es el mismo que valida el frontend. */

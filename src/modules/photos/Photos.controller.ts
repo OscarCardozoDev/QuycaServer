@@ -29,11 +29,11 @@ export class PhotosController {
   // una lección o a un evento por la tabla puente-- así que el rol lo pone el
   // endpoint que la consume, no éste.
   //
-  // `PUT /photos/edit/:uid` se eliminó el 2026-11-05 (AB#164): sobrescribía la
+  // `PUT /photos/edit/:uid` se eliminó el 2026-11-05: sobrescribía la
   // foto de cualquiera con solo tener sesión y ninguna pantalla lo usaba.
   // Cambiar una foto es subir una nueva desde el endpoint de su dueño
   // (`PATCH /user/photo`, la edición de la obra o del evento).
-  // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.11.
+  // Ver documentacion/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.11.
   @AnySession()
   @Post('create')
   @UseGuards(AuthGuard)

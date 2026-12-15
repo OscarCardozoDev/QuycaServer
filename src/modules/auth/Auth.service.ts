@@ -21,9 +21,9 @@ import { hashText } from 'src/utils/crypto.util';
 import { randomInt } from 'crypto';
 import { can } from 'src/permissions/permissions';
 
-/** Intentos fallidos por código antes de anularlo (AB#83). */
+/** Intentos fallidos por código antes de anularlo. */
 export const MAX_CODE_ATTEMPTS = 5;
-/** Códigos de verificación que una cuenta puede pedir por hora (AB#84). */
+/** Códigos de verificación que una cuenta puede pedir por hora. */
 export const MAX_CODES_PER_HOUR = 5;
 
 @Injectable()
@@ -140,7 +140,7 @@ export class AuthService {
     // (mismo objeto `data`, misma sentencia UPDATE de Postgres) para que la
     // futura revocación de refresh tokens (tarea 3) tenga un punto de corte
     // atómico. Escribirlo en un update separado reabre el hueco que describe
-    // obsidian/Decisiones/Almacenamiento-de-Refresh-Tokens.md.
+    // documentacion/Decisiones/Almacenamiento-de-Refresh-Tokens.md.
     await this.prismaService.credentials.update({
       where: { mail: auth.mail },
       data: { password: auth.password, passwordChangedAt: new Date() },
@@ -156,7 +156,7 @@ export class AuthService {
 
     // Por cuenta y no por IP: `send-code` no trae correo en el body, así que
     // el throttler global lo contaría por IP y un laboratorio detrás de un NAT
-    // se bloquearía entero. Cada envío es un correo pagado por Quyca (AB#84).
+    // se bloquearía entero. Cada envío es un correo pagado por Quyca.
     const recent = await this.prismaService.verificationCodes.count({
       where: { credentialUid: uid, createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } },
     });
@@ -198,7 +198,7 @@ export class AuthService {
 
     if (!record) {
       // Sin tope, 6 dígitos se adivinan probando: al quinto fallo el código
-      // se anula y hay que pedir otro (AB#83).
+      // se anula y hay que pedir otro.
       if (active) {
         const attempts = active.attempts + 1;
         await this.prismaService.verificationCodes.update({

@@ -110,7 +110,7 @@ type PublicTrack = Prisma.TrackGetPayload<{
 }>;
 
 /**
- * Fase 5 — API de pistas (`obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md`).
+ * Fase 5 — API de pistas (`documentacion/Raw/Planes/2026-09-14-productos-por-categoria.md`).
  *
  * Todo endpoint marca el producto padre `PENDING` y limpia `feedback` —mismo
  * patrón que `updateProductUseCase`— salvo `reorder`, que no cambia contenido.
@@ -137,7 +137,7 @@ export class TrackService {
    *
    * El filtro `product: { status: 'APPROVED', isActive: true, hiddenAt: null }` va en el
    * `where`, nunca aplicado después en memoria: sin esto es
-   * obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
+   * documentacion/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
    * otra vez, ahora publicando audio y letra de obra sin aprobar.
    * ========================= */
   async getPublicTracks(

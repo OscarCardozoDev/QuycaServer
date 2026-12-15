@@ -69,7 +69,7 @@ export class ProductController {
   // institución no aparecían en un solo @RequireContextRole de la API, así que
   // el artista que se registra solo --la persona para la que existe Quyca-- no
   // podía subir obra. Quien aprende produce.
-  // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.13.
+  // Ver documentacion/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.13.
   @RequirePermission('products.author')
   @ApiOperation({ summary: 'Crear una obra' })
   async create(
@@ -140,7 +140,7 @@ export class ProductController {
   // pendientes, así que pasó a `GET /products/group/:uid`, que pide sesión y
   // membresía. Lo público del grupo son sus obras aprobadas, y eso ya lo
   // sirven la galería y el portafolio del autor.
-  // Ver obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
+  // Ver documentacion/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
 
   @AnyMember()
   @Get('group/:uid')
@@ -264,7 +264,7 @@ export class ProductController {
   // ─── UPDATE ───────────────────────────────────────────────────────────────
 
   // El docente revisa las obras de sus grupos; el director no aprueba, modera
-  // lo publicado (AB#63, AB#64).
+  // lo publicado.
   @Put('approveMany')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
   @RequirePermission('products.review')
@@ -299,7 +299,7 @@ export class ProductController {
     });
   }
 
-  // ─── MODERACIÓN (AB#64) ───────────────────────────────────────────────────
+  // ─── MODERACIÓN ───────────────────────────────────────────────────
 
   @Patch(':uid/visibility')
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
@@ -327,7 +327,7 @@ export class ProductController {
   // institución no aparecían en un solo @RequireContextRole de la API, así que
   // el artista que se registra solo --la persona para la que existe Quyca-- no
   // podía subir obra. Quien aprende produce.
-  // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.13.
+  // Ver documentacion/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.13.
   @RequirePermission('products.author')
   @ApiOperation({ summary: 'Actualizar una obra' })
   async update(

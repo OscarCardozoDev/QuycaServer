@@ -140,7 +140,7 @@ export class AuthController {
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    // Después de la contraseña, para no revelar qué cuentas existen (AB#267).
+    // Después de la contraseña, para no revelar qué cuentas existen.
     if (credential.isActive === false) {
       throw new ForbiddenException('La cuenta está desactivada');
     }
@@ -278,7 +278,7 @@ export class AuthController {
 
   // Los permisos del rol en la institución activa (header X-Institution-Slug).
   // El backend sigue validando cada petición: esto solo le dice al frontend
-  // qué mostrar (AB#61).
+  // qué mostrar.
   @AnyMember()
   @Get('permissions')
   @UseGuards(AuthGuard, TenantGuard)

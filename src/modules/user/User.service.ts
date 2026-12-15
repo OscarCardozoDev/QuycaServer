@@ -75,7 +75,7 @@ export class UserService {
   /**
    * Todos los miembros de la institución, activos e inactivos, con el estado de
    * su membresía: la pantalla del director necesita ver a quién desactivó para
-   * poder reactivarlo (AB#268). Quien salió por su cuenta (`leftAt`) no aparece:
+   * poder reactivarlo. Quien salió por su cuenta (`leftAt`) no aparece:
    * vuelve con una invitación. Una cuenta desactivada por su dueño tampoco.
    */
   async getMembers(institutionId: string): Promise<UserWithMembershipStatus[]> {
@@ -96,7 +96,7 @@ export class UserService {
   /**
    * El perfil completo (teléfono, género, datos de rol, grupos) solo lo ven la
    * propia persona y el director de una institución donde los dos son miembros
-   * activos. Los demás reciben lo mismo que el perfil público (AB#264).
+   * activos. Los demás reciben lo mismo que el perfil público.
    */
   async getUser(uid: string, requesterUid: string): Promise<UserRow | UserPublicRow> {
     const full = uid === requesterUid || (await this.isDirectorOf(requesterUid, uid));
@@ -156,7 +156,7 @@ export class UserService {
    * nunca pasaría por la extensión de tenant de por sí — pero la relación
    * anidada hacia `Groups` sí es del tipo de dato que la extensión filtra en
    * las consultas directas. La extensión NO intercepta relaciones anidadas
-   * (ver obsidian/errors/multitenant/2026-08-07-la-extension-no-filtra-
+   * (ver documentacion/errors/multitenant/2026-08-07-la-extension-no-filtra-
    * relaciones-anidadas.md), así que esto funcionaría igual sin el bypass.
    * Envolvemos en runWithoutTenant() de todos modos: es la forma explícita de
    * decir "este dato es público a propósito", en vez de apoyarnos en un
@@ -164,7 +164,7 @@ export class UserService {
    */
   async getInfoAuthor(uid: string): Promise<AuthorInfo> {
     const user = await runWithoutTenant(() =>
-      // Una cuenta desactivada por su dueño desaparece del sitio público (AB#277).
+      // Una cuenta desactivada por su dueño desaparece del sitio público.
       this.prismaService.users.findUnique({
         where: { uid, isActive: true },
         select: {
@@ -423,7 +423,7 @@ export class UserService {
   /**
    * Administrative: el director desactiva la MEMBRESÍA en su institución, no la
    * cuenta. Antes cambiaba `Users.isActive`, que es global: la persona quedaba
-   * fuera también de sus otras instituciones (AB#266). `TenantGuard` ya rechaza
+   * fuera también de sus otras instituciones. `TenantGuard` ya rechaza
    * una membresía inactiva. `leftAt` queda nulo: distingue "lo desactivó el
    * director" de "salió por su cuenta" (`leaveInstitution`).
    */
@@ -444,7 +444,7 @@ export class UserService {
   /**
    * Sin director activo nadie puede invitar, cambiar el plan ni reactivar a
    * nadie: la institución queda huérfana. Misma regla que salir de la
-   * institución (AB#276).
+   * institución.
    */
   private async assertNotLastDirector(uid: string, institutionId: string) {
     const target = await this.prismaService.userInstitution.findUnique({

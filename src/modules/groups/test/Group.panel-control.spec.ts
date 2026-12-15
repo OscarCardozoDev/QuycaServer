@@ -7,7 +7,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 /**
  * Los dos endpoints que `/dashboard/panel-control` llamaba desde siempre y que
  * no existían en el backend: 404 para los seis roles.
- * Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.12.
+ * Ver documentacion/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.12.
  */
 const GRUPO = 'g-artes';
 const RECTOR = 'u-director';

@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
  *
  * Extraído de `audioDecoder.ts` (donde vivía como `looksLikeAudio`, exclusivo
  * de audio) para la Tarea 2.4 de
- * `obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md`: la subida de
+ * `documentacion/Raw/Planes/2026-09-14-productos-por-categoria.md`: la subida de
  * video necesita el mismo principio — el MIME lo declara el cliente y se
  * puede mentir, los primeros bytes del archivo no — y no tenía sentido
  * duplicar la función.

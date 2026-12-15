@@ -61,7 +61,7 @@ export class UserController {
   }
 
   // Solo el director: la lista trae teléfono, género y datos de rol de todos los
-  // miembros (AB#265). Las tres pantallas que la usan son de administración.
+  // miembros. Las tres pantallas que la usan son de administración.
   @Get('allActive')
   @ApiOperation({ summary: 'Obtener todos los usuarios activos' })
   @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
@@ -72,7 +72,7 @@ export class UserController {
   }
 
   // Activos e inactivos, con el estado de la membresía: la pantalla del
-  // director reactiva desde acá (AB#268). `allActive` sigue para elegir
+  // director reactiva desde acá. `allActive` sigue para elegir
   // personas (docente de un grupo, alumnos), donde un inactivo no sirve.
   @Get('members')
   @ApiOperation({ summary: 'Miembros de la institución, activos e inactivos' })
@@ -104,8 +104,8 @@ export class UserController {
   // cualquiera que conociera el UUID, sin sesión. El portafolio público sale de
   // `GET /user/author/:uid`, que sí es anónimo a propósito y devuelve solo lo
   // que se muestra de un artista. Con sesión, el perfil completo solo lo ven
-  // la propia persona y su director; los demás reciben lo público (AB#264).
-  // Ver obsidian/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.11.
+  // la propia persona y su director; los demás reciben lo público.
+  // Ver documentacion/Raw/Specs/2026-08-23-matriz-de-permisos-design.md §3.11.
   @AnySession()
   @Get(':uid')
   @UseGuards(AuthGuard)
@@ -136,7 +136,7 @@ export class UserController {
   // Los edita su dueño desde /dashboard/profile y nadie más — tampoco un
   // super_admin. Lo único que la institución decide sobre un miembro es el
   // estado de su membresía, y para eso siguen `:uid/deactivate` y
-  // `:uid/reactivate`. Ver obsidian/Modulos/Users.md § Permisos.
+  // `:uid/reactivate`. Ver documentacion/Modulos/Users.md § Permisos.
 
   @AnySession()
   @Patch('photo')

@@ -11,7 +11,7 @@ export const IDEA_EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
  * Tope de publicación POR PERSONA, no por IP. `@Throttle` no sirve acá:
  * `AccountThrottlerGuard` es APP_GUARD, corre antes que `AuthGuard` y sin
  * `body.mail` cae a la IP, así que un aula detrás de un NAT compartiría las
- * 10 ideas (ver obsidian/Decisiones/Rate-Limiting.md). Las borradas cuentan:
+ * 10 ideas (ver documentacion/Decisiones/Rate-Limiting.md). Las borradas cuentan:
  * borrar no devuelve cupo.
  *
  * ponytail: es un count sin índice por `authorId`. Sirve mientras la tabla sea

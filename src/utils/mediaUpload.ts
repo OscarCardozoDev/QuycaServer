@@ -7,7 +7,7 @@ import { buildFileName, looksLikeMedia, SignatureKind } from './mediaSignature';
 
 /**
  * Un solo lugar que recibe un archivo de multer y lo deja validado en disco.
- * Tarea 2.4 de `obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md`.
+ * Tarea 2.4 de `documentacion/Raw/Planes/2026-09-14-productos-por-categoria.md`.
  *
  * `diskStorage`, NUNCA `memoryStorage`: un archivo de 200 MB en memoria por
  * request tumba el contenedor con tres subidas simultáneas — es el motivo por

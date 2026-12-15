@@ -83,7 +83,7 @@ describe('InstitutionService — plan', () => {
       await expect(service.changePlan('inst-1', 'inexistente')).rejects.toThrow(NotFoundException);
     });
 
-    it('un plan pago responde 402 y no cambia nada (AB#219)', async () => {
+    it('un plan pago responde 402 y no cambia nada', async () => {
       prisma.subscriptionPlan.findUnique.mockResolvedValue({ uid: 'plan-academia', name: 'Academia', priceUsd: '49.00' });
 
       await expect(service.changePlan('inst-1', 'academia')).rejects.toMatchObject({ status: 402 });

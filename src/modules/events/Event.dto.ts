@@ -224,12 +224,12 @@ export class CreateEventDto {
   locationKind?: LocationKind;
 
   @ApiPropertyOptional({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
-  @ValidateIf((o) => o.locationKind === LocationKind.VENUE)
+  @ValidateIf((o) => o.locationKind === LocationKind.VENUE && (!o.draft || o.venueId !== undefined))
   @IsUUID()
   venueId?: string;
 
   @ApiPropertyOptional({ example: 'Parque Santander' })
-  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL)
+  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL && (!o.draft || o.placeName !== undefined))
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
@@ -237,7 +237,7 @@ export class CreateEventDto {
   placeName?: string;
 
   @ApiPropertyOptional({ example: 'Calle 20 con carrera 10, centro' })
-  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL)
+  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL && (!o.draft || o.address !== undefined))
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
@@ -245,7 +245,7 @@ export class CreateEventDto {
   address?: string;
 
   @ApiPropertyOptional({ example: 'https://meet.google.com/abc-xyz' })
-  @ValidateIf((o) => o.locationKind === LocationKind.VIRTUAL)
+  @ValidateIf((o) => o.locationKind === LocationKind.VIRTUAL && (!o.draft || o.streamingUrl !== undefined))
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(500)
   streamingUrl?: string;
@@ -337,12 +337,12 @@ export class UpdateEventDto {
   locationKind: LocationKind;
 
   @ApiPropertyOptional({ example: 'b4fa2024-0da5-49a9-bc29-2417515e118c' })
-  @ValidateIf((o) => o.locationKind === LocationKind.VENUE)
+  @ValidateIf((o) => o.locationKind === LocationKind.VENUE && o.venueId !== undefined)
   @IsUUID()
   venueId?: string;
 
   @ApiPropertyOptional({ example: 'Parque Santander' })
-  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL)
+  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL && o.placeName !== undefined)
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
@@ -350,7 +350,7 @@ export class UpdateEventDto {
   placeName?: string;
 
   @ApiPropertyOptional({ example: 'Calle 20 con carrera 10, centro' })
-  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL)
+  @ValidateIf((o) => o.locationKind === LocationKind.EXTERNAL && o.address !== undefined)
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsNotEmpty()
@@ -358,7 +358,7 @@ export class UpdateEventDto {
   address?: string;
 
   @ApiPropertyOptional({ example: 'https://meet.google.com/abc-xyz' })
-  @ValidateIf((o) => o.locationKind === LocationKind.VIRTUAL)
+  @ValidateIf((o) => o.locationKind === LocationKind.VIRTUAL && o.streamingUrl !== undefined)
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(500)
   streamingUrl?: string;
@@ -398,6 +398,20 @@ export class UpdateEventProductsDto {
   @ApiProperty({ example: 'uuid-grupo' })
   @IsUUID()
   groupId: string;
+}
+
+/** Grupos y obras de un borrador: reemplaza los que tenía. */
+export class SetDraftParticipantsDto {
+  @ApiProperty({ type: [String], example: ['uuid-grupo-1'], maxItems: 20 })
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsUUID('all', { each: true })
+  groupIds: string[];
+
+  @ApiProperty({ type: [String], example: ['uuid-obra-1'] })
+  @IsArray()
+  @IsUUID('all', { each: true })
+  productIds: string[];
 }
 
 /** Las obras de UN grupo en el evento; el grupo viaja en la ruta. */

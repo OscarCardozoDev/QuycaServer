@@ -2,7 +2,7 @@ import { permissionsOf, type Permission } from './permissions';
 
 /**
  * Qué feature habilita cada permiso. Sin entrada, el permiso no depende del
- * tipo de institución. Ver obsidian/Raw/Planes/2026-12-01-espacios-culturales.md § 5.2.
+ * tipo de institución. Ver documentacion/Raw/Planes/2026-12-01-espacios-culturales.md § 5.2.
  */
 export const PERMISSION_FEATURE: Partial<Record<Permission, string>> = {
   'groups.manage': 'groups_create',

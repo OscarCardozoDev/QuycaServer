@@ -111,7 +111,7 @@ describe('UserService — institution-scoped admin actions', () => {
     });
   });
 
-  // AB#266: el director desactiva la membresía en su institución, nunca la
+  // El director desactiva la membresía en su institución, nunca la
   // cuenta (`Users.isActive`), que es global.
   describe('deactivateUserAsAdmin', () => {
     it('throws NotFoundException and issues no update when the target uid is not an active member of the active institution', async () => {
@@ -142,7 +142,7 @@ describe('UserService — institution-scoped admin actions', () => {
       expect(mockPrisma.users.update).not.toHaveBeenCalled();
     });
 
-    it('al único director activo responde 409 y no lo desactiva (AB#276)', async () => {
+    it('al único director activo responde 409 y no lo desactiva', async () => {
       mockPrisma.userInstitution.findFirst.mockResolvedValue({ uid: 'ui1' });
       mockPrisma.userInstitution.findUnique.mockResolvedValue({ contextRole: 'director' });
       mockPrisma.userInstitution.count.mockResolvedValue(0);

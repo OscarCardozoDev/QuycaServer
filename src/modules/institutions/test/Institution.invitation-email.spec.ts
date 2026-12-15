@@ -58,6 +58,8 @@ describe('InstitutionService — correo de invitación', () => {
   const invitar = () =>
     service.createInvitation({
       institutionId: 'inst-1',
+      institutionType: 'EDUCATIONAL',
+      contextRole: 'director',
       toEmail: 'profe@correo.com',
       targetRole: 'institutional',
     });

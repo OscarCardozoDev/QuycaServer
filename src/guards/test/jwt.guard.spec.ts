@@ -1,7 +1,7 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { AuthGuard } from 'src/guards/jwt.guard';
 
-describe('AuthGuard: cuenta desactivada (AB#267)', () => {
+describe('AuthGuard: cuenta desactivada', () => {
   const jwt = { verifyAsync: jest.fn().mockResolvedValue({ uid: 'u1', userTypeId: null }) };
   const config = { get: jest.fn().mockReturnValue('secreto') };
   const prisma = { users: { findUnique: jest.fn() } };

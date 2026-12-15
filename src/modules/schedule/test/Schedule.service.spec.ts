@@ -298,7 +298,7 @@ describe('ScheduleService - timezone', () => {
     expect(dates[0].toISOString()).toBe('2026-10-13T00:00:00.000Z');
   });
 
-  it('el fin de semestre de la institución manda sobre SEMESTER_END_DATE (AB#544)', async () => {
+  it('el fin de semestre de la institución manda sobre SEMESTER_END_DATE', async () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-10-12T15:00:00Z')); // lunes
     mockConfig.get.mockReturnValue('2026-12-15');

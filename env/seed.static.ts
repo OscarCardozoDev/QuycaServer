@@ -37,7 +37,8 @@ async function main() {
     { name: 'Docente institucional',   slug: 'institutional' },
     { name: 'Docente independiente',   slug: 'independent' },
     { name: 'Director',                slug: 'director' },
-    // Equipo de Quyca: contextRole en quyca-platform (AB#62).
+    { name: 'Gerente de espacio',      slug: 'venue_manager' },
+    // Equipo de Quyca: contextRole en quyca-platform.
     { name: 'Curador',                 slug: 'quyca_curator' },
     { name: 'Gestor cultural',         slug: 'quyca_manager' },
     { name: 'Superadministrador',      slug: 'quyca_admin' },
@@ -266,7 +267,7 @@ async function main() {
 
   // La cuenta admin de desarrollo vive en `env/seed.dev.ts`, no acá: este seed
   // se corre en producción y sembraba un superadministrador con contraseña
-  // versionada en el repo (AB#549).
+  // versionada en el repo.
 
   console.log('\n🎉 Seed complete.');
 }

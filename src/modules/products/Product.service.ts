@@ -183,7 +183,7 @@ export class ProductService {
    * `getAllByGroupPrivate`, `getAllByAuthor` y `getMine`.
    */
   /**
-   * Alcance de la revisión (AB#63): el docente revisa solo las obras de los
+   * Alcance de la revisión: el docente revisa solo las obras de los
    * grupos a su cargo, la misma regla de `canEditGroup`. Con
    * `products.review.all` (el Curador) no hay recorte.
    */
@@ -576,7 +576,7 @@ export class ProductService {
       );
     }
 
-    // La obra del docente se publica sin revisión (AB#63).
+    // La obra del docente se publica sin revisión.
     const status = can(contextRole, 'products.publish')
       ? ProductStatus.APPROVED
       : ProductStatus.PENDING;
@@ -743,7 +743,7 @@ export class ProductService {
    * fila entera —precio, `status` y el `feedback` del docente— de una obra
    * en cualquier estado. Se parte en dos, mismo precedente que `getGroup` →
    * `GET /products/group/:uid` el 2026-08-24
-   * (obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md):
+   * (documentacion/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md):
    *
    * - `getByIdPublic`: `APPROVED` + `isActive` en el `where`, `select`
    *   explícito que NUNCA lista `feedback` ni `status` — a propósito no es
@@ -996,7 +996,7 @@ export class ProductService {
       // un estado nuevo el día de mañana entra por default, no se olvida.
       // La cola de `ReviewArtWorks` y la ficha del grupo. Pendientes y
       // rechazadas (con el feedback del docente) solo las ve quien revisa ese
-      // grupo o modera la institución; el resto, lo publicado (AB#63).
+      // grupo o modera la institución; el resto, lo publicado.
       where: {
         groupId,
         status: { not: 'DRAFT' },
@@ -1055,7 +1055,7 @@ export class ProductService {
     return runWithoutTenant(() =>
       this.prisma.products.findMany({
         where: {
-          // Una cuenta desactivada por su dueño no muestra obras (AB#277).
+          // Una cuenta desactivada por su dueño no muestra obras.
           authors: {
             some: { userId: authorId, user: { isActive: true } },
           },
@@ -1109,7 +1109,7 @@ export class ProductService {
    * Sin `runWithoutTenant()` a propósito — `Products` está en SCOPED_MODELS,
    * así que la extensión de tenant inyecta el institutionId sola. Distinta de
    * `getAllByAuthor` (pública, solo APPROVED, cualquier uid de la URL): ver
-   * obsidian/Modulos/Products.md § "Dos rutas por groupId, no una", mismo
+   * documentacion/Modulos/Products.md § "Dos rutas por groupId, no una", mismo
    * patrón aplicado acá.
    */
   async getMine(userId: string, options: GetProductsDto = {}) {
@@ -1231,7 +1231,7 @@ export class ProductService {
     if (images && images.length > 0) {
       for (const img of images.filter((i) => !i.isExisting)) {
         // Mismo decodificador que `PhotosService`: tipo por los bytes y nombre
-        // generado por el servidor (AB#263, AB#274).
+        // generado por el servidor.
         const { buffer, extension } = decodeImageBase64(img.base64!);
         const fileName = buildFileName(extension);
         const folder = img.folder ?? 'products';
@@ -1389,7 +1389,7 @@ export class ProductService {
   /**
    * Solo se revisan obras `PENDING` de otro autor. Antes el `update` aceptaba
    * cualquier estado: un docente aprobaba su propia obra o el borrador que un
-   * estudiante todavía no había enviado (AB#545).
+   * estudiante todavía no había enviado.
    */
   async updateStatus(data: UpdateStatusUseCase) {
     const scope = ProductService.reviewScope({
@@ -1460,7 +1460,7 @@ export class ProductService {
   }
 
   /* =========================
-   * MODERACIÓN (AB#64) — el director oculta o da de baja una obra publicada
+   * MODERACIÓN — el director oculta o da de baja una obra publicada
    * de su institución; el Curador, las de la plataforma. Ocultar no toca el
    * estado de revisión: mostrarla de nuevo no obliga a recordar de dónde
    * venía. Dar de baja es `isActive: false`, que respetan todos los filtros

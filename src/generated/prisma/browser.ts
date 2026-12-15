@@ -308,3 +308,15 @@ export type VenueBlock = Prisma.VenueBlockModel
  * servicio, nunca el DTO. `eventId` apunta a otro tenant: sin relación Prisma.
  */
 export type VenueBooking = Prisma.VenueBookingModel
+/**
+ * Model Department
+ * Catálogo de plataforma (global, sin `institutionId`): departamentos de Colombia
+ * con su código DANE. Datos de `scripts/dml_departments.sql`.
+ */
+export type Department = Prisma.DepartmentModel
+/**
+ * Model Township
+ * Municipios de cada departamento (código DANE dentro del departamento).
+ * El nombre viene en mayúsculas y sin tildes; `PlaceService` lo devuelve en tipo título.
+ */
+export type Township = Prisma.TownshipModel

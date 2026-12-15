@@ -30,7 +30,7 @@ import type {
 import { CurrentUser } from 'src/decorators/currentUser';
 import { wallTimeToUtc } from 'src/utils/institutionTime';
 
-/** Quien actúa, para las reglas de dueño del servicio (AB#546). */
+/** Quien actúa, para las reglas de dueño del servicio. */
 const actorOf = (req: AuthenticatedRequest): ActorContext => ({
   uid: req.user.uid,
   contextRole: req.contextRole || '',
@@ -42,6 +42,7 @@ import {
   UpdateEventDto,
   UpdateEventStatusDto,
   UpdateEventProductsDto,
+  SetDraftParticipantsDto,
   SetGroupProductsDto,
   CancelEventDto,
   SearchGroupsDto,
@@ -79,7 +80,7 @@ export class EventController {
     institution: ActiveInstitution,
     @CurrentUser('uid') uid: string,
   ) {
-    const place = normalizeLocation(body);
+    const place = normalizeLocation(body, body.draft);
     // El DTO pide locationKind salvo en un borrador; esto cubre ese caso.
     if (!body.draft && !place.locationKind) {
       throw new BadRequestException('locationKind is required');
@@ -96,7 +97,7 @@ export class EventController {
           ? wallTimeToUtc(body.endDate, institution.timezone)
           : undefined,
         ...place,
-        // Del JWT: con el body cualquiera se hacía pasar por creador (AB#546).
+        // Del JWT: con el body cualquiera se hacía pasar por creador.
         createdById: uid,
         institutionId: institution.uid,
       },
@@ -259,7 +260,7 @@ export class EventController {
   }
 
   // Solo eventos publicados: antes entregaba sin sesión los pendientes y
-  // rechazados de cualquier institución (AB#272). La edición usa `manage/:uid`.
+  // rechazados de cualquier institución. La edición usa `manage/:uid`.
   @Public()
   @Get('get/:uid')
   @ApiOperation({ summary: 'Obtener detalle de un evento publicado (público)' })
@@ -351,7 +352,8 @@ export class EventController {
           endDate: body.endDate
             ? wallTimeToUtc(body.endDate, institution.timezone)
             : undefined,
-          ...normalizeLocation(body),
+          // Parcial: el borrador lo admite; un evento enviado lo valida el service.
+          ...normalizeLocation(body, true),
         },
       },
       actorOf(req),
@@ -407,6 +409,18 @@ export class EventController {
       },
       actorOf(req),
     );
+  }
+
+  @Put(':uid/draft-participants')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @ApiOperation({ summary: 'Reemplazar grupos y obras de un borrador (solo su creador)' })
+  @RequirePermission('events.propose')
+  async setDraftParticipants(
+    @Param() params: EventParamsDto,
+    @Body() body: SetDraftParticipantsDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.eventService.setDraftParticipants(params.uid, body.groupIds, body.productIds, actorOf(req));
   }
 
   @Put(':uid/groups/:groupId/products')

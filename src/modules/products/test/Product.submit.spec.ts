@@ -166,7 +166,7 @@ describe('ProductService.submitProductUseCase', () => {
     );
   });
 
-  it('la obra del docente se publica sin revisión: DRAFT → APPROVED (AB#63)', async () => {
+  it('la obra del docente se publica sin revisión: DRAFT → APPROVED', async () => {
     await service.submitProductUseCase(PRODUCT, AUTOR, 'institutional');
 
     expect(prisma.products.update).toHaveBeenCalledWith(

@@ -97,7 +97,9 @@ export const ModelName = {
   VenuePhoto: 'VenuePhoto',
   VenueSchedule: 'VenueSchedule',
   VenueBlock: 'VenueBlock',
-  VenueBooking: 'VenueBooking'
+  VenueBooking: 'VenueBooking',
+  Department: 'Department',
+  Township: 'Township'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -832,6 +834,25 @@ export const VenueBookingScalarFieldEnum = {
 } as const
 
 export type VenueBookingScalarFieldEnum = (typeof VenueBookingScalarFieldEnum)[keyof typeof VenueBookingScalarFieldEnum]
+
+
+export const DepartmentScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  code: 'code'
+} as const
+
+export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof typeof DepartmentScalarFieldEnum]
+
+
+export const TownshipScalarFieldEnum = {
+  id: 'id',
+  departmentId: 'departmentId',
+  code: 'code',
+  name: 'name'
+} as const
+
+export type TownshipScalarFieldEnum = (typeof TownshipScalarFieldEnum)[keyof typeof TownshipScalarFieldEnum]
 
 
 export const SortOrder = {

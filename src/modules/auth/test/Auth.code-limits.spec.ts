@@ -47,7 +47,7 @@ describe('AuthService — límites del código de verificación', () => {
   });
   const status = async (p: Promise<unknown>) => p.then(() => 200, (e) => e.getStatus());
 
-  describe('verify-code (AB#83)', () => {
+  describe('verify-code', () => {
     it('un código errado suma un intento y responde 400', async () => {
       prisma.verificationCodes.findFirst.mockResolvedValue(code(0));
       await expect(service.verifyEmailCode('u1', '000000')).rejects.toThrow(BadRequestException);
@@ -87,7 +87,7 @@ describe('AuthService — límites del código de verificación', () => {
     });
   });
 
-  describe('send-code (AB#84)', () => {
+  describe('send-code', () => {
     it(`con ${MAX_CODES_PER_HOUR} códigos en la última hora responde 429 sin enviar`, async () => {
       prisma.verificationCodes.count.mockResolvedValue(MAX_CODES_PER_HOUR);
       expect(await status(service.sendVerificationCode('u1'))).toBe(HttpStatus.TOO_MANY_REQUESTS);

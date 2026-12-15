@@ -148,7 +148,7 @@ describe('InstitutionService', () => {
       expect(prisma.userInstitution.upsert.mock.calls[0][0].create).toMatchObject({ contextRole: 'student' });
     });
 
-    it('quien salió vuelve activo, con el rol nuevo y sin leftAt (AB#225)', async () => {
+    it('quien salió vuelve activo, con el rol nuevo y sin leftAt', async () => {
       pending();
       prisma.userInstitution.findUnique.mockResolvedValue({ isActive: false });
 
@@ -166,7 +166,7 @@ describe('InstitutionService', () => {
       expect(prisma.userInstitution.upsert).not.toHaveBeenCalled();
     });
 
-    it('con el plan lleno responde 402 y no crea la membresía (AB#220)', async () => {
+    it('con el plan lleno responde 402 y no crea la membresía', async () => {
       pending();
       prisma.userInstitution.findUnique.mockResolvedValue(null);
       prisma.institution.findUnique.mockResolvedValue({ subscriptionPlan: { name: 'Independiente', maxUsers: 50 } });
@@ -178,9 +178,9 @@ describe('InstitutionService', () => {
     });
   });
 
-  describe('createInvitation (AB#222)', () => {
+  describe('createInvitation', () => {
     const invite = () =>
-      service.createInvitation({ institutionId: 'inst-uid', toEmail: 'a@b.com', targetRole: 'student' } as never);
+      service.createInvitation({ institutionId: 'inst-uid', institutionType: 'EDUCATIONAL', contextRole: 'director', toEmail: 'a@b.com', targetRole: 'student' } as never);
 
     it('a un miembro activo responde 409', async () => {
       prisma.credentials.findUnique.mockResolvedValue({ uid: 'user-uid' });
