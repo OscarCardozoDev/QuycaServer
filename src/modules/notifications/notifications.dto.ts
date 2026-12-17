@@ -20,6 +20,14 @@ import {
 /** Un `seq`: solo dígitos, como mucho 19 (cabe en un BIGINT). */
 const SEQ = /^\d{1,19}$/;
 
+/** Query del stream. */
+export class StreamQueryDto {
+  @ApiPropertyOptional({ description: 'Último `seq` visto en la campana; para `unseen` del sync' })
+  @IsOptional()
+  @Matches(SEQ)
+  seen?: string;
+}
+
 export class ListNotificationsDto {
   @ApiPropertyOptional({ description: 'Sin él, todas las instituciones' })
   @IsOptional()

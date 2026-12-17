@@ -285,7 +285,7 @@ describe('NotificationBus', () => {
   it('no reparte a otra persona', () => {
     const bus = new NotificationBus();
     const got: string[] = [];
-    bus.stream('luis').subscribe((n) => got.push(n.userId));
+    bus.stream('luis').subscribe((n) => got.push((n as { userId: string }).userId));
     bus.publish([{ userId: 'ana' } as any]);
     expect(got).toEqual([]);
   });

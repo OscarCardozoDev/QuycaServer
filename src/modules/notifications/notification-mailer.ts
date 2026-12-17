@@ -15,6 +15,7 @@ import { NotificationBus } from './notification-bus';
 
 const PASS_MS = 60_000;
 const PURGE_MS = 60 * 60_000;
+const METRICS_MS = 5 * 60_000;
 /** Tope por pasada: la cuota de Resend (riesgo 3 de Decisiones/Rate-Limiting). */
 const BATCH = 50;
 const MAX_ATTEMPTS = 3;
@@ -47,11 +48,21 @@ export class NotificationMailer implements OnModuleInit, OnModuleDestroy {
     this.timers = [
       setInterval(() => void this.pass(), PASS_MS),
       setInterval(() => void this.purge(), PURGE_MS),
+      setInterval(() => this.metrics(), METRICS_MS),
     ];
   }
 
   onModuleDestroy() {
     this.timers.forEach(clearInterval);
+  }
+
+  /** Streams abiertos y memoria: una fuga se ve como streams que no bajan. */
+  private metrics() {
+    const { rss, heapUsed } = process.memoryUsage();
+    const mb = (n: number) => Math.round(n / 1_048_576);
+    this.logger.log(
+      `Streams abiertos: ${this.bus.openStreams()}; rss ${mb(rss)} MB; heap ${mb(heapUsed)} MB`,
+    );
   }
 
   private async purge() {

@@ -887,6 +887,35 @@ export class ProductService {
     return product;
   }
 
+  /** Lo que espera revisión de `reviewer`: nunca sus propias obras. */
+  private static reviewQueueWhere(reviewer: ActorContext): Prisma.ProductsWhereInput {
+    return {
+      status: ProductStatus.PENDING,
+      isActive: true,
+      authors: { none: { userId: reviewer.uid } },
+      ...ProductService.reviewScope(reviewer),
+    };
+  }
+
+  /**
+   * Contador del sidebar (`GET /pending-counts`): la cola de revisión sin
+   * traer obras. Mismo alcance que `getReviewQueue`.
+   */
+  async countReviewQueue(reviewer: ActorContext) {
+    const grouped = await this.prisma.products.groupBy({
+      by: ['groupId'],
+      where: ProductService.reviewQueueWhere(reviewer),
+      _count: { _all: true },
+    });
+    const byGroup: Record<string, number> = {};
+    let count = 0;
+    for (const g of grouped) {
+      byGroup[g.groupId] = g._count._all;
+      count += g._count._all;
+    }
+    return { count, byGroup };
+  }
+
   /**
    * Cola de revisión del inicio — `GET /products/review-queue`. Una sola
    * consulta en vez de una por grupo. El alcance es el de `reviewScope`
@@ -899,12 +928,7 @@ export class ProductService {
     query: ReviewQueueQueryDto = {},
   ): Promise<ReviewQueue> {
     const { limit = 20, groupId } = query;
-    const where: Prisma.ProductsWhereInput = {
-      status: ProductStatus.PENDING,
-      isActive: true,
-      authors: { none: { userId: reviewer.uid } },
-      ...ProductService.reviewScope(reviewer),
-    };
+    const where = ProductService.reviewQueueWhere(reviewer);
 
     const [grouped, items] = await Promise.all([
       this.prisma.products.groupBy({

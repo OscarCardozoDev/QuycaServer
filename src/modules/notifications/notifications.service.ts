@@ -4,6 +4,7 @@ import {
   Logger,
   NotFoundException,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -18,6 +19,8 @@ import {
 } from './notification-catalog';
 import { NotificationRecipients } from './notification-recipients';
 import { NotificationBus } from './notification-bus';
+import { NotificationCounters } from './notification-counters';
+import type { Delivery } from './notification-catalog';
 import {
   NOTIFICATION_SELECT,
   type ListNotificationsQuery,
@@ -41,6 +44,7 @@ export class NotificationsService implements OnModuleInit {
     private readonly recipients: NotificationRecipients,
     private readonly bus: NotificationBus,
     config: ConfigService,
+    @Optional() private readonly counters?: NotificationCounters,
   ) {
     this.ttlUnreadDays = Number(config.get('NOTIFICATIONS_TTL_UNREAD_DAYS') ?? 60);
     this.ttlReadDays = Number(config.get('NOTIFICATIONS_TTL_READ_DAYS') ?? 14);
@@ -66,6 +70,7 @@ export class NotificationsService implements OnModuleInit {
         r: this.recipients,
         institutionId: event.institutionId,
       });
+      await this.signalCounters(event, deliveries);
 
       // Sin el actor y sin repetir persona: la primera entrega gana.
       const actorId = (event.payload as { actorId?: string }).actorId ?? null;
@@ -116,6 +121,25 @@ export class NotificationsService implements OnModuleInit {
     } catch (error) {
       this.logger.error(`No se pudo notificar ${event.name}`, error as Error);
       return [];
+    }
+  }
+
+  /**
+   * Avisa `counts-stale` a quien cuenta lo que cambió. Va antes de insertar
+   * las filas: una aprobación sin notificación para el revisor también mueve
+   * su contador. Best-effort, como `notify()`.
+   */
+  private async signalCounters(event: DomainEvent, deliveries: Delivery[]) {
+    if (!this.counters) return;
+    try {
+      for (const a of await this.counters.audience(event, deliveries)) {
+        this.bus.signal(a.userIds, {
+          type: 'counts-stale',
+          data: { institutionId: a.institutionId, keys: a.keys },
+        });
+      }
+    } catch (error) {
+      this.logger.error(`No se pudo avisar contadores de ${event.name}`, error as Error);
     }
   }
 
@@ -183,6 +207,8 @@ export class NotificationsService implements OnModuleInit {
       if (!mine) throw new NotFoundException('Notification not found');
       return mine;
     }
+    // Las otras pestañas y dispositivos de la persona la muestran leída.
+    this.bus.signal([userId], { type: 'read', data: { uids: [uid] } });
     return { uid, readAt };
   }
 
@@ -192,6 +218,12 @@ export class NotificationsService implements OnModuleInit {
       where: { userId, readAt: null, ...(institutionId ? { institutionId } : {}) },
       data: { readAt, expiresAt: new Date(readAt.getTime() + this.ttlReadDays * DAY_MS) },
     });
+    if (count > 0) {
+      this.bus.signal([userId], {
+        type: 'read',
+        data: { all: true, institutionId: institutionId ?? null },
+      });
+    }
     return { count };
   }
 

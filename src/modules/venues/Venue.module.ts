@@ -27,6 +27,6 @@ import { VenueBookingExpirer } from './venue-booking-expirer';
   ],
   controllers: [VenueController, MeVenueBookingsController],
   providers: [VenueService, VenueBookingService, VenueBookingExpirer, TenantGuard, ContextRoleGuard],
-  exports: [VenueService],
+  exports: [VenueService, VenueBookingService],
 })
 export class VenueModule {}

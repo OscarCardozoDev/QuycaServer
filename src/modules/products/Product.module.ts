@@ -22,5 +22,6 @@ import { JwtModule } from '@nestjs/jwt';
   ],
   controllers: [ProductController, TrackController],
   providers: [ProductService, TrackService],
+  exports: [ProductService],
 })
 export class ProductModule {}

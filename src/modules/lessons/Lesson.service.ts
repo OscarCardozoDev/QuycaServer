@@ -423,6 +423,13 @@ export class LessonService {
   }
 
   /** Todas las de la institución activa, en todos sus estados. */
+  /** Contador del sidebar: lecciones de la institución por aprobar. */
+  countPendingReview(): Promise<number> {
+    return this.prisma.lessons.count({
+      where: { isActive: true, institutionStatus: 'PENDING' },
+    });
+  }
+
   getForInstitution(institutionStatus?: string) {
     return this.prisma.lessons.findMany({
       where: {

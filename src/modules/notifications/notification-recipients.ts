@@ -64,6 +64,24 @@ export class NotificationRecipients {
     return rows.map((r) => r.userId);
   }
 
+  /**
+   * De `userIds`, quienes tienen el permiso en alguna institución, con
+   * membresía activa. Para avisos que no dependen de la institución activa.
+   */
+  async withPermissionAnywhere(userIds: string[], permission: Permission): Promise<string[]> {
+    if (!userIds.length) return [];
+    const rows = await this.prisma.userInstitution.findMany({
+      where: {
+        userId: { in: [...new Set(userIds)] },
+        isActive: true,
+        contextRole: { in: rolesWith(permission) },
+      },
+      select: { userId: true },
+      distinct: ['userId'],
+    });
+    return rows.map((r) => r.userId);
+  }
+
   /** El equipo de Quyca con el permiso: membresía activa en `quyca-platform`. */
   async usersWithPlatformPermission(permission: PlatformPermission): Promise<string[]> {
     const rows = await this.prisma.userInstitution.findMany({

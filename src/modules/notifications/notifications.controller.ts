@@ -8,12 +8,15 @@ import {
   Patch,
   Put,
   Query,
+  Req,
   Sse,
   UseGuards,
 } from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
+import type { Request } from 'express';
 import {
+  EMPTY,
   ReplaySubject,
   from,
   interval,
@@ -31,12 +34,13 @@ import { CurrentUser } from 'src/decorators/currentUser';
 import { AnySession } from 'src/permissions/permissions';
 import type { JwtPayload } from 'src/interface/jwtPayload';
 import { NotificationsService, MAX_REPLAY } from './notifications.service';
-import { NotificationBus } from './notification-bus';
+import { NotificationBus, isSignal, type BusMessage } from './notification-bus';
 import type { NotificationView } from './notifications.interface';
 import {
   ListNotificationsDto,
   NotificationParamsDto,
   ReadAllDto,
+  StreamQueryDto,
   UnreadCountDto,
   UpdatePreferencesDto,
 } from './notifications.dto';
@@ -109,6 +113,11 @@ export class NotificationsController {
    * dos cosas. El cliente deduplica por `seq`. Se cierra cuando vence el
    * access token: una sesión revocada deja de recibir en ≤ 15 min y la
    * reconexión pasa por el refresh normal.
+   *
+   * El `close` se escucha antes del `await`: Nest registra el suyo recién
+   * cuando el handler resuelve, y un cierre durante la lectura dejaba la
+   * suscripción viva hasta el `exp` (documentacion/errors/backend/
+   * 2026-12-15-stream-sse-sin-cancelar-al-cerrar.md).
    */
   @AnySession()
   @SkipThrottle()
@@ -116,26 +125,46 @@ export class NotificationsController {
   @ApiExcludeEndpoint()
   async stream(
     @CurrentUser() user: JwtPayload,
+    @Req() req: Request,
+    @Query() q: StreamQueryDto,
     @Headers('last-event-id') lastEventId?: string,
   ): Promise<Observable<MessageEvent>> {
-    const live = new ReplaySubject<NotificationView>();
+    let closed = false;
+    req.once('close', () => {
+      closed = true;
+    });
+
+    // Con tope: solo cubre lo que llega mientras se lee la base.
+    const live = new ReplaySubject<BusMessage>(MAX_REPLAY);
     const subscription = this.bus.stream(user.uid).subscribe(live);
 
     try {
       const lastSeq = lastEventId && SEQ.test(lastEventId) ? lastEventId : undefined;
       const [missed, count] = await Promise.all([
         this.service.since(user.uid, lastSeq),
-        this.service.unreadCount(user.uid),
+        this.service.unreadCount(user.uid, q.seen),
       ]);
+      if (closed) {
+        subscription.unsubscribe();
+        return EMPTY;
+      }
       const reload = missed.length > MAX_REPLAY;
       const expiresInMs = (user.exp ?? Date.now() / 1000 + 900) * 1000 - Date.now();
       // El bus cierra este stream si la persona abre un sexto.
       const evicted = live.pipe(last(undefined, null));
 
       return merge(
-        of<MessageEvent>({ type: 'sync', data: { unread: count.total, reload } }),
+        of<MessageEvent>({
+          type: 'sync',
+          data: {
+            unread: count.total,
+            unseen: count.unseen,
+            byInstitution: count.byInstitution,
+            reload,
+          },
+        }),
         from(reload ? [] : missed).pipe(map(toEvent)),
-        live.pipe(map(toEvent)),
+        live.pipe(map(toMessage)),
         interval(HEARTBEAT_MS).pipe(map((): MessageEvent => ({ type: 'ping', data: '' }))),
       ).pipe(
         takeUntil(merge(timer(Math.max(expiresInMs, 0)), evicted)),
@@ -150,4 +179,9 @@ export class NotificationsController {
 
 function toEvent(n: NotificationView): MessageEvent {
   return { type: 'notification', id: String(n.seq), data: n };
+}
+
+/** Los avisos van sin `id`: no mueven el `Last-Event-ID` del cliente. */
+function toMessage(m: BusMessage): MessageEvent {
+  return isSignal(m) ? { type: m.type, data: m.data } : toEvent(m);
 }

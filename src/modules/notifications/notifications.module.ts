@@ -7,6 +7,7 @@ import { NotificationsService } from './notifications.service';
 import { NotificationRecipients } from './notification-recipients';
 import { NotificationBus } from './notification-bus';
 import { NotificationMailer } from './notification-mailer';
+import { NotificationCounters } from './notification-counters';
 
 /**
  * Los módulos que notifican no importan éste: emiten un evento de dominio
@@ -23,6 +24,12 @@ import { NotificationMailer } from './notification-mailer';
     }),
   ],
   controllers: [NotificationsController],
-  providers: [NotificationsService, NotificationRecipients, NotificationBus, NotificationMailer],
+  providers: [
+    NotificationsService,
+    NotificationRecipients,
+    NotificationBus,
+    NotificationMailer,
+    NotificationCounters,
+  ],
 })
 export class NotificationsModule {}

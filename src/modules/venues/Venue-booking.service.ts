@@ -132,6 +132,11 @@ export class VenueBookingService {
 
   // ─── Gestión (tenant de la sesión: la extensión filtra) ────────────────────
 
+  /** Contador del sidebar: solicitudes por responder del tenant del espacio. */
+  countPending(): Promise<number> {
+    return this.prisma.venueBooking.count({ where: { status: 'PENDING' } });
+  }
+
   async list(q: ListVenueBookingsDto) {
     const rows = await this.prisma.venueBooking.findMany({
       where: { ...(q.status ? { status: q.status } : {}), ...(q.venueId ? { venueId: q.venueId } : {}) },
