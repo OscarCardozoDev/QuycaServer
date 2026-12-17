@@ -23,7 +23,8 @@
     "prisma:migrate:data": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register env/migrate.category-to-groupcategory.ts",
     "prisma:migrate:data:audio-track": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register scripts/migrate.audio-to-track.ts",
     "prisma:migrate:data:issold": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register scripts/migrate.issold-to-metadata.ts",
-    "prisma:migrate:data:single-director": "ts-node -r tsconfig-paths/register scripts/migrate.single-director.ts"
+    "prisma:migrate:data:single-director": "ts-node -r tsconfig-paths/register scripts/migrate.single-director.ts",
+    "audit:indexes": "docker exec Quyca-Mongo sh -c 'mongosh -u \"$MONGO_INITDB_ROOT_USERNAME\" -p \"$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --quiet /docker-entrypoint-initdb.d/01-audit.js'"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
