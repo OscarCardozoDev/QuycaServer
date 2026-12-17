@@ -1,4 +1,5 @@
 // server/src/modules/user/User.service.ts
+import { setAuditTarget } from 'src/decorators/audit-target';
 import {
   Injectable,
   Inject,
@@ -306,8 +307,14 @@ export class UserService {
   ): Promise<void> {
     const membership = await this.prismaService.userInstitution.findFirst({
       where: { userId, institutionId, isActive: true },
+      select: { user: { select: { name: true, lastName: true } } },
     });
     if (!membership) throw new NotFoundException('User not found');
+    setAuditTarget({
+      type: 'member',
+      id: userId,
+      label: `${membership.user.name} ${membership.user.lastName}`,
+    });
   }
 
   // ─── updateUser: self-service vs. administrative ──────────────────────
@@ -465,9 +472,14 @@ export class UserService {
     // (`leftAt`) vuelve con una invitación, no por decisión del director.
     const membership = await this.prismaService.userInstitution.findFirst({
       where: { userId: uid, institutionId, isActive: false, leftAt: null },
-      select: { uid: true },
+      select: { uid: true, user: { select: { name: true, lastName: true } } },
     });
     if (!membership) throw new NotFoundException('User not found');
+    setAuditTarget({
+      type: 'member',
+      id: uid,
+      label: `${membership.user.name} ${membership.user.lastName}`,
+    });
 
     await this.prismaService.userInstitution.update({
       where: { uid: membership.uid },

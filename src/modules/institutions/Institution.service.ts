@@ -1,3 +1,4 @@
+import { setAuditTarget } from 'src/decorators/audit-target';
 import {
   Injectable, Inject, NotFoundException, ConflictException, BadRequestException,
   ForbiddenException, HttpException, HttpStatus,
@@ -162,6 +163,7 @@ export class InstitutionService {
   async update(id: string, data: { name?: string; city?: string; semesterEndDate?: Date }): Promise<{ uid: string }> {
     const institution = await this.prismaService.institution.findUnique({ where: { uid: id } });
     if (!institution) throw new NotFoundException('Institution not found');
+    setAuditTarget({ type: 'institution', id, label: data.name ?? institution.name });
     await this.prismaService.institution.update({ where: { uid: id }, data });
     return { uid: id };
   }
@@ -644,9 +646,14 @@ export class InstitutionService {
     }
     const membership = await this.prismaService.userInstitution.findUnique({
       where: { userId_institutionId: { userId, institutionId } },
-      select: { contextRole: true, isActive: true },
+      select: { contextRole: true, isActive: true, user: { select: { name: true, lastName: true } } },
     });
     if (!membership?.isActive) throw new NotFoundException('No es miembro activo de la institución');
+    setAuditTarget({
+      type: 'member',
+      id: userId,
+      label: `${membership.user.name} ${membership.user.lastName}`,
+    });
     if (membership.contextRole === DIRECTOR_ROLE) {
       throw new ConflictException('El director cambia de rol solo al traspasar la dirección');
     }
@@ -663,6 +670,11 @@ export class InstitutionService {
    */
   async transferDirector({ institutionId, directorId, userId }: TransferDirectorUseCase) {
     if (userId === directorId) throw new ConflictException('Ya sos el director');
+    const user = await this.prismaService.users.findUnique({
+      where: { uid: userId },
+      select: { name: true, lastName: true },
+    });
+    setAuditTarget({ type: 'member', id: userId, label: user ? `${user.name} ${user.lastName}` : null });
     await this.prismaService.$transaction(async (tx) => {
       const promoted = await tx.userInstitution.updateMany({
         where: { userId, institutionId, contextRole: SUBDIRECTOR_ROLE, isActive: true },

@@ -53,11 +53,12 @@ export class AuthGuard implements CanActivate {
     // antes del perfil) no hay nada que revisar.
     const user = await this.prisma.users.findUnique({
       where: { uid: payload.uid },
-      select: { isActive: true },
+      select: { isActive: true, name: true, lastName: true },
     });
     if (user && !user.isActive) {
       throw new UnauthorizedException('La cuenta está desactivada');
     }
+    if (user) request.auditActorName = `${user.name} ${user.lastName}`.trim();
 
     // Autorizar no es trabajo de este guard: el rol de la institución lo
     // revisa `ContextRoleGuard` y el del equipo de Quyca,

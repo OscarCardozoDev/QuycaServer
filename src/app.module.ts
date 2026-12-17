@@ -1,5 +1,7 @@
 import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { AuditModule } from 'src/modules/audit/Audit.module';
+import { AuditInterceptor } from 'src/modules/audit/audit.interceptor';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -88,6 +90,7 @@ import configurationApp from 'config/configuration-app';
     PlatformModule,
     NotificationsModule,
     PendingModule,
+    AuditModule,
   ],
   // Sin modulo propio: es un solo controller sin service. PrismaModule es
   // @Global(), asi que el token PrismaService ya esta disponible aca.
@@ -99,6 +102,8 @@ import configurationApp from 'config/configuration-app';
     { provide: APP_GUARD, useClass: AccountThrottlerGuard },
     { provide: APP_GUARD, useClass: SqlInjectionGuard },
     { provide: APP_FILTER, useClass: PrismaExceptionFilter },
+    // Registra toda escritura exitosa; ver src/modules/audit/audit.interceptor.ts.
+    { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],
 })
 export class AppModule implements NestModule {

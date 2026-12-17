@@ -13,6 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiExcludeEndpoint, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SkipAudit } from 'src/decorators/skip-audit.decorator';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import {
@@ -77,6 +78,7 @@ export class NotificationsController {
   }
 
   @AnySession()
+  @SkipAudit()
   @Patch('read-all')
   @ApiOperation({ summary: 'Marcar todas como leídas, o las de una institución' })
   readAll(@CurrentUser('uid') userId: string, @Body() dto: ReadAllDto) {
@@ -84,6 +86,7 @@ export class NotificationsController {
   }
 
   @AnySession()
+  @SkipAudit()
   @Patch(':uid/read')
   @ApiOperation({ summary: 'Marcar una como leída (404 si no es tuya)' })
   read(@CurrentUser('uid') userId: string, @Param() p: NotificationParamsDto) {

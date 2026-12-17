@@ -1,3 +1,4 @@
+import { setAuditTarget } from 'src/decorators/audit-target';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { runWithoutTenant } from 'src/tenant/tenant-context';
@@ -141,6 +142,7 @@ export class LessonService {
   async assertCanEditLesson(uid: string, userId: string, contextRole: string) {
     const lesson = await this.findInTenant(uid);
     if (!lesson) throw new NotFoundException('La lección no existe');
+    setAuditTarget({ type: 'lesson', id: lesson.uid, label: lesson.title });
 
     if (can(contextRole, 'lessons.review')) return lesson;
     if (lesson.authorId === userId) return lesson;
@@ -352,7 +354,7 @@ export class LessonService {
     // en la escritura real y la pisa si estuviera. El cast es solo para que
     // TypeScript acepte el literal sin ese campo obligatorio en el tipo
     // generado; en runtime el shape es exactamente este.
-    return this.prisma.lessons.create({
+    const lesson = await this.prisma.lessons.create({
       data: {
         title: input.title,
         summary: input.summary,
@@ -363,6 +365,8 @@ export class LessonService {
         institutionStatus: 'DRAFT',
       } as Parameters<typeof this.prisma.lessons.create>[0]['data'],
     });
+    setAuditTarget({ type: 'lesson', id: lesson.uid, label: lesson.title });
+    return lesson;
   }
 
   /**

@@ -138,7 +138,7 @@ describe('RefreshTokenService (Redis real, db 1)', () => {
   it('revokeByToken: mata la familia del token sin rotarlo, usa logout', async () => {
     const { refreshToken } = await service.issuePair('uid-7', 'type-7');
 
-    await service.revokeByToken(refreshToken);
+    await expect(service.revokeByToken(refreshToken)).resolves.toEqual({ uid: 'uid-7' });
 
     await expect(service.rotate(refreshToken)).rejects.toThrow('revocada');
   });
@@ -146,7 +146,7 @@ describe('RefreshTokenService (Redis real, db 1)', () => {
   it('revokeByToken: un token inventado no lanza', async () => {
     await expect(
       service.revokeByToken('token-que-nunca-existio'),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('rotar con una cuenta desactivada responde 401', async () => {

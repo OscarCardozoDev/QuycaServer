@@ -1,5 +1,14 @@
-import { Injectable } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { ExecutionContext, Inject, Injectable } from '@nestjs/common';
+import { ThrottlerGuard, type ThrottlerLimitDetail } from '@nestjs/throttler';
+import type { Request } from 'express';
+import { AuditService } from 'src/modules/audit/Audit.service';
+import type { AuthEventKind } from 'src/modules/audit/audit.types';
+
+// Un 429 en estas rutas es un intento bloqueado: va a `auth_events`, agrupado.
+const BLOCKED_KIND: Record<string, AuthEventKind> = {
+  login: 'login_failed',
+  resetPassword: 'password_code_failed',
+};
 
 // Se cuenta por email (`body.mail` o `body.email`) y no por IP.
 //
@@ -20,6 +29,35 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 // documentacion/Decisiones/Almacenamiento-de-Refresh-Tokens.md).
 @Injectable()
 export class AccountThrottlerGuard extends ThrottlerGuard {
+  // Por propiedad: el constructor de ThrottlerGuard es de la librería.
+  @Inject(AuditService) private readonly audit!: AuditService;
+
+  protected async throwThrottlingException(
+    context: ExecutionContext,
+    detail: ThrottlerLimitDetail,
+  ): Promise<void> {
+    const kind =
+      context.getClass().name === 'AuthController'
+        ? BLOCKED_KIND[context.getHandler().name]
+        : undefined;
+    const req = context.switchToHttp().getRequest<Request>();
+    const mail = (req.body as Record<string, unknown> | undefined)?.mail;
+    // El correo se resuelve en AuditService con caché de 5 min: una ráfaga no
+    // se vuelve una consulta por intento. Correo inexistente: no se registra.
+    if (kind && typeof mail === 'string' && mail.trim()) {
+      this.audit.recordAuth({
+        kind,
+        email: mail,
+        reason: 'rate_limited',
+        client: {
+          ip: req.ip ?? null,
+          userAgent: req.headers['user-agent']?.slice(0, 512) ?? null,
+        },
+      });
+    }
+    return super.throwThrottlingException(context, detail);
+  }
+
   protected getTracker(req: Record<string, any>): Promise<string> {
     const body = req.body as Record<string, unknown> | undefined;
     const raw = body?.mail ?? body?.email;

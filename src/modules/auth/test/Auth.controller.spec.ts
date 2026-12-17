@@ -7,6 +7,7 @@ import { AuthController } from '../Auth.controller';
 import { AuthService } from '../Auth.service';
 import { RefreshTokenService } from '../refresh-token.service';
 import * as cryptoUtil from 'src/utils/crypto.util';
+import { AuditService } from 'src/modules/audit/Audit.service';
 
 const mockAuthService = {
   getCredentialByEmail: jest.fn(),
@@ -31,7 +32,7 @@ const mockRefreshTokenService = {
 };
 const mockConfigService = { get: jest.fn().mockReturnValue(false) };
 const mockRes = { cookie: jest.fn(), clearCookie: jest.fn() } as any;
-const mockReqNoCookies = { cookies: {} } as any;
+const mockReqNoCookies = { cookies: {}, headers: {}, ip: '127.0.0.1' } as any;
 
 describe('AuthController', () => {
   let controller: AuthController;
@@ -46,6 +47,7 @@ describe('AuthController', () => {
         { provide: ConfigService, useValue: mockConfigService },
         // AuthGuard (send-code, verify-code) revisa si la cuenta está activa.
         { provide: PrismaService, useValue: { users: { findUnique: jest.fn() } } },
+        { provide: AuditService, useValue: { recordAuth: jest.fn(), record: jest.fn() } },
       ],
     }).compile();
 
@@ -62,12 +64,12 @@ describe('AuthController', () => {
 
     it('throws UnauthorizedException (not 404) when email does not exist', async () => {
       mockAuthService.getCredentialByEmail.mockResolvedValue(null);
-      await expect(controller.login(body, mockRes)).rejects.toBeInstanceOf(UnauthorizedException);
+      await expect(controller.login(body, mockReqNoCookies, mockRes)).rejects.toBeInstanceOf(UnauthorizedException);
     });
 
     it('throws UnauthorizedException with same generic message when email missing', async () => {
       mockAuthService.getCredentialByEmail.mockResolvedValue(null);
-      await expect(controller.login(body, mockRes)).rejects.toMatchObject({
+      await expect(controller.login(body, mockReqNoCookies, mockRes)).rejects.toMatchObject({
         message: 'Credenciales inválidas',
       });
     });
@@ -79,7 +81,7 @@ describe('AuthController', () => {
       });
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(false);
 
-      await expect(controller.login(body, mockRes)).rejects.toMatchObject({
+      await expect(controller.login(body, mockReqNoCookies, mockRes)).rejects.toMatchObject({
         message: 'Credenciales inválidas',
       });
     });
@@ -87,7 +89,7 @@ describe('AuthController', () => {
     it('email-not-found and wrong-password throw the same HTTP status (401)', async () => {
       mockAuthService.getCredentialByEmail.mockResolvedValue(null);
       let statusEmailMissing: number | undefined;
-      try { await controller.login(body, mockRes); } catch (e: any) { statusEmailMissing = e.status; }
+      try { await controller.login(body, mockReqNoCookies, mockRes); } catch (e: any) { statusEmailMissing = e.status; }
 
       mockAuthService.getCredentialByEmail.mockResolvedValue({
         uid: 'u1', password: 'hashed', isEmailVerified: true,
@@ -95,7 +97,7 @@ describe('AuthController', () => {
       });
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(false);
       let statusWrongPassword: number | undefined;
-      try { await controller.login(body, mockRes); } catch (e: any) { statusWrongPassword = e.status; }
+      try { await controller.login(body, mockReqNoCookies, mockRes); } catch (e: any) { statusWrongPassword = e.status; }
 
       expect(statusEmailMissing).toBe(401);
       expect(statusWrongPassword).toBe(401);
@@ -111,7 +113,7 @@ describe('AuthController', () => {
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(true);
       const res = { cookie: jest.fn() } as any;
 
-      await expect(controller.login(body, res)).rejects.toMatchObject({ status: 403 });
+      await expect(controller.login(body, mockReqNoCookies, res)).rejects.toMatchObject({ status: 403 });
       expect(res.cookie).not.toHaveBeenCalled();
     });
 
@@ -119,7 +121,7 @@ describe('AuthController', () => {
       mockAuthService.getCredentialByEmail.mockResolvedValue(inactive);
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(false);
 
-      await expect(controller.login(body, mockRes)).rejects.toMatchObject({
+      await expect(controller.login(body, mockReqNoCookies, mockRes)).rejects.toMatchObject({
         status: 401,
         message: 'Credenciales inválidas',
       });
@@ -134,7 +136,7 @@ describe('AuthController', () => {
         hasProfile: true, hasGroup: false, userTypeId: 'type-1',
       });
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(true);
-      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockRes);
+      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockReqNoCookies, mockRes);
 
       expect(mockRefreshTokenService.issuePair).toHaveBeenCalledWith('u1', 'type-1');
 
@@ -157,7 +159,7 @@ describe('AuthController', () => {
         hasProfile: true, hasGroup: false, userTypeId: 'type-1',
       });
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(true);
-      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockRes);
+      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockReqNoCookies, mockRes);
 
       const [, , refreshOpts] = mockRes.cookie.mock.calls[1];
       expect(refreshOpts.path).toBe('/api/auth');
@@ -170,7 +172,7 @@ describe('AuthController', () => {
         hasProfile: true, hasGroup: false, userTypeId: 'type-1',
       });
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(true);
-      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockRes);
+      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockReqNoCookies, mockRes);
 
       const setAccessOptions = mockRes.cookie.mock.calls[0][2];
       const setRefreshOptions = mockRes.cookie.mock.calls[1][2];
@@ -198,7 +200,7 @@ describe('AuthController', () => {
         hasProfile: true, hasGroup: false, userTypeId: 'type-1',
       });
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(true);
-      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockRes);
+      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockReqNoCookies, mockRes);
 
       const [name, value, opts] = mockRes.cookie.mock.calls[2];
       expect([name, value]).toEqual(['has_session', '1']);
@@ -245,7 +247,7 @@ describe('AuthController', () => {
         hasProfile: true, hasGroup: false, userTypeId: 'type-1',
       });
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(true);
-      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockRes);
+      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockReqNoCookies, mockRes);
 
       const opts = mockRes.cookie.mock.calls[0][2];
       expect(opts.sameSite).toBe('lax');
@@ -259,7 +261,7 @@ describe('AuthController', () => {
         hasProfile: true, hasGroup: false, userTypeId: 'type-1',
       });
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(true);
-      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockRes);
+      await controller.login({ mail: 'a@b.com', password: 'pass' }, mockReqNoCookies, mockRes);
 
       const opts = mockRes.cookie.mock.calls[0][2];
       expect(opts.sameSite).toBe('none');

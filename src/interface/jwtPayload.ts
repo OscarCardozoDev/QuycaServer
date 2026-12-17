@@ -30,4 +30,8 @@ export interface AuthenticatedRequest extends Request {
   institutionSlug?: string | null;
   institution?: ActiveInstitution;
   contextRole?: string;
+  /** Rol en `quyca-platform`, lo deja `PlatformPermissionGuard`. */
+  platformRole?: string;
+  /** Nombre de quien actúa, lo deja `AuthGuard` para el registro de auditoría. */
+  auditActorName?: string;
 }

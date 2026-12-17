@@ -1,3 +1,4 @@
+import { setAuditTarget } from 'src/decorators/audit-target';
 import {
   Injectable,
   Inject,
@@ -191,6 +192,7 @@ export class GroupService {
         },
         select: { uid: true },
       });
+      setAuditTarget({ type: 'group', id: group.uid, label: name });
 
       // 2️⃣ Profesor como miembro del grupo (si vino)
       if (profesorId) {
@@ -289,10 +291,12 @@ export class GroupService {
 
     // profesorId ya no llega por acá: UpdateGroupDto lo saca a propósito
     // (Task 2). Reasignar profesor es PATCH /groups/change-profesor/:uid.
-    await this.prisma.groups.update({
+    const group = await this.prisma.groups.update({
       where: { uid: groupId },
       data: updateData,
+      select: { name: true },
     });
+    setAuditTarget({ type: 'group', id: groupId, label: group.name });
 
     return { uid: groupId };
   }
@@ -306,6 +310,7 @@ export class GroupService {
   async deleteGroup(groupId: string) {
     const group = await this.prisma.groups.findUnique({ where: { uid: groupId } });
     if (!group) throw new NotFoundException('Group not found');
+    setAuditTarget({ type: 'group', id: groupId, label: group.name });
 
     await this.prisma.groups.update({
       where: { uid: groupId },

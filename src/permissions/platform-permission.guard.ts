@@ -51,6 +51,7 @@ export class PlatformPermissionGuard implements CanActivate {
         'No tenés permiso para esta acción de la plataforma',
       );
     }
+    request.platformRole = membership.contextRole;
     return true;
   }
 }

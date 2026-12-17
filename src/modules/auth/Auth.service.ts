@@ -26,6 +26,16 @@ export const MAX_CODE_ATTEMPTS = 5;
 /** Códigos de verificación que una cuenta puede pedir por hora. */
 export const MAX_CODES_PER_HOUR = 5;
 
+/**
+ * Código de recuperación rechazado. Mismo mensaje para los dos motivos (no
+ * revela nada); el motivo es para el registro de auditoría.
+ */
+export class ResetCodeRejectedException extends BadRequestException {
+  constructor(readonly reason: 'wrong_code' | 'expired_code') {
+    super('Código inválido o expirado');
+  }
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -269,17 +279,11 @@ export class AuthService {
     }
 
     const record = await this.prismaService.verificationCodes.findFirst({
-      where: {
-        credentialUid: credential.uid,
-        code,
-        usedAt: null,
-        expiresAt: { gt: new Date() },
-      },
+      where: { credentialUid: credential.uid, code, usedAt: null },
     });
 
-    if (!record) {
-      throw new BadRequestException('Código inválido o expirado');
-    }
+    if (!record) throw new ResetCodeRejectedException('wrong_code');
+    if (record.expiresAt <= new Date()) throw new ResetCodeRejectedException('expired_code');
 
     await this.prismaService.verificationCodes.update({
       where: { uid: record.uid },
