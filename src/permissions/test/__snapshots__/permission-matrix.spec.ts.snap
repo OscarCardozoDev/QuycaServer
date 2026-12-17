@@ -374,6 +374,19 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /audit/events": {
+    "contextRoles": [
+      "director",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /auth/permissions": {
     "contextRoles": [],
     "crossTenant": false,
@@ -1105,6 +1118,46 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "feature": null,
     "guards": [],
     "platformPermission": null,
+  },
+  "GET /platform/audit/auth-events": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "PlatformPermissionGuard",
+    ],
+    "platformPermission": "platform.audit",
+  },
+  "GET /platform/audit/auth-summary": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "PlatformPermissionGuard",
+    ],
+    "platformPermission": "platform.audit",
+  },
+  "GET /platform/audit/events": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "PlatformPermissionGuard",
+    ],
+    "platformPermission": "platform.audit",
+  },
+  "GET /platform/audit/institutions": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "PlatformPermissionGuard",
+    ],
+    "platformPermission": "platform.audit",
   },
   "GET /platform/institutions": {
     "contextRoles": [],
