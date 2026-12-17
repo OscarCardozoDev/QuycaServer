@@ -70,18 +70,18 @@ describe('contrato de roles del menú', () => {
       const roles = rolesOf(BookController.prototype.updateIdentity);
 
       expect(roles.sort()).toEqual(
-        ['director', 'independent', 'institutional'].sort(),
+        ['director', 'subdirector', 'independent', 'institutional'].sort(),
       );
       expect(roles).not.toContain('student');
       expect(roles).not.toContain('self-taught');
     });
 
-    it('buscar libros lo hacen los seis roles', () => {
+    it('buscar libros lo hacen los siete roles', () => {
       // El alumno la usa como autocompletado; el docente y la institucion,
       // para encontrar el libro que van a corregir. Sin esta ampliacion la
       // pantalla de correccion recibe 403 en su propia busqueda.
       expect(rolesOf(BookController.prototype.search).sort()).toEqual(
-        ['director', 'independent', 'institutional', 'self-taught', 'student'].sort(),
+        ['director', 'subdirector', 'independent', 'institutional', 'self-taught', 'student'].sort(),
       );
     });
 
@@ -95,7 +95,7 @@ describe('contrato de roles del menú', () => {
     it('la biblioteca NO la administra la institución', () => {
       const roles = rolesOf(BookReviewController);
       expect(roles).not.toContain('director');
-      expect(roles).not.toContain('director');
+      expect(roles).not.toContain('subdirector');
       expect(roles).not.toContain('institutional');
     });
   });
@@ -113,13 +113,13 @@ describe('contrato de roles del menú', () => {
     it('la cola de revisión es de la institución: el docente crea, no audita', () => {
       // `quyca_manager`: los eventos de quyca-platform los revisa el Gestor cultural.
       expect(rolesOf(EventController.prototype.getAll).sort()).toEqual(
-        ['director', 'quyca_manager'].sort(),
+        ['director', 'subdirector', 'quyca_manager'].sort(),
       );
     });
 
-    it('crear evento: director, docente y Gerente de espacio', () => {
+    it('crear evento: director, subdirector, docente y Gerente de espacio', () => {
       expect(rolesOf(EventController.prototype.create).sort()).toEqual(
-        ['director', 'institutional', 'venue_manager'].sort(),
+        ['director', 'subdirector', 'institutional', 'venue_manager'].sort(),
       );
     });
   });

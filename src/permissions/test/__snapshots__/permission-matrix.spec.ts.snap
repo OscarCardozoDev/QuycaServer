@@ -20,6 +20,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -34,6 +35,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -49,6 +51,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -64,6 +67,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -79,6 +83,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -94,6 +99,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "quyca_manager",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -118,6 +124,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "quyca_manager",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -140,6 +147,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "DELETE /institutions/venue-step": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -250,6 +258,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "quyca_curator",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -280,6 +289,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -335,6 +345,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "DELETE /venues/:id/blocks/:blockId": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -350,6 +361,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "DELETE /venues/:id/photos/:photoId": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -417,6 +429,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
       "institutional",
       "self-taught",
       "student",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -438,6 +451,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -453,6 +467,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
       "director",
       "independent",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": "analytics",
@@ -488,6 +503,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -540,6 +556,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -565,6 +582,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -587,6 +605,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -619,6 +638,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "quyca_manager",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -650,6 +670,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -672,6 +693,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -687,6 +709,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -793,6 +816,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "GET /institutions/:id/invitations": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -807,6 +831,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -836,6 +861,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "GET /institutions/venue-step": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -970,6 +996,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "GET /lessons/get": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1170,6 +1197,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "quyca_curator",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1221,6 +1249,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1278,6 +1307,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "GET /user/allActive": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1307,6 +1337,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "GET /user/members": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1350,6 +1381,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "GET /venues/bookings": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -1365,6 +1397,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "GET /venues/calendar": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -1388,6 +1421,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -1402,6 +1436,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "GET /venues/manage/:id": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -1417,6 +1452,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "GET /venues/mine": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -1432,6 +1468,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "GET /venues/setup": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -1463,6 +1500,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
       "director",
       "independent",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1487,6 +1525,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1501,6 +1540,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1515,6 +1555,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1529,6 +1570,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1554,6 +1596,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -1569,6 +1612,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "quyca_manager",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1596,6 +1640,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "quyca_manager",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1610,6 +1655,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "quyca_manager",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1621,6 +1667,20 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "platformPermission": null,
   },
   "PATCH /institutions/:id": {
+    "contextRoles": [
+      "director",
+      "subdirector",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
+  "PATCH /institutions/:id/members/:uid/role": {
     "contextRoles": [
       "director",
     ],
@@ -1636,6 +1696,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "PATCH /institutions/:id/plan": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1669,6 +1730,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "PATCH /lessons/:uid/review": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1741,6 +1803,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "quyca_curator",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1784,6 +1847,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "PATCH /user/:uid/deactivate": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1797,6 +1861,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "PATCH /user/:uid/reactivate": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -1828,6 +1893,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "PATCH /venues/:id": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -1843,6 +1909,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "PATCH /venues/:id/bookable": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -1858,6 +1925,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "PATCH /venues/:id/publish": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -1873,6 +1941,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "PATCH /venues/bookings/:id": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2003,6 +2072,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -2017,6 +2087,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -2030,6 +2101,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "POST /content-requests": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": "content_requests",
@@ -2045,6 +2117,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2060,6 +2133,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2076,6 +2150,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2091,6 +2166,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2106,6 +2182,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2121,6 +2198,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2136,6 +2214,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2151,6 +2230,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2167,6 +2247,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "quyca_manager",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": "groups_create",
@@ -2195,10 +2276,24 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "guards": [],
     "platformPermission": null,
   },
+  "POST /institutions/:id/director/transfer": {
+    "contextRoles": [
+      "director",
+    ],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+      "TenantGuard",
+      "ContextRoleGuard",
+    ],
+    "platformPermission": null,
+  },
   "POST /institutions/:id/invitations": {
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -2261,6 +2356,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "POST /lessons/:uid/submit-global": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -2274,6 +2370,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "POST /lessons/:uid/unpublish": {
     "contextRoles": [
       "director",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -2288,6 +2385,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -2370,6 +2468,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -2402,6 +2501,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "POST /venues": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2417,6 +2517,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "POST /venues/:id/blocks": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2441,6 +2542,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "POST /venues/:id/photos": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2471,6 +2573,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2486,6 +2589,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2501,6 +2605,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2516,6 +2621,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,
@@ -2682,6 +2788,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     "contextRoles": [
       "director",
       "institutional",
+      "subdirector",
     ],
     "crossTenant": false,
     "feature": null,
@@ -2746,6 +2853,7 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
   "PUT /venues/:id/schedule": {
     "contextRoles": [
       "director",
+      "subdirector",
       "venue_manager",
     ],
     "crossTenant": false,

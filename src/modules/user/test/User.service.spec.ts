@@ -142,19 +142,17 @@ describe('UserService — institution-scoped admin actions', () => {
       expect(mockPrisma.users.update).not.toHaveBeenCalled();
     });
 
-    it('al único director activo responde 409 y no lo desactiva', async () => {
+    it('al director responde 409 y no lo desactiva: primero traspasa la dirección', async () => {
       mockPrisma.userInstitution.findFirst.mockResolvedValue({ uid: 'ui1' });
       mockPrisma.userInstitution.findUnique.mockResolvedValue({ contextRole: 'director' });
-      mockPrisma.userInstitution.count.mockResolvedValue(0);
 
       await expect(service.deactivateUserAsAdmin('u1', 'inst-active')).rejects.toThrow(ConflictException);
       expect(mockPrisma.userInstitution.update).not.toHaveBeenCalled();
     });
 
-    it('a un director con otro director activo sí lo desactiva', async () => {
+    it('a un subdirector sí lo desactiva', async () => {
       mockPrisma.userInstitution.findFirst.mockResolvedValue({ uid: 'ui1' });
-      mockPrisma.userInstitution.findUnique.mockResolvedValue({ contextRole: 'director' });
-      mockPrisma.userInstitution.count.mockResolvedValue(1);
+      mockPrisma.userInstitution.findUnique.mockResolvedValue({ contextRole: 'subdirector' });
 
       await expect(service.deactivateUserAsAdmin('u1', 'inst-active')).resolves.toEqual({ uid: 'u1' });
     });

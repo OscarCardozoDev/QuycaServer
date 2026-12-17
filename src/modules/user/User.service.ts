@@ -432,7 +432,7 @@ export class UserService {
     institutionId: string,
   ): Promise<UserUidResult> {
     await this.assertMemberOfInstitution(uid, institutionId);
-    await this.assertNotLastDirector(uid, institutionId);
+    await this.assertNotDirector(uid, institutionId);
     await this.prismaService.userInstitution.update({
       where: { userId_institutionId: { userId: uid, institutionId } },
       data: { isActive: false },
@@ -442,21 +442,16 @@ export class UserService {
   }
 
   /**
-   * Sin director activo nadie puede invitar, cambiar el plan ni reactivar a
-   * nadie: la institución queda huérfana. Misma regla que salir de la
-   * institución.
+   * Hay un solo director y sin él nadie nombra subdirectores ni traspasa la
+   * dirección: primero la traspasa. Misma regla que salir de la institución.
    */
-  private async assertNotLastDirector(uid: string, institutionId: string) {
+  private async assertNotDirector(uid: string, institutionId: string) {
     const target = await this.prismaService.userInstitution.findUnique({
       where: { userId_institutionId: { userId: uid, institutionId } },
       select: { contextRole: true },
     });
-    if (target?.contextRole !== DIRECTOR_ROLE) return;
-    const others = await this.prismaService.userInstitution.count({
-      where: { institutionId, contextRole: DIRECTOR_ROLE, isActive: true, userId: { not: uid } },
-    });
-    if (others === 0) {
-      throw new ConflictException('Es el único director: nombrá a otro antes de desactivarlo');
+    if (target?.contextRole === DIRECTOR_ROLE) {
+      throw new ConflictException('Es el director: traspasá la dirección antes de desactivarlo');
     }
   }
 

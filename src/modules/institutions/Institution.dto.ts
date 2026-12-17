@@ -9,6 +9,7 @@ import {
   IsBoolean,
   IsTimeZone,
   IsNotEmpty,
+  IsUUID,
   IsDateString,
   ValidateIf,
 } from 'class-validator';
@@ -24,7 +25,11 @@ import {
   Trim,
 } from 'src/common/validation';
 import { ApiProperty } from '@nestjs/swagger';
-import { ALL_INVITABLE_ROLES, type InvitableRole } from 'src/permissions/permissions';
+import {
+  ALL_INVITABLE_ROLES,
+  SUBDIRECTOR_ROLE,
+  type InvitableRole,
+} from 'src/permissions/permissions';
 
 export class SlugAvailableDto {
   @ApiProperty({ example: 'esp-usta' })
@@ -142,4 +147,19 @@ export class ChangePlanDto {
   @IsString()
   @MaxLength(30)
   planSlug?: string | null;
+}
+
+const MEMBER_ROLES = [SUBDIRECTOR_ROLE, ...ALL_INVITABLE_ROLES] as const;
+export type MemberRole = (typeof MEMBER_ROLES)[number];
+
+export class ChangeMemberRoleDto {
+  /** Que el tipo de institución lo admita lo decide el service, como en las invitaciones. */
+  @ApiProperty({ enum: MEMBER_ROLES })
+  @IsIn(MEMBER_ROLES)
+  role: MemberRole;
+}
+
+export class TransferDirectorDto {
+  /** Un subdirector activo de la institución. */
+  @ApiProperty() @IsUUID() userId: string;
 }

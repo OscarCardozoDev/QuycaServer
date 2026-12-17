@@ -8,12 +8,17 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { hashText } from 'src/utils/crypto.util';
 import { randomBytes } from 'crypto';
 import {
-  CreateInvitationUseCase, RespondInvitationUseCase,
+  CreateInvitationUseCase, RespondInvitationUseCase, ChangeMemberRoleUseCase, TransferDirectorUseCase,
 } from './Institution.interface';
 import { CreateInstitutionDto } from './Institution.dto';
 import { toPlanFeatures } from './plan-features';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
-import { DIRECTOR_ROLE, INVITABLE_ROLES, invitableRoles } from 'src/permissions/permissions';
+import {
+  DIRECTOR_ROLE,
+  INVITABLE_ROLES,
+  SUBDIRECTOR_ROLE,
+  invitableRoles,
+} from 'src/permissions/permissions';
 import { domainEvents } from 'src/events/domain-events';
 
 /** Plan por defecto de toda institución nueva. El director lo cambia después. */
@@ -611,23 +616,13 @@ export class InstitutionService {
       );
     }
 
-    // Una institución sin director queda huérfana: nadie puede invitar, cambiar
-    // el plan ni editar sus datos. El último director tiene que traspasar el
-    // rol antes de irse.
+    // Una institución sin director queda huérfana: nadie puede nombrar
+    // subdirectores ni traspasar la dirección. Hay un solo director, así que
+    // primero la traspasa.
     if (membership.contextRole === DIRECTOR_ROLE) {
-      const otherDirectors = await this.prismaService.userInstitution.count({
-        where: {
-          institutionId,
-          contextRole: DIRECTOR_ROLE,
-          isActive: true,
-          userId: { not: userId },
-        },
-      });
-      if (otherDirectors === 0) {
-        throw new ConflictException(
-          'Sos el único director: nombrá a otro antes de salir de la institución',
-        );
-      }
+      throw new ConflictException(
+        'Sos el director: traspasá la dirección antes de salir de la institución',
+      );
     }
 
     await this.prismaService.userInstitution.update({
@@ -636,5 +631,52 @@ export class InstitutionService {
     });
 
     return { uid: institutionId };
+  }
+
+  /**
+   * Nombra subdirector a un miembro o lo pasa a otro rol que la institución
+   * admite. El director no cambia de rol por acá: traspasa la dirección.
+   */
+  async changeMemberRole({ institutionId, institutionType, userId, role }: ChangeMemberRoleUseCase) {
+    const allowed: readonly string[] = [SUBDIRECTOR_ROLE, ...INVITABLE_ROLES[institutionType]];
+    if (!allowed.includes(role)) {
+      throw new BadRequestException(`Esta institución no admite el rol ${role}`);
+    }
+    const membership = await this.prismaService.userInstitution.findUnique({
+      where: { userId_institutionId: { userId, institutionId } },
+      select: { contextRole: true, isActive: true },
+    });
+    if (!membership?.isActive) throw new NotFoundException('No es miembro activo de la institución');
+    if (membership.contextRole === DIRECTOR_ROLE) {
+      throw new ConflictException('El director cambia de rol solo al traspasar la dirección');
+    }
+    await this.prismaService.userInstitution.update({
+      where: { userId_institutionId: { userId, institutionId } },
+      data: { contextRole: role },
+    });
+    return { userId, role };
+  }
+
+  /**
+   * El subdirector pasa a director y el director a subdirector, en una
+   * transacción: la institución nunca queda con cero ni con dos directores.
+   */
+  async transferDirector({ institutionId, directorId, userId }: TransferDirectorUseCase) {
+    if (userId === directorId) throw new ConflictException('Ya sos el director');
+    await this.prismaService.$transaction(async (tx) => {
+      const promoted = await tx.userInstitution.updateMany({
+        where: { userId, institutionId, contextRole: SUBDIRECTOR_ROLE, isActive: true },
+        data: { contextRole: DIRECTOR_ROLE },
+      });
+      if (promoted.count !== 1) {
+        throw new ConflictException('La dirección solo se traspasa a un subdirector activo');
+      }
+      const demoted = await tx.userInstitution.updateMany({
+        where: { userId: directorId, institutionId, contextRole: DIRECTOR_ROLE, isActive: true },
+        data: { contextRole: SUBDIRECTOR_ROLE },
+      });
+      if (demoted.count !== 1) throw new ConflictException('Ya no sos el director');
+    });
+    return { userId, role: DIRECTOR_ROLE };
   }
 }

@@ -43,7 +43,7 @@ describe('UserService.getUser: quién ve el perfil completo', () => {
     expect(where).toMatchObject({
       userId: 'director',
       isActive: true,
-      contextRole: { in: ['director'] },
+      contextRole: { in: ['director', 'subdirector'] },
       institution: { userInstitutions: { some: { userId: 'target', isActive: true } } },
     });
   });

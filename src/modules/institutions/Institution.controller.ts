@@ -12,7 +12,7 @@ import { Institution } from 'src/decorators/institution.decorator';
 import type { ActiveInstitution, AuthenticatedRequest } from 'src/interface/jwtPayload';
 import {
   CreateInstitutionDto, UpdateInstitutionDto, SlugAvailableDto,
-  CreateInvitationDto, RespondInvitationDto, ChangePlanDto,
+  CreateInvitationDto, RespondInvitationDto, ChangePlanDto, ChangeMemberRoleDto, TransferDirectorDto,
 } from './Institution.dto';
 import {
   AnySession,
@@ -137,6 +137,48 @@ export class InstitutionController {
       contextRole: req.contextRole ?? '',
       toEmail: dto.toEmail,
       targetRole: dto.targetRole,
+    });
+  }
+
+  @Patch('institutions/:id/members/:uid/role')
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('members.roles')
+  @ApiOperation({ summary: 'Cambiar el rol de un miembro' })
+  changeMemberRole(
+    @Param('id') id: string,
+    @Param('uid') uid: string,
+    @Body() dto: ChangeMemberRoleDto,
+    @Institution() institution: ActiveInstitution,
+  ) {
+    if (id !== institution.uid) {
+      throw new ForbiddenException('El id no corresponde a la institución activa');
+    }
+    return this.institutionService.changeMemberRole({
+      institutionId: institution.uid,
+      institutionType: institution.type,
+      userId: uid,
+      role: dto.role,
+    });
+  }
+
+  @Post('institutions/:id/director/transfer')
+  @HttpCode(200)
+  @UseGuards(AuthGuard, TenantGuard, ContextRoleGuard)
+  @RequirePermission('members.roles')
+  @ApiOperation({ summary: 'Traspasar la dirección a un subdirector' })
+  transferDirector(
+    @Param('id') id: string,
+    @Body() dto: TransferDirectorDto,
+    @Institution() institution: ActiveInstitution,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    if (id !== institution.uid) {
+      throw new ForbiddenException('El id no corresponde a la institución activa');
+    }
+    return this.institutionService.transferDirector({
+      institutionId: institution.uid,
+      directorId: req.user.uid,
+      userId: dto.userId,
     });
   }
 
