@@ -431,7 +431,7 @@ export type $CredentialsPayload<ExtArgs extends runtime.Types.Extensions.Interna
      * Se reescribe en el mismo `update` que `password` (reset-password), nunca
      * en un `update` separado. La tarea de rotación de refresh tokens compara
      * el `iat` del token contra esta columna para revocar los emitidos antes
-     * del cambio de contraseña. Ver obsidian/Decisiones/Almacenamiento-de-Refresh-Tokens.md
+     * del cambio de contraseña. Ver documentacion/Decisiones/Almacenamiento-de-Refresh-Tokens.md
      */
     passwordChangedAt: Date
     createdAt: Date

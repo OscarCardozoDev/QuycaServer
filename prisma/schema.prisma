@@ -1144,13 +1144,17 @@ model LessonStudyItem {
   /// Último segmento de la ruta de la herramienta (ver PRACTICE_SLUGS).
   slug             String  @db.VarChar(40)
   isRecommendation Boolean
+  /// Ajustes del ítem. {} = los de fábrica.
+  config           Json    @default("{}")
+  /// sha256 de `config` con las llaves ordenadas; "" si está vacío. Permite repetir el ítem con otra configuración.
+  configKey        String  @default("") @db.VarChar(64)
 
   lesson Lessons @relation(fields: [lessonId], references: [uid])
   user   Users   @relation(fields: [userId], references: [uid])
 
   createdAt DateTime @default(now())
 
-  @@unique([lessonId, userId, slug, isRecommendation])
+  @@unique([lessonId, userId, slug, isRecommendation, configKey])
   @@index([lessonId, slug])
 }
 

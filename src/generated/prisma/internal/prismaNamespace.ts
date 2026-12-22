@@ -4645,6 +4645,8 @@ export const LessonStudyItemScalarFieldEnum = {
   userId: 'userId',
   slug: 'slug',
   isRecommendation: 'isRecommendation',
+  config: 'config',
+  configKey: 'configKey',
   createdAt: 'createdAt'
 } as const
 

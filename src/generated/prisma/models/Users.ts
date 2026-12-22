@@ -4794,7 +4794,7 @@ export type $UsersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     username: string
     description: string | null
     /**
-     * Null hasta que la persona lo cargue: el alta de una institución no lo pide (AB#218).
+     * Null hasta que la persona lo cargue: el alta de una institución no lo pide.
      */
     gender: string | null
     telNumber: string | null

@@ -733,7 +733,7 @@ export type $SubscriptionPlanPayload<ExtArgs extends runtime.Types.Extensions.In
     /**
      * Tope de almacenamiento en disco (audio + video propios), en MB. `null` =
      * sin límite, mismo criterio que `maxGroups`. Fase 8, tarea 8.1
-     * (obsidian/Raw/Planes/2026-09-14-productos-por-categoria.md): sin esto,
+     * (documentacion/Raw/Planes/2026-09-14-productos-por-categoria.md): sin esto,
      * el endpoint de video es un formulario para llenar los 29 GB de la VM,
      * compartidos con la base de datos.
      */

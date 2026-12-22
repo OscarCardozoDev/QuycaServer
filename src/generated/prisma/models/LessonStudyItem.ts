@@ -37,6 +37,7 @@ export type LessonStudyItemMinAggregateOutputType = {
   userId: string | null
   slug: string | null
   isRecommendation: boolean | null
+  configKey: string | null
   createdAt: Date | null
 }
 
@@ -46,6 +47,7 @@ export type LessonStudyItemMaxAggregateOutputType = {
   userId: string | null
   slug: string | null
   isRecommendation: boolean | null
+  configKey: string | null
   createdAt: Date | null
 }
 
@@ -55,6 +57,8 @@ export type LessonStudyItemCountAggregateOutputType = {
   userId: number
   slug: number
   isRecommendation: number
+  config: number
+  configKey: number
   createdAt: number
   _all: number
 }
@@ -66,6 +70,7 @@ export type LessonStudyItemMinAggregateInputType = {
   userId?: true
   slug?: true
   isRecommendation?: true
+  configKey?: true
   createdAt?: true
 }
 
@@ -75,6 +80,7 @@ export type LessonStudyItemMaxAggregateInputType = {
   userId?: true
   slug?: true
   isRecommendation?: true
+  configKey?: true
   createdAt?: true
 }
 
@@ -84,6 +90,8 @@ export type LessonStudyItemCountAggregateInputType = {
   userId?: true
   slug?: true
   isRecommendation?: true
+  config?: true
+  configKey?: true
   createdAt?: true
   _all?: true
 }
@@ -166,6 +174,8 @@ export type LessonStudyItemGroupByOutputType = {
   userId: string
   slug: string
   isRecommendation: boolean
+  config: runtime.JsonValue
+  configKey: string
   createdAt: Date
   _count: LessonStudyItemCountAggregateOutputType | null
   _min: LessonStudyItemMinAggregateOutputType | null
@@ -196,6 +206,8 @@ export type LessonStudyItemWhereInput = {
   userId?: Prisma.UuidFilter<"LessonStudyItem"> | string
   slug?: Prisma.StringFilter<"LessonStudyItem"> | string
   isRecommendation?: Prisma.BoolFilter<"LessonStudyItem"> | boolean
+  config?: Prisma.JsonFilter<"LessonStudyItem">
+  configKey?: Prisma.StringFilter<"LessonStudyItem"> | string
   createdAt?: Prisma.DateTimeFilter<"LessonStudyItem"> | Date | string
   lesson?: Prisma.XOR<Prisma.LessonsScalarRelationFilter, Prisma.LessonsWhereInput>
   user?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
@@ -207,6 +219,8 @@ export type LessonStudyItemOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   isRecommendation?: Prisma.SortOrder
+  config?: Prisma.SortOrder
+  configKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   lesson?: Prisma.LessonsOrderByWithRelationInput
   user?: Prisma.UsersOrderByWithRelationInput
@@ -214,7 +228,7 @@ export type LessonStudyItemOrderByWithRelationInput = {
 
 export type LessonStudyItemWhereUniqueInput = Prisma.AtLeast<{
   uid?: string
-  lessonId_userId_slug_isRecommendation?: Prisma.LessonStudyItemLessonIdUserIdSlugIsRecommendationCompoundUniqueInput
+  lessonId_userId_slug_isRecommendation_configKey?: Prisma.LessonStudyItemLessonIdUserIdSlugIsRecommendationConfigKeyCompoundUniqueInput
   AND?: Prisma.LessonStudyItemWhereInput | Prisma.LessonStudyItemWhereInput[]
   OR?: Prisma.LessonStudyItemWhereInput[]
   NOT?: Prisma.LessonStudyItemWhereInput | Prisma.LessonStudyItemWhereInput[]
@@ -222,10 +236,12 @@ export type LessonStudyItemWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.UuidFilter<"LessonStudyItem"> | string
   slug?: Prisma.StringFilter<"LessonStudyItem"> | string
   isRecommendation?: Prisma.BoolFilter<"LessonStudyItem"> | boolean
+  config?: Prisma.JsonFilter<"LessonStudyItem">
+  configKey?: Prisma.StringFilter<"LessonStudyItem"> | string
   createdAt?: Prisma.DateTimeFilter<"LessonStudyItem"> | Date | string
   lesson?: Prisma.XOR<Prisma.LessonsScalarRelationFilter, Prisma.LessonsWhereInput>
   user?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.UsersWhereInput>
-}, "uid" | "lessonId_userId_slug_isRecommendation">
+}, "uid" | "lessonId_userId_slug_isRecommendation_configKey">
 
 export type LessonStudyItemOrderByWithAggregationInput = {
   uid?: Prisma.SortOrder
@@ -233,6 +249,8 @@ export type LessonStudyItemOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   isRecommendation?: Prisma.SortOrder
+  config?: Prisma.SortOrder
+  configKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.LessonStudyItemCountOrderByAggregateInput
   _max?: Prisma.LessonStudyItemMaxOrderByAggregateInput
@@ -248,6 +266,8 @@ export type LessonStudyItemScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"LessonStudyItem"> | string
   slug?: Prisma.StringWithAggregatesFilter<"LessonStudyItem"> | string
   isRecommendation?: Prisma.BoolWithAggregatesFilter<"LessonStudyItem"> | boolean
+  config?: Prisma.JsonWithAggregatesFilter<"LessonStudyItem">
+  configKey?: Prisma.StringWithAggregatesFilter<"LessonStudyItem"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LessonStudyItem"> | Date | string
 }
 
@@ -255,6 +275,8 @@ export type LessonStudyItemCreateInput = {
   uid?: string
   slug: string
   isRecommendation: boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: string
   createdAt?: Date | string
   lesson: Prisma.LessonsCreateNestedOneWithoutStudyItemsInput
   user: Prisma.UsersCreateNestedOneWithoutLessonStudyItemsInput
@@ -266,6 +288,8 @@ export type LessonStudyItemUncheckedCreateInput = {
   userId: string
   slug: string
   isRecommendation: boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: string
   createdAt?: Date | string
 }
 
@@ -273,6 +297,8 @@ export type LessonStudyItemUpdateInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   isRecommendation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lesson?: Prisma.LessonsUpdateOneRequiredWithoutStudyItemsNestedInput
   user?: Prisma.UsersUpdateOneRequiredWithoutLessonStudyItemsNestedInput
@@ -284,6 +310,8 @@ export type LessonStudyItemUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   isRecommendation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -293,6 +321,8 @@ export type LessonStudyItemCreateManyInput = {
   userId: string
   slug: string
   isRecommendation: boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: string
   createdAt?: Date | string
 }
 
@@ -300,6 +330,8 @@ export type LessonStudyItemUpdateManyMutationInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   isRecommendation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -309,6 +341,8 @@ export type LessonStudyItemUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   isRecommendation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -322,11 +356,12 @@ export type LessonStudyItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type LessonStudyItemLessonIdUserIdSlugIsRecommendationCompoundUniqueInput = {
+export type LessonStudyItemLessonIdUserIdSlugIsRecommendationConfigKeyCompoundUniqueInput = {
   lessonId: string
   userId: string
   slug: string
   isRecommendation: boolean
+  configKey: string
 }
 
 export type LessonStudyItemCountOrderByAggregateInput = {
@@ -335,6 +370,8 @@ export type LessonStudyItemCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   isRecommendation?: Prisma.SortOrder
+  config?: Prisma.SortOrder
+  configKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -344,6 +381,7 @@ export type LessonStudyItemMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   isRecommendation?: Prisma.SortOrder
+  configKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -353,6 +391,7 @@ export type LessonStudyItemMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   isRecommendation?: Prisma.SortOrder
+  configKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -444,6 +483,8 @@ export type LessonStudyItemCreateWithoutUserInput = {
   uid?: string
   slug: string
   isRecommendation: boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: string
   createdAt?: Date | string
   lesson: Prisma.LessonsCreateNestedOneWithoutStudyItemsInput
 }
@@ -453,6 +494,8 @@ export type LessonStudyItemUncheckedCreateWithoutUserInput = {
   lessonId: string
   slug: string
   isRecommendation: boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: string
   createdAt?: Date | string
 }
 
@@ -491,6 +534,8 @@ export type LessonStudyItemScalarWhereInput = {
   userId?: Prisma.UuidFilter<"LessonStudyItem"> | string
   slug?: Prisma.StringFilter<"LessonStudyItem"> | string
   isRecommendation?: Prisma.BoolFilter<"LessonStudyItem"> | boolean
+  config?: Prisma.JsonFilter<"LessonStudyItem">
+  configKey?: Prisma.StringFilter<"LessonStudyItem"> | string
   createdAt?: Prisma.DateTimeFilter<"LessonStudyItem"> | Date | string
 }
 
@@ -498,6 +543,8 @@ export type LessonStudyItemCreateWithoutLessonInput = {
   uid?: string
   slug: string
   isRecommendation: boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: string
   createdAt?: Date | string
   user: Prisma.UsersCreateNestedOneWithoutLessonStudyItemsInput
 }
@@ -507,6 +554,8 @@ export type LessonStudyItemUncheckedCreateWithoutLessonInput = {
   userId: string
   slug: string
   isRecommendation: boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: string
   createdAt?: Date | string
 }
 
@@ -541,6 +590,8 @@ export type LessonStudyItemCreateManyUserInput = {
   lessonId: string
   slug: string
   isRecommendation: boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: string
   createdAt?: Date | string
 }
 
@@ -548,6 +599,8 @@ export type LessonStudyItemUpdateWithoutUserInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   isRecommendation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lesson?: Prisma.LessonsUpdateOneRequiredWithoutStudyItemsNestedInput
 }
@@ -557,6 +610,8 @@ export type LessonStudyItemUncheckedUpdateWithoutUserInput = {
   lessonId?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   isRecommendation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -565,6 +620,8 @@ export type LessonStudyItemUncheckedUpdateManyWithoutUserInput = {
   lessonId?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   isRecommendation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -573,6 +630,8 @@ export type LessonStudyItemCreateManyLessonInput = {
   userId: string
   slug: string
   isRecommendation: boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: string
   createdAt?: Date | string
 }
 
@@ -580,6 +639,8 @@ export type LessonStudyItemUpdateWithoutLessonInput = {
   uid?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   isRecommendation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UsersUpdateOneRequiredWithoutLessonStudyItemsNestedInput
 }
@@ -589,6 +650,8 @@ export type LessonStudyItemUncheckedUpdateWithoutLessonInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   isRecommendation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -597,6 +660,8 @@ export type LessonStudyItemUncheckedUpdateManyWithoutLessonInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   isRecommendation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  config?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  configKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -608,6 +673,8 @@ export type LessonStudyItemSelect<ExtArgs extends runtime.Types.Extensions.Inter
   userId?: boolean
   slug?: boolean
   isRecommendation?: boolean
+  config?: boolean
+  configKey?: boolean
   createdAt?: boolean
   lesson?: boolean | Prisma.LessonsDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
@@ -619,6 +686,8 @@ export type LessonStudyItemSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   userId?: boolean
   slug?: boolean
   isRecommendation?: boolean
+  config?: boolean
+  configKey?: boolean
   createdAt?: boolean
   lesson?: boolean | Prisma.LessonsDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
@@ -630,6 +699,8 @@ export type LessonStudyItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   userId?: boolean
   slug?: boolean
   isRecommendation?: boolean
+  config?: boolean
+  configKey?: boolean
   createdAt?: boolean
   lesson?: boolean | Prisma.LessonsDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
@@ -641,10 +712,12 @@ export type LessonStudyItemSelectScalar = {
   userId?: boolean
   slug?: boolean
   isRecommendation?: boolean
+  config?: boolean
+  configKey?: boolean
   createdAt?: boolean
 }
 
-export type LessonStudyItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "lessonId" | "userId" | "slug" | "isRecommendation" | "createdAt", ExtArgs["result"]["lessonStudyItem"]>
+export type LessonStudyItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"uid" | "lessonId" | "userId" | "slug" | "isRecommendation" | "config" | "configKey" | "createdAt", ExtArgs["result"]["lessonStudyItem"]>
 export type LessonStudyItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lesson?: boolean | Prisma.LessonsDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UsersDefaultArgs<ExtArgs>
@@ -673,6 +746,14 @@ export type $LessonStudyItemPayload<ExtArgs extends runtime.Types.Extensions.Int
      */
     slug: string
     isRecommendation: boolean
+    /**
+     * Ajustes del ítem. {} = los de fábrica.
+     */
+    config: runtime.JsonValue
+    /**
+     * sha256 de `config` con las llaves ordenadas; "" si está vacío. Permite repetir el ítem con otra configuración.
+     */
+    configKey: string
     createdAt: Date
   }, ExtArgs["result"]["lessonStudyItem"]>
   composites: {}
@@ -1104,6 +1185,8 @@ export interface LessonStudyItemFieldRefs {
   readonly userId: Prisma.FieldRef<"LessonStudyItem", 'String'>
   readonly slug: Prisma.FieldRef<"LessonStudyItem", 'String'>
   readonly isRecommendation: Prisma.FieldRef<"LessonStudyItem", 'Boolean'>
+  readonly config: Prisma.FieldRef<"LessonStudyItem", 'Json'>
+  readonly configKey: Prisma.FieldRef<"LessonStudyItem", 'String'>
   readonly createdAt: Prisma.FieldRef<"LessonStudyItem", 'DateTime'>
 }
     

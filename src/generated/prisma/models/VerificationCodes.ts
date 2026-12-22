@@ -457,7 +457,7 @@ export type $VerificationCodesPayload<ExtArgs extends runtime.Types.Extensions.I
     /**
      * Intentos fallidos contra este código. Al llegar al tope
      * (`MAX_CODE_ATTEMPTS` en Auth.service.ts) el código se anula: sin esto los
-     * 6 dígitos se adivinaban probando (AB#83).
+     * 6 dígitos se adivinaban probando.
      */
     attempts: number
     createdAt: Date

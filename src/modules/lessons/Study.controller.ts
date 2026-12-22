@@ -1,4 +1,15 @@
-import { Controller, Get, Put, Delete, Param, UseGuards, Req } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Req,
+  HttpCode,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AuthGuard } from 'src/guards/jwt.guard';
 import { TenantGuard } from 'src/tenant/tenant.guard';
@@ -6,7 +17,13 @@ import { CurrentUser } from 'src/decorators/currentUser';
 import type { AuthenticatedRequest } from 'src/interface/jwtPayload';
 import { AnyMember } from 'src/permissions/permissions';
 import { StudyService } from './Study.service';
-import { StudyLessonParamsDto, StudySlugParamsDto } from './Study.dto';
+import { StudyConfigGuard } from './Study.config';
+import {
+  StudyConfigDto,
+  StudyItemDto,
+  StudyItemParamsDto,
+  StudyLessonParamsDto,
+} from './Study.dto';
 
 @ApiTags('lessons')
 @UseGuards(AuthGuard, TenantGuard)
@@ -16,7 +33,9 @@ export class StudyController {
 
   @AnyMember()
   @Get()
-  @ApiOperation({ summary: 'Herramientas recomendadas, de otros estudiantes y propias' })
+  @ApiOperation({
+    summary: 'Herramientas recomendadas, de otros estudiantes y propias',
+  })
   read(
     @Param() params: StudyLessonParamsDto,
     @CurrentUser('uid') uid: string,
@@ -26,46 +45,112 @@ export class StudyController {
   }
 
   @AnyMember()
-  @Put('mine/:slug')
+  @Post('mine')
+  @UseGuards(StudyConfigGuard)
+  @HttpCode(200)
   @ApiOperation({ summary: 'Agregar una herramienta a mi lista' })
   addMine(
-    @Param() p: StudySlugParamsDto,
+    @Param() p: StudyLessonParamsDto,
+    @Body() body: StudyItemDto,
     @CurrentUser('uid') uid: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.studyService.addMine(p.lessonId, p.slug, uid, req.contextRole || '');
+    return this.studyService.addMine(
+      p.lessonId,
+      body,
+      uid,
+      req.contextRole || '',
+    );
   }
 
   @AnyMember()
-  @Delete('mine/:slug')
+  @Patch('mine/:itemId')
+  @UseGuards(StudyConfigGuard)
+  @ApiOperation({
+    summary: 'Cambiar los ajustes de una herramienta de mi lista',
+  })
+  updateMine(
+    @Param() p: StudyItemParamsDto,
+    @Body() body: StudyConfigDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.studyService.updateMine(
+      p.lessonId,
+      p.itemId,
+      body.config,
+      uid,
+      req.contextRole || '',
+    );
+  }
+
+  @AnyMember()
+  @Delete('mine/:itemId')
   @ApiOperation({ summary: 'Quitar una herramienta de mi lista' })
   removeMine(
-    @Param() p: StudySlugParamsDto,
+    @Param() p: StudyItemParamsDto,
     @CurrentUser('uid') uid: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.studyService.removeMine(p.lessonId, p.slug, uid, req.contextRole || '');
+    return this.studyService.removeMine(
+      p.lessonId,
+      p.itemId,
+      uid,
+      req.contextRole || '',
+    );
   }
 
   @AnyMember()
-  @Put('recommendations/:slug')
+  @Post('recommendations')
+  @UseGuards(StudyConfigGuard)
+  @HttpCode(200)
   @ApiOperation({ summary: 'Recomendar una herramienta en la lección' })
   addRecommendation(
-    @Param() p: StudySlugParamsDto,
+    @Param() p: StudyLessonParamsDto,
+    @Body() body: StudyItemDto,
     @CurrentUser('uid') uid: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.studyService.addRecommendation(p.lessonId, p.slug, uid, req.contextRole || '');
+    return this.studyService.addRecommendation(
+      p.lessonId,
+      body,
+      uid,
+      req.contextRole || '',
+    );
   }
 
   @AnyMember()
-  @Delete('recommendations/:slug')
-  @ApiOperation({ summary: 'Quitar una recomendación de la lección' })
-  removeRecommendation(
-    @Param() p: StudySlugParamsDto,
+  @Patch('recommendations/:itemId')
+  @UseGuards(StudyConfigGuard)
+  @ApiOperation({ summary: 'Cambiar los ajustes de una recomendación' })
+  updateRecommendation(
+    @Param() p: StudyItemParamsDto,
+    @Body() body: StudyConfigDto,
     @CurrentUser('uid') uid: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.studyService.removeRecommendation(p.lessonId, p.slug, uid, req.contextRole || '');
+    return this.studyService.updateRecommendation(
+      p.lessonId,
+      p.itemId,
+      body.config,
+      uid,
+      req.contextRole || '',
+    );
+  }
+
+  @AnyMember()
+  @Delete('recommendations/:itemId')
+  @ApiOperation({ summary: 'Quitar una recomendación de la lección' })
+  removeRecommendation(
+    @Param() p: StudyItemParamsDto,
+    @CurrentUser('uid') uid: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.studyService.removeRecommendation(
+      p.lessonId,
+      p.itemId,
+      uid,
+      req.contextRole || '',
+    );
   }
 }

@@ -23,7 +23,7 @@ import type * as Prisma from "../internal/prismaNamespace"
  * una por institución. La galería pública tenía que colapsarlas por nombre
  * para no mostrar el filtro triplicado, y el filtro tenía que buscar por
  * nombre en vez de por uid para no esconder las obras de las otras.
- * Ver obsidian/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
+ * Ver documentacion/errors/products/2026-08-24-la-galeria-vacia-por-un-undefined.md
  * 
  * Un estilo pertenece a una categoría y a nada más. El nombre puede repetirse
  * **entre** categorías —"Contemporáneo" existe en Danzas y en Música— pero no
