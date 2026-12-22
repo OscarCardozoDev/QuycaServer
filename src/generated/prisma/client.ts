@@ -58,6 +58,13 @@ export type Users = Prisma.UsersModel
  */
 export type Credentials = Prisma.CredentialsModel
 /**
+ * Model LegalAcceptance
+ * Prueba de que la persona aceptó un documento, por versión. Es de la persona,
+ * no de una institución: sin `institutionId` y fuera de SCOPED_MODELS.
+ * Ver documentacion/Decisiones/Aceptacion-de-Terminos.md
+ */
+export type LegalAcceptance = Prisma.LegalAcceptanceModel
+/**
  * Model VerificationCodes
  * 
  */

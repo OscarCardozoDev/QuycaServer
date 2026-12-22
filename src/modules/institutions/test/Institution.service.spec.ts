@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { InstitutionService } from '../Institution.service';
+import { LEGAL_VERSIONS } from 'src/common/legal';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 
@@ -16,6 +17,7 @@ describe('InstitutionService', () => {
       subscriptionPlan: { findUnique: jest.fn() },
       institution: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
       credentials: { create: jest.fn(), findUnique: jest.fn() },
+      legalAcceptance: { createMany: jest.fn() },
       users: { create: jest.fn() },
       userInstitution: { create: jest.fn(), findUnique: jest.fn(), upsert: jest.fn(), count: jest.fn() },
       groupCategory: { findMany: jest.fn().mockResolvedValue([]) },
@@ -44,7 +46,7 @@ describe('InstitutionService', () => {
       await expect(service.createInstitution({
         name: 'Test', slug: 'test-uni', type: 'EDUCATIONAL', city: 'Tunja',
         timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
-        email: 'a@b.com', password: 'Pass@1234!',
+        email: 'a@b.com', password: 'Pass@1234!', acceptsTerms: true, acceptsPrivacy: true,
       })).rejects.toThrow(ConflictException);
     });
 
@@ -56,7 +58,7 @@ describe('InstitutionService', () => {
       await expect(service.createInstitution({
         name: 'Test', slug: 'new-slug', type: 'EDUCATIONAL', city: 'Tunja',
         timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
-        email: 'a@b.com', password: 'Pass@1234!',
+        email: 'a@b.com', password: 'Pass@1234!', acceptsTerms: true, acceptsPrivacy: true,
       })).rejects.toThrow(NotFoundException);
     });
 
@@ -71,7 +73,7 @@ describe('InstitutionService', () => {
       const result = await service.createInstitution({
         name: 'Test Uni', slug: 'test-uni', type: 'EDUCATIONAL', city: 'Tunja',
         timezone: 'UTC', representativeName: 'John', representativeLastName: 'Doe',
-        email: 'director@test.edu', password: 'Pass@1234!',
+        email: 'director@test.edu', password: 'Pass@1234!', acceptsTerms: true, acceptsPrivacy: true,
       });
 
       expect(result).toEqual({ uid: 'inst-uid' });
@@ -81,6 +83,12 @@ describe('InstitutionService', () => {
       expect(prisma.userInstitution.create).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ contextRole: 'director' }) })
       );
+      expect(prisma.legalAcceptance.createMany).toHaveBeenCalledWith({
+        data: [
+          { credentialUid: 'cred-uid', document: 'TERMS', version: LEGAL_VERSIONS.TERMS },
+          { credentialUid: 'cred-uid', document: 'PRIVACY', version: LEGAL_VERSIONS.PRIVACY },
+        ],
+      });
     });
   });
 
@@ -88,7 +96,7 @@ describe('InstitutionService', () => {
     const venueDto = {
       name: 'Café', slug: 'e7-cafe', type: 'VENUE' as const, venueKind: 'CAFE' as const, city: 'Tunja',
       timezone: 'UTC', representativeName: 'A', representativeLastName: 'B',
-      email: 'a@b.com', password: 'Pass@1234!',
+      email: 'a@b.com', password: 'Pass@1234!', acceptsTerms: true, acceptsPrivacy: true,
     };
 
     it('nace con plan espacio, ACTIVE, plan elegido, sin prueba y con el paso pendiente', async () => {

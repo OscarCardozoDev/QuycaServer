@@ -22,7 +22,7 @@
             "url": "{{baseUrl}}/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"mail\": \"{{newUserMail}}\",\n  \"password\": \"{{newUserPassword}}\"\n}",
+              "raw": "{\n  \"mail\": \"{{newUserMail}}\",\n  \"password\": \"{{newUserPassword}}\",\n  \"acceptsTerms\": true,\n  \"acceptsPrivacy\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -54,6 +54,79 @@
           ]
         },
         {
+          "name": "Onboarding - la cuenta nueva empieza por verificar el correo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/onboarding"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Primero verify-email', () => pm.expect(pm.response.json().nextSteps[0]).to.equal('verify-email'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Correo sin verificar - 403 EMAIL_NOT_VERIFIED",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/user/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Código EMAIL_NOT_VERIFIED', () => pm.expect(pm.response.json().code).to.equal('EMAIL_NOT_VERIFIED'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register - sin aceptar los términos returns 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mail\": \"sin-terminos@usantoto.edu.co\",\n  \"password\": \"{{newUserPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
           "name": "Register - duplicate email returns 409",
           "request": {
             "method": "POST",
@@ -66,7 +139,7 @@
             "url": "{{baseUrl}}/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"mail\": \"{{newUserMail}}\",\n  \"password\": \"{{newUserPassword}}\"\n}",
+              "raw": "{\n  \"mail\": \"{{newUserMail}}\",\n  \"password\": \"{{newUserPassword}}\",\n  \"acceptsTerms\": true,\n  \"acceptsPrivacy\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -476,7 +549,7 @@
           ]
         },
         {
-          "name": "Create Own Profile (new user)",
+          "name": "Create Own Profile - 403 sin verificar el correo",
           "request": {
             "method": "POST",
             "header": [
@@ -510,44 +583,8 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
-                  "const json = pm.response.json();",
-                  "pm.test('Has uid', () => pm.expect(json.uid).to.be.a('string'));",
-                  "pm.environment.set('createdUserId', json.uid);",
-                  "pm.environment.set('newProfessorId', json.uid);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Create Own Profile - segunda vez devuelve 400/409",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/user/create",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Nuevo\",\n  \"lastName\": \"Profesor\",\n  \"username\": \"dupe_prof_api_001\",\n  \"gender\": \"M\",\n  \"telNumber\": \"3000000001\",\n  \"roleData\": {\n    \"career\": \"Artes\",\n    \"semester\": \"1\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Ya tiene perfil', () => pm.expect(pm.response.code).to.be.oneOf([400, 409]));"
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Código EMAIL_NOT_VERIFIED', () => pm.expect(pm.response.json().code).to.equal('EMAIL_NOT_VERIFIED'));"
                 ],
                 "type": "text/javascript"
               }
@@ -619,7 +656,8 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('newProfessorId', pm.response.json().uid);"
                 ],
                 "type": "text/javascript"
               }
@@ -631,7 +669,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/user/author/{{createdUserId}}"
+            "url": "{{baseUrl}}/user/author/{{newProfessorId}}"
           },
           "event": [
             {
@@ -651,7 +689,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/user/{{createdUserId}}"
+            "url": "{{baseUrl}}/user/{{newProfessorId}}"
           },
           "event": [
             {
@@ -1099,7 +1137,7 @@
             "url": "{{baseUrl}}/institutions",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Institución Test API\",\n  \"slug\": \"{{institutionSlug}}\",\n  \"type\": \"EDUCATIONAL\",\n  \"timezone\": \"America/Bogota\",\n  \"representativeName\": \"Rector\",\n  \"representativeLastName\": \"Test\",\n  \"email\": \"{{rectorMail}}\",\n  \"password\": \"{{rectorPassword}}\"\n}",
+              "raw": "{\n  \"name\": \"Institución Test API\",\n  \"slug\": \"{{institutionSlug}}\",\n  \"type\": \"EDUCATIONAL\",\n  \"timezone\": \"America/Bogota\",\n  \"representativeName\": \"Rector\",\n  \"representativeLastName\": \"Test\",\n  \"email\": \"{{rectorMail}}\",\n  \"password\": \"{{rectorPassword}}\",\n  \"acceptsTerms\": true,\n  \"acceptsPrivacy\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1147,7 +1185,7 @@
             "url": "{{baseUrl}}/institutions",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Dup\",\n  \"slug\": \"{{institutionSlug}}\",\n  \"type\": \"EDUCATIONAL\",\n  \"representativeName\": \"X\",\n  \"representativeLastName\": \"Y\",\n  \"email\": \"dup@test.com\",\n  \"password\": \"Test@1234!\"\n}",
+              "raw": "{\n  \"name\": \"Dup\",\n  \"slug\": \"{{institutionSlug}}\",\n  \"type\": \"EDUCATIONAL\",\n  \"representativeName\": \"X\",\n  \"representativeLastName\": \"Y\",\n  \"email\": \"dup@test.com\",\n  \"password\": \"Test@1234!\",\n  \"acceptsTerms\": true,\n  \"acceptsPrivacy\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3682,7 +3720,7 @@
             "url": "{{baseUrl}}/classes/create",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"groupId\": \"{{groupId}}\",\n  \"date\": \"2026-11-29\",\n  \"startTime\": \"08:00\",\n  \"endTime\": \"10:00\",\n  \"topic\": \"Introducción al color\"\n}",
+              "raw": "{\n  \"groupId\": \"{{groupId}}\",\n  \"date\": \"2026-12-23\",\n  \"startTime\": \"08:00\",\n  \"endTime\": \"10:00\",\n  \"topic\": \"Introducción al color\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -13,6 +13,7 @@ const mockAuthService = {
   getCredentialByEmail: jest.fn(),
   setCredentialData: jest.fn(),
   getOnboardingSteps: jest.fn(),
+  getOnboardingStepsOf: jest.fn(),
   sendVerificationCode: jest.fn(),
   verifyEmailCode: jest.fn(),
   getCredentialsWithoutProfile: jest.fn(),
@@ -46,7 +47,7 @@ describe('AuthController', () => {
         { provide: RefreshTokenService, useValue: mockRefreshTokenService },
         { provide: ConfigService, useValue: mockConfigService },
         // AuthGuard (send-code, verify-code) revisa si la cuenta está activa.
-        { provide: PrismaService, useValue: { users: { findUnique: jest.fn() } } },
+        { provide: PrismaService, useValue: { users: { findUnique: jest.fn() }, credentials: { findUnique: jest.fn() } } },
         { provide: AuditService, useValue: { recordAuth: jest.fn(), record: jest.fn() } },
       ],
     }).compile();
@@ -84,6 +85,14 @@ describe('AuthController', () => {
       await expect(controller.login(body, mockReqNoCookies, mockRes)).rejects.toMatchObject({
         message: 'Credenciales inválidas',
       });
+    });
+
+    it('con un correo inexistente también calcula bcrypt, para tardar lo mismo', async () => {
+      mockAuthService.getCredentialByEmail.mockResolvedValue(null);
+      const verify = jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(false);
+      await expect(controller.login(body, mockReqNoCookies, mockRes)).rejects.toMatchObject({ status: 401 });
+      expect(verify).toHaveBeenCalledWith('pass123', cryptoUtil.DUMMY_HASH);
+      expect(cryptoUtil.DUMMY_HASH).toMatch(/^\$2[aby]\$12\$.{53}$/);
     });
 
     it('email-not-found and wrong-password throw the same HTTP status (401)', async () => {
@@ -254,7 +263,7 @@ describe('AuthController', () => {
       expect(opts.secure).toBe(false);
     });
 
-    it('in production: sameSite is none and secure is true', async () => {
+    it('in production: sameSite is lax and secure is true en las tres cookies', async () => {
       mockConfigService.get.mockReturnValue('production');
       mockAuthService.getCredentialByEmail.mockResolvedValue({
         uid: 'u1', password: 'hashed', isEmailVerified: true,
@@ -263,9 +272,11 @@ describe('AuthController', () => {
       jest.spyOn(cryptoUtil, 'verifyText').mockResolvedValue(true);
       await controller.login({ mail: 'a@b.com', password: 'pass' }, mockReqNoCookies, mockRes);
 
-      const opts = mockRes.cookie.mock.calls[0][2];
-      expect(opts.sameSite).toBe('none');
-      expect(opts.secure).toBe(true);
+      expect(mockRes.cookie.mock.calls).toHaveLength(3);
+      for (const [, , opts] of mockRes.cookie.mock.calls) {
+        expect(opts.sameSite).toBe('lax');
+        expect(opts.secure).toBe(true);
+      }
     });
   });
 
@@ -276,7 +287,7 @@ describe('AuthController', () => {
       mockAuthService.getOnboardingSteps.mockResolvedValue(['verify-email']);
 
       await controller.register(
-        { mail: 'new@test.com', password: 'pass123' },
+        { mail: 'new@test.com', password: 'pass123', acceptsTerms: true, acceptsPrivacy: true },
         mockRes,
       );
 
@@ -288,6 +299,12 @@ describe('AuthController', () => {
         'refresh_token', 'refresh-token', expect.any(Object),
       );
     });
+  });
+
+  it('onboarding devuelve los pasos de la sesión', async () => {
+    mockAuthService.getOnboardingStepsOf.mockResolvedValue(['verify-email']);
+    await expect(controller.getOnboarding({ user: { uid: 'u1' } } as any)).resolves.toEqual({ nextSteps: ['verify-email'] });
+    expect(mockAuthService.getOnboardingStepsOf).toHaveBeenCalledWith('u1');
   });
 
   describe('refresh', () => {

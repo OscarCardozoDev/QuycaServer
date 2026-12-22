@@ -20,9 +20,10 @@ import { JwtService } from '@nestjs/jwt';
 import { AuthService, ResetCodeRejectedException } from './Auth.service';
 import { AuditService } from 'src/modules/audit/Audit.service';
 import type { AuditClient } from 'src/modules/audit/audit.types';
+import { AllowUnverified } from 'src/decorators/allow-unverified.decorator';
 import { SkipAudit } from 'src/decorators/skip-audit.decorator';
 import { RefreshTokenService } from './refresh-token.service';
-import { hashText, verifyText } from 'src/utils/crypto.util';
+import { DUMMY_HASH, hashText, verifyText } from 'src/utils/crypto.util';
 import {
   LoginDto,
   RegisterDto,
@@ -30,6 +31,7 @@ import {
   ForgotPasswordDto,
   ResetPasswordDto,
   AuthSessionResponseDto,
+  OnboardingResponseDto,
   PermissionsResponseDto,
 } from './Auth.dto';
 import { AuthGuard } from 'src/guards/jwt.guard';
@@ -59,11 +61,13 @@ export class AuthController {
   }
 
   // ── private helpers ───────────────────────────────────────────────────────
+  // `lax` en todos los entornos: el frontend y la API comparten origen, y así
+  // otro sitio no puede enviar un formulario con la sesión de la persona.
   private accessCookieOptions(isProduction: boolean) {
     return {
       httpOnly: true,
       secure: isProduction,
-      sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
+      sameSite: 'lax' as const,
       path: '/',
       maxAge: 1000 * 60 * 15, // 15 min, igual que el access token
     };
@@ -80,7 +84,7 @@ export class AuthController {
     return {
       httpOnly: true,
       secure: isProduction,
-      sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
+      sameSite: 'lax' as const,
       path: isProduction ? '/api/auth' : '/auth',
       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 días
     };
@@ -94,7 +98,7 @@ export class AuthController {
     return {
       httpOnly: false,
       secure: isProduction,
-      sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
+      sameSite: 'lax' as const,
       path: '/',
       maxAge: this.refreshCookieOptions(isProduction).maxAge,
     };
@@ -142,6 +146,9 @@ export class AuthController {
       this.configService.get<string>('config.nodeEnv') === 'production';
 
     if (!credential) {
+      // El mismo trabajo que con una cuenta real: sin esto, el tiempo de
+      // respuesta delata qué correos existen.
+      await verifyText(auth.password, DUMMY_HASH);
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
@@ -272,7 +279,21 @@ export class AuthController {
     return { message: 'Logged out' };
   }
 
+  // Al recargar a mitad del registro, el frontend pregunta acá qué falta.
   @AnySession()
+  @AllowUnverified()
+  @Get('onboarding')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Pasos pendientes de la sesión' })
+  @ApiResponse({ status: 200, type: OnboardingResponseDto })
+  async getOnboarding(
+    @Req() req: AuthenticatedRequest,
+  ): Promise<OnboardingResponseDto> {
+    return { nextSteps: await this.authService.getOnboardingStepsOf(req.user.uid) };
+  }
+
+  @AnySession()
+  @AllowUnverified()
   @Post('send-code')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Enviar código de verificación por correo' })
@@ -282,6 +303,7 @@ export class AuthController {
   }
 
   @AnySession()
+  @AllowUnverified()
   @Post('verify-code')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Verificar código de correo' })

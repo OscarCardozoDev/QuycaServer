@@ -235,6 +235,24 @@ model Credentials {
   finishedAt         DateTime?
 }
 
+enum LegalDocument {
+  TERMS
+  PRIVACY
+}
+
+/// Prueba de que la persona aceptó un documento, por versión. Es de la persona,
+/// no de una institución: sin `institutionId` y fuera de SCOPED_MODELS.
+/// Ver documentacion/Decisiones/Aceptacion-de-Terminos.md
+model LegalAcceptance {
+  uid           String        @id @default(uuid()) @db.Uuid
+  credentialUid String        @db.Uuid
+  document      LegalDocument
+  version       String        @db.VarChar(20)
+  acceptedAt    DateTime      @default(now())
+
+  @@unique([credentialUid, document, version])
+}
+
 model VerificationCodes {
   uid           String    @id @default(uuid()) @db.Uuid
   credentialUid String    @db.Uuid

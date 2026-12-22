@@ -27,7 +27,7 @@ describe('city en los DTO de institución', () => {
 });
 
 describe('venueKind en el registro', () => {
-  const v = { ...base, city: 'Tunja' };
+  const v = { ...base, city: 'Tunja', acceptsTerms: true, acceptsPrivacy: true };
   it('type VENUE exige un venueKind válido', async () => {
     expect(await errs(CreateInstitutionDto, { ...v, type: 'VENUE' })).toContain('venueKind');
     expect(await errs(CreateInstitutionDto, { ...v, type: 'VENUE', venueKind: 'PUB' })).toContain('venueKind');

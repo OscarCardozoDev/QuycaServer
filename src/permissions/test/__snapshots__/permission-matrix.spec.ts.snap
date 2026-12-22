@@ -387,6 +387,15 @@ exports[`matriz de permisos por ruta (F2.0) coincide con la matriz congelada 1`]
     ],
     "platformPermission": null,
   },
+  "GET /auth/onboarding": {
+    "contextRoles": [],
+    "crossTenant": false,
+    "feature": null,
+    "guards": [
+      "AuthGuard",
+    ],
+    "platformPermission": null,
+  },
   "GET /auth/permissions": {
     "contextRoles": [],
     "crossTenant": false,

@@ -124,6 +124,10 @@ export class GetProductsDto {
   @ApiPropertyOptional({ example: 10, default: 10 })
   @IsOptional()
   @Transform(({ value }) => Number(value))
+  @IsInt()
+  @Min(1)
+  // La ruta es pública: sin tope, una petición pide la galería entera.
+  @Max(60)
   limit?: number = 10;
 
   @ApiPropertyOptional({ example: 'a270cbc6-60b1-4853-93e7-2ab2ae2afa4e"' })

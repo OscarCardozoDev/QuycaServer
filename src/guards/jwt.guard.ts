@@ -3,12 +3,15 @@ import {
   ExecutionContext,
   Injectable,
   UnauthorizedException,
+  ForbiddenException,
   InternalServerErrorException,
   Inject,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { ALLOW_UNVERIFIED_KEY } from 'src/decorators/allow-unverified.decorator';
 import type {
   AuthenticatedRequest,
   JwtPayload,
@@ -20,6 +23,7 @@ export class AuthGuard implements CanActivate {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     @Inject(PrismaService) private readonly prisma: PrismaService,
+    private readonly reflector: Reflector,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -48,16 +52,37 @@ export class AuthGuard implements CanActivate {
     }
 
     // Una cuenta desactivada pierde la sesión en el acto, no cuando vence el
-    // access token (hasta 15 min). Es un lookup por clave primaria por
+    // access token (hasta 15 min). Son dos lookups por clave primaria por
     // request; `TenantGuard` ya hace otro. Sin fila en `Users` (onboarding,
     // antes del perfil) no hay nada que revisar.
-    const user = await this.prisma.users.findUnique({
-      where: { uid: payload.uid },
-      select: { isActive: true, name: true, lastName: true },
-    });
+    const [user, credential] = await Promise.all([
+      this.prisma.users.findUnique({
+        where: { uid: payload.uid },
+        select: { isActive: true, name: true, lastName: true },
+      }),
+      this.prisma.credentials.findUnique({
+        where: { uid: payload.uid },
+        select: { isEmailVerified: true },
+      }),
+    ]);
     if (user && !user.isActive) {
       throw new UnauthorizedException('La cuenta está desactivada');
     }
+
+    // Sin verificar, la cuenta puede tener el correo de otra persona. Lo seguro
+    // es el comportamiento por defecto; la excepción se marca en la ruta.
+    const allowUnverified = this.reflector.getAllAndOverride<boolean>(
+      ALLOW_UNVERIFIED_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+    if (!allowUnverified && !credential?.isEmailVerified) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'Verifica tu correo para continuar',
+      });
+    }
+
     if (user) request.auditActorName = `${user.name} ${user.lastName}`.trim();
 
     // Autorizar no es trabajo de este guard: el rol de la institución lo

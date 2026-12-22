@@ -19,6 +19,8 @@ export default registerAs('config', () => ({
   nodeEnv: process.env.NODE_ENV,
   resendKey: process.env.RESEND_API_KEY,
   emailFrom: process.env.RESEND_EMAIL_FROM,
+  /** Etapa gratuita: los planes con precio se eligen sin pagar. Apagada por defecto. */
+  plansFree: process.env.PLANS_FREE === 'true',
   semesterEndDate: process.env.SEMESTER_END_DATE,
   roles: {
     super_admin: process.env.ID_SUPER_ADMIN,

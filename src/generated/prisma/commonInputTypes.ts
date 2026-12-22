@@ -253,6 +253,23 @@ export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
 }
 
+export type EnumLegalDocumentFilter<$PrismaModel = never> = {
+  equals?: $Enums.LegalDocument | Prisma.EnumLegalDocumentFieldRefInput<$PrismaModel>
+  in?: $Enums.LegalDocument[] | Prisma.ListEnumLegalDocumentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LegalDocument[] | Prisma.ListEnumLegalDocumentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLegalDocumentFilter<$PrismaModel> | $Enums.LegalDocument
+}
+
+export type EnumLegalDocumentWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LegalDocument | Prisma.EnumLegalDocumentFieldRefInput<$PrismaModel>
+  in?: $Enums.LegalDocument[] | Prisma.ListEnumLegalDocumentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LegalDocument[] | Prisma.ListEnumLegalDocumentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLegalDocumentWithAggregatesFilter<$PrismaModel> | $Enums.LegalDocument
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLegalDocumentFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLegalDocumentFilter<$PrismaModel>
+}
+
 export type IntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -1032,6 +1049,23 @@ export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumLegalDocumentFilter<$PrismaModel = never> = {
+  equals?: $Enums.LegalDocument | Prisma.EnumLegalDocumentFieldRefInput<$PrismaModel>
+  in?: $Enums.LegalDocument[] | Prisma.ListEnumLegalDocumentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LegalDocument[] | Prisma.ListEnumLegalDocumentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLegalDocumentFilter<$PrismaModel> | $Enums.LegalDocument
+}
+
+export type NestedEnumLegalDocumentWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LegalDocument | Prisma.EnumLegalDocumentFieldRefInput<$PrismaModel>
+  in?: $Enums.LegalDocument[] | Prisma.ListEnumLegalDocumentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LegalDocument[] | Prisma.ListEnumLegalDocumentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLegalDocumentWithAggregatesFilter<$PrismaModel> | $Enums.LegalDocument
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLegalDocumentFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLegalDocumentFilter<$PrismaModel>
 }
 
 export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {

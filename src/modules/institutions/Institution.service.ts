@@ -13,6 +13,7 @@ import {
 } from './Institution.interface';
 import { CreateInstitutionDto } from './Institution.dto';
 import { toPlanFeatures } from './plan-features';
+import { legalAcceptancesOf } from 'src/common/legal';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
 import {
   DIRECTOR_ROLE,
@@ -99,6 +100,8 @@ export class InstitutionService {
         data: { mail: data.email, password: hashedPassword },
         select: { uid: true },
       });
+
+      await tx.legalAcceptance.createMany({ data: legalAcceptancesOf(credential.uid) });
 
       await tx.users.create({
         data: {
@@ -521,8 +524,16 @@ export class InstitutionService {
 
     return plans.map((plan) => ({
       ...plan,
+      // Se puede elegir hoy sin pagar. Con precio y `true`, la pantalla muestra
+      // "Gratis por ahora" y el precio tachado.
+      isFreeNow: !this.requiresPayment(plan),
       featureLabels: toPlanFeatures(plan.features),
     }));
+  }
+
+  /** `PLANS_FREE=true` deja elegir los planes con precio sin cobrar. */
+  private requiresPayment(plan: { priceUsd: unknown }): boolean {
+    return !this.configService.get<boolean>('config.plansFree') && Number(plan.priceUsd ?? 0) > 0;
   }
 
   /**
@@ -532,9 +543,9 @@ export class InstitutionService {
    * Institution es modelo bootstrap: no pasa por la extensión, el where va
    * explícito. El institutionId lo resuelve el TenantGuard desde el header.
    *
-   * Solo los planes gratuitos: no hay pasarela, y un plan pago activado sin
-   * cobrar es peor que no tenerlo. Un plan pago lo asigna el
-   * Superadministrador con `assignPlan`, después de cobrarlo por fuera.
+   * Con `PLANS_FREE` apagado, solo los planes gratuitos: no hay pasarela. Un
+   * plan pago lo asigna el Superadministrador con `assignPlan`, después de
+   * cobrarlo por fuera. No toca `status` ni `trialEndsAt`.
    */
   async changePlan(
     institutionId: string,
@@ -552,9 +563,9 @@ export class InstitutionService {
       where: { slug: planSlug },
     });
     if (!plan) throw new NotFoundException(`Plan "${planSlug}" not found`);
-    if (Number(plan.priceUsd ?? 0) > 0) {
+    if (this.requiresPayment(plan)) {
       throw new HttpException(
-        `El plan ${plan.name} es pago y todavía no se puede contratar desde acá. Escribinos para activarlo.`,
+        `El plan ${plan.name} es pago y todavía no se puede contratar desde aquí. Escríbenos para activarlo.`,
         HttpStatus.PAYMENT_REQUIRED,
       );
     }

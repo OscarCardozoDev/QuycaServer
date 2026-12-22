@@ -1,4 +1,5 @@
 import {
+  Equals,
   IsString,
   IsEmail,
   IsIn,
@@ -89,6 +90,14 @@ export class CreateInstitutionDto {
   @MinLength(8)
   @MaxLength(MAX_PASSWORD)
   password: string;
+
+  @ApiProperty({ example: true, description: 'Acepta los términos y condiciones' })
+  @Equals(true, { message: 'Debes aceptar los términos y condiciones' })
+  acceptsTerms: boolean;
+
+  @ApiProperty({ example: true, description: 'Autoriza el tratamiento de sus datos' })
+  @Equals(true, { message: 'Debes autorizar el tratamiento de tus datos' })
+  acceptsPrivacy: boolean;
 }
 
 export class UpdateInstitutionDto {

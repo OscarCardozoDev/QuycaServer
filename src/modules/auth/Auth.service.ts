@@ -18,6 +18,7 @@ import {
 import { resolveOnboardingSteps, OnboardingStep } from './onboarding-steps';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
 import { hashText } from 'src/utils/crypto.util';
+import { legalAcceptancesOf } from 'src/common/legal';
 import { randomInt } from 'crypto';
 import { can } from 'src/permissions/permissions';
 
@@ -138,10 +139,25 @@ export class AuthService {
     });
   }
 
-  async setCredentialData(auth: RegisterDto): Promise<{ uid: string }> {
-    return this.prismaService.credentials.create({
-      data: auth,
-      select: { uid: true },
+  /** Los pasos de una sesión ya abierta, para retomar el registro al recargar. */
+  async getOnboardingStepsOf(uid: string): Promise<OnboardingStep[]> {
+    const credential = await this.prismaService.credentials.findUnique({
+      where: { uid },
+      select: { mail: true },
+    });
+    if (!credential) throw new NotFoundException('Credencial no encontrada');
+    return this.getOnboardingSteps(uid, credential.mail);
+  }
+
+  /** La cuenta y la prueba de que aceptó los documentos nacen juntas o no nacen. */
+  async setCredentialData({ mail, password }: RegisterDto): Promise<{ uid: string }> {
+    return this.prismaService.$transaction(async (tx) => {
+      const credential = await tx.credentials.create({
+        data: { mail, password },
+        select: { uid: true },
+      });
+      await tx.legalAcceptance.createMany({ data: legalAcceptancesOf(credential.uid) });
+      return credential;
     });
   }
 
@@ -172,7 +188,7 @@ export class AuthService {
     });
     if (recent >= MAX_CODES_PER_HOUR) {
       throw new HttpException(
-        'Pediste demasiados códigos. Esperá una hora o usá el último que te llegó.',
+        'Pediste demasiados códigos. Espera una hora o usa el último que te llegó.',
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
@@ -204,24 +220,29 @@ export class AuthService {
     const active =
       latest && !latest.usedAt && latest.expiresAt > new Date() ? latest : null;
 
-    const record = active && active.code === code ? active : null;
+    if (!active) throw new BadRequestException('Código inválido o expirado');
 
-    if (!record) {
-      // Sin tope, 6 dígitos se adivinan probando: al quinto fallo el código
-      // se anula y hay que pedir otro.
-      if (active) {
-        const attempts = active.attempts + 1;
-        await this.prismaService.verificationCodes.update({
-          where: { uid: active.uid },
-          data: { attempts, ...(attempts >= MAX_CODE_ATTEMPTS && { usedAt: new Date() }) },
-        });
-        if (attempts >= MAX_CODE_ATTEMPTS) throw this.tooManyAttempts();
-      }
+    // Sin tope, 6 dígitos se adivinan probando. El intento se cobra ANTES de
+    // comparar, con la condición en el `where`: varias peticiones a la vez no
+    // pueden evaluar más de MAX_CODE_ATTEMPTS códigos entre todas.
+    const claimed = await this.prismaService.verificationCodes.updateMany({
+      where: { uid: active.uid, usedAt: null, attempts: { lt: MAX_CODE_ATTEMPTS } },
+      data: { attempts: { increment: 1 } },
+    });
+    if (claimed.count === 0) throw this.tooManyAttempts();
+
+    if (active.code !== code) {
+      // Al quinto fallo el código se anula y hay que pedir otro.
+      const exhausted = await this.prismaService.verificationCodes.updateMany({
+        where: { uid: active.uid, usedAt: null, attempts: { gte: MAX_CODE_ATTEMPTS } },
+        data: { usedAt: new Date() },
+      });
+      if (exhausted.count > 0) throw this.tooManyAttempts();
       throw new BadRequestException('Código inválido o expirado');
     }
 
     await this.prismaService.verificationCodes.update({
-      where: { uid: record.uid },
+      where: { uid: active.uid },
       data: { usedAt: new Date() },
     });
 
@@ -235,7 +256,7 @@ export class AuthService {
 
   private tooManyAttempts(): HttpException {
     return new HttpException(
-      'Demasiados intentos con este código. Pedí uno nuevo.',
+      'Demasiados intentos con este código. Pide uno nuevo.',
       HttpStatus.TOO_MANY_REQUESTS,
     );
   }
@@ -256,12 +277,16 @@ export class AuthService {
     });
     if (!credential) return; // Do not reveal whether the email exists
 
-    await this.createAndSendCode({
+    // Sin esperar: tardar lo que tarda Resend solo cuando la cuenta existe
+    // delata qué correos tienen cuenta. El fallo queda en el log.
+    void this.createAndSendCode({
       credentialUid: credential.uid,
       toEmail: mail,
       subject: 'Recuperar contraseña - Quyca',
       text: `Tu código para recuperar la contraseña es: {CODE}\n\nEste código expira en 10 minutos.\n\nSi no solicitaste este cambio, ignora este correo.`,
-    });
+    }).catch((error) =>
+      console.error('Error enviando el código de recuperación:', error),
+    );
   }
 
   async resetPassword(
