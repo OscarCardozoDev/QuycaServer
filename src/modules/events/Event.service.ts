@@ -1,3 +1,4 @@
+import { setAuditTarget } from 'src/decorators/audit-target';
 import {
   Injectable,
   Inject,
@@ -538,8 +539,9 @@ export class EventService {
       created = await this.prisma.$transaction(async (tx) => {
         const createdEvent = await tx.events.create({
           data: { ...event, status },
-          select: { uid: true },
+          select: { uid: true, name: true },
         });
+        setAuditTarget({ type: 'event', id: createdEvent.uid, label: createdEvent.name });
 
         await tx.eventStatusChange.create({
           data: {
@@ -1481,6 +1483,8 @@ export class EventService {
     if (event.createdById !== actor.uid) {
       throw new ForbiddenException('Only the creator edits this event');
     }
+    // Toda escritura sobre un evento pasa por acá: el registro de auditoría lleva su nombre.
+    setAuditTarget({ type: 'event', id: event.uid, label: event.name });
     return event;
   }
 

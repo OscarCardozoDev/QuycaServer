@@ -17,9 +17,13 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { AuthService } from './Auth.service';
+import { AuthService, ResetCodeRejectedException } from './Auth.service';
+import { AuditService } from 'src/modules/audit/Audit.service';
+import type { AuditClient } from 'src/modules/audit/audit.types';
+import { AllowUnverified } from 'src/decorators/allow-unverified.decorator';
+import { SkipAudit } from 'src/decorators/skip-audit.decorator';
 import { RefreshTokenService } from './refresh-token.service';
-import { hashText, verifyText } from 'src/utils/crypto.util';
+import { DUMMY_HASH, hashText, verifyText } from 'src/utils/crypto.util';
 import {
   LoginDto,
   RegisterDto,
@@ -27,6 +31,7 @@ import {
   ForgotPasswordDto,
   ResetPasswordDto,
   AuthSessionResponseDto,
+  OnboardingResponseDto,
   PermissionsResponseDto,
 } from './Auth.dto';
 import { AuthGuard } from 'src/guards/jwt.guard';
@@ -48,14 +53,21 @@ export class AuthController {
     private readonly authService: AuthService,
     private jwtService: JwtService,
     private readonly refreshTokenService: RefreshTokenService,
+    private readonly audit: AuditService,
   ) {}
 
+  private client(req: Request): AuditClient {
+    return { ip: req.ip ?? null, userAgent: req.headers['user-agent']?.slice(0, 512) ?? null };
+  }
+
   // ── private helpers ───────────────────────────────────────────────────────
+  // `lax` en todos los entornos: el frontend y la API comparten origen, y así
+  // otro sitio no puede enviar un formulario con la sesión de la persona.
   private accessCookieOptions(isProduction: boolean) {
     return {
       httpOnly: true,
       secure: isProduction,
-      sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
+      sameSite: 'lax' as const,
       path: '/',
       maxAge: 1000 * 60 * 15, // 15 min, igual que el access token
     };
@@ -72,7 +84,7 @@ export class AuthController {
     return {
       httpOnly: true,
       secure: isProduction,
-      sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
+      sameSite: 'lax' as const,
       path: isProduction ? '/api/auth' : '/auth',
       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 días
     };
@@ -86,7 +98,7 @@ export class AuthController {
     return {
       httpOnly: false,
       secure: isProduction,
-      sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
+      sameSite: 'lax' as const,
       path: '/',
       maxAge: this.refreshCookieOptions(isProduction).maxAge,
     };
@@ -120,11 +132,13 @@ export class AuthController {
   // fuerza bruta sobre una cuenta sin bloquear al resto del laboratorio.
   @Throttle({ default: { limit: 5, ttl: 300_000 } })
   @Public()
+  @SkipAudit()
   @Post('login')
   @ApiOperation({ summary: 'Iniciar sesión' })
   @ApiResponse({ status: 201, type: AuthSessionResponseDto })
   async login(
     @Body() auth: LoginDto,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AuthSessionResponseDto> {
     const credential = await this.authService.getCredentialByEmail(auth.mail);
@@ -132,16 +146,22 @@ export class AuthController {
       this.configService.get<string>('config.nodeEnv') === 'production';
 
     if (!credential) {
+      // El mismo trabajo que con una cuenta real: sin esto, el tiempo de
+      // respuesta delata qué correos existen.
+      await verifyText(auth.password, DUMMY_HASH);
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
+    const client = this.client(req);
     const isValid = await verifyText(auth.password, credential.password);
     if (!isValid) {
+      this.audit.recordAuth({ kind: 'login_failed', email: auth.mail, reason: 'wrong_password', client });
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
     // Después de la contraseña, para no revelar qué cuentas existen.
     if (credential.isActive === false) {
+      this.audit.recordAuth({ kind: 'login_failed', email: auth.mail, reason: 'account_disabled', client });
       throw new ForbiddenException('La cuenta está desactivada');
     }
 
@@ -151,6 +171,7 @@ export class AuthController {
     );
 
     this.setSessionCookies(res, isProduction, tokens);
+    this.audit.recordAuth({ kind: 'login', userId: credential.uid, client });
 
     return {
       message: 'Login successful',
@@ -198,6 +219,7 @@ export class AuthController {
   // abuso de esta ruta queda del lado de nginx (zona `api`, no `auth` —
   // Fase 2 del plan).
   @Public()
+  @SkipAudit()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Rotar el par access/refresh token' })
@@ -233,6 +255,7 @@ export class AuthController {
   // Tampoco se decora: mismo motivo que 'refresh' arriba, un cierre de
   // sesión en tanda (fin de una clase) no puede toparse con un límite.
   @Public()
+  @SkipAudit()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cerrar sesión' })
@@ -248,14 +271,29 @@ export class AuthController {
     // revokeByToken() nunca lanza, así que logout siempre limpia y
     // devuelve 200, con cookie o sin ella, válida o no.
     if (rawToken) {
-      await this.refreshTokenService.revokeByToken(rawToken);
+      const session = await this.refreshTokenService.revokeByToken(rawToken);
+      if (session) this.audit.recordAuth({ kind: 'logout', userId: session.uid, client: this.client(req) });
     }
 
     this.clearSessionCookies(res, isProduction);
     return { message: 'Logged out' };
   }
 
+  // Al recargar a mitad del registro, el frontend pregunta acá qué falta.
   @AnySession()
+  @AllowUnverified()
+  @Get('onboarding')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Pasos pendientes de la sesión' })
+  @ApiResponse({ status: 200, type: OnboardingResponseDto })
+  async getOnboarding(
+    @Req() req: AuthenticatedRequest,
+  ): Promise<OnboardingResponseDto> {
+    return { nextSteps: await this.authService.getOnboardingStepsOf(req.user.uid) };
+  }
+
+  @AnySession()
+  @AllowUnverified()
   @Post('send-code')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Enviar código de verificación por correo' })
@@ -265,6 +303,7 @@ export class AuthController {
   }
 
   @AnySession()
+  @AllowUnverified()
   @Post('verify-code')
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Verificar código de correo' })
@@ -308,10 +347,12 @@ export class AuthController {
   // intentos.
   @Throttle({ default: { limit: 3, ttl: 900_000 } })
   @Public()
+  @SkipAudit()
   @Post('forgot-password')
   @ApiOperation({ summary: 'Solicitar código de recuperación de contraseña' })
-  async forgotPassword(@Body() dto: ForgotPasswordDto) {
+  async forgotPassword(@Body() dto: ForgotPasswordDto, @Req() req: Request) {
     await this.authService.sendPasswordResetCode(dto.mail);
+    this.audit.recordAuth({ kind: 'password_code_requested', email: dto.mail, client: this.client(req) });
     return { message: 'Código enviado' };
   }
 
@@ -319,10 +360,20 @@ export class AuthController {
   // 6 dígitos es un blanco de fuerza bruta si no se limita.
   @Throttle({ default: { limit: 3, ttl: 900_000 } })
   @Public()
+  @SkipAudit()
   @Post('reset-password')
   @ApiOperation({ summary: 'Resetear contraseña con código de verificación' })
-  async resetPassword(@Body() dto: ResetPasswordDto) {
-    await this.authService.resetPassword(dto.mail, dto.code, dto.newPassword);
+  async resetPassword(@Body() dto: ResetPasswordDto, @Req() req: Request) {
+    const client = this.client(req);
+    try {
+      await this.authService.resetPassword(dto.mail, dto.code, dto.newPassword);
+    } catch (error) {
+      if (error instanceof ResetCodeRejectedException) {
+        this.audit.recordAuth({ kind: 'password_code_failed', email: dto.mail, reason: error.reason, client });
+      }
+      throw error;
+    }
+    this.audit.recordAuth({ kind: 'password_changed', email: dto.mail, client });
     return { message: 'Contraseña actualizada' };
   }
 }

@@ -1,3 +1,4 @@
+import { setAuditTarget } from 'src/decorators/audit-target';
 import {
   Injectable,
   Inject,
@@ -473,8 +474,9 @@ export class ProductService {
       // 1️⃣ Producto
       const createdProduct = await tx.products.create({
         data: parsedProduct,
-        select: { uid: true },
+        select: { uid: true, name: true },
       });
+      setAuditTarget({ type: 'product', id: createdProduct.uid, label: createdProduct.name });
 
       // 2️⃣ Autores
       if (authors?.length) {
@@ -1680,6 +1682,7 @@ export class ProductService {
       where: { uid: productId, authors: { some: { userId } } },
       select: {
         uid: true,
+        name: true,
         status: true,
         videoUrl: true,
         photos: {
@@ -1688,6 +1691,7 @@ export class ProductService {
         tracks: { select: { uid: true, audioUrl: true } },
       },
     });
+    if (product) setAuditTarget({ type: 'product', id: product.uid, label: product.name });
     if (!product) throw new NotFoundException('Product not found');
 
     if (product.status !== ProductStatus.DRAFT) {

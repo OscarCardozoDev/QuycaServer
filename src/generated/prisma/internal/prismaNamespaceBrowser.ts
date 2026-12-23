@@ -55,6 +55,7 @@ export const ModelName = {
   Roles: 'Roles',
   Users: 'Users',
   Credentials: 'Credentials',
+  LegalAcceptance: 'LegalAcceptance',
   VerificationCodes: 'VerificationCodes',
   Groups: 'Groups',
   UsersGroups: 'UsersGroups',
@@ -172,6 +173,17 @@ export const CredentialsScalarFieldEnum = {
 } as const
 
 export type CredentialsScalarFieldEnum = (typeof CredentialsScalarFieldEnum)[keyof typeof CredentialsScalarFieldEnum]
+
+
+export const LegalAcceptanceScalarFieldEnum = {
+  uid: 'uid',
+  credentialUid: 'credentialUid',
+  document: 'document',
+  version: 'version',
+  acceptedAt: 'acceptedAt'
+} as const
+
+export type LegalAcceptanceScalarFieldEnum = (typeof LegalAcceptanceScalarFieldEnum)[keyof typeof LegalAcceptanceScalarFieldEnum]
 
 
 export const VerificationCodesScalarFieldEnum = {
@@ -646,6 +658,8 @@ export const LessonStudyItemScalarFieldEnum = {
   userId: 'userId',
   slug: 'slug',
   isRecommendation: 'isRecommendation',
+  config: 'config',
+  configKey: 'configKey',
   createdAt: 'createdAt'
 } as const
 

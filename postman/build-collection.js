@@ -85,7 +85,7 @@ const authFolder = {
       method: 'POST',
       url: '{{baseUrl}}/auth/register',
       headers: jsonHeader(),
-      body: { mail: '{{newUserMail}}', password: '{{newUserPassword}}' },
+      body: { mail: '{{newUserMail}}', password: '{{newUserPassword}}', acceptsTerms: true, acceptsPrivacy: true },
       preRequest: [
         "pm.environment.set('newUserMail', 'test_' + Date.now() + '@usantoto.edu.co');",
       ],
@@ -96,11 +96,37 @@ const authFolder = {
       ],
     }),
     makeItem({
+      name: 'Onboarding - la cuenta nueva empieza por verificar el correo',
+      method: 'GET',
+      url: '{{baseUrl}}/auth/onboarding',
+      tests: [
+        "pm.test('Status 200', () => pm.response.to.have.status(200));",
+        "pm.test('Primero verify-email', () => pm.expect(pm.response.json().nextSteps[0]).to.equal('verify-email'));",
+      ],
+    }),
+    makeItem({
+      name: 'Correo sin verificar - 403 EMAIL_NOT_VERIFIED',
+      method: 'GET',
+      url: '{{baseUrl}}/user/me',
+      tests: [
+        "pm.test('Status 403', () => pm.response.to.have.status(403));",
+        "pm.test('Código EMAIL_NOT_VERIFIED', () => pm.expect(pm.response.json().code).to.equal('EMAIL_NOT_VERIFIED'));",
+      ],
+    }),
+    makeItem({
+      name: 'Register - sin aceptar los términos returns 400',
+      method: 'POST',
+      url: '{{baseUrl}}/auth/register',
+      headers: jsonHeader(),
+      body: { mail: 'sin-terminos@usantoto.edu.co', password: '{{newUserPassword}}' },
+      tests: ["pm.test('Status 400', () => pm.response.to.have.status(400));"],
+    }),
+    makeItem({
       name: 'Register - duplicate email returns 409',
       method: 'POST',
       url: '{{baseUrl}}/auth/register',
       headers: jsonHeader(),
-      body: { mail: '{{newUserMail}}', password: '{{newUserPassword}}' },
+      body: { mail: '{{newUserMail}}', password: '{{newUserPassword}}', acceptsTerms: true, acceptsPrivacy: true },
       tests: [
         "pm.test('Status 409/500 on duplicate', () => pm.expect(pm.response.code).to.be.oneOf([409, 500]));",
       ],
@@ -217,8 +243,9 @@ const userFolder = {
     // `POST /user/create`, que toma el uid del JWT (@CurrentUser) y no del
     // body — o sea que el usuario tiene que estar logueado como sí mismo.
     //
-    // Sigue publicando `createdUserId` y `newProfessorId`, que son de los que
-    // dependen Groups, Products y Events más abajo.
+    // La cuenta recién registrada no tiene el correo verificado (el código llega
+    // por correo), así que el perfil responde 403. `newProfessorId`, del que
+    // dependen Groups, Products y Events, sale de la cuenta admin.
     makeItem({
       name: '🔐 Login as New User',
       method: 'POST', url: '{{baseUrl}}/auth/login',
@@ -227,7 +254,7 @@ const userFolder = {
       tests: ["pm.test('Login OK', () => pm.response.to.have.status(201));"],
     }),
     makeItem({
-      name: 'Create Own Profile (new user)',
+      name: 'Create Own Profile - 403 sin verificar el correo',
       method: 'POST',
       url: '{{baseUrl}}/user/create',
       headers: jsonHeader(),
@@ -244,24 +271,8 @@ const userFolder = {
         roleData: { career: 'Artes', semester: '1' },
       },
       tests: [
-        "pm.test('Status 201', () => pm.response.to.have.status(201));",
-        "const json = pm.response.json();",
-        "pm.test('Has uid', () => pm.expect(json.uid).to.be.a('string'));",
-        "pm.environment.set('createdUserId', json.uid);",
-        "pm.environment.set('newProfessorId', json.uid);",
-      ],
-    }),
-    makeItem({
-      name: 'Create Own Profile - segunda vez devuelve 400/409',
-      method: 'POST', url: '{{baseUrl}}/user/create',
-      headers: jsonHeader(),
-      body: {
-        name: 'Nuevo', lastName: 'Profesor', username: 'dupe_prof_api_001',
-        gender: 'M', telNumber: '3000000001',
-        roleData: { career: 'Artes', semester: '1' },
-      },
-      tests: [
-        "pm.test('Ya tiene perfil', () => pm.expect(pm.response.code).to.be.oneOf([400, 409]));",
+        "pm.test('Status 403', () => pm.response.to.have.status(403));",
+        "pm.test('Código EMAIL_NOT_VERIFIED', () => pm.expect(pm.response.json().code).to.equal('EMAIL_NOT_VERIFIED'));",
       ],
     }),
     // ── Admin ──────────────────────────────────────────────────────────────────
@@ -277,11 +288,14 @@ const userFolder = {
     makeItem({
       name: 'Get Me (admin)',
       method: 'GET', url: '{{baseUrl}}/user/me',
-      tests: ["pm.test('Status 200', () => pm.response.to.have.status(200));"],
+      tests: [
+        "pm.test('Status 200', () => pm.response.to.have.status(200));",
+        "pm.environment.set('newProfessorId', pm.response.json().uid);",
+      ],
     }),
     makeItem({
       name: 'Get Author Info (public)',
-      method: 'GET', url: '{{baseUrl}}/user/author/{{createdUserId}}',
+      method: 'GET', url: '{{baseUrl}}/user/author/{{newProfessorId}}',
       tests: [
         "pm.test('Status 200', () => pm.response.to.have.status(200));",
         "pm.test('Has name', () => pm.expect(pm.response.json().name).to.be.a('string'));",
@@ -289,7 +303,7 @@ const userFolder = {
     }),
     makeItem({
       name: 'Get User by UID (public)',
-      method: 'GET', url: '{{baseUrl}}/user/{{createdUserId}}',
+      method: 'GET', url: '{{baseUrl}}/user/{{newProfessorId}}',
       tests: ["pm.test('Status 200', () => pm.response.to.have.status(200));"],
     }),
     makeItem({
@@ -417,6 +431,8 @@ const institutionsFolder = {
         representativeLastName: 'Test',
         email: '{{rectorMail}}',
         password: '{{rectorPassword}}',
+        acceptsTerms: true,
+        acceptsPrivacy: true,
       },
       tests: [
         "pm.test('Status 201', () => pm.response.to.have.status(201));",
@@ -432,6 +448,7 @@ const institutionsFolder = {
       body: {
         name: 'Dup', slug: '{{institutionSlug}}', type: 'EDUCATIONAL',
         representativeName: 'X', representativeLastName: 'Y', email: 'dup@test.com', password: 'Test@1234!',
+        acceptsTerms: true, acceptsPrivacy: true,
       },
       tests: [
         "pm.test('Status 409 on duplicate slug', () => pm.response.to.have.status(409));",

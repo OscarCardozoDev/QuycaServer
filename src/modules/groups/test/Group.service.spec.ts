@@ -372,6 +372,7 @@ describe('GroupService — tenant & membership enforcement', () => {
       expect(prisma.groups.update).toHaveBeenCalledWith({
         where: { uid: 'g1' },
         data: { name: 'Nuevo nombre' },
+        select: { name: true },
       });
       expect(result).toEqual({ uid: 'g1' });
     });

@@ -1991,7 +1991,7 @@ export type $ProductsPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     feedback: string | null
     isActive: boolean
     /**
-     * Moderación (AB#64): oculta de lo público sin tocar el estado de revisión.
+     * Moderación: oculta de lo público sin tocar el estado de revisión.
      */
     hiddenAt: Date | null
     hiddenBy: string | null

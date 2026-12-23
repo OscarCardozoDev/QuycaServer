@@ -33,6 +33,8 @@ import { PlatformController } from 'src/modules/platform/Platform.controller';
 import { NotificationsController } from 'src/modules/notifications/notifications.controller';
 import { PendingController } from 'src/modules/pending/Pending.controller';
 import { PlaceController } from 'src/modules/places/Place.controller';
+import { AuditController } from 'src/modules/audit/Audit.controller';
+import { AuditPlatformController } from 'src/modules/audit/Audit.platform.controller';
 import { ACCESS_KEY, PERMISSION_KEY, PLATFORM_PERMISSION_KEY } from 'src/permissions/permissions';
 import { FEATURE_LABELS, UNGATED_FEATURES } from 'src/modules/institutions/plan-features';
 
@@ -53,7 +55,7 @@ const CONTROLLERS = [
   ChapterController, LessonController, PhotosController, ProductController, TrackController,
   RolesController, ScheduleController, StylesController, UserController, PlatformController,
   NotificationsController, IdeaController, StudyController, VenueController, MeVenueBookingsController,
-  PendingController, PlaceController,
+  PendingController, PlaceController, AuditController, AuditPlatformController,
 ];
 
 const meta = <T>(key: string, target: object): T | undefined => Reflect.getMetadata(key, target);

@@ -2297,7 +2297,7 @@ export type $GroupsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     /**
      * Reglas del grupo, texto libre escrito por el docente. Son informativas:
      * el sistema NO las hace cumplir. Ver
-     * obsidian/Raw/Specs/2026-08-11-modelo-de-grupos-design.md § 3.
+     * documentacion/Raw/Specs/2026-08-11-modelo-de-grupos-design.md § 3.
      */
     rules: string | null
     /**

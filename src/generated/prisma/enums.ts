@@ -182,6 +182,14 @@ export const ReleaseType = {
 export type ReleaseType = (typeof ReleaseType)[keyof typeof ReleaseType]
 
 
+export const LegalDocument = {
+  TERMS: 'TERMS',
+  PRIVACY: 'PRIVACY'
+} as const
+
+export type LegalDocument = (typeof LegalDocument)[keyof typeof LegalDocument]
+
+
 export const LessonLevel = {
   PRINCIPIANTE: 'PRINCIPIANTE',
   INTERMEDIO: 'INTERMEDIO',

@@ -31,7 +31,12 @@ import { PrismaService } from 'src/prisma/prisma.service';
 };
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    // Los parsers se registran a mano abajo. Con el valor por defecto, Nest
+    // agrega el de formularios HTML, que ninguna ruta usa y que otro sitio sí
+    // puede enviar.
+    bodyParser: false,
+  });
   const configService = app.get(ConfigService);
 
   app.enableCors({
@@ -54,7 +59,6 @@ async function bootstrap() {
   // que cada request se materializa entera en memoria; se acepta hasta que la
   // subida pase a multipart. Ver documentacion/Tareas/Musica-Lo-que-falta.
   app.use(bodyParser.json({ limit: '20mb' }));
-  app.use(bodyParser.urlencoded({ limit: '20mb', extended: true }));
 
   app.useGlobalPipes(
     new ValidationPipe({

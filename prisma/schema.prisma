@@ -235,6 +235,24 @@ model Credentials {
   finishedAt         DateTime?
 }
 
+enum LegalDocument {
+  TERMS
+  PRIVACY
+}
+
+/// Prueba de que la persona aceptó un documento, por versión. Es de la persona,
+/// no de una institución: sin `institutionId` y fuera de SCOPED_MODELS.
+/// Ver documentacion/Decisiones/Aceptacion-de-Terminos.md
+model LegalAcceptance {
+  uid           String        @id @default(uuid()) @db.Uuid
+  credentialUid String        @db.Uuid
+  document      LegalDocument
+  version       String        @db.VarChar(20)
+  acceptedAt    DateTime      @default(now())
+
+  @@unique([credentialUid, document, version])
+}
+
 model VerificationCodes {
   uid           String    @id @default(uuid()) @db.Uuid
   credentialUid String    @db.Uuid
@@ -1144,13 +1162,17 @@ model LessonStudyItem {
   /// Último segmento de la ruta de la herramienta (ver PRACTICE_SLUGS).
   slug             String  @db.VarChar(40)
   isRecommendation Boolean
+  /// Ajustes del ítem. {} = los de fábrica.
+  config           Json    @default("{}")
+  /// sha256 de `config` con las llaves ordenadas; "" si está vacío. Permite repetir el ítem con otra configuración.
+  configKey        String  @default("") @db.VarChar(64)
 
   lesson Lessons @relation(fields: [lessonId], references: [uid])
   user   Users   @relation(fields: [userId], references: [uid])
 
   createdAt DateTime @default(now())
 
-  @@unique([lessonId, userId, slug, isRecommendation])
+  @@unique([lessonId, userId, slug, isRecommendation, configKey])
   @@index([lessonId, slug])
 }
 

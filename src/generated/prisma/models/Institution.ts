@@ -5212,7 +5212,7 @@ export type $InstitutionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     /**
      * Zona horaria IANA ("America/Bogota"). Define qué es "hoy" y "ahora" para
      * las clases de la institución. Sin default a propósito: la declara quien
-     * la crea. Ver obsidian/Raw/Planes/2026-10-12-ventana-de-clases.md.
+     * la crea. Ver documentacion/Raw/Planes/2026-10-12-ventana-de-clases.md.
      */
     timezone: string
     /**
@@ -5225,7 +5225,7 @@ export type $InstitutionPayload<ExtArgs extends runtime.Types.Extensions.Interna
      */
     pendingVenueKind: $Enums.VenueKind | null
     /**
-     * Último día de clases que generan los horarios. Null = SEMESTER_END_DATE (AB#544).
+     * Último día de clases que generan los horarios. Null = SEMESTER_END_DATE.
      */
     semesterEndDate: Date | null
     createdAt: Date

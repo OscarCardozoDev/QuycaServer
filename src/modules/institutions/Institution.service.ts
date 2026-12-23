@@ -1,3 +1,4 @@
+import { setAuditTarget } from 'src/decorators/audit-target';
 import {
   Injectable, Inject, NotFoundException, ConflictException, BadRequestException,
   ForbiddenException, HttpException, HttpStatus,
@@ -8,12 +9,18 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { hashText } from 'src/utils/crypto.util';
 import { randomBytes } from 'crypto';
 import {
-  CreateInvitationUseCase, RespondInvitationUseCase,
+  CreateInvitationUseCase, RespondInvitationUseCase, ChangeMemberRoleUseCase, TransferDirectorUseCase,
 } from './Institution.interface';
 import { CreateInstitutionDto } from './Institution.dto';
 import { toPlanFeatures } from './plan-features';
+import { legalAcceptancesOf } from 'src/common/legal';
 import { PLATFORM_SLUG } from 'src/modules/groups/Group.service';
-import { DIRECTOR_ROLE, INVITABLE_ROLES, invitableRoles } from 'src/permissions/permissions';
+import {
+  DIRECTOR_ROLE,
+  INVITABLE_ROLES,
+  SUBDIRECTOR_ROLE,
+  invitableRoles,
+} from 'src/permissions/permissions';
 import { domainEvents } from 'src/events/domain-events';
 
 /** Plan por defecto de toda institución nueva. El director lo cambia después. */
@@ -94,6 +101,8 @@ export class InstitutionService {
         select: { uid: true },
       });
 
+      await tx.legalAcceptance.createMany({ data: legalAcceptancesOf(credential.uid) });
+
       await tx.users.create({
         data: {
           uid: credential.uid,
@@ -157,6 +166,7 @@ export class InstitutionService {
   async update(id: string, data: { name?: string; city?: string; semesterEndDate?: Date }): Promise<{ uid: string }> {
     const institution = await this.prismaService.institution.findUnique({ where: { uid: id } });
     if (!institution) throw new NotFoundException('Institution not found');
+    setAuditTarget({ type: 'institution', id, label: data.name ?? institution.name });
     await this.prismaService.institution.update({ where: { uid: id }, data });
     return { uid: id };
   }
@@ -514,8 +524,16 @@ export class InstitutionService {
 
     return plans.map((plan) => ({
       ...plan,
+      // Se puede elegir hoy sin pagar. Con precio y `true`, la pantalla muestra
+      // "Gratis por ahora" y el precio tachado.
+      isFreeNow: !this.requiresPayment(plan),
       featureLabels: toPlanFeatures(plan.features),
     }));
+  }
+
+  /** `PLANS_FREE=true` deja elegir los planes con precio sin cobrar. */
+  private requiresPayment(plan: { priceUsd: unknown }): boolean {
+    return !this.configService.get<boolean>('config.plansFree') && Number(plan.priceUsd ?? 0) > 0;
   }
 
   /**
@@ -525,9 +543,9 @@ export class InstitutionService {
    * Institution es modelo bootstrap: no pasa por la extensión, el where va
    * explícito. El institutionId lo resuelve el TenantGuard desde el header.
    *
-   * Solo los planes gratuitos: no hay pasarela, y un plan pago activado sin
-   * cobrar es peor que no tenerlo. Un plan pago lo asigna el
-   * Superadministrador con `assignPlan`, después de cobrarlo por fuera.
+   * Con `PLANS_FREE` apagado, solo los planes gratuitos: no hay pasarela. Un
+   * plan pago lo asigna el Superadministrador con `assignPlan`, después de
+   * cobrarlo por fuera. No toca `status` ni `trialEndsAt`.
    */
   async changePlan(
     institutionId: string,
@@ -545,9 +563,9 @@ export class InstitutionService {
       where: { slug: planSlug },
     });
     if (!plan) throw new NotFoundException(`Plan "${planSlug}" not found`);
-    if (Number(plan.priceUsd ?? 0) > 0) {
+    if (this.requiresPayment(plan)) {
       throw new HttpException(
-        `El plan ${plan.name} es pago y todavía no se puede contratar desde acá. Escribinos para activarlo.`,
+        `El plan ${plan.name} es pago y todavía no se puede contratar desde aquí. Escríbenos para activarlo.`,
         HttpStatus.PAYMENT_REQUIRED,
       );
     }
@@ -611,23 +629,13 @@ export class InstitutionService {
       );
     }
 
-    // Una institución sin director queda huérfana: nadie puede invitar, cambiar
-    // el plan ni editar sus datos. El último director tiene que traspasar el
-    // rol antes de irse.
+    // Una institución sin director queda huérfana: nadie puede nombrar
+    // subdirectores ni traspasar la dirección. Hay un solo director, así que
+    // primero la traspasa.
     if (membership.contextRole === DIRECTOR_ROLE) {
-      const otherDirectors = await this.prismaService.userInstitution.count({
-        where: {
-          institutionId,
-          contextRole: DIRECTOR_ROLE,
-          isActive: true,
-          userId: { not: userId },
-        },
-      });
-      if (otherDirectors === 0) {
-        throw new ConflictException(
-          'Sos el único director: nombrá a otro antes de salir de la institución',
-        );
-      }
+      throw new ConflictException(
+        'Sos el director: traspasá la dirección antes de salir de la institución',
+      );
     }
 
     await this.prismaService.userInstitution.update({
@@ -636,5 +644,62 @@ export class InstitutionService {
     });
 
     return { uid: institutionId };
+  }
+
+  /**
+   * Nombra subdirector a un miembro o lo pasa a otro rol que la institución
+   * admite. El director no cambia de rol por acá: traspasa la dirección.
+   */
+  async changeMemberRole({ institutionId, institutionType, userId, role }: ChangeMemberRoleUseCase) {
+    const allowed: readonly string[] = [SUBDIRECTOR_ROLE, ...INVITABLE_ROLES[institutionType]];
+    if (!allowed.includes(role)) {
+      throw new BadRequestException(`Esta institución no admite el rol ${role}`);
+    }
+    const membership = await this.prismaService.userInstitution.findUnique({
+      where: { userId_institutionId: { userId, institutionId } },
+      select: { contextRole: true, isActive: true, user: { select: { name: true, lastName: true } } },
+    });
+    if (!membership?.isActive) throw new NotFoundException('No es miembro activo de la institución');
+    setAuditTarget({
+      type: 'member',
+      id: userId,
+      label: `${membership.user.name} ${membership.user.lastName}`,
+    });
+    if (membership.contextRole === DIRECTOR_ROLE) {
+      throw new ConflictException('El director cambia de rol solo al traspasar la dirección');
+    }
+    await this.prismaService.userInstitution.update({
+      where: { userId_institutionId: { userId, institutionId } },
+      data: { contextRole: role },
+    });
+    return { userId, role };
+  }
+
+  /**
+   * El subdirector pasa a director y el director a subdirector, en una
+   * transacción: la institución nunca queda con cero ni con dos directores.
+   */
+  async transferDirector({ institutionId, directorId, userId }: TransferDirectorUseCase) {
+    if (userId === directorId) throw new ConflictException('Ya sos el director');
+    const user = await this.prismaService.users.findUnique({
+      where: { uid: userId },
+      select: { name: true, lastName: true },
+    });
+    setAuditTarget({ type: 'member', id: userId, label: user ? `${user.name} ${user.lastName}` : null });
+    await this.prismaService.$transaction(async (tx) => {
+      const promoted = await tx.userInstitution.updateMany({
+        where: { userId, institutionId, contextRole: SUBDIRECTOR_ROLE, isActive: true },
+        data: { contextRole: DIRECTOR_ROLE },
+      });
+      if (promoted.count !== 1) {
+        throw new ConflictException('La dirección solo se traspasa a un subdirector activo');
+      }
+      const demoted = await tx.userInstitution.updateMany({
+        where: { userId: directorId, institutionId, contextRole: DIRECTOR_ROLE, isActive: true },
+        data: { contextRole: SUBDIRECTOR_ROLE },
+      });
+      if (demoted.count !== 1) throw new ConflictException('Ya no sos el director');
+    });
+    return { userId, role: DIRECTOR_ROLE };
   }
 }

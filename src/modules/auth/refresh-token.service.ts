@@ -265,11 +265,13 @@ export class RefreshTokenService {
    * Nunca lanza: un logout con cookie ausente, vencida o desconocida sigue
    * siendo un logout exitoso.
    */
-  async revokeByToken(rawToken: string): Promise<void> {
+  /** Devuelve de quién era la sesión (para el registro de logout), o null si el token no existía. */
+  async revokeByToken(rawToken: string): Promise<{ uid: string } | null> {
     const payload = await this.redis.get(`rt:${this.sha256(rawToken)}`);
-    if (!payload) return;
+    if (!payload) return null;
 
-    const { fam } = JSON.parse(payload) as RefreshPayload;
+    const { fam, uid } = JSON.parse(payload) as RefreshPayload;
     await this.revokeFamily(fam);
+    return { uid };
   }
 }

@@ -6,7 +6,9 @@ import type { InstitutionType } from 'src/generated/prisma/client';
  * El único mapa de permisos de Quyca: qué `contextRole` puede qué.
  * Catálogo y porqués: documentacion/Decisiones/Permisos.md.
  *
- * `director` reemplazó a `rector` y `coordinator`. El equipo de Quyca
+ * `director` reemplazó a `rector` y `coordinator`. Hay uno solo por
+ * institución; `subdirector` tiene todos sus permisos menos `members.roles` y
+ * `audit.view`. El equipo de Quyca
  * cambia este archivo, no los controladores. La matriz congelada
  * (test/permission-matrix.spec.ts) muestra cada cambio como diff.
  *
@@ -14,26 +16,30 @@ import type { InstitutionType } from 'src/generated/prisma/client';
  * activo en `GET /auth/permissions`.
  */
 export const PERMISSIONS = {
-  'institution.edit': ['director'],
-  'institution.plan': ['director'],
-  'members.invite': ['director', 'institutional'],
+  'institution.edit': ['director', 'subdirector'],
+  'institution.plan': ['director', 'subdirector'],
+  'members.invite': ['director', 'subdirector', 'institutional'],
   // Invitar Gerentes de espacio: dar acceso a los espacios es decisión del director.
-  'members.invite.managers': ['director'],
-  'members.invitations.view': ['director'],
-  'members.list': ['director'],
-  'members.deactivate': ['director'],
-  'content.request': ['director'],
+  'members.invite.managers': ['director', 'subdirector'],
+  'members.invitations.view': ['director', 'subdirector'],
+  'members.list': ['director', 'subdirector'],
+  'members.deactivate': ['director', 'subdirector'],
+  // Nombrar subdirectores, devolverlos a su rol y traspasar la dirección.
+  'members.roles': ['director'],
+  // Ver quién cambió qué en la institución (módulo AUD).
+  'audit.view': ['director'],
+  'content.request': ['director', 'subdirector'],
   // En quyca-platform, el Gestor cultural crea los grupos de la plataforma.
-  'groups.manage': ['director', 'quyca_manager'],
-  'groups.edit': ['director', 'institutional'],
+  'groups.manage': ['director', 'subdirector', 'quyca_manager'],
+  'groups.edit': ['director', 'subdirector', 'institutional'],
   // Quedar a cargo de un grupo (`Groups.profesorId`).
   'groups.teach': ['institutional'],
   // Unirse uno mismo a un grupo: solo en quyca-platform (el independiente vive
   // ahí hasta tener su tenant). En una institución, al estudiante lo agregan.
   'groups.join': ['self-taught', 'independent'],
-  'classes.manage': ['director', 'institutional'],
+  'classes.manage': ['director', 'subdirector', 'institutional'],
   'classes.attend': ['student', 'self-taught', 'independent'],
-  'attendance.summary': ['director', 'institutional', 'independent'],
+  'attendance.summary': ['director', 'subdirector', 'institutional', 'independent'],
   'products.author': ['student', 'institutional', 'self-taught', 'independent'],
   // El docente aprueba las obras de los grupos a su cargo; el
   // director no aprueba, modera lo publicado. En quyca-platform, el Curador
@@ -44,25 +50,26 @@ export const PERMISSIONS = {
   // La obra se publica al enviarla, sin revisión.
   'products.publish': ['institutional'],
   // Ocultar o dar de baja una obra publicada.
-  'products.moderate': ['director', 'quyca_curator'],
-  'events.propose': ['institutional', 'director', 'venue_manager'],
-  'events.review': ['director', 'quyca_manager'],
+  'products.moderate': ['director', 'subdirector', 'quyca_curator'],
+  'events.propose': ['institutional', 'director', 'subdirector', 'venue_manager'],
+  'events.review': ['director', 'subdirector', 'quyca_manager'],
   'events.respond': ['institutional'],
   // Espacios culturales: crear y editar espacios, horario y bloqueos (ESP-01 a 04).
-  'venues.manage': ['director', 'venue_manager'],
+  'venues.manage': ['director', 'subdirector', 'venue_manager'],
   // Aceptar, rechazar y cancelar solicitudes de los espacios propios (ESP-10).
-  'venues.bookings.review': ['director', 'venue_manager'],
-  'lessons.create': ['director', 'institutional'],
-  'lessons.review': ['director'],
+  'venues.bookings.review': ['director', 'subdirector', 'venue_manager'],
+  'lessons.create': ['director', 'subdirector', 'institutional'],
+  'lessons.review': ['director', 'subdirector'],
   'reviews.write': ['student', 'self-taught'],
   'books.read': [
     'student',
     'self-taught',
     'director',
+    'subdirector',
     'institutional',
     'independent',
   ],
-  'books.fix': ['director', 'institutional', 'independent'],
+  'books.fix': ['director', 'subdirector', 'institutional', 'independent'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -72,6 +79,9 @@ export type Permission = keyof typeof PERMISSIONS;
  * se asigna al registrar la institución y el que no puede quedar vacante.
  */
 export const DIRECTOR_ROLE = 'director';
+
+/** Tiene los permisos del director menos `members.roles` y `audit.view`. Lo nombra el director. */
+export const SUBDIRECTOR_ROLE = 'subdirector';
 
 /** Gerente de espacio: maneja los espacios culturales de la institución. */
 export const VENUE_MANAGER_ROLE = 'venue_manager';
@@ -133,6 +143,8 @@ export const PLATFORM_PERMISSIONS = {
   'platform.catalog': ['quyca_admin'],
   'platform.accounts': ['quyca_admin'],
   'platform.team': ['quyca_admin'],
+  // Auditoría de todas las instituciones, con IP, y de sesión y contraseña.
+  'platform.audit': ['quyca_admin', 'quyca_manager'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type PlatformPermission = keyof typeof PLATFORM_PERMISSIONS;

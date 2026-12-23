@@ -37,6 +37,7 @@ async function main() {
     { name: 'Docente institucional',   slug: 'institutional' },
     { name: 'Docente independiente',   slug: 'independent' },
     { name: 'Director',                slug: 'director' },
+    { name: 'Subdirector',             slug: 'subdirector' },
     { name: 'Gerente de espacio',      slug: 'venue_manager' },
     // Equipo de Quyca: contextRole en quyca-platform.
     { name: 'Curador',                 slug: 'quyca_curator' },

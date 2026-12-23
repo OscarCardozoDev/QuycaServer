@@ -26,6 +26,14 @@ describe('mapa de permisos', () => {
     expect(permissionsOf(null)).toEqual([]);
   });
 
+  it('el subdirector tiene los permisos del director menos members.roles y audit.view', () => {
+    const director = permissionsOf('director');
+    expect(permissionsOf('subdirector')).toEqual(
+      director.filter((p) => p !== 'members.roles' && p !== 'audit.view'),
+    );
+    expect(director).toEqual(expect.arrayContaining(['members.roles', 'audit.view']));
+  });
+
   it('rolesWith() devuelve una copia: nadie puede mutar el mapa desde afuera', () => {
     rolesWith('members.list').push('student');
     expect(can('student', 'members.list')).toBe(false);
@@ -35,6 +43,6 @@ describe('mapa de permisos', () => {
     class C { m() {} }
     RequirePermission('groups.manage')(C.prototype, 'm', Object.getOwnPropertyDescriptor(C.prototype, 'm')!);
     expect(Reflect.getMetadata(PERMISSION_KEY, C.prototype.m)).toBe('groups.manage');
-    expect(Reflect.getMetadata(CONTEXT_ROLE_KEY, C.prototype.m)).toEqual(['director', 'quyca_manager']);
+    expect(Reflect.getMetadata(CONTEXT_ROLE_KEY, C.prototype.m)).toEqual(['director', 'subdirector', 'quyca_manager']);
   });
 });

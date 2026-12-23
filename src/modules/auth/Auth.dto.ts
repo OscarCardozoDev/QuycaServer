@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
+  Equals,
   IsEmail,
   IsString,
   Length,
@@ -48,6 +49,16 @@ export class AuthSessionResponseDto {
   nextSteps: OnboardingStep[];
 }
 
+export class OnboardingResponseDto {
+  @ApiProperty({
+    description: 'Pasos pendientes del registro, en orden. Vacío = ninguno.',
+    enum: ONBOARDING_STEPS,
+    isArray: true,
+    example: ['verify-email', 'create-profile'],
+  })
+  nextSteps: OnboardingStep[];
+}
+
 export class LoginDto {
   @ApiProperty({ example: 'artista@gmail.com' })
   @NormalizeEmail()
@@ -81,6 +92,14 @@ export class RegisterDto {
   // 80 caracteres funciona con los primeros 72 y el usuario nunca se entera.
   @MaxLength(MAX_PASSWORD)
   password: string;
+
+  @ApiProperty({ example: true, description: 'Acepta los términos y condiciones' })
+  @Equals(true, { message: 'Debes aceptar los términos y condiciones' })
+  acceptsTerms: boolean;
+
+  @ApiProperty({ example: true, description: 'Autoriza el tratamiento de sus datos' })
+  @Equals(true, { message: 'Debes autorizar el tratamiento de tus datos' })
+  acceptsPrivacy: boolean;
 }
 
 export class VerifyCodeDto {

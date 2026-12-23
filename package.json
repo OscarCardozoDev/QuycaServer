@@ -22,7 +22,9 @@
     "platform:grant": "ts-node -r tsconfig-paths/register scripts/platform-grant.ts",
     "prisma:migrate:data": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register env/migrate.category-to-groupcategory.ts",
     "prisma:migrate:data:audio-track": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register scripts/migrate.audio-to-track.ts",
-    "prisma:migrate:data:issold": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register scripts/migrate.issold-to-metadata.ts"
+    "prisma:migrate:data:issold": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register scripts/migrate.issold-to-metadata.ts",
+    "prisma:migrate:data:single-director": "ts-node -r tsconfig-paths/register scripts/migrate.single-director.ts",
+    "audit:indexes": "docker exec Quyca-Mongo sh -c 'mongosh -u \"$MONGO_INITDB_ROOT_USERNAME\" -p \"$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --quiet /docker-entrypoint-initdb.d/01-audit.js'"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -42,6 +44,7 @@
     "cookie-parser": "^1.4.7",
     "cross-env": "^10.1.0",
     "ioredis": "^6.0.0",
+    "mongodb": "7.10.1",
     "newman": "^6.2.2",
     "newman-reporter-htmlextra": "^1.23.1",
     "pg": "^8.16.3",
@@ -64,6 +67,7 @@
     "@types/jest": "^29.5.14",
     "@types/multer": "^2.2.0",
     "@types/node": "^22.10.7",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^6.0.2",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",

@@ -15,6 +15,9 @@ import {
 } from '@nestjs/throttler';
 import * as request from 'supertest';
 import { AccountThrottlerGuard } from '../throttler.guard';
+import { AuditService } from 'src/modules/audit/Audit.service';
+
+const auditMock = { recordAuth: jest.fn() };
 
 function contextWithRequest(req: Record<string, unknown>): ExecutionContext {
   return {
@@ -139,7 +142,10 @@ class CuentaTestController {
 @Module({
   imports: [ThrottlerModule.forRoot([{ ttl: 300_000, limit: 1000 }])],
   controllers: [CuentaTestController],
-  providers: [{ provide: APP_GUARD, useClass: AccountThrottlerGuard }],
+  providers: [
+    { provide: APP_GUARD, useClass: AccountThrottlerGuard },
+    { provide: AuditService, useValue: auditMock },
+  ],
 })
 class ThrottlerTestModule {}
 
@@ -207,5 +213,57 @@ describe('AccountThrottlerGuard — el límite corta por cuenta, el NAT no paga 
 
     expect(statuses.slice(0, 5)).toEqual([201, 201, 201, 201, 201]);
     expect(statuses[5]).toBe(429);
+  });
+});
+
+describe('AccountThrottlerGuard: el 429 de login y reset queda en auditoría', () => {
+  // Import diferido: AuthController arrastra su módulo entero.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { AuthController } = require('src/modules/auth/Auth.controller') as typeof import('src/modules/auth/Auth.controller');
+  const guard = new AccountThrottlerGuard({} as ThrottlerModuleOptions, {} as ThrottlerStorage, {} as Reflector);
+  const recordAuth = jest.fn();
+  (guard as unknown as { audit: unknown }).audit = { recordAuth };
+
+  const ctx = (cls: Function, handler: Function, body: unknown) =>
+    ({
+      getClass: () => cls,
+      getHandler: () => handler,
+      switchToHttp: () => ({
+        getRequest: () => ({ body, ip: '10.0.0.1', headers: { 'user-agent': 'jest' } }),
+      }),
+    }) as unknown as ExecutionContext;
+
+  const throwFor = (c: ExecutionContext) =>
+    guard['throwThrottlingException'](c, {} as never);
+
+  beforeEach(() => recordAuth.mockClear());
+
+  it('login bloqueado: login_failed por rate_limited, y el 429 sale igual', async () => {
+    await expect(
+      throwFor(ctx(AuthController, AuthController.prototype.login, { mail: 'ana@x.com' })),
+    ).rejects.toMatchObject({ status: 429 });
+    expect(recordAuth).toHaveBeenCalledWith({
+      kind: 'login_failed',
+      email: 'ana@x.com',
+      reason: 'rate_limited',
+      client: { ip: '10.0.0.1', userAgent: 'jest' },
+    });
+  });
+
+  it('reset bloqueado: password_code_failed por rate_limited', async () => {
+    await expect(
+      throwFor(ctx(AuthController, AuthController.prototype.resetPassword, { mail: 'ana@x.com' })),
+    ).rejects.toMatchObject({ status: 429 });
+    expect(recordAuth).toHaveBeenCalledWith(expect.objectContaining({ kind: 'password_code_failed' }));
+  });
+
+  it('otras rutas o sin correo: no registra', async () => {
+    await expect(
+      throwFor(ctx(AuthController, AuthController.prototype.register, { mail: 'ana@x.com' })),
+    ).rejects.toMatchObject({ status: 429 });
+    await expect(
+      throwFor(ctx(AuthController, AuthController.prototype.login, { mail: { $ne: null } })),
+    ).rejects.toMatchObject({ status: 429 });
+    expect(recordAuth).not.toHaveBeenCalled();
   });
 });
